@@ -1,0 +1,12 @@
+{
+  "classes": [
+    {"id":"rogue","name":"Voleur","base":[8,8,14,9,11],"style":"Enchaîne les cartes à faible coût.","card":"Lame truquée","stat":2,"effect":"dégâts"},
+    {"id":"mage","name":"Mage","base":[15,8,10,6,11],"style":"Prépare des sorts à retardement.","card":"Éclat de verre","stat":0,"effect":"dégâts"},
+    {"id":"warrior","name":"Guerrier","base":[6,13,8,15,8],"style":"Transforme sa garde en riposte.","card":"Heurt du bouclier","stat":3,"effect":"dégâts"}
+  ],
+  "artifacts": [
+    {"id":"wax","name":"Cœur de cire","description":"Commence avec 8 PV de plus.","hp":8},
+    {"id":"bell","name":"Cloche fendue","description":"Pioche 1 carte de plus au premier tour.","draw":1},
+    {"id":"thread","name":"Fil d’argent","description":"Ajoute 2 aux tests de dialogue.","dialogue":2}
+  ]
+}
