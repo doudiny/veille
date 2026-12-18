@@ -123,7 +123,7 @@ static func _valid(data: Dictionary) -> bool:
 		if not id is String:
 			return false
 	var expected := Chronicle.empty_profile()
-	var catalog := Rules.generate(1)
+	var catalog := Rules.generate_base(1)
 	var classes: Array = catalog.classes.map(func(h): return h.id)
 	var artifacts: Array = catalog.artifacts.map(func(a): return a.id)
 	var running := false
@@ -135,6 +135,13 @@ static func _valid(data: Dictionary) -> bool:
 			return false
 		if not entry.get("stats") is Dictionary or not entry.get("metrics") is Dictionary or not entry.get("death_cause") is String:
 			return false
+		# Extension facultative du format v1. Une ancienne entrée ne contient ni l’un ni l’autre.
+		if entry.has("race_id") or entry.has("generated_stats"):
+			if not entry.get("race_id") is String or entry.race_id.is_empty() or not entry.get("generated_stats") is Dictionary:
+				return false
+			for key in Rules.STAT_KEYS:
+				if not entry.generated_stats.get(key) is int:
+					return false
 		for key in Rules.STAT_KEYS:
 			if not entry.stats.get(key) is int:
 				return false

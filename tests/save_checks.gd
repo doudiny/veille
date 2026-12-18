@@ -22,7 +22,8 @@ static func run_checks(directory: String) -> bool:
 	var book := store.load_profile()
 	assert(FileAccess.file_exists(store.path) and FileAccess.file_exists(store.path + ".bak"))
 	assert(book.history.is_empty() and book.profile.started == 0)
-	var choices := Rules.generate(1)
+	# Ces sauvegardes conservent le profil de référence du lot 2a.2, sans race.
+	var choices := Rules.generate_base(1)
 	var run := Rules.start(1, choices.classes[2], choices.artifacts[1])
 	var fight := Combat.new(run, 1)
 	assert(book.begin(run, fight) and not book.begin(run, fight))
@@ -36,6 +37,9 @@ static func run_checks(directory: String) -> bool:
 	assert(status == 0 and "RELOAD_OK" in str(output) and not "ERROR" in str(output), str(output))
 	var loaded := store.load_profile()
 	var resumed: Combat = loaded.resume().combat
+	assert(not loaded.history[0].has("race_id"))
+	assert(resumed._start.hero.race_id.is_empty() and resumed._start.hero.race_modifiers.is_empty())
+	assert(resumed._start.hero.stats == run.hero.stats and resumed._start.max_hp == 60)
 	assert(fight.snapshot() == resumed.snapshot() and fight.metrics == resumed.metrics)
 	for i in 2:
 		assert(fight.end_turn() and resumed.end_turn())

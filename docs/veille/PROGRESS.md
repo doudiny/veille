@@ -2,7 +2,7 @@
 
 État local au 18 décembre 2026 · Godot 4.8 stable
 
-**Dernier lot implémenté — 2a.2 · Historique et sauvegarde permanente.** Seul le Guerrier peut combattre. Le lot 2a bis n’a pas commencé.
+**Dernier lot implémenté — 2a.3 · Races.** Le lot 2a.2 est validé. Seul le Guerrier peut combattre. Le lot 2a.4 n’a pas commencé.
 
 ## Avancement
 
@@ -14,7 +14,8 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 1 · Duel | Guerrier contre Guetteur, intention et perte prévue, énergie, pioche, défausse, remélange, blocage, victoire, défaite et revanche. Duel rejoué en fenêtre. | — | — |
 | 2a.1 · Profils | Six caractéristiques, total affiché, Pilleur de tombes et aperçu de Coup précis. Sept totaux observés pour chaque classe sur 1 000 graines. | — | Évaluer la lisibilité sur d’autres écrans. |
 | 2a.2 · Historique | Profil JSON v1, statistiques, historique, reprise du duel, abandons confirmés, revanches isolées et événement en attente après cinq morts. | — | Évaluer le défilement avec un historique long et la lisibilité à plusieurs résolutions. |
-| 2a bis · Passifs | — | — | Associer un passif unique à chaque couple peuple et classe. Appliquer les bonus une fois. Vérifier les 15 couples initiaux et leur stabilité après chargement. |
+| 2a.3 · Races | Dix définitions, cinq disponibles, tirage indépendant, valeurs finales et modificateurs signés, PV, récapitulatif et historique. Compatibilité avec les anciens duels. | — | Vérifier le survol des noms et le parcours complet sur l’écran du joueur. |
+| 2a.4 · Passifs de combinaison | — | — | Associer un seul passif à chaque couple race et classe. Vérifier les 15 couples initiaux et leur stabilité après chargement. |
 | 2b · Trois styles | — | — | Construire trois decks de neuf exemplaires de classe et un de peuple. Ajouter un ennemi. Comparer les choix tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
 | 3b · Fragments | — | — | Inventaire et pouvoirs ennemis, fragment garanti de chaque boss. Tester trois activations puis une carte, l’annulation, l’inventaire plein et le double clic. |
@@ -29,7 +30,8 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 ## État technique et limites du lot
 
 - **Profils.** Les [données](../../data/start.json) définissent les bases, les dominantes et les formules d’aperçu. Le [générateur](../../src/departure.gd) utilise six tirages binaires pour faire varier le budget de 57 à 63, puis quatre transferts bornés à total constant. Écart maximal de deux points par valeur, dominante préservée à égalité près. Une même graine reproduit les nouveaux profils. Les tirages ont changé depuis le lot 1.
-- **Références de test.** Le Guerrier à 14 en Vitalité a 58 PV sans bonus. Le cas à 13 reste testé pour Garde et Contre. Le Pilleur conserve `rogue`. À 14 en Dextérité, Coup précis affiche 6 dégâts avant critique. Aucune sauvegarde à migrer.
+- **Races.** Le [catalogue](../../data/races.json) et le [tirage indépendant](../../src/races.gd) interviennent après la génération de base. La dominante et les contraintes de budget et de variation s’appliquent avant les bonus. Les calculs utilisent les valeurs finales. Les futures cartes sont uniquement référencées.
+- **Compatibilité.** Les champs facultatifs `race_id` et `generated_stats` complètent les valeurs finales `stats` en v1. Une reprise conserve la race et les valeurs enregistrées, indépendamment des déblocages actuels. Les anciennes incarnations restent sans race, affichées « Race inconnue ».
 - **Duel.** [Le deck actuel](../../data/duel.gd) conserve quatre Heurts, quatre Gardes et deux Contres. Le [futur deck du Guerrier](GUERRIER.md) relève du lot 2b. L’interface affiche encore « blocage » pour l’Armure.
 - **Progression.** [La chronique](../../src/chronicle.gd) ouvre une incarnation à l’entrée en combat et distingue victoire du duel, victoire finale, défaite définitive et abandon. Les revanches de test laissent le bilan et la partie normale intacts. La cinquième mort marque la rencontre du Fossoyeur en attente. Le dialogue et les souvenirs restent au lot 6b.
 - **Sauvegarde.** [Le stockage](../../src/profile_store.gd) rassemble profil, historique et duel actif dans un document versionné sous `user://`. Chaque action valide du duel normal enregistre les compteurs et la position complète. La v1 est le premier format. Une version incompatible est préservée. Voir le [README](../../README.md) pour la récupération et les tests isolés.
@@ -46,9 +48,10 @@ Les [tests de sauvegarde](../../tests/save_checks.gd) couvrent création, lectur
 
 ```text
 OK / profil isolé, redémarrage, reprise, secours, seuil et revanches
+OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise
 OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 ```
 
 **Lot 2a.2 en fenêtre à 896 × 504** — Profil de test séparé. Fermeture après Garde au tour 2 puis reprise avec 54 PV, 7 de blocage, 2 énergies et les quatre mêmes cartes. Après Contre puis une revanche de test, le bilan affiche une incarnation, un duel gagné, aucune victoire complète, une élimination, 38 dégâts infligés, 6 reçus et un record de 11 PV retirés.
 
-**Vérifié en fenêtre à 896 × 504** — Graine 1, Guerrier et Cloche fendue. Trois Heurts puis Garde et Contre au deuxième tour donnent la victoire à 54 PV. Contre passe de 6 à 13 dégâts. La revanche reproduit les six cartes et les 60 PV. Passer les tours donne une défaite au tour 9. Retour aux profils puis nouvelle graine vérifiés. Coup précis passe de 6 à 5 dégâts entre les graines 1 et 2.
+**Lot 2a.3** — Rendus de sélection vérifiés en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. À la graine 1, le nouveau Guerrier elfe a 14 en Vitalité et 58 PV avant artefact. L’empreinte des 3 000 tirages avant bonus correspond au lot 2a.2. Les [tests des races](../../tests/race_checks.gd) couvrent aussi le déblocage artificiel du Vampire, deux rechargements et la conservation des modificateurs.

@@ -38,6 +38,7 @@ func _initialize() -> void:
 func check() -> void:
 	var directory := "user://tests/%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	assert(SaveChecks.run_checks(directory))
+	assert(preload("res://tests/race_checks.gd").run_checks(directory))
 	var sample: Dictionary = Rules.generate(1).classes[2].duplicate(true)
 	assert(sample.id == "warrior" and sample.stat == "strength")
 	assert(sample.base.vitality == 14 and sample.base.strength == 15)
@@ -61,6 +62,10 @@ func check() -> void:
 	}
 	var totals := {"rogue": {}, "mage": {}, "warrior": {}}
 	var varied := {}
+	var rows := PackedStringArray()
+	var pairs := {}
+	var repeated := false
+	var overtaken := false
 	var rogue: Dictionary = Rules.generate(1).classes[0]
 	assert(rogue.id == "rogue" and rogue.name == "Pilleur de tombes" and rogue.card == "Coup précis")
 	rogue.stats = rogue.base.duplicate()
@@ -71,24 +76,37 @@ func check() -> void:
 		var choices := Rules.generate(i)
 		assert(choices == Rules.generate(i))
 		assert(choices.classes.size() == 3)
+		var seen := {}
 		for h in choices.classes:
+			assert(h.race_id in ["human", "elf", "dwarf", "orc", "goblin"])
+			pairs[h.id + "." + h.race_id] = true
+			repeated = repeated or seen.has(h.race_id)
+			seen[h.race_id] = true
+			overtaken = overtaken or h.stats[h.stat] < h.stats.values().max()
+			rows.append(h.id + JSON.stringify(h.generated_stats))
 			assert(h.stat == primary[h.id] and Rules.valid_profile(h))
 			var b: Dictionary = h.base
 			assert([b.strength, b.dexterity, b.vitality, b.intelligence, b.luck, b.charisma] == bases[h.id])
-			assert(h.stats.size() == 6)
+			assert(h.stats.size() == 6 and h.generated_stats.size() == 6)
 			var sum := 0
 			for key in Rules.STAT_KEYS:
-				sum += int(h.stats[key])
-				assert(abs(h.stats[key] - h.base[key]) <= 2)
-			assert(sum >= 57 and sum <= 63 and Rules.total(h.stats) == sum)
-			assert(h.stats[h.stat] == h.stats.values().max())
+				sum += int(h.generated_stats[key])
+				assert(abs(h.generated_stats[key] - h.base[key]) <= 2)
+				assert(h.stats[key] == h.generated_stats[key] + choices.races[h.race_id].modifiers.get(key, 0))
+			assert(sum >= 57 and sum <= 63 and Rules.total(h.generated_stats) == sum)
+			assert(h.generated_stats[h.stat] == h.generated_stats.values().max())
+			assert(Rules.start(i, h, {}).max_hp == 30 + 2 * h.stats.vitality)
 			totals[h.id][sum] = true
-			if sum == 60 and h.stats != h.base:
+			if sum == 60 and h.generated_stats != h.base:
 				varied[h.id] = true
 			var expected := 4 + floori(h.stats[h.stat] / 3.0)
 			if h.id == "rogue":
 				expected = 2 + floori(0.30 * h.stats.dexterity)
 			assert(Rules.damage(h) == expected)
+	assert(pairs.size() == 15 and repeated and overtaken)
+	# Empreinte des 3 000 profils du lot 2a.2, relevée avant ajout des races.
+	assert("\n".join(rows).sha256_text() == "9e7b850afd600ab014659ffbbcbcb697631dd3e50180eff7d26580e889a92cba")
+	print("OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise")
 	for id in primary:
 		assert(totals[id].size() == 7 and varied.has(id))
 	var scene = load("res://main.tscn").instantiate()
@@ -110,9 +128,13 @@ func check() -> void:
 		for item in panel.find_children("*", "Label", true, false):
 			captions.append(item.text)
 		assert(candidate.name in captions)
+		assert(scene.options.races[candidate.race_id].name in captions)
 		for key in Rules.STAT_KEYS:
-			assert(("%s    %d" % [Rules.STAT_LABELS[key], candidate.stats[key]]) in captions)
-		assert(("Total    %d" % Rules.total(candidate.stats)) in captions)
+			var pos := captions.find(Rules.STAT_LABELS[key])
+			assert(pos >= 0 and captions[pos + 1] == str(candidate.stats[key]))
+			var delta: int = candidate.race_modifiers.get(key, 0)
+			assert(captions[pos + 2] == ("(%+d)" % delta if delta else ""))
+		assert(("Total %d    ·    %d PV max." % [Rules.total(candidate.stats), Rules.max_hp(candidate)]) in captions)
 		assert(("%s  ·  %d dégâts" % [candidate.card, Rules.damage(candidate)]) in captions)
 	action(scene.page, "Choisir").pressed.emit()
 	action(scene.page, "Retour aux profils").pressed.emit()
@@ -125,6 +147,8 @@ func check() -> void:
 			var state: Dictionary = scene.run
 			assert(state.hero == scene.options.classes[i])
 			assert(state.artifact == scene.options.artifacts[j])
+			var labels: Array = scene.page.find_children("*", "Label", true, false).map(func(item): return item.text)
+			assert(scene.options.races[state.hero.race_id].name in labels)
 			assert(state.max_hp == 30 + 2 * state.hero.stats.vitality + (8 if j == 0 else 0))
 			assert(state.first_hand == (6 if j == 1 else 5))
 			assert(state.dialogue_bonus == (2 if j == 2 else 0))
@@ -183,6 +207,9 @@ func check() -> void:
 	await process_frame
 	assert(scene.page.size.x <= 1121 and scene.page.size.y <= 631)
 	assert(scene.book.history.size() == 3 and scene.book.profile.deaths == 0)
+	var history_labels: Array = scene.page.find_children("*", "Label", true, false)
+	var race_name: String = scene.options.races[scene.book.history[0].race_id].name
+	assert(history_labels.any(func(item): return item.text.begins_with(race_name + "    ·")))
 	action(scene.page, "Retour aux profils").pressed.emit()
 	action(scene.page, "Nouvelle graine").pressed.emit()
 	assert(scene.run.is_empty() and scene.run_seed == 2 and scene.options != initial_choices)
@@ -190,7 +217,7 @@ func check() -> void:
 	SaveChecks.clean(scene.store.path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 
-	var options := Rules.generate(1)
+	var options := Rules.generate_base(1)
 	var hero: Dictionary = options.classes[2]
 	hero.stats = hero.base.duplicate()
 	assert(Rules.start(1, hero, {}).max_hp == 58)

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Races = preload("res://src/races.gd")
+
 const STAT_KEYS = ["strength", "dexterity", "vitality", "intelligence", "luck", "charisma"]
 const STAT_LABELS = {
 	"strength": "Force",
@@ -79,7 +81,13 @@ static func _move_point(hero: Dictionary, stats: Dictionary, rng: RandomNumberGe
 				return true
 	return false
 
-static func generate(run_seed: int) -> Dictionary:
+static func generate(run_seed: int, unlocks: Array = []) -> Dictionary:
+	var content := generate_base(run_seed)
+	content.races = Races.catalog(STAT_KEYS)
+	Races.assign_races(content.classes, Races.available(content.races, unlocks), run_seed)
+	return content
+
+static func generate_base(run_seed: int) -> Dictionary:
 	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/start.json"))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = run_seed
@@ -97,17 +105,23 @@ static func generate(run_seed: int) -> Dictionary:
 		for move in TRANSFERS:
 			if not _move_point(hero, stats, rng):
 				break
-		hero.stats = stats
+		hero.generated_stats = stats
+		hero.stats = stats.duplicate()
+		hero.race_id = ""
+		hero.race_modifiers = {}
 	return content
 
 static func damage(hero: Dictionary) -> int:
 	var formula: Dictionary = hero.damage
 	return int(formula.base) + floori(hero.stats[hero.stat] * formula.factor / float(formula.divisor))
 
+static func max_hp(hero: Dictionary, artifact: Dictionary = {}) -> int:
+	return int(30 + 2 * hero.stats.vitality + artifact.get("hp", 0))
+
 static func start(run_seed: int, hero: Dictionary, artifact: Dictionary) -> Dictionary:
 	return {
 		"seed": run_seed, "hero": hero, "artifact": artifact, "world": 1,
-		"max_hp": int(30 + 2 * hero.stats.vitality + artifact.get("hp", 0)),
+		"max_hp": max_hp(hero, artifact),
 		"first_hand": int(5 + artifact.get("draw", 0)),
 		"dialogue_bonus": int(artifact.get("dialogue", 0))
 	}

@@ -40,13 +40,14 @@ func _draw() -> void:
 	for i in 135:
 		draw_circle(Vector2(stars.randf_range(0,1280), stars.randf_range(0,720)), stars.randf_range(0.4,1.6), Color("819896"))
 
-func label_at(parent: Control, value: String, font_size: int, tint: Color) -> void:
+func label_at(parent: Control, value: String, font_size: int, tint: Color) -> Label:
 	var item := Label.new()
 	item.text = value
 	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	item.add_theme_font_size_override("font_size", font_size)
 	item.add_theme_color_override("font_color", tint)
 	parent.add_child(item)
+	return item
 
 func button_at(parent: Control, caption: String, action: Callable) -> void:
 	var item := Button.new()
@@ -94,7 +95,7 @@ func show_classes() -> void:
 	combat = null
 	run = {}
 	hero = {}
-	options = Rules.generate(run_seed)
+	options = Rules.generate(run_seed, book.profile.unlocks)
 	var hint := "Choisis un profil pour découvrir les trois artefacts."
 	if store and not store.notice.is_empty():
 		hint = store.notice
@@ -103,12 +104,26 @@ func show_classes() -> void:
 	var row := header("Qui portera la lumière ?", hint)
 	for candidate in options.classes:
 		var box := panel(row, candidate.name)
-		label_at(box, candidate.style, 15, MUTED)
+		var race: Dictionary = options.races[candidate.race_id]
+		var race_label := label_at(box, race.name, 20, GOLD)
+		race_label.mouse_filter = Control.MOUSE_FILTER_PASS
+		race_label.tooltip_text = race.description
 		box.add_child(HSeparator.new())
 		box.add_theme_constant_override("separation", 6)
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		grid.add_theme_constant_override("h_separation", 18)
+		grid.add_theme_constant_override("v_separation", 3)
+		box.add_child(grid)
 		for key in Rules.STAT_KEYS:
-			label_at(box, "%s    %d" % [Rules.STAT_LABELS[key], candidate.stats[key]], 18, GOLD if key == candidate.stat else PALE)
-		label_at(box, "Total    %d" % Rules.total(candidate.stats), 16, MUTED)
+			var tint := GOLD if key == candidate.stat else PALE
+			var stat_label := label_at(grid, Rules.STAT_LABELS[key], 18, tint)
+			stat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			label_at(grid, str(candidate.stats[key]), 18, tint)
+			var delta: int = candidate.race_modifiers.get(key, 0)
+			label_at(grid, "(%+d)" % delta if delta else "", 17, Color("73cebb") if delta > 0 else Color("f0ad9c"))
+		label_at(box, "Total %d    ·    %d PV max." % [Rules.total(candidate.stats), Rules.max_hp(candidate)], 17, PALE)
 		box.add_child(HSeparator.new())
 		label_at(box, "%s  ·  %d dégâts" % [candidate.card, Rules.damage(candidate)], 16, PALE)
 		button_at(box, "Choisir", show_artifacts.bind(candidate))
@@ -126,7 +141,7 @@ func new_seed() -> void:
 
 func show_artifacts(candidate: Dictionary) -> void:
 	hero = candidate
-	var row := header("Quel objet emporteras-tu ?", hero.name + "   /   Un seul artefact pour cette traversée.")
+	var row := header("Quel objet emporteras-tu ?", hero.name + " · " + options.races[hero.race_id].name + "   /   Un seul artefact pour cette traversée.")
 	for artifact in options.artifacts:
 		var box := panel(row, artifact.name)
 		label_at(box, artifact.description, 15, PALE)
@@ -139,6 +154,7 @@ func confirm(artifact: Dictionary) -> void:
 	var hint := "Le Guetteur t’attend." if warrior else "Pour ce premier duel, seul le guerrier peut combattre."
 	var row := header("Au seuil du premier monde", hint)
 	var box := panel(row, hero.name)
+	label_at(box, options.races[hero.race_id].name, 18, MUTED)
 	label_at(box, artifact.name, 20, GOLD)
 	label_at(box, "%d PV maximum" % run.max_hp, 20, PALE)
 	label_at(box, "%d cartes au premier tour" % run.first_hand, 18, PALE)
@@ -303,7 +319,8 @@ func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 		result += " · Guetteur"
 	list.add_child(HSeparator.new())
 	label_at(list, "N° %d    ·    %s    ·    %s" % [entry.id, names[entry.class_id], result], 19, GOLD)
-	label_at(list, "Graine %s    ·    %s" % [entry.seed, names[entry.artifact_id]], 16, PALE)
+	var race := Rules.Races.display_name(options.races, entry.get("race_id", ""))
+	label_at(list, "%s    ·    Graine %s    ·    %s" % [race, entry.seed, names[entry.artifact_id]], 16, PALE)
 	var values := PackedStringArray()
 	for key in Rules.STAT_KEYS:
 		values.append("%s %d" % [Rules.STAT_LABELS[key], entry.stats[key]])

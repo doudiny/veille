@@ -1,0 +1,54 @@
+{
+  "races": [
+    {
+      "id": "human", "name": "Humain", "initial": true,
+      "description": "Les humains négocient le passage entre les cités du cycle.",
+      "modifiers": {"charisma": 1}, "card_id": "race.adaptation"
+    },
+    {
+      "id": "elf", "name": "Elfe", "initial": true,
+      "description": "Les elfes déchiffrent les inscriptions des tombeaux oubliés.",
+      "modifiers": {"intelligence": 2, "vitality": -1}, "card_id": "race.ancestral_grace"
+    },
+    {
+      "id": "dwarf", "name": "Nain", "initial": true,
+      "description": "Les nains veillent sur les portes des cryptes profondes.",
+      "modifiers": {"vitality": 2, "luck": -1}, "card_id": "race.stone_skin"
+    },
+    {
+      "id": "orc", "name": "Orc", "initial": true,
+      "description": "Les orcs portent les lourdes cloches du sanctuaire.",
+      "modifiers": {"strength": 2, "intelligence": -1}, "card_id": "race.war_cry"
+    },
+    {
+      "id": "goblin", "name": "Gobelin", "initial": true,
+      "description": "Les gobelins savent où chercher les offrandes égarées.",
+      "modifiers": {"luck": 2, "charisma": -1}, "card_id": "race.low_blow"
+    },
+    {
+      "id": "vampire", "name": "Vampire", "initial": false,
+      "description": "Les vampires entretiennent leurs alliances au fil des siècles.",
+      "modifiers": {"charisma": 2, "vitality": -1}, "card_id": "race.bite"
+    },
+    {
+      "id": "skeleton", "name": "Squelette", "initial": false,
+      "description": "Les squelettes passent inaperçus parmi les ossements.",
+      "modifiers": {"luck": 2, "strength": -1}, "card_id": "race.reassembly"
+    },
+    {
+      "id": "revenant", "name": "Revenant", "initial": false,
+      "description": "Les revenants portent encore les marques de leur dernière mort.",
+      "modifiers": {"vitality": 2, "charisma": -1}, "card_id": "race.past_echo"
+    },
+    {
+      "id": "werewolf", "name": "Lycanthrope", "initial": false,
+      "description": "Les lycanthropes suivent les pistes sous la lune.",
+      "modifiers": {"strength": 2, "charisma": -1}, "card_id": "race.wild_instinct"
+    },
+    {
+      "id": "cursed_blood", "name": "Sang-maudit", "initial": false,
+      "description": "Les Sang-maudits déchiffrent les serments interdits.",
+      "modifiers": {"intelligence": 2, "luck": -1}, "card_id": "race.forbidden_sacrifice"
+    }
+  ]
+}

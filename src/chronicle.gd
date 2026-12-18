@@ -36,6 +36,10 @@ func begin(run: Dictionary, fight: Combat) -> bool:
 		"stats": run.hero.stats.duplicate(), "artifact_id": run.artifact.id,
 		"result": "active", "death_cause": "", "metrics": fight.metrics.duplicate(),
 	})
+	if not run.hero.race_id.is_empty():
+		var entry: Dictionary = history.back()
+		entry.race_id = run.hero.race_id
+		entry.generated_stats = run.hero.generated_stats.duplicate()
 	active = {"id": profile.started, "combat": fight.snapshot()}
 	return true
 
@@ -44,10 +48,17 @@ func resume() -> Dictionary:
 		return {}
 	var entry: Dictionary = history.back()
 	var seed_value: int = entry.seed.to_int()
-	var choices := Rules.generate(seed_value)
+	var choices := Rules.generate_base(seed_value)
 	var hero: Dictionary = choices.classes.filter(func(h): return h.id == entry.class_id).front()
 	var artifact: Dictionary = choices.artifacts.filter(func(a): return a.id == entry.artifact_id).front()
+	# Les deux instantanés font foi, même si le catalogue a changé depuis.
 	hero.stats = entry.stats.duplicate()
+	hero.generated_stats = entry.get("generated_stats", entry.stats).duplicate()
+	hero.race_id = entry.get("race_id", "")
+	for key in Rules.STAT_KEYS:
+		var delta: int = hero.stats[key] - hero.generated_stats[key]
+		if delta != 0:
+			hero.race_modifiers[key] = delta
 	var run := Rules.start(seed_value, hero, artifact)
 	_fight = Combat.new(run, seed_value)
 	_fight.restore(active.combat, entry.metrics)
