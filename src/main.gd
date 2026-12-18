@@ -3,6 +3,11 @@ extends Control
 const Rules = preload("res://src/departure.gd")
 const Combat = preload("res://src/combat.gd")
 const CardButton = preload("res://src/card_button.gd")
+const Chronicle = preload("res://src/chronicle.gd")
+const Store = preload("res://src/profile_store.gd")
+var store: Store
+var book: Chronicle
+var sandbox := false
 const GOLD = Color("e7bd80")
 const PALE = Color("e6f3ee")
 const MUTED = Color("a0bfbe")
@@ -14,6 +19,12 @@ var run: Dictionary
 var page := VBoxContainer.new()
 
 func _ready() -> void:
+	# Les tests injectent un répertoire privé avant l’entrée dans l’arbre.
+	if store == null and DisplayServer.get_name() != "headless":
+		sandbox = "--test-profile" in OS.get_cmdline_user_args()
+		var directory := "user://sandbox" if sandbox else "user://"
+		store = Store.new(directory)
+	book = store.load_profile() if store else Chronicle.new()
 	add_child(page)
 	page.position = Vector2(80, 45)
 	page.size = Vector2(1120, 630)
@@ -49,7 +60,8 @@ func header(title: String, hint: String) -> HBoxContainer:
 	for child in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
-	label_at(page, "V E I L L E     /     GRAINE   %06d" % run_seed, 16, GOLD)
+	var banner := "V E I L L E     /     GRAINE   %06d" % run_seed
+	label_at(page, banner + ("     /     PROFIL DE TEST" if sandbox else ""), 16, GOLD)
 	label_at(page, title, 36, PALE)
 	label_at(page, hint, 18, MUTED)
 	return centered_row()
@@ -83,7 +95,12 @@ func show_classes() -> void:
 	run = {}
 	hero = {}
 	options = Rules.generate(run_seed)
-	var row := header("Qui portera la lumière ?", "Choisis un profil pour découvrir les trois artefacts.")
+	var hint := "Choisis un profil pour découvrir les trois artefacts."
+	if store and not store.notice.is_empty():
+		hint = store.notice
+	elif not book.active.is_empty():
+		hint = "Un duel est en pause. Reprends-le pour le terminer ou l’abandonner."
+	var row := header("Qui portera la lumière ?", hint)
 	for candidate in options.classes:
 		var box := panel(row, candidate.name)
 		label_at(box, candidate.style, 15, MUTED)
@@ -95,7 +112,13 @@ func show_classes() -> void:
 		box.add_child(HSeparator.new())
 		label_at(box, "%s  ·  %d dégâts" % [candidate.card, Rules.damage(candidate)], 16, PALE)
 		button_at(box, "Choisir", show_artifacts.bind(candidate))
-	button_at(page, "Nouvelle graine", new_seed)
+	var actions := centered_row()
+	button_at(actions, "Nouvelle graine", new_seed)
+	if store and store.locked:
+		return
+	button_at(actions, "Statistiques", show_statistics)
+	if not book.active.is_empty():
+		button_at(actions, "Reprendre le duel", resume_combat)
 
 func new_seed() -> void:
 	run_seed += 1
@@ -121,15 +144,50 @@ func confirm(artifact: Dictionary) -> void:
 	label_at(box, "%d cartes au premier tour" % run.first_hand, 18, PALE)
 	label_at(box, "Dialogue   +%d" % run.dialogue_bonus, 18, PALE)
 	if warrior:
-		button_at(box, "Entrer en combat", enter_combat)
+		if store and store.locked:
+			label_at(box, "Profil indisponible", 18, MUTED)
+		elif book.active.is_empty():
+			button_at(box, "Entrer en combat", enter_combat)
+		else:
+			label_at(box, "Un duel est déjà en pause.", 18, GOLD)
 	button_at(box, "Changer d’objet", show_artifacts.bind(hero))
 	var actions := centered_row()
 	button_at(actions, "Retour aux profils", show_classes)
 	button_at(actions, "Nouvelle partie", new_seed)
 
 func enter_combat() -> void:
-	combat = Combat.new(run, run.seed)
+	var fight := Combat.new(run, run.seed)
+	if not book.begin(run, fight):
+		return
+	combat = fight
+	save_progress()
+
+func resume_combat() -> void:
+	var session := book.resume()
+	run = session.run
+	run_seed = run.seed
+	hero = run.hero
+	combat = session.combat
 	show_combat()
+
+func save_progress() -> void:
+	if store != null and not store.save(book):
+		header("Sauvegarde interrompue", store.notice)
+		button_at(page, "Réessayer", save_progress)
+	elif combat == null:
+		show_classes()
+	else:
+		show_combat()
+
+func confirm_abandon() -> void:
+	header("Abandonner ce duel ?", "Cette incarnation sera comptée comme un abandon.")
+	button_at(page, "Continuer le duel", show_combat)
+	button_at(page, "Confirmer l’abandon", abandon)
+
+func abandon() -> void:
+	if book.abandon():
+		combat = null
+		save_progress()
 
 func health_at(row: Control, title: String, current: int, maximum: int, tint: Color) -> void:
 	var box := VBoxContainer.new()
@@ -155,6 +213,10 @@ func show_combat() -> void:
 	if not active:
 		title = "Victoire" if combat.outcome == Combat.Outcome.VICTORY else "Défaite"
 		hint = "Duel terminé au tour %d." % combat.turn
+	if book.test_mode:
+		hint = "Revanche de test · Statistiques permanentes inchangées."
+	elif store and not store.notice.is_empty():
+		hint = store.notice
 	var row := header(title, hint)
 	health_at(row, hero.name, combat.hp, run.max_hp, Color("73cebb"))
 	var middle := VBoxContainer.new()
@@ -180,15 +242,73 @@ func show_combat() -> void:
 	var actions := centered_row()
 	button_at(actions, "Rejouer · même graine", replay)
 	button_at(actions, "Retour aux profils", show_classes)
+	if active and not book.test_mode:
+		button_at(actions, "Abandonner", confirm_abandon)
+
+func after_action() -> void:
+	if book.record(combat):
+		save_progress()
+	else:
+		show_combat()
 
 func play_card(card: int) -> void:
 	if combat.play(card):
-		show_combat()
+		after_action()
 
 func end_turn() -> void:
 	if combat.end_turn():
-		show_combat()
+		after_action()
 
 func replay() -> void:
-	combat.restart()
+	book.replay(combat)
 	show_combat()
+
+func show_statistics() -> void:
+	var p := book.profile
+	var row := header("Statistiques", "Les revanches de test sont exclues des statistiques et de l’historique.")
+	var summary := panel(row, "Bilan permanent")
+	for pair in [
+		["Parties commencées", p.started], ["Morts définitives", p.deaths],
+		["Duels gagnés", p.duel_wins], ["Victoires complètes", p.victories],
+		["Abandons", p.abandons], ["Ennemis éliminés", p.kills],
+		["Dégâts infligés", p.damage_dealt], ["Dégâts reçus", p.damage_taken],
+		["Plus gros coup", p.largest_hit], ["Dégâts bloqués", p.blocked],
+		["Cartes jouées", p.cards_played]]:
+		label_at(summary, "%s    %d" % pair, 17, PALE)
+	summary.add_theme_constant_override("separation", 6)
+	var records := panel(row, "Incarnations")
+	records.get_parent().custom_minimum_size.x = 700
+	if book.history.is_empty():
+		label_at(records, "Aucune incarnation pour le moment.", 18, MUTED)
+	else:
+		var scroll := ScrollContainer.new()
+		scroll.custom_minimum_size.y = 320
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		records.add_child(scroll)
+		var list := VBoxContainer.new()
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(list)
+		var names := {}
+		for item in options.classes + options.artifacts:
+			names[item.id] = item.name
+		for i in range(book.history.size() - 1, -1, -1):
+			show_entry(list, book.history[i], names)
+	button_at(page, "Retour aux profils", show_classes)
+
+func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
+	var results := {"active": "En pause", "death": "Mort définitive", "abandoned": "Abandon",
+		"duel_win": "Duel gagné", "final_win": "Victoire complète"}
+	var result: String = results[entry.result]
+	if entry.death_cause == Combat.Data.WATCHER.id:
+		result += " · Guetteur"
+	list.add_child(HSeparator.new())
+	label_at(list, "N° %d    ·    %s    ·    %s" % [entry.id, names[entry.class_id], result], 19, GOLD)
+	label_at(list, "Graine %s    ·    %s" % [entry.seed, names[entry.artifact_id]], 16, PALE)
+	var values := PackedStringArray()
+	for key in Rules.STAT_KEYS:
+		values.append("%s %d" % [Rules.STAT_LABELS[key], entry.stats[key]])
+	label_at(list, "   ".join(values), 15, MUTED)
+	var m: Dictionary = entry.metrics
+	label_at(list, "Dégâts infligés %d   ·   Reçus %d   ·   Record %d   ·   Éliminations %d" % [
+		m.damage_dealt, m.damage_taken, m.largest_hit, m.kills], 16, PALE)
+	label_at(list, "Cartes jouées %d   ·   Dégâts bloqués %d" % [m.cards_played, m.blocked], 15, MUTED)

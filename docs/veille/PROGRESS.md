@@ -2,7 +2,7 @@
 
 État local au 18 décembre 2026 · Godot 4.8 stable
 
-**Dernier lot implémenté — [2a.1 · Profils](DEMARRAGE.md).** Le lot 2a.2 n’a pas commencé. Seul le Guerrier peut combattre.
+**Dernier lot implémenté — 2a.2 · Historique et sauvegarde permanente.** Seul le Guerrier peut combattre. Le lot 2a bis n’a pas commencé.
 
 ## Avancement
 
@@ -13,7 +13,7 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 0 · Sélection | Trois profils, trois artefacts, aperçu, récapitulatif, retour et nouvelle graine. Neuf combinaisons retestées. | — | — |
 | 1 · Duel | Guerrier contre Guetteur, intention et perte prévue, énergie, pioche, défausse, remélange, blocage, victoire, défaite et revanche. Duel rejoué en fenêtre. | — | — |
 | 2a.1 · Profils | Six caractéristiques, total affiché, Pilleur de tombes et aperçu de Coup précis. Sept totaux observés pour chaque classe sur 1 000 graines. | — | Évaluer la lisibilité sur d’autres écrans. |
-| 2a.2 · Historique | — | — | Enregistrer chaque incarnation au départ, les exploits, l’issue et la cause de mort. Restaurer le profil, vérifier la compatibilité et éviter les décès comptés deux fois. |
+| 2a.2 · Historique | Profil JSON v1, statistiques, historique, reprise du duel, abandons confirmés, revanches isolées et événement en attente après cinq morts. | — | Évaluer le défilement avec un historique long et la lisibilité à plusieurs résolutions. |
 | 2a bis · Passifs | — | — | Associer un passif unique à chaque couple peuple et classe. Appliquer les bonus une fois. Vérifier les 15 couples initiaux et leur stabilité après chargement. |
 | 2b · Trois styles | — | — | Construire trois decks de neuf exemplaires de classe et un de peuple. Ajouter un ennemi. Comparer les choix tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
@@ -31,7 +31,8 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 - **Profils.** Les [données](../../data/start.json) définissent les bases, les dominantes et les formules d’aperçu. Le [générateur](../../src/departure.gd) utilise six tirages binaires pour faire varier le budget de 57 à 63, puis quatre transferts bornés à total constant. Écart maximal de deux points par valeur, dominante préservée à égalité près. Une même graine reproduit les nouveaux profils. Les tirages ont changé depuis le lot 1.
 - **Références de test.** Le Guerrier à 14 en Vitalité a 58 PV sans bonus. Le cas à 13 reste testé pour Garde et Contre. Le Pilleur conserve `rogue`. À 14 en Dextérité, Coup précis affiche 6 dégâts avant critique. Aucune sauvegarde à migrer.
 - **Duel.** [Le deck actuel](../../data/duel.gd) conserve quatre Heurts, quatre Gardes et deux Contres. Le [futur deck du Guerrier](GUERRIER.md) relève du lot 2b. L’interface affiche encore « blocage » pour l’Armure.
-- **Progression.** L’ancienne feuille prévoyait deux voies par classe et deux cartes par voie. La nouvelle en prévoit trois et cinq respectivement. Le duel actuel ne persiste aucune issue. Distinguer les décès définitifs, les victoires finales et les autres déclencheurs de l’[univers](UNIVERS.md).
+- **Progression.** [La chronique](../../src/chronicle.gd) ouvre une incarnation à l’entrée en combat et distingue victoire du duel, victoire finale, défaite définitive et abandon. Les revanches de test laissent le bilan et la partie normale intacts. La cinquième mort marque la rencontre du Fossoyeur en attente. Le dialogue et les souvenirs restent au lot 6b.
+- **Sauvegarde.** [Le stockage](../../src/profile_store.gd) rassemble profil, historique et duel actif dans un document versionné sous `user://`. Chaque action valide du duel normal enregistre les compteurs et la position complète. La v1 est le premier format. Une version incompatible est préservée. Voir le [README](../../README.md) pour la récupération et les tests isolés.
 
 ## Points ouverts
 
@@ -41,10 +42,13 @@ Le deck du Mage et les effets des passifs de combinaison restent à détailler. 
 
 Les [tests](../../tests/check.gd) vérifient les bases par nom, les six valeurs, les limites, la dominante, les aperçus et la reproductibilité des 3 000 profils des graines 0 à 999. Les neuf parcours de sélection et le duel sont couverts.
 
-Les deux commandes du [README](../../README.md) ont réussi avant et après le lot avec Godot 4.8 standard. Démarrage sans fenêtre et suite de tests terminés avec le code 0, sans erreur Godot ni erreur de script.
+Les [tests de sauvegarde](../../tests/save_checks.gd) couvrent création, lecture par un second processus, reprise déterministe, interruption, corruption, refus d’une version inconnue, abandon et seuil de cinq décès sans doublon. Les deux commandes du [README](../../README.md) ont réussi avant et après le lot avec Godot 4.8 standard. Démarrage sans fenêtre et suite de tests terminés avec le code 0, sans erreur Godot ni erreur de script.
 
 ```text
+OK / profil isolé, redémarrage, reprise, secours, seuil et revanches
 OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 ```
+
+**Lot 2a.2 en fenêtre à 896 × 504** — Profil de test séparé. Fermeture après Garde au tour 2 puis reprise avec 54 PV, 7 de blocage, 2 énergies et les quatre mêmes cartes. Après Contre puis une revanche de test, le bilan affiche une incarnation, un duel gagné, aucune victoire complète, une élimination, 38 dégâts infligés, 6 reçus et un record de 11 PV retirés.
 
 **Vérifié en fenêtre à 896 × 504** — Graine 1, Guerrier et Cloche fendue. Trois Heurts puis Garde et Contre au deuxième tour donnent la victoire à 54 PV. Contre passe de 6 à 13 dégâts. La revanche reproduit les six cartes et les 60 PV. Passer les tours donne une défaite au tour 9. Retour aux profils puis nouvelle graine vérifiés. Coup précis passe de 6 à 5 dégâts entre les graines 1 et 2.

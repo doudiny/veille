@@ -1,0 +1,181 @@
+extends RefCounted
+
+const Chronicle = preload("res://src/chronicle.gd")
+const Rules = preload("res://src/departure.gd")
+const Duel = preload("res://data/duel.gd")
+const VERSION = 1
+
+var path: String
+var notice := ""
+var locked := false
+
+func _init(directory: String) -> void:
+	path = directory.path_join("profile.json")
+
+func load_profile() -> Chronicle:
+	var found := false
+	for file in [path, path + ".bak", path + ".tmp"]:
+		if not FileAccess.file_exists(file):
+			continue
+		found = true
+		var data := _read(file)
+		if locked:
+			return Chronicle.new()
+		if data.is_empty():
+			continue
+		var book := Chronicle.new(data)
+		if file == path + ".tmp":
+			# Ne pas tronquer le seul exemplaire intact pendant sa restauration.
+			if not _replace(path + ".bak", JSON.stringify(data)):
+				locked = true
+				notice = "Restauration impossible. Copie temporaire préservée."
+				return Chronicle.new()
+		if file != path:
+			if save(book) and notice.is_empty():
+				notice = "Profil restauré depuis la copie de secours."
+		elif FileAccess.get_file_as_string(path) != _backup_text():
+			if not _replace(path + ".bak", JSON.stringify(data)):
+				notice = "Profil chargé, copie de secours indisponible."
+		return book
+	var fresh := Chronicle.new()
+	if found:
+		locked = true
+		notice = "Sauvegardes illisibles. Fichiers préservés, profil indisponible."
+	else:
+		save(fresh)
+	return fresh
+
+func _backup_text() -> String:
+	return FileAccess.get_file_as_string(path + ".bak") if FileAccess.file_exists(path + ".bak") else ""
+
+func save(book: Chronicle) -> bool:
+	if locked:
+		return false
+	notice = ""
+	var data := book.document()
+	data.version = VERSION
+	data.checksum = JSON.stringify(data).sha256_text()
+	var text := JSON.stringify(data)
+	var directory := ProjectSettings.globalize_path(path.get_base_dir())
+	if DirAccess.make_dir_recursive_absolute(directory) != OK or not _replace(path, text):
+		notice = "Échec de sauvegarde. Réessaie avant de quitter."
+		return false
+	# Le fichier principal est déjà valide quand on renouvelle la copie.
+	if not _replace(path + ".bak", text):
+		notice = "Profil enregistré, copie de secours indisponible."
+	return true
+
+func _replace(target: String, text: String) -> bool:
+	var temp := target + ".tmp"
+	var handle := FileAccess.open(temp, FileAccess.WRITE)
+	if handle == null:
+		return false
+	handle.store_string(text)
+	handle.flush()
+	var error := handle.get_error()
+	handle.close()
+	if error != OK or FileAccess.get_file_as_string(temp) != text:
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(temp), ProjectSettings.globalize_path(target)) == OK
+
+func _read(file: String) -> Dictionary:
+	var parser := JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(file)) != OK or not parser.data is Dictionary:
+		return {}
+	var data: Dictionary = parser.data
+	# La v1 est le premier format publié. Insérer ici les migrations successives
+	# vN -> vN+1 en mémoire, avant validation. Ne jamais rétrograder un profil.
+	if data.get("version") != VERSION:
+		if data.has("version") and typeof(data.version) in [TYPE_FLOAT, TYPE_INT]:
+			locked = true
+			notice = "Version de sauvegarde incompatible. Fichiers préservés."
+		return {}
+	if not _normalize(data):
+		return {}
+	var checksum = data.get("checksum")
+	data.erase("checksum")
+	if checksum != JSON.stringify(data).sha256_text() or not _valid(data):
+		return {}
+	data.checksum = checksum
+	return data
+
+# JSON décode les entiers en flottants. Les graines et états RNG sont des chaînes.
+static func _normalize(container: Variant) -> bool:
+	var keys: Array = container.keys() if container is Dictionary else range(container.size())
+	for key in keys:
+		var value = container[key]
+		if value is Dictionary or value is Array:
+			if not _normalize(value):
+				return false
+		elif value is float:
+			if not is_finite(value) or value != floor(value) or value < 0 or value > 9007199254740991:
+				return false
+			container[key] = int(value)
+	return true
+
+static func _valid(data: Dictionary) -> bool:
+	if not data.get("profile") is Dictionary or not data.get("history") is Array or not data.get("active") is Dictionary:
+		return false
+	var profile: Dictionary = data.profile
+	if not profile.get("events") is Dictionary or not profile.get("unlocks") is Array:
+		return false
+	for id in profile.unlocks:
+		if not id is String:
+			return false
+	var expected := Chronicle.empty_profile()
+	var catalog := Rules.generate(1)
+	var classes: Array = catalog.classes.map(func(h): return h.id)
+	var artifacts: Array = catalog.artifacts.map(func(a): return a.id)
+	var running := false
+	for entry in data.history:
+		expected.started += 1
+		if running or not entry is Dictionary or entry.get("id") != expected.started:
+			return false
+		if not _integer_string(entry.get("seed")) or not entry.get("class_id") in classes or not entry.get("artifact_id") in artifacts:
+			return false
+		if not entry.get("stats") is Dictionary or not entry.get("metrics") is Dictionary or not entry.get("death_cause") is String:
+			return false
+		for key in Rules.STAT_KEYS:
+			if not entry.stats.get(key) is int:
+				return false
+		for field in Chronicle.COUNTERS:
+			if not entry.metrics.get(field) is int:
+				return false
+			if field == "largest_hit":
+				expected[field] = maxi(expected[field], entry.metrics[field])
+			else:
+				expected[field] += entry.metrics[field]
+		if entry.get("result") == "active":
+			running = true
+		elif Chronicle.RESULTS.has(entry.get("result")):
+			expected[Chronicle.RESULTS[entry.result]] += 1
+		else:
+			return false
+	for field in expected:
+		if expected[field] is int and profile.get(field) != expected[field]:
+			return false
+	if not running:
+		return data.active.is_empty()
+	return data.active.get("id") == profile.started and _valid_combat(data.active.get("combat"))
+
+static func _integer_string(value: Variant) -> bool:
+	return value is String and value.is_valid_int() and str(value.to_int()) == value
+
+static func _valid_combat(state: Variant) -> bool:
+	if not state is Dictionary or not _integer_string(state.get("rng_state")):
+		return false
+	for field in ["hp", "enemy_hp", "turn", "energy", "block"]:
+		if not state.get(field) is int:
+			return false
+	if state.hp < 1 or state.enemy_hp < 1 or state.turn < 1 or state.energy > 3:
+		return false
+	var cards := []
+	for pile in ["hand", "draw_pile", "discard"]:
+		if not state.get(pile) is Array:
+			return false
+		for card in state[pile]:
+			if not card is int:
+				return false
+			cards.append(card)
+	cards.sort()
+	return cards == range(Duel.DECK.size())

@@ -2,6 +2,8 @@ extends SceneTree
 const Rules = preload("res://src/departure.gd")
 const Combat = preload("res://src/combat.gd")
 const CardButton = preload("res://src/card_button.gd")
+const Store = preload("res://src/profile_store.gd")
+const SaveChecks = preload("res://tests/save_checks.gd")
 
 func snapshot(fight: Combat) -> Array:
 	return [fight.hp, fight.enemy_hp, fight.block, fight.energy, fight.turn,
@@ -30,10 +32,12 @@ func _initialize() -> void:
 		printerr("Les tests nécessitent une version de Godot avec assertions.")
 		quit(1)
 		return
-	create_timer(15.0).timeout.connect(func(): quit(1))
+	create_timer(45.0).timeout.connect(func(): quit(1))
 	call_deferred("check")
 
 func check() -> void:
+	var directory := "user://tests/%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	assert(SaveChecks.run_checks(directory))
 	var sample: Dictionary = Rules.generate(1).classes[2].duplicate(true)
 	assert(sample.id == "warrior" and sample.stat == "strength")
 	assert(sample.base.vitality == 14 and sample.base.strength == 15)
@@ -88,11 +92,15 @@ func check() -> void:
 	for id in primary:
 		assert(totals[id].size() == 7 and varied.has(id))
 	var scene = load("res://main.tscn").instantiate()
+	scene.store = Store.new(directory.path_join("ui"))
 	root.add_child(scene)
 	await process_frame
 	await process_frame
 	assert(scene.page.size.x <= 1121 and scene.page.size.y <= 631)
 	var initial_choices: Dictionary = scene.options
+	action(scene.page, "Statistiques").pressed.emit()
+	action(scene.page, "Retour aux profils").pressed.emit()
+	assert(scene.book.profile.started == 0)
 	for button in scene.page.find_children("*", "Button", true, false):
 		if button.text != "Choisir":
 			continue
@@ -126,7 +134,9 @@ func check() -> void:
 			var enter := action(scene.page, "Entrer en combat")
 			assert((enter != null) == (state.hero.id == "warrior"))
 			if enter:
+				assert(scene.book.profile.started == j)
 				enter.pressed.emit()
+				assert(scene.book.profile.started == j + 1)
 				await process_frame
 				await process_frame
 				assert(scene.page.size.x <= 1121 and scene.page.size.y <= 631)
@@ -139,6 +149,8 @@ func check() -> void:
 				assert(duel.hand.size() == state.first_hand - 1)
 				action(scene.page, "Terminer le tour").pressed.emit()
 				assert(duel.turn == 2)
+				var paused := snapshot(duel)
+				var before_replay: String = JSON.stringify(scene.book.document())
 				action(scene.page, "Rejouer · même graine").pressed.emit()
 				assert(snapshot(duel) == initial)
 				if state.first_hand == 6:
@@ -157,8 +169,26 @@ func check() -> void:
 						assert(snapshot(duel) == initial)
 				action(scene.page, "Retour aux profils").pressed.emit()
 				assert(scene.combat == null and scene.run.is_empty() and scene.run_seed == 1)
+				assert(JSON.stringify(scene.book.document()) == before_replay)
+				action(scene.page, "Reprendre le duel").pressed.emit()
+				assert(snapshot(scene.combat) == paused)
+				action(scene.page, "Abandonner").pressed.emit()
+				action(scene.page, "Continuer le duel").pressed.emit()
+				assert(scene.book.profile.abandons == j)
+				action(scene.page, "Abandonner").pressed.emit()
+				action(scene.page, "Confirmer l’abandon").pressed.emit()
+				assert(scene.book.profile.abandons == j + 1)
+	action(scene.page, "Statistiques").pressed.emit()
+	await process_frame
+	await process_frame
+	assert(scene.page.size.x <= 1121 and scene.page.size.y <= 631)
+	assert(scene.book.history.size() == 3 and scene.book.profile.deaths == 0)
+	action(scene.page, "Retour aux profils").pressed.emit()
 	action(scene.page, "Nouvelle graine").pressed.emit()
 	assert(scene.run.is_empty() and scene.run_seed == 2 and scene.options != initial_choices)
+	assert(scene.book.profile.started == 3)
+	SaveChecks.clean(scene.store.path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 
 	var options := Rules.generate(1)
 	var hero: Dictionary = options.classes[2]

@@ -1,0 +1,99 @@
+extends RefCounted
+
+const Rules = preload("res://src/departure.gd")
+const Combat = preload("res://src/combat.gd")
+const RESULTS = {"death": "deaths", "duel_win": "duel_wins", "final_win": "victories", "abandoned": "abandons"}
+const COUNTERS = ["damage_dealt", "damage_taken", "largest_hit", "kills", "cards_played", "blocked"]
+
+var profile: Dictionary
+var history: Array
+var active: Dictionary
+var test_mode := false
+var _fight: Combat
+
+static func empty_profile() -> Dictionary:
+	var values := {"started": 0, "unlocks": [], "events": {}}
+	for field in RESULTS.values() + COUNTERS:
+		values[field] = 0
+	return values
+
+func _init(data: Dictionary = {}) -> void:
+	profile = data.get("profile", empty_profile())
+	history = data.get("history", [])
+	active = data.get("active", {})
+
+func document() -> Dictionary:
+	return {"profile": profile, "history": history, "active": active}
+
+func begin(run: Dictionary, fight: Combat) -> bool:
+	if not active.is_empty() or fight.outcome != Combat.Outcome.ACTIVE:
+		return false
+	test_mode = false
+	_fight = fight
+	profile.started += 1
+	history.append({
+		"id": profile.started, "seed": str(run.seed), "class_id": run.hero.id,
+		"stats": run.hero.stats.duplicate(), "artifact_id": run.artifact.id,
+		"result": "active", "death_cause": "", "metrics": fight.metrics.duplicate(),
+	})
+	active = {"id": profile.started, "combat": fight.snapshot()}
+	return true
+
+func resume() -> Dictionary:
+	if active.is_empty():
+		return {}
+	var entry: Dictionary = history.back()
+	var seed_value: int = entry.seed.to_int()
+	var choices := Rules.generate(seed_value)
+	var hero: Dictionary = choices.classes.filter(func(h): return h.id == entry.class_id).front()
+	var artifact: Dictionary = choices.artifacts.filter(func(a): return a.id == entry.artifact_id).front()
+	hero.stats = entry.stats.duplicate()
+	var run := Rules.start(seed_value, hero, artifact)
+	_fight = Combat.new(run, seed_value)
+	_fight.restore(active.combat, entry.metrics)
+	test_mode = false
+	return {"run": run, "combat": _fight}
+
+func replay(fight: Combat) -> void:
+	# La dernière position normale reste disponible, même en cours de duel.
+	test_mode = true
+	_fight = null
+	fight.restart()
+
+func record(fight: Combat) -> bool:
+	if test_mode or active.is_empty() or fight != _fight:
+		return false
+	var entry: Dictionary = history.back()
+	# Les deltas rendent un second enregistrement du même état sans effet.
+	for field in COUNTERS:
+		if field == "largest_hit":
+			profile[field] = maxi(profile[field], fight.metrics[field])
+		else:
+			profile[field] += fight.metrics[field] - entry.metrics[field]
+	entry.metrics = fight.metrics.duplicate()
+	match fight.outcome:
+		Combat.Outcome.VICTORY:
+			return _finish("duel_win")
+		Combat.Outcome.DEFEAT:
+			# Seule une défaite résolue après les éventuelles résurrections compte.
+			return _finish("death", Combat.Data.WATCHER.id)
+	active.combat = fight.snapshot()
+	return true
+
+func abandon() -> bool:
+	if test_mode or active.is_empty():
+		return false
+	return _finish("abandoned")
+
+func _finish(result: String, cause := "") -> bool:
+	if active.is_empty():
+		return false
+	var entry: Dictionary = history.back()
+	entry.result = result
+	entry.death_cause = cause
+	profile[RESULTS[result]] += 1
+	if result == "death" and profile.deaths == 5 and not profile.events.has("gravedigger"):
+		profile.events.gravedigger = "pending"
+	active = {}
+	_fight = null
+	return true
