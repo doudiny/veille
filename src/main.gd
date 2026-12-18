@@ -88,8 +88,10 @@ func show_classes() -> void:
 		var box := panel(row, candidate.name)
 		label_at(box, candidate.style, 15, MUTED)
 		box.add_child(HSeparator.new())
-		for key in Rules.STAT_LABELS:
+		box.add_theme_constant_override("separation", 6)
+		for key in Rules.STAT_KEYS:
 			label_at(box, "%s    %d" % [Rules.STAT_LABELS[key], candidate.stats[key]], 18, GOLD if key == candidate.stat else PALE)
+		label_at(box, "Total    %d" % Rules.total(candidate.stats), 16, MUTED)
 		box.add_child(HSeparator.new())
 		label_at(box, "%s  ·  %d dégâts" % [candidate.card, Rules.damage(candidate)], 16, PALE)
 		button_at(box, "Choisir", show_artifacts.bind(candidate))

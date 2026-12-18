@@ -36,7 +36,10 @@ func _initialize() -> void:
 func check() -> void:
 	var sample: Dictionary = Rules.generate(1).classes[2].duplicate(true)
 	assert(sample.id == "warrior" and sample.stat == "strength")
-	assert(sample.base.vitality == 13 and sample.base.strength == 15)
+	assert(sample.base.vitality == 14 and sample.base.strength == 15)
+	sample.damage.divisor = 0
+	assert(not Rules.valid_profile(sample))
+	sample.damage.divisor = 3
 	sample.stat = 3
 	assert(not Rules.valid_profile(sample))
 	sample.stat = "strength"
@@ -46,21 +49,66 @@ func check() -> void:
 	assert(Rules.STAT_LABELS.size() == Rules.STAT_KEYS.size())
 	for key in Rules.STAT_KEYS:
 		assert(Rules.STAT_LABELS.has(key))
-	var primary := {"rogue": "luck", "mage": "intelligence", "warrior": "strength"}
+	var primary := {"rogue": "dexterity", "mage": "intelligence", "warrior": "strength"}
+	var bases := {
+		"rogue": [8, 14, 8, 8, 12, 10],
+		"mage": [6, 9, 8, 15, 11, 11],
+		"warrior": [15, 10, 14, 6, 7, 8],
+	}
+	var totals := {"rogue": {}, "mage": {}, "warrior": {}}
+	var varied := {}
+	var rogue: Dictionary = Rules.generate(1).classes[0]
+	assert(rogue.id == "rogue" and rogue.name == "Pilleur de tombes" and rogue.card == "Coup précis")
+	rogue.stats = rogue.base.duplicate()
+	assert(Rules.damage(rogue) == 6)
+	rogue.stats.dexterity = 13
+	assert(Rules.damage(rogue) == 5)
 	for i in 1000:
 		var choices := Rules.generate(i)
 		assert(choices == Rules.generate(i))
 		assert(choices.classes.size() == 3)
 		for h in choices.classes:
 			assert(h.stat == primary[h.id] and Rules.valid_profile(h))
-			assert(h.stats.size() == Rules.STAT_KEYS.size())
-			var delta := 0
+			var b: Dictionary = h.base
+			assert([b.strength, b.dexterity, b.vitality, b.intelligence, b.luck, b.charisma] == bases[h.id])
+			assert(h.stats.size() == 6)
+			var sum := 0
 			for key in Rules.STAT_KEYS:
-				delta += int(h.stats[key] - h.base[key])
+				sum += int(h.stats[key])
 				assert(abs(h.stats[key] - h.base[key]) <= 2)
-			assert(delta == 0 and h.stats[h.stat] == h.stats.values().max())
+			assert(sum >= 57 and sum <= 63 and Rules.total(h.stats) == sum)
+			assert(h.stats[h.stat] == h.stats.values().max())
+			totals[h.id][sum] = true
+			if sum == 60 and h.stats != h.base:
+				varied[h.id] = true
+			var expected := 4 + floori(h.stats[h.stat] / 3.0)
+			if h.id == "rogue":
+				expected = 2 + floori(0.30 * h.stats.dexterity)
+			assert(Rules.damage(h) == expected)
+	for id in primary:
+		assert(totals[id].size() == 7 and varied.has(id))
 	var scene = load("res://main.tscn").instantiate()
 	root.add_child(scene)
+	await process_frame
+	await process_frame
+	assert(scene.page.size.x <= 1121 and scene.page.size.y <= 631)
+	var initial_choices: Dictionary = scene.options
+	for button in scene.page.find_children("*", "Button", true, false):
+		if button.text != "Choisir":
+			continue
+		var panel = button.get_parent()
+		var candidate: Dictionary = scene.options.classes[panel.get_parent().get_index()]
+		var captions := []
+		for item in panel.find_children("*", "Label", true, false):
+			captions.append(item.text)
+		assert(candidate.name in captions)
+		for key in Rules.STAT_KEYS:
+			assert(("%s    %d" % [Rules.STAT_LABELS[key], candidate.stats[key]]) in captions)
+		assert(("Total    %d" % Rules.total(candidate.stats)) in captions)
+		assert(("%s  ·  %d dégâts" % [candidate.card, Rules.damage(candidate)]) in captions)
+	action(scene.page, "Choisir").pressed.emit()
+	action(scene.page, "Retour aux profils").pressed.emit()
+	assert(scene.options == initial_choices)
 	for i in 3:
 		for j in 3:
 			scene.show_classes()
@@ -109,14 +157,15 @@ func check() -> void:
 						assert(snapshot(duel) == initial)
 				action(scene.page, "Retour aux profils").pressed.emit()
 				assert(scene.combat == null and scene.run.is_empty() and scene.run_seed == 1)
-	scene.new_seed()
-	assert(scene.run.is_empty() and scene.run_seed == 2)
+	action(scene.page, "Nouvelle graine").pressed.emit()
+	assert(scene.run.is_empty() and scene.run_seed == 2 and scene.options != initial_choices)
 
 	var options := Rules.generate(1)
 	var hero: Dictionary = options.classes[2]
 	hero.stats = hero.base.duplicate()
-	# Une clé supplémentaire en tête ne doit décaler ni les PV, ni Garde, ni Heurt.
-	var reordered := {"dexterity": 20}
+	assert(Rules.start(1, hero, {}).max_hp == 58)
+	# Rejouer le cas du lot 1 à 13 en Vitalité, indépendamment de la Dextérité.
+	var reordered := {"dexterity": 12, "vitality": 13}
 	reordered.merge(hero.stats)
 	hero.stats = reordered
 	assert(Rules.damage(hero) == 9)

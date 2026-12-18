@@ -1,16 +1,25 @@
 extends RefCounted
 
-# Conserver l’ordre de tirage pour reproduire les graines du duel.
-const STAT_KEYS = ["intelligence", "vitality", "luck", "strength", "charisma"]
+const STAT_KEYS = ["strength", "dexterity", "vitality", "intelligence", "luck", "charisma"]
 const STAT_LABELS = {
-	"intelligence": "Intelligence",
-	"vitality": "Vitalité",
-	"luck": "Chance",
 	"strength": "Force",
+	"dexterity": "Dextérité",
+	"vitality": "Vitalité",
+	"intelligence": "Intelligence",
+	"luck": "Chance",
 	"charisma": "Charisme",
 }
+const BASE_TOTAL = 60
+const BUDGET_SPREAD = 3
+const MAX_DEVIATION = 2
 const TRANSFERS = 4
 const MAX_ATTEMPTS = 64
+
+static func total(stats: Dictionary) -> int:
+	var result := 0
+	for key in STAT_KEYS:
+		result += int(stats[key])
+	return result
 
 static func valid_profile(hero: Dictionary) -> bool:
 	if not hero.get("base") is Dictionary or hero.base.size() != STAT_KEYS.size():
@@ -21,10 +30,33 @@ static func valid_profile(hero: Dictionary) -> bool:
 		var value = hero.base.get(key)
 		if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or value != floori(value):
 			return false
-	return hero.base[hero.stat] == hero.base.values().max()
+	if not hero.get("damage") is Dictionary:
+		return false
+	for field in ["base", "factor", "divisor"]:
+		var number = hero.damage.get(field)
+		if typeof(number) not in [TYPE_INT, TYPE_FLOAT] or number != floori(number):
+			return false
+	return hero.damage.divisor > 0 and total(hero.base) == BASE_TOTAL and hero.base[hero.stat] == hero.base.values().max()
+
+static func _vary_budget(hero: Dictionary, stats: Dictionary, rng: RandomNumberGenerator) -> void:
+	# Six tirages binaires favorisent les totaux proches de 60.
+	var delta := -BUDGET_SPREAD
+	for roll in range(2 * BUDGET_SPREAD):
+		delta += rng.randi_range(0, 1)
+	var step := signi(delta)
+	for point in absi(delta):
+		var eligible: Array[String] = []
+		for key in STAT_KEYS:
+			if abs(stats[key] + step - hero.base[key]) > MAX_DEVIATION:
+				continue
+			stats[key] += step
+			if stats[hero.stat] == stats.values().max():
+				eligible.append(key)
+			stats[key] -= step
+		stats[eligible[rng.randi_range(0, eligible.size() - 1)]] += step
 
 static func _transfer(hero: Dictionary, stats: Dictionary, source: String, target: String) -> bool:
-	if source == target or stats[source] <= hero.base[source] - 2 or stats[target] >= hero.base[target] + 2:
+	if source == target or stats[source] <= hero.base[source] - MAX_DEVIATION or stats[target] >= hero.base[target] + MAX_DEVIATION:
 		return false
 	stats[source] -= 1
 	stats[target] += 1
@@ -56,7 +88,12 @@ static func generate(run_seed: int) -> Dictionary:
 			push_error("Profil de départ invalide " + str(hero.get("id")))
 			content.classes = []
 			return content
+		# JSON décode les nombres en flottants. Garder des points entiers.
+		for key in STAT_KEYS:
+			hero.base[key] = int(hero.base[key])
 		var stats: Dictionary = hero.base.duplicate()
+		_vary_budget(hero, stats, rng)
+		# Les transferts diversifient aussi les profils dont le total reste à 60.
 		for move in TRANSFERS:
 			if not _move_point(hero, stats, rng):
 				break
@@ -64,7 +101,8 @@ static func generate(run_seed: int) -> Dictionary:
 	return content
 
 static func damage(hero: Dictionary) -> int:
-	return 4 + floori(hero.stats[hero.stat] / 3.0)
+	var formula: Dictionary = hero.damage
+	return int(formula.base) + floori(hero.stats[hero.stat] * formula.factor / float(formula.divisor))
 
 static func start(run_seed: int, hero: Dictionary, artifact: Dictionary) -> Dictionary:
 	return {

@@ -1,8 +1,23 @@
 {
   "classes": [
-    {"id":"rogue","name":"Voleur","base":{"intelligence":8,"vitality":8,"luck":14,"strength":9,"charisma":11},"style":"Enchaîne les cartes à faible coût.","card":"Lame truquée","stat":"luck","effect":"dégâts"},
-    {"id":"mage","name":"Mage","base":{"intelligence":15,"vitality":8,"luck":10,"strength":6,"charisma":11},"style":"Prépare des sorts à retardement.","card":"Éclat de verre","stat":"intelligence","effect":"dégâts"},
-    {"id":"warrior","name":"Guerrier","base":{"intelligence":6,"vitality":13,"luck":8,"strength":15,"charisma":8},"style":"Transforme sa garde en riposte.","card":"Heurt du bouclier","stat":"strength","effect":"dégâts"}
+    {
+      "id":"rogue", "name":"Pilleur de tombes", "stat":"dexterity",
+      "base":{"strength":8,"dexterity":14,"vitality":8,"intelligence":8,"luck":12,"charisma":10},
+      "style":"Sa précision dépend de sa Dextérité.",
+      "card":"Coup précis", "damage":{"base":2,"factor":3,"divisor":10}
+    },
+    {
+      "id":"mage", "name":"Mage", "stat":"intelligence",
+      "base":{"strength":6,"dexterity":9,"vitality":8,"intelligence":15,"luck":11,"charisma":11},
+      "style":"Prépare des sorts à retardement.",
+      "card":"Éclat de verre", "damage":{"base":4,"factor":1,"divisor":3}
+    },
+    {
+      "id":"warrior", "name":"Guerrier", "stat":"strength",
+      "base":{"strength":15,"dexterity":10,"vitality":14,"intelligence":6,"luck":7,"charisma":8},
+      "style":"Transforme sa garde en riposte.",
+      "card":"Heurt du bouclier", "damage":{"base":4,"factor":1,"divisor":3}
+    }
   ],
   "artifacts": [
     {"id":"wax","name":"Cœur de cire","description":"Commence avec 8 PV de plus.","hp":8},
