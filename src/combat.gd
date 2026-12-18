@@ -72,7 +72,7 @@ func preview(card: int) -> Dictionary:
 		"bash":
 			damage = Departure.damage(_start.hero)
 		"guard":
-			shield = 4 + floori(_start.hero.stats[1] / 4.0)
+			shield = 4 + floori(_start.hero.stats.vitality / 4.0)
 		"counter":
 			damage = 6 + block
 	var reason := ""

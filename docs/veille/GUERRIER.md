@@ -28,40 +28,40 @@ La dixième carte dépend du peuple. Le passif de combinaison est indépendant. 
 
 | ID | Orientation | Carte | Coût | Effet | Forge |
 |---|---|---|---:|---|---|
-| C01 | Forteresse | Coup de bouclier | 1 | Inflige autant de dégâts que ton armure actuelle sans la consommer. | +4 dégâts |
-| C02 | Forteresse | Tenir la porte | 2 | Gagne 12 d’armure et pioche 1 carte. | 16 d’armure |
-| C03 | Sacrifice | Prix du fer | 0 | Sacrifie 3 PV et gagne 1 énergie. Épuisement. | Sacrifie 2 PV |
-| C04 | Sacrifice | Lame dentelée | 1 | Sacrifie 2 PV et inflige 14 dégâts. | 18 dégâts |
-| C05 | Enchaînement | Revers | 1 | Inflige 7 dégâts. Si tu as déjà joué une attaque ce tour, pioche 1 carte. | 10 dégâts |
-| C06 | Enchaînement | Pommeau | 0 | Inflige 3 dégâts. Si tu as déjà joué une attaque ce tour, inflige 6 à la place. | 5 ou 8 dégâts |
-| C07 | Puissance brute | Fendoir | 2 | Inflige 9 + 60 % de Force en dégâts. | 12 + 70 % de Force |
-| C08 | Puissance brute | Grand balayage | 2 | Inflige 10 dégâts à chaque ennemi. | 14 dégâts |
-| C09 | Riposte | Garde épineuse | 1 | Gagne 5 d’armure. Riposte à la prochaine attaque pour 5 dégâts. | 7 d’armure et 7 dégâts |
-| C10 | Riposte | À découvert | 0 | Riposte à la prochaine attaque pour 8 dégâts si elle te retire des PV. | 12 dégâts |
-| C11 | Commandement | Mise en joue | 1 | Inflige 50 % du Charisme en dégâts puis applique Vulnérabilité à la cible. | 90 % du Charisme |
-| C12 | Commandement | Ralliement | 1 | Gagne 2 + 50 % du Charisme en armure. Pioche 1 carte si un ennemi souffre de Faiblesse. | 4 + 60 % du Charisme |
+| warrior.c01 | Forteresse | Coup de bouclier | 1 | Inflige autant de dégâts que ton armure actuelle sans la consommer. | +4 dégâts |
+| warrior.c02 | Forteresse | Tenir la porte | 2 | Gagne 12 d’armure et pioche 1 carte. | 16 d’armure |
+| warrior.c03 | Sacrifice | Prix du fer | 0 | Sacrifie 3 PV et gagne 1 énergie. Épuisement. | Sacrifie 2 PV |
+| warrior.c04 | Sacrifice | Lame dentelée | 1 | Sacrifie 2 PV et inflige 14 dégâts. | 18 dégâts |
+| warrior.c05 | Enchaînement | Revers | 1 | Inflige 7 dégâts. Si tu as déjà joué une attaque ce tour, pioche 1 carte. | 10 dégâts |
+| warrior.c06 | Enchaînement | Pommeau | 0 | Inflige 3 dégâts. Si tu as déjà joué une attaque ce tour, inflige 6 à la place. | 5 ou 8 dégâts |
+| warrior.c07 | Puissance brute | Fendoir | 2 | Inflige 9 + 60 % de Force en dégâts. | 12 + 70 % de Force |
+| warrior.c08 | Puissance brute | Grand balayage | 2 | Inflige 10 dégâts à chaque ennemi. | 14 dégâts |
+| warrior.c09 | Riposte | Garde épineuse | 1 | Gagne 5 d’armure. Riposte à la prochaine attaque pour 5 dégâts. | 7 d’armure et 7 dégâts |
+| warrior.c10 | Riposte | À découvert | 0 | Riposte à la prochaine attaque pour 8 dégâts si elle te retire des PV. | 12 dégâts |
+| warrior.c11 | Commandement | Mise en joue | 1 | Inflige 50 % du Charisme en dégâts puis applique Vulnérabilité à la cible. | 90 % du Charisme |
+| warrior.c12 | Commandement | Ralliement | 1 | Gagne 2 + 50 % du Charisme en armure. Pioche 1 carte si un ennemi souffre de Faiblesse. | 4 + 60 % du Charisme |
 
 ## Récompenses générales · 8 rares
 
 | ID | Orientation | Carte | Coût | Effet | Forge |
 |---|---|---|---:|---|---|
-| R01 | Forteresse | Herse | 1 | Double ton armure actuelle, avec un gain maximal de 12. | Plafond de 18 |
-| R02 | Sacrifice | Dette de sang | 1 | Inflige 8 dégâts, plus 3 par PV volontairement sacrifié ce tour, jusqu’à 15 supplémentaires. | Bonus maximal de 24 |
-| R03 | Enchaînement | Danse du fer | 1 | Inflige 5 dégâts plus 4 par attaque déjà jouée ce tour, jusqu’à trois attaques. | 6 par attaque précédente |
-| R04 | Puissance brute | Dernier glas | 3 | Inflige 16 + 100 % de Force en dégâts. Si la cible meurt, récupère 1 énergie. | 22 + 100 % de Force |
-| R05 | Riposte | Cercle de lames | 2 | Gagne 8 d’armure. Riposte pour 7 dégâts à chaque attaque ennemie. | 11 d’armure et 9 dégâts |
-| R06 | Commandement | Sentence | 1 | Inflige autant de dégâts que ton Charisme. Double la valeur de base si la cible souffre de Faiblesse. | Ajoute 3 avant doublement |
-| R07 | Forteresse et Riposte | Pied ferme | 1 | Gagne Résistance. Après la première attaque entièrement bloquée, pioche 2 cartes au début du prochain tour. | Coût 0 |
-| R08 | Sacrifice et Enchaînement | Second souffle | 0 | Sacrifie 2 PV. Pioche 2 cartes, ou 3 si tu as déjà joué deux attaques. Épuisement. | Sacrifie 1 PV |
+| warrior.r01 | Forteresse | Herse | 1 | Double ton armure actuelle, avec un gain maximal de 12. | Plafond de 18 |
+| warrior.r02 | Sacrifice | Dette de sang | 1 | Inflige 8 dégâts, plus 3 par PV volontairement sacrifié ce tour, jusqu’à 15 supplémentaires. | Bonus maximal de 24 |
+| warrior.r03 | Enchaînement | Danse du fer | 1 | Inflige 5 dégâts plus 4 par attaque déjà jouée ce tour, jusqu’à trois attaques. | 6 par attaque précédente |
+| warrior.r04 | Puissance brute | Dernier glas | 3 | Inflige 16 + 100 % de Force en dégâts. Si la cible meurt, récupère 1 énergie. | 22 + 100 % de Force |
+| warrior.r05 | Riposte | Cercle de lames | 2 | Gagne 8 d’armure. Riposte pour 7 dégâts à chaque attaque ennemie. | 11 d’armure et 9 dégâts |
+| warrior.r06 | Commandement | Sentence | 1 | Inflige autant de dégâts que ton Charisme. Double la valeur de base si la cible souffre de Faiblesse. | Ajoute 3 avant doublement |
+| warrior.r07 | Forteresse et Riposte | Pied ferme | 1 | Gagne Résistance. Après la première attaque entièrement bloquée, pioche 2 cartes au début du prochain tour. | Coût 0 |
+| warrior.r08 | Sacrifice et Enchaînement | Second souffle | 0 | Sacrifie 2 PV. Pioche 2 cartes, ou 3 si tu as déjà joué deux attaques. Épuisement. | Sacrifie 1 PV |
 
 ## Récompenses générales · 4 légendaires
 
 | ID | Orientation | Carte | Coût | Effet | Forge |
 |---|---|---|---:|---|---|
-| L01 | Forteresse et Riposte | La cloche assiégée | 2 | Gagne 15 d’armure. Après chaque attaque ennemie, renvoie à son auteur les dégâts absorbés par l’armure pendant cette attaque. | 21 d’armure |
-| L02 | Sacrifice et Puissance brute | Dîme du bourreau | 2 | Sacrifie 5 PV. Inflige 25 dégâts à chaque ennemi. Épuisement. | Sacrifie 3 PV |
-| L03 | Enchaînement | Les trois serments | 1 | Tes trois prochaines cartes d’attaque ce tour gagnent chacune 5 dégâts sur leur premier coup à chaque cible. Pioche 1 carte. | Pioche 2 cartes |
-| L04 | Commandement | Le roi sans voix | 2 | Applique Faiblesse à tous les ennemis puis inflige à chacun 150 % du Charisme en dégâts. | Coût 1 |
+| warrior.l01 | Forteresse et Riposte | La cloche assiégée | 2 | Gagne 15 d’armure. Après chaque attaque ennemie, renvoie à son auteur les dégâts absorbés par l’armure pendant cette attaque. | 21 d’armure |
+| warrior.l02 | Sacrifice et Puissance brute | Dîme du bourreau | 2 | Sacrifie 5 PV. Inflige 25 dégâts à chaque ennemi. Épuisement. | Sacrifie 3 PV |
+| warrior.l03 | Enchaînement | Les trois serments | 1 | Tes trois prochaines cartes d’attaque ce tour gagnent chacune 5 dégâts sur leur premier coup à chaque cible. Pioche 1 carte. | Pioche 2 cartes |
+| warrior.l04 | Commandement | Le roi sans voix | 2 | Applique Faiblesse à tous les ennemis puis inflige à chacun 150 % du Charisme en dégâts. | Coût 1 |
 
 ## Gardien · Tenir sous les coups
 
@@ -69,11 +69,11 @@ La dixième carte dépend du peuple. Le passif de combinaison est indépendant. 
 
 | ID | Carte | Coût | Effet | Forge |
 |---|---|---:|---|---|
-| G01 | Fermer les rangs | 1 | Gagne 6 d’armure et 2 de plus par ennemi vivant. | 3 de plus par ennemi |
-| G02 | Écu du veilleur | 1 | Gagne 5 d’armure maintenant et 5 au prochain début de tour. | 7 puis 7 |
-| G03 | Portail de fer | 2 | Inflige ton armure actuelle à tous les ennemis puis perds toute ton armure. | Conserve jusqu’à 5 d’armure |
-| G04 | Jugement du guet | 1 | Applique Faiblesse. Riposte pour 10 dégâts à la prochaine attaque de cette cible. | 15 dégâts |
-| G05 | Dernier bastion | 2 | Gagne autant d’armure que ta Vitalité et Résistance. | +5 armure |
+| warrior.g01 | Fermer les rangs | 1 | Gagne 6 d’armure et 2 de plus par ennemi vivant. | 3 de plus par ennemi |
+| warrior.g02 | Écu du veilleur | 1 | Gagne 5 d’armure maintenant et 5 au prochain début de tour. | 7 puis 7 |
+| warrior.g03 | Portail de fer | 2 | Inflige ton armure actuelle à tous les ennemis puis perds toute ton armure. | Conserve jusqu’à 5 d’armure |
+| warrior.g04 | Jugement du guet | 1 | Applique Faiblesse. Riposte pour 10 dégâts à la prochaine attaque de cette cible. | 15 dégâts |
+| warrior.g05 | Dernier bastion | 2 | Gagne autant d’armure que ta Vitalité et Résistance. | +5 armure |
 
 ## Berserker · Décider du prix à payer
 
@@ -81,11 +81,11 @@ La dixième carte dépend du peuple. Le passif de combinaison est indépendant. 
 
 | ID | Carte | Coût | Effet | Forge |
 |---|---|---:|---|---|
-| B01 | Mordre la chaîne | 0 | Sacrifie 1 PV. Applique Vulnérabilité à une cible. | Pioche aussi 1 carte, une fois par tour |
-| B02 | Hache affamée | 2 | Inflige 18 dégâts. Si tu es sous la moitié de tes PV, inflige 27 à la place. | 22 ou 33 dégâts |
-| B03 | Peau à vif | 1 | Sacrifie 2 PV. Gagne 13 d’armure. | 17 d’armure |
-| B04 | Deuil sauvage | 1 | Inflige 8 dégâts à chaque ennemi. Ajoute 5 si tu as sacrifié des PV ce tour. | Bonus de 9 |
-| B05 | Refuser la tombe | 1 | Récupère les PV sacrifiés ce tour, jusqu’à 5. Épuisement. | Plafond de 8 |
+| warrior.b01 | Mordre la chaîne | 0 | Sacrifie 1 PV. Applique Vulnérabilité à une cible. | Pioche aussi 1 carte, une fois par tour |
+| warrior.b02 | Hache affamée | 2 | Inflige 18 dégâts. Si tu es sous la moitié de tes PV, inflige 27 à la place. | 22 ou 33 dégâts |
+| warrior.b03 | Peau à vif | 1 | Sacrifie 2 PV. Gagne 13 d’armure. | 17 d’armure |
+| warrior.b04 | Deuil sauvage | 1 | Inflige 8 dégâts à chaque ennemi. Ajoute 5 si tu as sacrifié des PV ce tour. | Bonus de 9 |
+| warrior.b05 | Refuser la tombe | 1 | Récupère les PV sacrifiés ce tour, jusqu’à 5. Épuisement. | Plafond de 8 |
 
 ## Maître d’armes · Choisir l’ordre des gestes
 
@@ -93,15 +93,15 @@ La dixième carte dépend du peuple. Le passif de combinaison est indépendant. 
 
 | ID | Carte | Coût | Effet | Forge |
 |---|---|---:|---|---|
-| M01 | Estoc | 1 | Inflige 4 + 60 % de Dextérité en dégâts. Critique de base à 15 % modifié par la Chance. | Critique de base à 25 % |
-| M02 | Changement de garde | 0 | Gagne 4 d’armure. Si la carte juste avant était une attaque, gagne 7 à la place. | 6 ou 9 d’armure |
-| M03 | Moulinet | 1 | Frappe deux fois la même cible pour 4 dégâts. Si la carte précédente coûtait au moins 2 énergies effectivement payées, frappe trois fois. | 5 par coup |
-| M04 | Leçon du maître | 1 | Prends une attaque au choix dans la défausse. Elle coûte 1 de moins ce tour. Épuisement. | Coût 0 |
-| M05 | Pointe finale | 2 | Inflige 15 dégâts. Si ta dernière carte jouée est une autre attaque, inflige 23 à la place. | 19 ou 27 dégâts |
+| warrior.m01 | Estoc | 1 | Inflige 4 + 60 % de Dextérité en dégâts. Critique de base à 15 % modifié par la Chance. | Critique de base à 25 % |
+| warrior.m02 | Changement de garde | 0 | Gagne 4 d’armure. Si la carte juste avant était une attaque, gagne 7 à la place. | 6 ou 9 d’armure |
+| warrior.m03 | Moulinet | 1 | Frappe deux fois la même cible pour 4 dégâts. Si la carte précédente coûtait au moins 2 énergies effectivement payées, frappe trois fois. | 5 par coup |
+| warrior.m04 | Leçon du maître | 1 | Prends une attaque au choix dans la défausse. Elle coûte 1 de moins ce tour. Épuisement. | Coût 0 |
+| warrior.m05 | Pointe finale | 2 | Inflige 15 dégâts. Si ta dernière carte jouée est une autre attaque, inflige 23 à la place. | 19 ou 27 dégâts |
 
 ## Premier essai conseillé
 
-Commencer avec les six premières cartes de chaque paire de communes, soit C01, C03, C05, C07, C09 et C11. Ajouter R06 pour éprouver le Charisme. Forcer ces cartes dans les mains de test sans modifier le deck initial de production.
+Commencer avec les six premières cartes de chaque paire de communes, soit warrior.c01, warrior.c03, warrior.c05, warrior.c07, warrior.c09 et warrior.c11. Ajouter warrior.r06 pour éprouver le Charisme. Forcer ces cartes dans les mains de test sans modifier le deck initial de production.
 
 | Main de test | Résultat avant défense ennemie, sans passif ni relique |
 |---|---|

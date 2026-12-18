@@ -1,8 +1,8 @@
 {
   "classes": [
-    {"id":"rogue","name":"Voleur","base":[8,8,14,9,11],"style":"Enchaîne les cartes à faible coût.","card":"Lame truquée","stat":2,"effect":"dégâts"},
-    {"id":"mage","name":"Mage","base":[15,8,10,6,11],"style":"Prépare des sorts à retardement.","card":"Éclat de verre","stat":0,"effect":"dégâts"},
-    {"id":"warrior","name":"Guerrier","base":[6,13,8,15,8],"style":"Transforme sa garde en riposte.","card":"Heurt du bouclier","stat":3,"effect":"dégâts"}
+    {"id":"rogue","name":"Voleur","base":{"intelligence":8,"vitality":8,"luck":14,"strength":9,"charisma":11},"style":"Enchaîne les cartes à faible coût.","card":"Lame truquée","stat":"luck","effect":"dégâts"},
+    {"id":"mage","name":"Mage","base":{"intelligence":15,"vitality":8,"luck":10,"strength":6,"charisma":11},"style":"Prépare des sorts à retardement.","card":"Éclat de verre","stat":"intelligence","effect":"dégâts"},
+    {"id":"warrior","name":"Guerrier","base":{"intelligence":6,"vitality":13,"luck":8,"strength":15,"charisma":8},"style":"Transforme sa garde en riposte.","card":"Heurt du bouclier","stat":"strength","effect":"dégâts"}
   ],
   "artifacts": [
     {"id":"wax","name":"Cœur de cire","description":"Commence avec 8 PV de plus.","hp":8},

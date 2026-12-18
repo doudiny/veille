@@ -34,7 +34,7 @@ Pour ces deux profils uniquement, si le deck contient une carte qui consomme des
 
 ## Ajustements de conception à essayer
 
-La restriction des cadavres est validée. Le passif, la carte R03, le mot-clé et les chiffres de ce paragraphe restent à tester.
+La restriction des cadavres est validée. Le passif, la carte rogue.r03, le mot-clé et les chiffres de ce paragraphe restent à tester.
 
 - Bonne étoile — une fois par tour, sur un D20 naturel de 1 à 3, le Flambeur peut abandonner son jet et accepter le second, même inférieur. Appliquer le modificateur de Chance au jet retenu. Ne jamais déclencher deux mises ou deux effets. Les critiques et les offres ne sont pas concernés.
 - Remplacer Intérêts composés par une prime fixe afin de supprimer la croissance proportionnelle de l’or sans plafonner les dégâts d’Avarice.
@@ -47,30 +47,30 @@ La colonne Forge indique uniquement le changement. Les cartes qui produisent de 
 
 | ID | Carte | Coût | Effet | Forge |
 |---|---|---:|---|---|
-| C01 | Mise à prix | 0 | Applique Contrat. | Pioche 1 carte, une fois par tour |
-| C02 | Exécuteur | 1 | 7 dégâts, doublés sur une cible sous contrat. | Base de 9 |
-| C03 | Lame dorée | 2 | 10 dégâts + 1 par tranche de 20 PO. | Base de 15 |
-| C04 | Armure d’apparat | 1 | 4 armure + 1 par tranche de 30 PO. | Base de 7 |
-| C05 | Pari sanglant | 1 | Mise 10. Inflige 10 dégâts. Si le coup tue un ennemi non invoqué, reçois 25 PO. | 14 dégâts |
-| C06 | Assurance | 1 | Mise 15. Gagne 12 armure. Si tu ne perds aucun PV après ce geste avant ton prochain tour ou la victoire, récupère 15 PO. | 16 armure |
-| C07 | Jet de fortune | 1 | Inflige 1D20 dégâts. | +3 dégâts |
-| C08 | Protection incertaine | 1 | Gagne 5 armure, ou 13 sur D20 ≥ 11. | 7 ou 16 |
-| C09 | Exhumation | 1 | Crée 2 cadavres. Épuisement. | Coût 0 |
-| C10 | Bouclier de fortune | 1 | Gagne 6 armure. Tu peux consommer un cadavre pour en gagner 8 de plus. | Bonus de 12 |
-| C11 | Pointe d’argent | 1 | Inflige 5 dégâts. Critique de base à 30 %. En cas de critique, pioche 1 carte. | 7 dégâts |
-| C12 | Lame empoisonnée | 1 | Inflige 4 dégâts et applique 3 Poison. | 5 Poison |
-| R01 | Liste noire | 1 | Applique Contrat à tous les ennemis éligibles. Épuisement. | Coût 0 |
-| R02 | Dernier délai | 1 | Renouvelle les contrats actifs. Pioche 1 carte par contrat renouvelé. | Gagne aussi 4 armure par contrat |
-| R03 | Droit de fouille | 0 | Si tu as honoré un contrat ce combat, gagne 6 PO. Épuisement. | 9 PO |
-| R04 | Double ou rien | 0 | Mise 20. Sur D20 ≥ 11, reçois 40 PO. Épuisement. | Seuil 9 |
-| R05 | Pile ou face | 1 | D20 naturel pair, inflige 16 dégâts. Impair, gagne 12 armure. | 20 ou 16 |
-| R06 | Fouille macabre | 0 | Consomme 1 cadavre. Gagne 8 PO et pioche 1 carte. Épuisement. | 12 PO |
-| R07 | Décomposition | 1 | Consomme 1 cadavre. Applique 4 Poison à tous les ennemis. | 6 Poison |
-| R08 | Chantage | 1 | Inflige ton Charisme en dégâts. Si la cible est sous contrat, tes prochaines cartes d’attaque contre elle ce tour gagnent +3 dégâts au premier coup. Non cumulable. | Bonus de 5 |
-| L01 | Poids de la fortune | 3 | Inflige 10 % de ton or en dégâts. | 12 % |
-| L02 | Dé truqué | 1 | Le prochain D20 de combat donne un 20 naturel. Épuisement. | Coût 0 |
-| L03 | Banquet des corbeaux | 2 | Consomme tous tes cadavres. Inflige 8 dégâts à chaque ennemi plus 6 par cadavre. | Base de 13 |
-| L04 | Le registre noir | 2 | Pacte. Chaque contrat honoré fait piocher 1 carte et gagner 5 armure. | Coût 1 |
+| rogue.c01 | Mise à prix | 0 | Applique Contrat. | Pioche 1 carte, une fois par tour |
+| rogue.c02 | Exécuteur | 1 | 7 dégâts, doublés sur une cible sous contrat. | Base de 9 |
+| rogue.c03 | Lame dorée | 2 | 10 dégâts + 1 par tranche de 20 PO. | Base de 15 |
+| rogue.c04 | Armure d’apparat | 1 | 4 armure + 1 par tranche de 30 PO. | Base de 7 |
+| rogue.c05 | Pari sanglant | 1 | Mise 10. Inflige 10 dégâts. Si le coup tue un ennemi non invoqué, reçois 25 PO. | 14 dégâts |
+| rogue.c06 | Assurance | 1 | Mise 15. Gagne 12 armure. Si tu ne perds aucun PV après ce geste avant ton prochain tour ou la victoire, récupère 15 PO. | 16 armure |
+| rogue.c07 | Jet de fortune | 1 | Inflige 1D20 dégâts. | +3 dégâts |
+| rogue.c08 | Protection incertaine | 1 | Gagne 5 armure, ou 13 sur D20 ≥ 11. | 7 ou 16 |
+| rogue.c09 | Exhumation | 1 | Crée 2 cadavres. Épuisement. | Coût 0 |
+| rogue.c10 | Bouclier de fortune | 1 | Gagne 6 armure. Tu peux consommer un cadavre pour en gagner 8 de plus. | Bonus de 12 |
+| rogue.c11 | Pointe d’argent | 1 | Inflige 5 dégâts. Critique de base à 30 %. En cas de critique, pioche 1 carte. | 7 dégâts |
+| rogue.c12 | Lame empoisonnée | 1 | Inflige 4 dégâts et applique 3 Poison. | 5 Poison |
+| rogue.r01 | Liste noire | 1 | Applique Contrat à tous les ennemis éligibles. Épuisement. | Coût 0 |
+| rogue.r02 | Dernier délai | 1 | Renouvelle les contrats actifs. Pioche 1 carte par contrat renouvelé. | Gagne aussi 4 armure par contrat |
+| rogue.r03 | Droit de fouille | 0 | Si tu as honoré un contrat ce combat, gagne 6 PO. Épuisement. | 9 PO |
+| rogue.r04 | Double ou rien | 0 | Mise 20. Sur D20 ≥ 11, reçois 40 PO. Épuisement. | Seuil 9 |
+| rogue.r05 | Pile ou face | 1 | D20 naturel pair, inflige 16 dégâts. Impair, gagne 12 armure. | 20 ou 16 |
+| rogue.r06 | Fouille macabre | 0 | Consomme 1 cadavre. Gagne 8 PO et pioche 1 carte. Épuisement. | 12 PO |
+| rogue.r07 | Décomposition | 1 | Consomme 1 cadavre. Applique 4 Poison à tous les ennemis. | 6 Poison |
+| rogue.r08 | Chantage | 1 | Inflige ton Charisme en dégâts. Si la cible est sous contrat, tes prochaines cartes d’attaque contre elle ce tour gagnent +3 dégâts au premier coup. Non cumulable. | Bonus de 5 |
+| rogue.l01 | Poids de la fortune | 3 | Inflige 10 % de ton or en dégâts. | 12 % |
+| rogue.l02 | Dé truqué | 1 | Le prochain D20 de combat donne un 20 naturel. Épuisement. | Coût 0 |
+| rogue.l03 | Banquet des corbeaux | 2 | Consomme tous tes cadavres. Inflige 8 dégâts à chaque ennemi plus 6 par cadavre. | Base de 13 |
+| rogue.l04 | Le registre noir | 2 | Pacte. Chaque contrat honoré fait piocher 1 carte et gagner 5 armure. | Coût 1 |
 
 ## Spécialisations · 5 cartes exclusives par voie
 
@@ -82,11 +82,11 @@ Chaque voie active son passif et élargit les récompenses futures sans ajout im
 
 | ID | Carte | Coût | Effet | Forge |
 |---|---|---:|---|---|
-| H01 | Mandat | 1 | Applique Contrat et Vulnérabilité à la même cible. | Gagne 5 armure |
-| H02 | Chasseur méthodique | 1 | Gagne 5 armure par contrat actif. | 8 par contrat |
-| H03 | Prime exceptionnelle | 0 | Double la prime de base du prochain contrat honoré ce tour. Épuisement. Non cumulable. | Dure jusqu’au paiement ou à la fin du combat |
-| H04 | Traque | 1 | Inflige 9 dégâts, ou 13 si la cible est sous contrat. Si elle survit sous contrat, renouvelle-le. | 11 ou 16 dégâts |
-| H05 | Mort sans appel | 2 | 16 dégâts. Contre une cible sous contrat, critique de base à 30 %. | 20 dégâts |
+| rogue.h01 | Mandat | 1 | Applique Contrat et Vulnérabilité à la même cible. | Gagne 5 armure |
+| rogue.h02 | Chasseur méthodique | 1 | Gagne 5 armure par contrat actif. | 8 par contrat |
+| rogue.h03 | Prime exceptionnelle | 0 | Double la prime de base du prochain contrat honoré ce tour. Épuisement. Non cumulable. | Dure jusqu’au paiement ou à la fin du combat |
+| rogue.h04 | Traque | 1 | Inflige 9 dégâts, ou 13 si la cible est sous contrat. Si elle survit sous contrat, renouvelle-le. | 11 ou 16 dégâts |
+| rogue.h05 | Mort sans appel | 2 | 16 dégâts. Contre une cible sous contrat, critique de base à 30 %. | 20 dégâts |
 
 ### Profanateur · Toujours prévoyant
 
@@ -94,11 +94,11 @@ Commence chaque combat avec un cadavre disponible.
 
 | ID | Carte | Coût | Effet | Forge |
 |---|---|---:|---|---|
-| P01 | Fosse commune | 2 | Crée 3 cadavres et gagne 6 armure. | Coût 1 |
-| P02 | Récupération | 0 | Consomme 1 cadavre. Pioche 2 cartes. | Pioche 3 |
-| P03 | Profanation | 1 | Consomme 1 cadavre pour obtenir un fragment ordinaire aléatoire. Épuisement. | Coût 0 |
-| P04 | Explosion cadavérique | 1 | Consomme 1 cadavre. Inflige 12 dégâts à chaque ennemi. | 16 dégâts |
-| P05 | Linceul | 1 | Consomme 1 cadavre. Gagne Résistance et 8 armure. | 12 armure |
+| rogue.p01 | Fosse commune | 2 | Crée 3 cadavres et gagne 6 armure. | Coût 1 |
+| rogue.p02 | Récupération | 0 | Consomme 1 cadavre. Pioche 2 cartes. | Pioche 3 |
+| rogue.p03 | Profanation | 1 | Consomme 1 cadavre pour obtenir un fragment ordinaire aléatoire. Épuisement. | Coût 0 |
+| rogue.p04 | Explosion cadavérique | 1 | Consomme 1 cadavre. Inflige 12 dégâts à chaque ennemi. | 16 dégâts |
+| rogue.p05 | Linceul | 1 | Consomme 1 cadavre. Gagne Résistance et 8 armure. | 12 armure |
 
 ### Flambeur · Bonne étoile
 
@@ -106,11 +106,11 @@ Proposition de test — une fois par tour sur une face naturelle de 1 à 3, rela
 
 | ID | Carte | Coût | Effet | Forge |
 |---|---|---:|---|---|
-| F01 | Dé du destin | 0 | Gagne 1D20 PO. Épuisement. | +5 PO |
-| F02 | Table haute | 1 | Mise 10. Inflige 1D20 dégâts. Sur 13+, reçois 25 PO. Épuisement. | Seuil 11 |
-| F03 | Pair gagnant | 1 | Gagne 6 armure. Sur un D20 naturel pair, pioche 2 cartes. | 9 armure |
-| F04 | Dernière mise | 2 | Mise 20. Inflige 20 dégâts. Si tu gagnes ce tour, reçois 45 PO. Épuisement. | 26 dégâts |
-| F05 | La maison gagne | 1 | Pacte. Chaque mise gagnante donne 6 armure. | 9 armure |
+| rogue.f01 | Dé du destin | 0 | Gagne 1D20 PO. Épuisement. | +5 PO |
+| rogue.f02 | Table haute | 1 | Mise 10. Inflige 1D20 dégâts. Sur 13+, reçois 25 PO. Épuisement. | Seuil 11 |
+| rogue.f03 | Pair gagnant | 1 | Gagne 6 armure. Sur un D20 naturel pair, pioche 2 cartes. | 9 armure |
+| rogue.f04 | Dernière mise | 2 | Mise 20. Inflige 20 dégâts. Si tu gagnes ce tour, reçois 45 PO. Épuisement. | 26 dégâts |
+| rogue.f05 | La maison gagne | 1 | Pacte. Chaque mise gagnante donne 6 armure. | 9 armure |
 
 ## Vérifications pour Codex
 

@@ -41,6 +41,6 @@ Utiliser l’exécutable standard avec assertions actives. Vérifier l’absence
 
 ## État actuel
 
-Le [générateur](src/departure.gd) reste inchangé. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Dans les [données du duel](data/duel.gd), chaque position du deck identifie un exemplaire distinct du modèle de carte. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
+Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Dans les [données du duel](data/duel.gd), chaque position du deck identifie un exemplaire distinct du modèle de carte. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
 
-La partie s’arrête au duel, sans récompense, sauvegarde ni déblocage. L’équilibrage et la présentation restent à évaluer. Les propositions de [conception](docs/DESIGN.md) et les [questions ouvertes](ROADMAP.md#à-décider-ensemble) des lots suivants ne sont pas tranchées.
+La partie s’arrête au duel, sans récompense, sauvegarde ni déblocage. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).

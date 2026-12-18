@@ -34,16 +34,31 @@ func _initialize() -> void:
 	call_deferred("check")
 
 func check() -> void:
+	var sample: Dictionary = Rules.generate(1).classes[2].duplicate(true)
+	assert(sample.id == "warrior" and sample.stat == "strength")
+	assert(sample.base.vitality == 13 and sample.base.strength == 15)
+	sample.stat = 3
+	assert(not Rules.valid_profile(sample))
+	sample.stat = "strength"
+	sample.base.erase("vitality")
+	sample.base["unknown"] = 13
+	assert(not Rules.valid_profile(sample))
+	assert(Rules.STAT_LABELS.size() == Rules.STAT_KEYS.size())
+	for key in Rules.STAT_KEYS:
+		assert(Rules.STAT_LABELS.has(key))
+	var primary := {"rogue": "luck", "mage": "intelligence", "warrior": "strength"}
 	for i in 1000:
 		var choices := Rules.generate(i)
 		assert(choices == Rules.generate(i))
 		assert(choices.classes.size() == 3)
 		for h in choices.classes:
-			var sum := 0
-			for j in 5:
-				sum += int(h.stats[j])
-				assert(abs(h.stats[j] - h.base[j]) <= 2)
-			assert(sum == 50 and h.stats[h.stat] == h.stats.max())
+			assert(h.stat == primary[h.id] and Rules.valid_profile(h))
+			assert(h.stats.size() == Rules.STAT_KEYS.size())
+			var delta := 0
+			for key in Rules.STAT_KEYS:
+				delta += int(h.stats[key] - h.base[key])
+				assert(abs(h.stats[key] - h.base[key]) <= 2)
+			assert(delta == 0 and h.stats[h.stat] == h.stats.values().max())
 	var scene = load("res://main.tscn").instantiate()
 	root.add_child(scene)
 	for i in 3:
@@ -54,7 +69,7 @@ func check() -> void:
 			var state: Dictionary = scene.run
 			assert(state.hero == scene.options.classes[i])
 			assert(state.artifact == scene.options.artifacts[j])
-			assert(state.max_hp == 30 + 2 * state.hero.stats[1] + (8 if j == 0 else 0))
+			assert(state.max_hp == 30 + 2 * state.hero.stats.vitality + (8 if j == 0 else 0))
 			assert(state.first_hand == (6 if j == 1 else 5))
 			assert(state.dialogue_bonus == (2 if j == 2 else 0))
 			await process_frame
@@ -100,6 +115,11 @@ func check() -> void:
 	var options := Rules.generate(1)
 	var hero: Dictionary = options.classes[2]
 	hero.stats = hero.base.duplicate()
+	# Une clé supplémentaire en tête ne doit décaler ni les PV, ni Garde, ni Heurt.
+	var reordered := {"dexterity": 20}
+	reordered.merge(hero.stats)
+	hero.stats = reordered
+	assert(Rules.damage(hero) == 9)
 	var start := Rules.start(1, hero, options.artifacts[1])
 	var fight := Combat.new(start, start.seed)
 	assert(fight.hp == 56 and fight.enemy_hp == 38 and fight.intention() == 6)

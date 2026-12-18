@@ -88,8 +88,8 @@ func show_classes() -> void:
 		var box := panel(row, candidate.name)
 		label_at(box, candidate.style, 15, MUTED)
 		box.add_child(HSeparator.new())
-		for i in 5:
-			label_at(box, "%s    %d" % [Rules.STATS[i],candidate.stats[i]], 18, GOLD if i == candidate.stat else PALE)
+		for key in Rules.STAT_LABELS:
+			label_at(box, "%s    %d" % [Rules.STAT_LABELS[key], candidate.stats[key]], 18, GOLD if key == candidate.stat else PALE)
 		box.add_child(HSeparator.new())
 		label_at(box, "%s  ·  %d dégâts" % [candidate.card, Rules.damage(candidate)], 16, PALE)
 		button_at(box, "Choisir", show_artifacts.bind(candidate))
