@@ -1,6 +1,6 @@
 extends RefCounted
 
-const SUPPORTED = ["first_attack_discount", "attack_streak", "retain_block", "unhurt_draw"]
+const SUPPORTED = ["first_attack_discount", "attack_streak", "retain_block", "unhurt_draw", "debuff_damage"]
 
 var effect := ""
 var amount := 0
@@ -22,6 +22,9 @@ func preview(attack: bool, cost: int, damage: int) -> Dictionary:
 			"attack_streak":
 				damage += streak * amount
 	return {"cost": cost, "damage": damage}
+
+func target_bonus(negative: bool) -> int:
+	return amount if effect == "debuff_damage" and negative else 0
 
 func on_card_played(attack: bool) -> void:
 	match effect:

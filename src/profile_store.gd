@@ -7,6 +7,7 @@ const Instance = preload("res://src/card_instance.gd")
 const Passives = preload("res://src/passives.gd")
 const VERSION = 2
 
+var scenario := {}
 var path: String
 var notice := ""
 var locked := false
@@ -128,13 +129,20 @@ func _read(file: String) -> Dictionary:
 		var deck = data.active.get("deck")
 		if not deck is Dictionary or not deck.get("catalog_version") is int:
 			return {}
-		var catalog := Catalog.revision(deck.catalog_version)
-		if deck.get("deck_id") != Catalog.DECK_ID or catalog.is_empty():
+		var catalog := Catalog.revision(deck.catalog_version) if scenario.is_empty() else scenario
+		if catalog.is_empty() or deck.get("deck_id") != catalog.deck_id or deck.catalog_version != catalog.version:
 			return _unavailable(str(deck.get("deck_id")) + " v" + str(deck.catalog_version))
 		if deck.get("instances") is Array:
 			for item in deck.instances:
 				if item is Dictionary and not catalog.models.has(item.get("card_id")):
 					return _unavailable(str(item.get("card_id")))
+		var combat = data.active.get("combat")
+		if combat is Dictionary:
+			for field in ["player_statuses", "enemy_statuses"]:
+				if not Catalog.Statuses.valid(combat.get(field, {})):
+					return _unavailable("statuts invalides")
+			if not combat.get("enemy_block", 0) is int:
+				return {}
 		if not Instance.valid(deck, catalog):
 			return {}
 	if data.get("history") is Array:

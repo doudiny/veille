@@ -6,7 +6,7 @@ var _ink: Color
 func _init(effect: Dictionary) -> void:
 	_icon = effect.icon
 	disabled = not effect.reason.is_empty()
-	_ink = Color("84dfd0") if effect.block else Color("f2bf79")
+	_ink = Color("84dfd0") if _icon == "shield" else Color("f2bf79")
 	if disabled:
 		_ink = Color("94aaaf")
 	custom_minimum_size = Vector2(172, 202)
@@ -35,12 +35,21 @@ func _init(effect: Dictionary) -> void:
 	emblem.draw.connect(_draw_emblem.bind(emblem))
 	_line(box, effect.name, 17, _ink if disabled else Color("e6f3ee"))
 	var value := "+%d blocage" % effect.block if effect.block else "%d dégâts" % effect.damage
+	for step in effect.steps:
+		if step.op == "apply_status":
+			var rule: Dictionary = preload("res://src/statuses.gd").catalog()[step.status_id]
+			var summary := "%s %d" % [rule.name, step.amount]
+			tooltip_text += "%s · %s\n%s\n" % [summary, "Vous" if step.target == "self" else "Guetteur", rule.description]
+			if not effect.attack and not effect.block:
+				value = summary
 	if effect.block and effect.damage:
 		value = "+%d bloc. · %d dégâts" % [effect.block, effect.damage]
 	_line(box, value, 16 if effect.block and effect.damage else 20, _ink)
 	var hint: String = effect.hint
 	if effect.bonus_damage > 0:
-		hint = "Série  +%d inclus" % effect.bonus_damage
+		hint = "Bonus +%d inclus" % effect.bonus_damage
+		if not tooltip_text.is_empty():
+			hint = "+%d inclus · %s" % [effect.bonus_damage, effect.hint]
 	elif effect.discount > 0:
 		hint = "Coût réduit de %d" % effect.discount
 	_line(box, effect.reason if disabled else hint, 14, Color("f0ad9c") if disabled else Color("abc7c7"))

@@ -1,6 +1,6 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2b.1 — moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2b.2 — statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -19,7 +19,7 @@ Le [tirage des races](src/races.gd) utilise un générateur distinct. Les identi
 
 ## Passifs de combinaison
 
-Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le marchand, les critiques, les contrats ou l’économie. Les cinq du Mage attendent son combat. Le Guerrier gobelin attend les statuts négatifs.
+Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le marchand, les critiques, les contrats ou l’économie. Les cinq du Mage attendent son combat. Les cinq passifs du Guerrier sont actifs. Combat déloyal du Gobelin exige une cible avec un statut négatif, situation disponible dans le scénario isolé.
 
 Le [catalogue](data/passives.json) associe un identifiant `classe.race` à un effet, à ses valeurs et à un texte paramétré. [Passives](src/passives.gd) vérifie les références et les couples. [CombatEffects](src/combat_effects.gd) ajuste les aperçus, enregistre les cartes réellement jouées et applique les transitions de tour. Heurt du bouclier et Contre sont des attaques. Garde interrompt une série.
 
@@ -54,6 +54,12 @@ Les incarnations conservent deux champs facultatifs introduits en v1, `race_id` 
 
 Le lot 2a.4 ajoute `passive_id` à l’incarnation pour les couples définis et `passive_state` à leur combat actif. La réduction consommée et la série d’attaques sont restaurées. La main et le blocage contiennent déjà les gains du début de tour. Une ancienne incarnation sans identifiant reste sans passif, même si sa race est connue. Les revanches de test réinitialisent les effets du duel sans toucher à la position normale.
 
+## Essayer les quatre statuts
+
+Depuis la racine, utiliser `godot -- --test-profile --statuses`. Les mentions « STATUTS » et « PROFIL DE TEST » doivent apparaître. Ce scénario possède son propre dossier `user://sandbox/statuses/`. Le lancement normal par F5 garde le deck historique.
+
+À la graine 4 proposée, choisir Guerrier gobelin et Cloche fendue. Jouer Intimidation, Brèche puis Posture défensive. Les Lames toxiques annoncent 12 dégâts et le Guetteur 3. Jouer les deux Lames puis terminer le tour. Le Guetteur conserve 5 PV et 5 charges de poison. Passer le tour suivant donne la victoire avant sa riposte. Voir [STATUSES.md](docs/veille/STATUSES.md) pour les durées, la reprise et les autres essais.
+
 ## Essais manuels
 
 Pour tester sans modifier le profil habituel, lancer depuis la racine `godot -- --test-profile`. Vérifier la mention « PROFIL DE TEST ». Ce profil séparé persiste dans `user://sandbox/`. Les tests automatisés emploient leurs propres dossiers sous `user://tests/`. Le lancement sans fenêtre de la scène seule reste en mémoire.
@@ -68,7 +74,7 @@ Avec les cinq races initiales, choisir le Guerrier puis la Cloche fendue. Termin
 | --- | --- | --- |
 | 1 · Elfe | Discipline martiale | Jouer Garde et terminer le tour. Les 6 dégâts sont absorbés et la nouvelle main contient 6 cartes. Sans Garde, elle en contient 5. |
 | 2 · Humain | Vétéran | Jouer Garde. Le premier Heurt reste gratuit. Après l’avoir joué, les autres coûtent 1, même après reprise. |
-| 4 · Gobelin | Combat déloyal | Vérifier la mention « Prévu · Statuts négatifs ». Aucun bonus contre le Guetteur. |
+| 4 · Gobelin | Combat déloyal | Vérifier « Combat déloyal · Actif ». Le deck historique ne pose aucun malus. Aucun bonus contre le Guetteur. |
 | 6 · Nain | Forteresse vivante | Jouer deux Gardes, terminer le tour. Le nouveau tour commence avec 4 points de blocage. |
 | 7 · Orc | Soif de bataille | Jouer trois Heurts. Les bonus sont 0, 2 puis 4. Reprendre après le premier conserve le bonus de 2. Intercaler Garde l’annule. |
 
@@ -98,7 +104,9 @@ Vérifier également « OK / profil isolé, redémarrage, reprise, secours, seui
 
 Le marqueur « OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise » couvre le catalogue, les modificateurs, la sélection et la reprise avec une race débloquée artificiellement. Les scénarios historiques de combat utilisent toujours les profils sans race.
 
-Vérifier « OK / 15 passifs, 4 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
+Vérifier « OK / 15 passifs, 5 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
+
+Le marqueur « OK / 4 statuts » couvre le [scénario de test](tests/fixtures/status_scenario.json), les phases, l’armure, les morts, l’ordre des opérations et la reprise sans double déclenchement. Le script de rendu contrôle également les deux porteurs et les valeurs après une reprise.
 
 Les deux contrôles du [moteur de cartes](docs/veille/CARD_ENGINE.md) commencent par « OK / 1 000 duels » et « OK / catalogue ». La suite lit les références du lot 2a.4 sans les régénérer. Elle compare les actions, les aperçus et les piles, contrôle les effets successifs et migre trois profils v1 isolés.
 

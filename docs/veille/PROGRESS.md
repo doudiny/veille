@@ -2,7 +2,7 @@
 
 État local au 18 décembre 2026 · Godot 4.8 stable
 
-**Dernier lot implémenté — [2b.1 · Moteur de cartes](CARD_ENGINE.md).** Le lot 2a.4 est validé. Seul le Guerrier combat. Le lot 2b.2 n’a pas commencé.
+**Dernier lot implémenté — [2b.2 · Statuts](STATUSES.md).** Le lot 2b.1 est validé. Le Guerrier reste la seule classe jouable. Le lot 2b.3 n’a pas commencé.
 
 ## Avancement
 
@@ -15,9 +15,9 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2a.1 · Profils | Six caractéristiques, total affiché, Pilleur de tombes et aperçu de Coup précis. Sept totaux observés pour chaque classe sur 1 000 graines. | — | Évaluer la lisibilité sur d’autres écrans. |
 | 2a.2 · Historique | Profil JSON v1, statistiques, historique, reprise du duel, abandons confirmés, revanches isolées et événement en attente après cinq morts. | — | Évaluer le défilement avec un historique long et la lisibilité à plusieurs résolutions. |
 | 2a.3 · Races | Dix définitions, cinq disponibles, tirage indépendant, valeurs finales et modificateurs signés, PV, récapitulatif et historique. Compatibilité avec les anciens duels. | — | Vérifier le survol des noms et le parcours complet sur l’écran du joueur. |
-| 2a.4 · Passifs de combinaison | 15 couples vérifiés, quatre effets actifs, onze différés, affichage et sauvegarde compatibles avec les anciens duels. | — | Évaluer en jeu les quatre effets avec les [graines de référence](../../README.md#vérifier-les-passifs). |
+| 2a.4 · Passifs de combinaison | 15 couples vérifiés, cinq effets actifs depuis 2b.2, dix différés, affichage et sauvegarde compatibles avec les anciens duels. | — | Évaluer en jeu les effets avec les [graines de référence](../../README.md#vérifier-les-passifs). |
 | 2b.1 · Moteur de cartes | Catalogue, deck, exemplaires, aperçu, résolution, migration v2 et références 2a.4. | — | Vérification manuelle des infobulles et de la reprise sur le poste du joueur. |
-| 2b.2 · Statuts | — | — | Résistance, Faiblesse, Vulnérabilité et Poison. Conserver la provenance des dégâts. Tester les durées, renouvellements, charges et interactions avec l’armure. |
+| 2b.2 · Statuts | Quatre statuts, opération apply_status, provenance, Combat déloyal, interface, sauvegarde v2 et scénario isolé. | — | Évaluer les infobulles et le confort de lecture en jeu. |
 | 2b.3 · Critiques, Épuisement et Pacte | — | — | Critiques explicites, retrait d’un exemplaire et pouvoirs persistants. Contrôler les probabilités, les piles et les déclenchements uniques. |
 | 2b.4 · Guerrier et peuples | — | — | Introduire le nouveau deck du Guerrier et les cartes de peuple. Vérifier neuf exemplaires de classe et un de peuple, ainsi que les anciens duels. |
 | 2b.5 · Ennemis multiples | — | — | Ajouter un ennemi, des cibles individuelles et leurs intentions. Contrôler les attaques de groupe, les morts et la reprise. |
@@ -50,13 +50,13 @@ Le [catalogue validé pour les essais](PASSIFS.md) distingue les effets suivants
 
 | Classe | Actifs | Différés et dépendances |
 | --- | --- | --- |
-| Guerrier | Vétéran, Discipline martiale, Forteresse vivante, Soif de bataille | Combat déloyal attend les statuts négatifs. |
+| Guerrier | Vétéran, Discipline martiale, Forteresse vivante, Soif de bataille, Combat déloyal | — |
 | Pilleur de tombes | Aucun | Négociateur attend le marchand, Œil du prédateur et Brutalité inattendue les critiques, Chercheur d’or les contrats et Opportuniste l’économie. |
 | Mage | Aucun | Érudit, Maîtrise arcanique, Gravure runique, Magie brutale et Magie instable attendent le combat du Mage. |
 
 Une combinaison verrouillée simulée sans définition reste consultable. Les anciens duels sans identifiant gardent leurs règles. Les nouvelles incarnations enregistrent le passif et la position active conserve la remise consommée ou la série en cours. Aucun changement du générateur, des decks ni des conditions de déblocage.
 
-Le barème des critiques, Fouiller et les prix de forge restent des propositions. Le calendrier des extensions du combat (cibles multiples, statuts, critiques, sacrifices et épuisement) reste à préciser selon les cartes retenues.
+Le barème des critiques, Fouiller et les prix de forge restent des propositions. Le calendrier des extensions du combat (cibles multiples, critiques, sacrifices et épuisement) reste à préciser selon les cartes retenues.
 
 ## Vérifications du 18 décembre 2026
 
@@ -66,7 +66,7 @@ Les [tests de sauvegarde](../../tests/save_checks.gd) couvrent création, lectur
 
 ```text
 OK / profil isolé, redémarrage, reprise, secours, seuil et revanches
-OK / 15 passifs, 4 effets actifs, reprise et anciens duels
+OK / 15 passifs, 5 effets actifs, reprise et anciens duels
 OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise
 OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 ```
@@ -85,3 +85,10 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 - Profils isolés, reprise avec ou sans passif, secours, second processus et protection des références indisponibles vérifiés. Les six groupes de tests passent.
 - Sélection contrôlée en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. Récapitulatif, duel, historique et Contre après Garde à 1280 × 720. À la graine 7, les deux Contres affichent 13 pour 7 de blocage.
 - **Correctif de reprise.** L’ancien profil v1 vierge sans somme de contrôle et sa copie identique bloquaient « Entrer en combat ». La récupération archive ce format exact après recherche d’une copie vérifiée. Une progression sans somme reste protégée.
+
+
+## Contrôles du lot 2b.2
+
+- Les 1 000 empreintes et les 30 traces historiques concordent. Les huit groupes de tests passent sous Godot 4.8. Les anciens profils sans statut restent compatibles.
+- Le [scénario isolé](STATUSES.md) vérifie le cumul, les durées, la provenance, le poison mortel, les deux ordres d’effets, les aperçus répétés, le refus des références inconnues et la reprise avant et après un déclenchement.
+- Lancement avec les deux arguments de test. Affichage simultané des quatre statuts contrôlé en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. Lame à 12, intention à 3, puis 2 charges restantes après reprise et passage du tour avec une seule Lame.

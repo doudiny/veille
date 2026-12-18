@@ -39,6 +39,7 @@ func check() -> void:
 	var directory := "user://tests/%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	assert(preload("res://tests/duel_regression_checks.gd").check())
 	assert(preload("res://tests/card_engine_checks.gd").check(directory))
+	assert(preload("res://tests/status_checks.gd").check(directory))
 	assert(SaveChecks.run_checks(directory))
 	assert(preload("res://tests/race_checks.gd").run_checks(directory))
 	assert(preload("res://tests/passive_checks.gd").run_checks(directory))

@@ -33,7 +33,7 @@ static func _catalog_checks() -> bool:
 				if not catalog[id].has("requires"):
 					active.append(id)
 	active.sort()
-	assert(active == ["warrior.dwarf", "warrior.elf", "warrior.human", "warrior.orc"])
+	assert(active == ["warrior.dwarf", "warrior.elf", "warrior.goblin", "warrior.human", "warrior.orc"])
 	assert(Passives.index(rows + [rows[0]], choices.classes, choices.races).is_empty())
 	var last: Dictionary = rows.pop_back()
 	assert(Passives.index(rows, choices.classes, choices.races).is_empty())
@@ -134,8 +134,8 @@ static func run_checks(directory: String) -> bool:
 
 	var goblin := _run(4)
 	fight = Combat.new(goblin, 4)
-	assert(fight.passive_id == "warrior.goblin" and fight.effects.effect.is_empty())
-	assert("Statuts" in Passives.status(Passives.for_hero(goblin.hero)))
+	assert(fight.passive_id == "warrior.goblin" and fight.effects.effect == "debuff_damage")
+	assert("Actif" == Passives.status(Passives.for_hero(goblin.hero)))
 	_hand(fight, [0, 1])
 	assert(fight.play(0) and fight.preview(1).damage == Rules.damage(goblin.hero))
 
@@ -155,5 +155,5 @@ static func run_checks(directory: String) -> bool:
 	old.replay(fight)
 	assert(fight.passive_id.is_empty() and JSON.stringify(old.history) == legacy)
 	preload("res://tests/save_checks.gd").clean(store.path)
-	print("OK / 15 passifs, 4 effets actifs, reprise et anciens duels")
+	print("OK / 15 passifs, 5 effets actifs, reprise et anciens duels")
 	return true

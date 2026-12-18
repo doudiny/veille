@@ -10,7 +10,7 @@ static func create(deck: Dictionary, card_id: String) -> int:
 	return id
 
 static func initial(catalog: Dictionary) -> Dictionary:
-	var deck := {"deck_id": Catalog.DECK_ID, "catalog_version": catalog.version,
+	var deck := {"deck_id": catalog.deck_id, "catalog_version": catalog.version,
 		"next_instance_id": 0, "instances": []}
 	for card_id in catalog.order:
 		create(deck, card_id)

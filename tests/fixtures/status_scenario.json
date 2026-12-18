@@ -1,0 +1,45 @@
+{
+  "catalog": {
+    "schema_version": 1, "catalog_version": 1,
+    "cards": [
+      {
+        "id":"test.blade", "name":"Lame toxique", "type":"attack", "target":"single_enemy",
+        "cost":1, "hint":"Puis 3 Poison",
+        "effects":[
+          {"op":"damage","value":{"base":5}},
+          {"op":"apply_status","status_id":"poison","value":{"base":3}}
+        ]
+      },
+      {
+        "id":"test.intimidate", "name":"Intimidation", "type":"skill", "target":"single_enemy",
+        "cost":0, "hint":"Ennemi · 1 tour", "icon":"cross",
+        "effects":[{"op":"apply_status","status_id":"weakness","value":{"base":1}}]
+      },
+      {
+        "id":"test.breach", "name":"Brèche", "type":"skill", "target":"single_enemy",
+        "cost":0, "hint":"Ennemi · 1 tour", "icon":"cross",
+        "effects":[{"op":"apply_status","status_id":"vulnerable","value":{"base":1}}]
+      },
+      {
+        "id":"test.stance", "name":"Posture défensive", "type":"defense", "target":"self",
+        "cost":1, "hint":"Vous · 1 tour",
+        "effects":[{"op":"apply_status","status_id":"resistance","value":{"base":1}}]
+      },
+      {
+        "id":"test.guard", "name":"Parade", "type":"defense", "target":"self",
+        "cost":1, "hint":"Vous",
+        "effects":[{"op":"gain_block","value":{"base":5}}]
+      }
+    ]
+  },
+  "deck": {
+    "schema_version":1, "catalog_version":1, "id":"test.statuses", "preview_id":"test.blade",
+    "cards":[
+      {"card_id":"test.blade","count":2},
+      {"card_id":"test.intimidate","count":1},
+      {"card_id":"test.breach","count":1},
+      {"card_id":"test.stance","count":1},
+      {"card_id":"test.guard","count":1}
+    ]
+  }
+}

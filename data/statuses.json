@@ -1,0 +1,22 @@
+[
+  {
+    "id":"poison", "name":"Poison", "short":"Poi", "kind":"negative",
+    "description":"Au début du tour, subit autant de dégâts que de charges, puis perd une charge.",
+    "stack":"add", "trigger":"turn_start", "expiry":"after_tick", "factor":1, "divisor":1
+  },
+  {
+    "id":"weakness", "name":"Faiblesse", "short":"Fai", "kind":"negative",
+    "description":"Les attaques du porteur infligent 25 % de dégâts en moins jusqu’à la fin de sa phase d’action.",
+    "stack":"max", "trigger":"attack", "expiry":"action_end", "factor":3, "divisor":4
+  },
+  {
+    "id":"vulnerable", "name":"Vulnérabilité", "short":"Vul", "kind":"negative",
+    "description":"Le porteur reçoit 50 % de dégâts supplémentaires. Expire après le poison au début de son tour.",
+    "stack":"max", "trigger":"received", "expiry":"after_poison", "factor":3, "divisor":2
+  },
+  {
+    "id":"resistance", "name":"Résistance", "short":"Rés", "kind":"positive",
+    "description":"Le porteur reçoit 25 % de dégâts en moins. Expire après le poison au début de son tour.",
+    "stack":"max", "trigger":"received", "expiry":"after_poison", "factor":3, "divisor":4
+  }
+]

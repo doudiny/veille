@@ -1,4 +1,4 @@
-# Veille · Moteur de cartes du lot 2b.1
+# Veille · Moteur de cartes · lots 2b.1 et 2b.2
 
 ## Du catalogue au duel
 
@@ -54,16 +54,16 @@ Les trois champs racine sont obligatoires. La liste `cards` doit être non vide.
 | --- | --- |
 | `id` | Obligatoire et unique. Identifiants ASCII minuscules séparés éventuellement par des points. Chaque segment commence par une lettre ou un souligné. |
 | `name` | Nom français obligatoire, non vide. |
-| `type`, `target` | Obligatoires. Une carte contenant des dégâts est une `attack` sur `single_enemy`. Une défense emploie `defense` et `self`. Les gains de blocage bénéficient toujours au joueur. |
+| `type`, `target` | Obligatoires. Une carte contenant des dégâts est une `attack` sur `single_enemy`. Une défense emploie `defense` et `self`. Une carte de statut sans dégâts peut aussi utiliser `skill` et viser `self` ou `single_enemy`. Les gains de blocage bénéficient toujours au joueur. |
 | `cost` | Entier obligatoire, positif ou nul, en énergie. |
-| `effects` | Liste ordonnée non vide. Chaque ligne contient exactement `op` et `value`. |
+| `effects` | Liste ordonnée non vide. Chaque ligne contient `op` et `value`. L’application de statut exige aussi `status_id` et accepte `target`. |
 | `class_id` | Facultatif parmi `warrior`, `rogue`, `mage`. Seul le Guerrier combat actuellement. |
 | `hint` | Aide facultative, vide par défaut. |
 | `icon` | Facultatif parmi `strike`, `shield`, `cross`. Par défaut, frappe pour une attaque et bouclier pour une défense. |
 
 ### Valeurs et opérations
 
-Les deux seules opérations sont `damage` et `gain_block`. Une quantité fixe s’écrit `{"base": 5}`. Une formule exige les cinq champs `base`, `source`, `key`, `factor` et `divisor`.
+Les opérations sont `damage`, `gain_block` et `apply_status`. Une quantité fixe s’écrit `{"base": 5}`. Une formule exige les cinq champs `base`, `source`, `key`, `factor` et `divisor`.
 
 - `stat` lit `strength`, `dexterity`, `vitality`, `intelligence`, `luck` ou `charisma`.
 - `state` lit uniquement `block`.
@@ -71,6 +71,14 @@ Les deux seules opérations sont `damage` et `gain_block`. Une quantité fixe s�
 - La base et le facteur sont positifs ou nuls. Le diviseur est strictement positif. Le lecteur accepte 1.0 comme 1, refuse les fractions, les booléens, les chaînes numériques et les valeurs au-delà de 2⁵³ − 1. Un éventuel modificateur signé aura sa propre validation.
 
 Les données ne peuvent exécuter aucun script.
+
+### Appliquer un statut
+
+```json
+{"op":"apply_status","status_id":"poison","target":"single_enemy","value":{"base":3}}
+```
+
+La cible de l’effet, facultative, prend par défaut la cible de la carte. `self` vise le joueur et `single_enemy` le Guetteur. Le catalogue vérifie la référence dans [statuses.json](../../data/statuses.json). Les mêmes formules déterminent les charges ou les tours. Les deux tables de statuts sont copiées pendant l’aperçu. Un effet posé avant une attaque modifie son calcul dès la même carte. Le [guide des statuts](STATUSES.md) détaille les multiplicateurs, le bonus du Gobelin et la sauvegarde v2. Le deck de test est injecté uniquement dans le profil dédié.
 
 ## Deck et exemplaires
 

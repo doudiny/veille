@@ -21,8 +21,8 @@
   },
   {
     "id": "warrior.goblin", "name": "Combat déloyal",
-    "effect": "debuff_damage", "amount": 3, "requires": "Statuts négatifs",
-    "text": "+{amount} dégâts contre les ennemis qui subissent un statut négatif."
+    "effect": "debuff_damage", "amount": 3,
+    "text": "+{amount} dégâts par attaque contre une cible avec un statut négatif."
   },
   {
     "id": "rogue.human", "name": "Négociateur",

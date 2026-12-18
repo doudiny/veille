@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Statuses = preload("res://src/statuses.gd")
 const Rules = preload("res://src/departure.gd")
 const DECK_ID = "prototype.warrior"
 static var _cache := {}
@@ -89,18 +90,27 @@ static func _card_error(card: Dictionary) -> String:
 	if not card.effects is Array or card.effects.is_empty():
 		return "effects"
 	var offensive := false
+	var has_status := false
 	for i in card.effects.size():
 		var effect = card.effects[i]
-		if not _fields(effect, ["op", "value"]) or effect.op not in ["damage", "gain_block"]:
+		if effect is Dictionary and effect.get("op") == "apply_status":
+			has_status = true
+			if not _fields(effect, ["op", "value", "status_id"], ["target"]) or not Statuses.catalog().has(effect.status_id):
+				return "effects[%d].status_id" % i
+			if effect.get("target", card.target) not in ["self", "single_enemy"]:
+				return "effects[%d].target" % i
+		elif not _fields(effect, ["op", "value"]) or effect.op not in ["damage", "gain_block"]:
 			return "effects[%d].op" % i
 		if not _formula(effect.value):
 			return "effects[%d].value" % i
 		offensive = offensive or effect.op == "damage"
+	if not offensive and has_status and card.type == "skill" and card.target in ["self", "single_enemy"]:
+		return ""
 	if card.type != ("attack" if offensive else "defense") or card.target != ("single_enemy" if offensive else "self"):
 		return "type/target"
 	return ""
 
-static func parse(cards: Variant, deck: Variant, version := 1) -> Dictionary:
+static func parse(cards: Variant, deck: Variant, version := 1, deck_id := DECK_ID) -> Dictionary:
 	if not _fields(cards, ["schema_version", "catalog_version", "cards"]) or not _fields(deck, ["schema_version", "catalog_version", "cards", "id", "preview_id"]):
 		return {"error": "structure du catalogue ou du deck"}
 	for doc in [cards, deck]:
@@ -117,7 +127,7 @@ static func parse(cards: Variant, deck: Variant, version := 1) -> Dictionary:
 		if not problem.is_empty():
 			return {"error": card.id + " — " + problem}
 		models[card.id] = card
-	if deck.id != DECK_ID:
+	if deck.id != deck_id:
 		return {"error": "deck.id"}
 	if not deck.preview_id is String or not models.has(deck.preview_id) or models[deck.preview_id].type != "attack":
 		return {"error": "deck.preview_id"}
@@ -132,4 +142,4 @@ static func parse(cards: Variant, deck: Variant, version := 1) -> Dictionary:
 			order.append(row.card_id)
 	if order.size() < 6:
 		return {"error": "deck trop court pour la Cloche"}
-	return {"preview_id": deck.preview_id, "models": models, "order": order, "version": version}
+	return {"deck_id": deck.id, "preview_id": deck.preview_id, "models": models, "order": order, "version": version}

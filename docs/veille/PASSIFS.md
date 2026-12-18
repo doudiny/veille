@@ -12,7 +12,7 @@ Les identifiants proposés utilisent les clés de classe et de peuple. Vérifier
 | warrior.elf | Discipline martiale | Après un tour ennemi sans perte de PV, pioche 1 carte supplémentaire au prochain tour. |
 | warrior.dwarf | Forteresse vivante | Conserve jusqu’à 4 points d’armure entre les tours. |
 | warrior.orc | Soif de bataille | Chaque attaque consécutive pendant le même tour inflige 2 dégâts supplémentaires cumulatifs. |
-| warrior.goblin | Combat déloyal | Inflige 3 dégâts supplémentaires aux ennemis affectés par un statut négatif. |
+| warrior.goblin | Combat déloyal | Depuis le lot 2b.2, ajoute 3 au premier coup de la carte d’attaque si la cible a au moins un statut négatif. Bonus unique avant multiplicateurs, sans effet sur le poison périodique. |
 | rogue.human | Négociateur | Les marchandises coûtent 15 % moins cher. |
 | rogue.elf | Œil du prédateur | Ajoute 10 points de pourcentage au taux des cartes pouvant réaliser un critique. |
 | rogue.dwarf | Chercheur d’or | Chaque contrat honoré rapporte 5 PO supplémentaires. |

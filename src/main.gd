@@ -9,6 +9,7 @@ const Passives = preload("res://src/passives.gd")
 var store: Store
 var book: Chronicle
 var sandbox := false
+var scenario := {}
 const GOLD = Color("e7bd80")
 const PALE = Color("e6f3ee")
 const MUTED = Color("a0bfbe")
@@ -24,13 +25,23 @@ func _ready() -> void:
 	if store == null and DisplayServer.get_name() != "headless":
 		sandbox = "--test-profile" in OS.get_cmdline_user_args()
 		var directory := "user://sandbox" if sandbox else "user://"
+		if sandbox and "--statuses" in OS.get_cmdline_user_args():
+			directory = "user://sandbox/statuses"
+			var fixture = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/status_scenario.json"))
+			scenario = Combat.Catalog.parse(fixture.catalog, fixture.deck, 1, "test.statuses")
+			if scenario.has("error"):
+				push_error(scenario.error)
+				return
+			run_seed = 4
 		store = Store.new(directory)
+	if store:
+		store.scenario = scenario
 	book = store.load_profile() if store else Chronicle.new()
 	add_child(page)
 	page.position = Vector2(80, 45)
 	page.size = Vector2(1120, 630)
 	page.add_theme_constant_override("separation", 10)
-	if Combat.Catalog.current().is_empty():
+	if Combat.Catalog.current().is_empty() or Combat.Statuses.catalog().is_empty():
 		header("Catalogue de cartes indisponible", "Vérifier les données du prototype")
 		return
 	show_classes()
@@ -66,6 +77,8 @@ func header(title: String, hint: String) -> HBoxContainer:
 		page.remove_child(child)
 		child.queue_free()
 	var banner := "V E I L L E     /     GRAINE   %06d" % run_seed
+	if not scenario.is_empty():
+		banner += "     /     STATUTS"
 	label_at(page, banner + ("     /     PROFIL DE TEST" if sandbox else ""), 16, GOLD)
 	label_at(page, title, 22 if title.length() > 42 else 36, PALE)
 	if not hint.is_empty():
@@ -146,7 +159,7 @@ func show_classes() -> void:
 		var card_name: String = candidate.card
 		var damage: int
 		if candidate.id == "warrior":
-			var catalog := Combat.Catalog.current()
+			var catalog := Combat.Catalog.current() if scenario.is_empty() else scenario
 			var model: Dictionary = catalog.models[catalog.preview_id]
 			card_name = model.name
 			damage = Combat.Resolver.plan(model, candidate.stats, 0, Combat.Effects.new({})).damage
@@ -204,14 +217,14 @@ func confirm(artifact: Dictionary) -> void:
 	button_at(actions, "Nouvelle partie", new_seed)
 
 func enter_combat() -> void:
-	var fight := Combat.new(run, run.seed)
+	var fight := Combat.new(run, run.seed, {}, scenario)
 	if not book.begin(run, fight):
 		return
 	combat = fight
 	save_progress()
 
 func resume_combat() -> void:
-	var session := book.resume()
+	var session := book.resume(scenario)
 	run = session.run
 	run_seed = run.seed
 	hero = run.hero
@@ -237,7 +250,7 @@ func abandon() -> void:
 		combat = null
 		save_progress()
 
-func health_at(row: Control, title: String, current: int, maximum: int, tint: Color) -> void:
+func health_at(row: Control, title: String, current: int, maximum: int, tint: Color, states: Dictionary) -> void:
 	var box := VBoxContainer.new()
 	box.custom_minimum_size.x = 340
 	row.add_child(box)
@@ -253,6 +266,22 @@ func health_at(row: Control, title: String, current: int, maximum: int, tint: Co
 		style.set_corner_radius_all(6)
 		bar.add_theme_stylebox_override(part, style)
 	box.add_child(bar)
+	if states.is_empty():
+		return
+	var badges := HBoxContainer.new()
+	badges.alignment = BoxContainer.ALIGNMENT_CENTER
+	badges.add_theme_constant_override("separation", 8)
+	box.add_child(badges)
+	for id in states:
+		var definition: Dictionary = Combat.Statuses.catalog()[id]
+		var positive: bool = definition.kind == "positive"
+		var title_text: String = definition.name if states.size() <= 2 else definition.short
+		var unit := "ch" if definition.stack == "add" else "t"
+		var text := "%s %s %d %s" % ["+" if positive else "−", title_text, states[id].value, unit]
+		var badge := label_at(badges, text, 15, Color("84dfd0") if positive else Color("ffb29a"))
+		badge.mouse_filter = Control.MOUSE_FILTER_STOP
+		badge.tooltip_text = "%s · %s · %d %s\n%s" % [definition.name, "positif" if positive else "négatif",
+			states[id].value, "charge(s)" if unit == "ch" else "tour(s)", definition.description]
 
 func show_combat() -> void:
 	var active := combat.outcome == Combat.Outcome.ACTIVE
@@ -269,18 +298,24 @@ func show_combat() -> void:
 	elif store and not store.notice.is_empty():
 		hint = store.notice
 	var row := header(title, hint)
-	health_at(row, hero.name, combat.hp, run.max_hp, Color("73cebb"))
+	health_at(row, hero.name, combat.hp, run.max_hp, Color("73cebb"), combat.player_statuses)
 	var middle := VBoxContainer.new()
 	middle.custom_minimum_size.x = 300
 	row.add_child(middle)
 	label_at(middle, "Ton blocage   %d" % combat.block, 18, PALE)
 	if active:
-		label_at(middle, "Attaque prévue : %d   ·   Perte : %d PV" % [combat.intention(), combat.incoming_damage()], 17, GOLD)
+		if not combat.enemy_survives_start():
+			label_at(middle, "Poison mortel · aucune attaque", 17, GOLD)
+		else:
+			label_at(middle, "Attaque prévue : %d   ·   Perte : %d PV" % [combat.intention(), combat.incoming_damage()], 17, GOLD)
 	var enemy := Combat.Data.WATCHER
-	health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"))
+	health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"), combat.enemy_statuses)
 	if active:
 		if not definition.is_empty():
-			label_at(page, Passives.description(definition), 16, PALE)
+			var description := Passives.description(definition)
+			if combat.effects.effect == "debuff_damage":
+				description += "   ·   " + ("Bonus actif" if Combat.Statuses.negative(combat.enemy_statuses) else "Cible sans malus")
+			label_at(page, description, 16, PALE)
 		var status := centered_row()
 		label_at(status, "Pioche   %d" % combat.draw_pile.size(), 18, MUTED)
 		label_at(status, "Énergie   %d / 3" % combat.energy, 22, GOLD)
@@ -354,6 +389,8 @@ func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 	var result: String = results[entry.result]
 	if entry.death_cause == Combat.Data.WATCHER.id:
 		result += " · Guetteur"
+	elif entry.death_cause == "poison":
+		result += " · Poison"
 	list.add_child(HSeparator.new())
 	label_at(list, "N° %d    ·    %s    ·    %s" % [entry.id, names[entry.class_id], result], 19, GOLD)
 	var race := Rules.Races.display_name(options.races, entry.get("race_id", ""))

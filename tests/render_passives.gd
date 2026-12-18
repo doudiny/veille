@@ -75,6 +75,30 @@ func capture() -> void:
 	scene.play_card(guard)
 	assert(scene.combat.preview(counter).damage == 6 + scene.combat.block)
 	await render(scene, folder, "counter")
+	scene.queue_free()
+	await process_frame
+	scene = load("res://main.tscn").instantiate()
+	scene.store = preload("res://src/profile_store.gd").new(folder.path_join("statuses"))
+	scene.sandbox = true
+	scene.scenario = preload("res://tests/status_checks.gd").scenario()
+	scene.run_seed = 4
+	root.add_child(scene)
+	scene.show_artifacts(scene.options.classes[2])
+	scene.confirm(scene.options.artifacts[1])
+	scene.enter_combat()
+	await render(scene, folder, "status_hand")
+	for id in [2, 3, 4, 0]:
+		scene.play_card(id)
+	assert(scene.combat.intention() == 3 and scene.combat.preview(1).damage == 12)
+	for resolution in [Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080)]:
+		root.size = resolution
+		await render(scene, folder, "statuses")
+		assert(scene.page.size.x <= 1120 and scene.page.size.y <= 630)
+	scene.show_classes()
+	scene.resume_combat()
+	scene.end_turn()
+	assert(scene.combat.enemy_statuses.poison.value == 2)
+	await render(scene, folder, "after_poison")
 	quit()
 
 func render(scene: Control, folder: String, screen: String) -> void:

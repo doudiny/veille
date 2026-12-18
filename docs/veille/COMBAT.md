@@ -23,10 +23,12 @@ Conserver le blocage du duel sous le nom affiché « Armure ». Un point absorbe
 | --- | --- |
 | Résistance | Réduire de 25 % les dégâts reçus jusqu’au prochain tour du bénéficiaire. |
 | Faiblesse | Réduire de 25 % les dégâts des attaques de la cible pendant son prochain tour d’action. |
-| Vulnérabilité | Augmenter de 50 % les dégâts reçus jusqu’au prochain tour du lanceur. |
+| Vulnérabilité | Augmenter de 50 % les dégâts reçus jusqu’au début du tour du porteur, après son poison et avant son action. |
 | Poison | Au début du tour du porteur, subir X dégâts puis retirer une charge. |
 
-Une nouvelle application de Poison ajoute des charges. Les autres effets renouvellent la durée sans multiplier leur puissance. Le poison passe par la même défense que toute autre perte par dégâts. Il ne peut pas être critique.
+Le Poison additionne ses charges. Pour les autres statuts, conserver la durée la plus longue sans modifier l’intensité. Le poison ignore la Faiblesse de sa source, ne peut pas être critique et utilise les multiplicateurs de la cible puis son armure disponible. Il se déclenche avant l’expiration de Résistance et Vulnérabilité et avant le retrait de l’armure. Faiblesse diminue après la phase d’action complète du porteur.
+
+Le [lot 2b.2](STATUSES.md) applique la formule de carte, les bonus fixes, puis les coefficients de Faiblesse, Vulnérabilité et Résistance avec un seul arrondi inférieur pour les multiplicateurs. L’armure absorbe ensuite les dégâts avant le décompte des PV réellement retirés. Aucun critique n’est encore résolu.
 
 ## Critiques · Barème proposé à tester
 
