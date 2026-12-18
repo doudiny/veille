@@ -68,7 +68,7 @@ static func run_checks(directory: String) -> bool:
 	assert(fight.preview(1).cost == 1 and fight.play(1) and fight.energy == 1)
 	assert(fight.end_turn())
 	for card in fight.hand:
-		assert(fight.preview(card).cost == Combat.Data.CARDS[Combat.Data.DECK[card]].cost)
+		assert(fight.preview(card).cost == fight.model_for(card).cost)
 	assert(book.abandon())
 
 	var elf := _run(1, 0)

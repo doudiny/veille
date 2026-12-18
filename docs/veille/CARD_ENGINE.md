@@ -1,0 +1,142 @@
+# Veille · Moteur de cartes du lot 2b.1
+
+## Du catalogue au duel
+
+| Composant | Rôle |
+| --- | --- |
+| [CardCatalog](../../src/card_catalog.gd) | Lit la révision demandée, valide les deux documents, développe la composition dans l’ordre et conserve en mémoire des définitions en lecture seule. |
+| [CardInstance](../../src/card_instance.gd) | Crée et contrôle les exemplaires sérialisables d’une incarnation. |
+| [CardResolver](../../src/card_resolver.gd) | Calcule le coût, les valeurs et les opérations ordonnées à partir des caractéristiques effectives et du blocage courant. |
+| [CombatEffects](../../src/combat_effects.gd) | Ajuste le coût et les dégâts en lecture seule. Enregistre les cartes jouées et les transitions de tour. |
+| [Combat](../../src/combat.gd) | Possède le deck, les piles, les compteurs, l’état du Guetteur et le générateur dédié. Valide les actions, applique les opérations et décide de l’issue. |
+| [Chronicle](../../src/chronicle.gd) et [ProfileStore](../../src/profile_store.gd) | Séparent le deck actif des statistiques permanentes, migrent les anciens profils et protègent les écritures. |
+| [Main](../../src/main.gd) et [CardButton](../../src/card_button.gd) | Présentent les résultats. La sélection du Guerrier calcule la carte indiquée par le deck avec zéro blocage et sans passif. Les autres profils gardent leur aperçu historique. |
+
+La génération des personnages reste indépendante. Les considérations de classe servent à l’origine des cartes. Les opérations lisent les caractéristiques par nom, quelle que soit la classe.
+
+## Trois versions indépendantes
+
+- Le champ `version` du profil vaut 2.
+- Le champ `schema_version` des fichiers de données vaut 1 et décrit la structure JSON.
+- Le champ `catalog_version` désigne une révision explicite des règles du duel. [current.json](../../data/decks/current.json) choisit la révision des nouveaux duels.
+
+Le prototype historique porte le numéro 1. Pour un changement de gameplay approuvé, préparer les deux fichiers `prototype_vN.json` de même numéro dans `data/cards/` et `data/decks/`, renseigner leur `catalog_version` et changer ce numéro dans `current.json`. Conserver les anciens fichiers. Corriger une illustration, un nom ou une aide dans la révision concernée ne demande aucune copie. Redémarrer le jeu pour recharger les données mises en cache.
+
+## Cartes
+
+Le [catalogue livré](../../data/cards/prototype_v1.json) contient les trois modèles historiques. Voici un exemple minimal de document valide pour le parseur de cartes. Le deck doit référencer des modèles présents dans ce document.
+
+```json
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "cards": [
+    {
+      "id": "bash",
+      "name": "Heurt du bouclier",
+      "class_id": "warrior",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Selon la Force",
+      "icon": "strike",
+      "effects": [
+        {"op": "damage", "value": {"base": 4, "source": "stat", "key": "strength", "factor": 1, "divisor": 3}}
+      ]
+    }
+  ]
+}
+```
+
+Les trois champs racine sont obligatoires. La liste `cards` doit être non vide. Les champs inconnus sont refusés.
+
+| Champ de carte | Règle |
+| --- | --- |
+| `id` | Obligatoire et unique. Identifiants ASCII minuscules séparés éventuellement par des points. Chaque segment commence par une lettre ou un souligné. |
+| `name` | Nom français obligatoire, non vide. |
+| `type`, `target` | Obligatoires. Une carte contenant des dégâts est une `attack` sur `single_enemy`. Une défense emploie `defense` et `self`. Les gains de blocage bénéficient toujours au joueur. |
+| `cost` | Entier obligatoire, positif ou nul, en énergie. |
+| `effects` | Liste ordonnée non vide. Chaque ligne contient exactement `op` et `value`. |
+| `class_id` | Facultatif parmi `warrior`, `rogue`, `mage`. Seul le Guerrier combat actuellement. |
+| `hint` | Aide facultative, vide par défaut. |
+| `icon` | Facultatif parmi `strike`, `shield`, `cross`. Par défaut, frappe pour une attaque et bouclier pour une défense. |
+
+### Valeurs et opérations
+
+Les deux seules opérations sont `damage` et `gain_block`. Une quantité fixe s’écrit `{"base": 5}`. Une formule exige les cinq champs `base`, `source`, `key`, `factor` et `divisor`.
+
+- `stat` lit `strength`, `dexterity`, `vitality`, `intelligence`, `luck` ou `charisma`.
+- `state` lit uniquement `block`.
+- Le calcul donne la base plus le quotient entier inférieur de la source multipliée par le facteur et divisée par le diviseur. L’arrondi intervient pour chaque opération. Le moteur utilise des entiers 64 bits. Garder les produits et les sommes dans cette plage.
+- La base et le facteur sont positifs ou nuls. Le diviseur est strictement positif. Le lecteur accepte 1.0 comme 1, refuse les fractions, les booléens, les chaînes numériques et les valeurs au-delà de 2⁵³ − 1. Un éventuel modificateur signé aura sa propre validation.
+
+Les données ne peuvent exécuter aucun script.
+
+## Deck et exemplaires
+
+Le [deck historique](../../data/decks/prototype_v1.json) utilise les champs obligatoires ci-dessous.
+
+```json
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "id": "prototype.warrior",
+  "preview_id": "bash",
+  "cards": [
+    {"card_id": "bash", "count": 4},
+    {"card_id": "guard", "count": 4},
+    {"card_id": "counter", "count": 2}
+  ]
+}
+```
+
+`preview_id` désigne une attaque connue. Chaque groupe de la liste définit une référence existante et une quantité entière strictement positive. Le lecteur accepte de 6 exemplaires, minimum pour la Cloche, à 10 000 pour borner l’allocation. L’ordre détermine les identifiants avant mélange. Le duel livré garde ses dix positions, de 0 à 9.
+
+```json
+{"instance_id": 3, "card_id": "bash", "upgrade_id": null}
+```
+
+`instance_id` et `card_id` sont obligatoires. `upgrade_id` peut être absent, nul ou contenir un identifiant comme `spectral_blade`. Il est conservé individuellement sans effet en 2b.1. Le compteur `next_instance_id` progresse sans tirage. Les piles ne contiennent que les entiers. Le prototype vérifie encore que les exemplaires correspondent au deck de départ et que chacun apparaît dans une seule pile.
+
+## Aperçu, passifs et exécution
+
+`Combat.preview` demande un plan à `CardResolver.plan`. La réduction de la première attaque et le bonus de série proviennent de `CombatEffects.preview`. Le premier coup reçoit le bonus de série une seule fois. Le résolveur parcourt les effets dans l’ordre et modifie uniquement une copie locale du blocage. Avec 3 de blocage initial, un gain de 5 suivi de dégâts égaux à 2 plus le blocage annonce un gain de 5, un total final de 8 et 10 dégâts avant bonus.
+
+Le plan contient le coût, le motif d’indisponibilité, les totaux et les étapes individuelles. La consultation ne déplace aucune carte, ne consomme aucun bonus et ne touche pas au générateur. Au clic, `Combat.play` redemande le plan. Une action refusée laisse le duel intact. Une action acceptée paie une fois, défausse l’exemplaire puis applique chaque étape. Les métriques comptent les PV réellement retirés par coup. Une seule notification de carte jouée précède la vérification de victoire. Les bonus de début de tour restent dans le moteur existant.
+
+## Reprise et migration
+
+Le document v2 contient `profile`, `history` et `active`. Une incarnation en cours conserve `active.id`, `active.combat` et `active.deck`. Ce dernier réunit `deck_id`, `catalog_version`, `instances` et `next_instance_id`. La reprise charge la révision enregistrée, restaure les piles puis l’état aléatoire 64 bits stocké en texte.
+
+Après vérification de la somme v1, le lecteur reconstruit le deck historique en mémoire pour une partie active. L’historique terminé reste inchangé. Il contrôle le document, archive les octets d’origine dans `profile.json.v1` (suffixe de somme si nécessaire), puis écrit le profil v2 et son secours avec les remplacements temporaires existants. Une référence indisponible verrouille les écritures avec un message. Conserver les fichiers et rétablir la révision manquante avant de relancer. En cas de corruption, le lecteur peut récupérer la copie de secours ou le temporaire.
+
+## Ajouter une carte simple uniquement en JSON
+
+Dans une révision de travail, ajouter cet objet à `cards` du catalogue.
+
+```json
+{
+  "id": "warrior.test_strike",
+  "name": "Frappe d’essai",
+  "type": "attack",
+  "cost": 1,
+  "target": "single_enemy",
+  "effects": [{"op": "damage", "value": {"base": 7}}]
+}
+```
+
+Dans le deck de travail, remplacer une copie de Heurt en passant son groupe à 3 et en ajoutant `{"card_id":"warrior.test_strike","count":1}`. Sélectionner la révision de travail dans `current.json`. Lancer un nouveau duel isolé. La carte doit annoncer 7 dégâts hors bonus et retirer au plus les PV restants. Cette carte d’exemple ne figure pas dans le jeu livré.
+
+## Ajouter une opération et la tester
+
+1. Définir les champs et le domaine dans `CardCatalog`, puis tester les rejets.
+2. Ajouter la projection ordonnée dans `CardResolver.plan`. Partager la quantité calculée avec l’exécution.
+3. Dans `Combat.play`, appliquer l’étape, contrôler les métriques et la fréquence des événements. Adapter l’affichage et la sauvegarde si le nouvel état le nécessite.
+4. Dans [card_engine_checks.gd](../../tests/card_engine_checks.gd), composer un catalogue local avec `Catalog.parse`. Vérifier l’aperçu, l’absence de mutation, le coût, le résultat, les passifs et les cas limites. La carte fictive à deux effets sert de modèle.
+5. Relancer la suite et le contrôle en fenêtre décrits dans le [README](../../README.md).
+
+## Références du lot 2a.4
+
+[duels.json](../../tests/fixtures/duels.json) contient les 30 premières traces détaillées et 1 000 empreintes de séquences complètes. Pour les graines 1 à 1 000, le reste de la division par 3 sélectionne l’artefact et celui par 5 choisit la stratégie. Dans l’ordre, passer, attaquer, défendre cinq tours puis jouer librement, jouer la dernière carte disponible ou jouer la première. Aucun de ces choix ne tire de nombre aléatoire. Les traces incluent les piles ordonnées, les aperçus mécaniques, les actions, les compteurs, le passif et l’état RNG. Les textes décoratifs sont exclus.
+
+La suite courante lit seulement ces fichiers. Pour une évolution volontaire du gameplay, conserver d’abord la référence historique dans une copie de travail distincte. Depuis la racine de la copie avec Godot 4.8 standard et assertions actives, exécuter explicitement `godot --headless --script tests/capture_duels.gd -- --capture`. Cette commande réécrit `tests/fixtures/duels.json` dans la copie. Contrôler `CAPTURE_OK`, l’absence d’erreur et les différences attendues avant d’adopter une nouvelle référence. Les profils `v1_1.json`, `v1_2.json` et `v1_7.json` proviennent du moteur v1 et ne sont jamais recréés par la v2.

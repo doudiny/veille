@@ -2,7 +2,7 @@
 
 État local au 18 décembre 2026 · Godot 4.8 stable
 
-**Dernier lot implémenté — [2a.4 · Passifs de combinaison](LOT-2a-4.md).** Le lot 2a.3 est validé. Seul le Guerrier peut combattre. Le lot 2b n’a pas commencé.
+**Dernier lot implémenté — [2b.1 · Moteur de cartes](CARD_ENGINE.md).** Le lot 2a.4 est validé. Seul le Guerrier combat. Le lot 2b.2 n’a pas commencé.
 
 ## Avancement
 
@@ -16,7 +16,15 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2a.2 · Historique | Profil JSON v1, statistiques, historique, reprise du duel, abandons confirmés, revanches isolées et événement en attente après cinq morts. | — | Évaluer le défilement avec un historique long et la lisibilité à plusieurs résolutions. |
 | 2a.3 · Races | Dix définitions, cinq disponibles, tirage indépendant, valeurs finales et modificateurs signés, PV, récapitulatif et historique. Compatibilité avec les anciens duels. | — | Vérifier le survol des noms et le parcours complet sur l’écran du joueur. |
 | 2a.4 · Passifs de combinaison | 15 couples vérifiés, quatre effets actifs, onze différés, affichage et sauvegarde compatibles avec les anciens duels. | — | Évaluer en jeu les quatre effets avec les [graines de référence](../../README.md#vérifier-les-passifs). |
-| 2b · Trois styles | — | — | Construire trois decks de neuf exemplaires de classe et un de peuple. Ajouter un ennemi. Comparer les choix tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
+| 2b.1 · Moteur de cartes | Catalogue, deck, exemplaires, aperçu, résolution, migration v2 et références 2a.4. | — | Vérification manuelle des infobulles et de la reprise sur le poste du joueur. |
+| 2b.2 · Statuts | — | — | Résistance, Faiblesse, Vulnérabilité et Poison. Conserver la provenance des dégâts. Tester les durées, renouvellements, charges et interactions avec l’armure. |
+| 2b.3 · Critiques, Épuisement et Pacte | — | — | Critiques explicites, retrait d’un exemplaire et pouvoirs persistants. Contrôler les probabilités, les piles et les déclenchements uniques. |
+| 2b.4 · Guerrier et peuples | — | — | Introduire le nouveau deck du Guerrier et les cartes de peuple. Vérifier neuf exemplaires de classe et un de peuple, ainsi que les anciens duels. |
+| 2b.5 · Ennemis multiples | — | — | Ajouter un ennemi, des cibles individuelles et leurs intentions. Contrôler les attaques de groupe, les morts et la reprise. |
+| 2b.6 · Pilleur de tombes | — | — | Deck, contrats, avarice, mises, D20, cadavres et leurres. Vérifier les paiements uniques et la reproductibilité des jets. |
+| 2b.7 · Mage | — | — | Deck, incantations garanties, Surcharge et Concentration. Seule une incantation avec Concentration est interrompue par une perte de PV causée par un ennemi pendant sa préparation. Exclure les sacrifices volontaires. |
+| 2b.8 · Catalogues restants | — | — | Intégrer les cartes restantes et leurs interactions. Valider les références et les combinaisons d’effets. |
+| 2b.9 · Équilibrage | — | — | Simulations automatiques et essais comparatifs des trois classes. Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
 | 3b · Fragments | — | — | Inventaire et pouvoirs ennemis, fragment garanti de chaque boss. Tester trois activations puis une carte, l’annulation, l’inventaire plein et le double clic. |
 | 3c · Forge et marchand | — | — | Forge sur la carte, améliorations par exemplaire, tarif croissant par visite et une destruction maximum. Vérifier la reprise et réserver les cartes neutres au marchand et aux événements. |
@@ -32,9 +40,9 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 - **Profils.** Les [données](../../data/start.json) définissent les bases, les dominantes et les formules d’aperçu. Le [générateur](../../src/departure.gd) utilise six tirages binaires pour faire varier le budget de 57 à 63, puis quatre transferts bornés à total constant. Écart maximal de deux points par valeur, dominante préservée à égalité près. Une même graine reproduit les nouveaux profils. Les tirages ont changé depuis le lot 1.
 - **Races.** Le [catalogue](../../data/races.json) et le [tirage indépendant](../../src/races.gd) interviennent après la génération de base. La dominante et les contraintes de budget et de variation s’appliquent avant les bonus. Les calculs utilisent les valeurs finales. Les futures cartes sont uniquement référencées.
 - **Compatibilité.** Les champs facultatifs `race_id` et `generated_stats` complètent les valeurs finales `stats` en v1. Une reprise conserve la race et les valeurs enregistrées, indépendamment des déblocages actuels. Les anciennes incarnations restent sans race, affichées « Race inconnue ».
-- **Duel.** [Le deck actuel](../../data/duel.gd) conserve quatre Heurts, quatre Gardes et deux Contres. Le [futur deck du Guerrier](GUERRIER.md) relève du lot 2b. L’interface affiche encore « blocage » pour l’Armure.
+- **Duel.** [Le deck actuel](../../data/decks/prototype_v1.json) conserve quatre Heurts, quatre Gardes et deux Contres. Le [futur deck du Guerrier](GUERRIER.md) relève du lot 2b.4. L’interface affiche encore « blocage » pour l’Armure.
 - **Progression.** [La chronique](../../src/chronicle.gd) ouvre une incarnation à l’entrée en combat et distingue victoire du duel, victoire finale, défaite définitive et abandon. Les revanches de test laissent le bilan et la partie normale intacts. La cinquième mort marque la rencontre du Fossoyeur en attente. Le dialogue et les souvenirs restent au lot 6b.
-- **Sauvegarde.** [Le stockage](../../src/profile_store.gd) rassemble profil, historique et duel actif dans un document versionné sous `user://`. Chaque action valide du duel normal enregistre les compteurs et la position complète. La v1 est le premier format. Une version incompatible est préservée. Voir le [README](../../README.md) pour la récupération et les tests isolés.
+- **Sauvegarde.** [Le stockage](../../src/profile_store.gd) rassemble profil, historique et duel actif dans un document versionné sous `user://`. Chaque action valide du duel normal enregistre les compteurs et la position complète. La v2 introduit les exemplaires et archive le profil v1 avant réécriture. Une version incompatible est préservée. Voir le [README](../../README.md) pour la récupération et les tests isolés.
 
 ## Points ouverts
 
@@ -68,3 +76,11 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 **Lot 2a.3** — Rendus de sélection vérifiés en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. À la graine 1, le nouveau Guerrier elfe a 14 en Vitalité et 58 PV avant artefact. L’empreinte des 3 000 tirages avant bonus correspond au lot 2a.2. Les [tests des races](../../tests/race_checks.gd) couvrent aussi le déblocage artificiel du Vampire, deux rechargements et la conservation des modificateurs.
 
 **Lot 2a.4** — [Tests des passifs](../../tests/passive_checks.gd) sur profil isolé. Les trois Heurts de l’Orc infligent 6 dégâts de plus que la même séquence sans passif. La graine 1 conserve le scénario à 52 PV après les trois Heurts et Garde. Sélection contrôlée aux trois résolutions, récapitulatif, duel et historique du Gobelin à 1280 × 720. La comparaison du Mage gobelin reste différée avec son combat.
+
+
+## Contrôles du lot 2b.1
+
+- Avant migration, capture sous Godot 4.8 des [références 2a.4](../../tests/fixtures/) et de trois profils v1. Le générateur et les valeurs du duel sont conservés.
+- Après migration, 1 000 empreintes identiques, 30 traces détaillées identiques, 15 combinaisons passif et artefact. Aucune mutation après 1 000 consultations de main pour chacun des profils Humain et Orc. Carte fictive limitée aux tests, 3 puis 8 de blocage et 10 dégâts.
+- Profils isolés, reprise avec ou sans passif, secours, second processus et protection des références indisponibles vérifiés. Les six groupes de tests passent.
+- Sélection contrôlée en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. Récapitulatif, duel, historique et Contre après Garde à 1280 × 720. À la graine 7, les deux Contres affichent 13 pour 7 de blocage.

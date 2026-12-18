@@ -1,11 +1,15 @@
 extends RefCounted
 
-const Departure = preload("res://src/departure.gd")
+const Catalog = preload("res://src/card_catalog.gd")
+const Instance = preload("res://src/card_instance.gd")
+const Resolver = preload("res://src/card_resolver.gd")
 const Data = preload("res://data/duel.gd")
 const Passives = preload("res://src/passives.gd")
 const Effects = preload("res://src/combat_effects.gd")
 enum Outcome { ACTIVE, VICTORY, DEFEAT }
 
+var catalog: Dictionary
+var deck: Dictionary
 var _start: Dictionary
 var _seed: int
 var _rng := RandomNumberGenerator.new()
@@ -22,7 +26,9 @@ var metrics: Dictionary
 var passive_id: String
 var effects: Effects
 
-func _init(departure: Dictionary, combat_seed: int) -> void:
+func _init(departure: Dictionary, combat_seed: int, saved_deck := {}) -> void:
+	catalog = Catalog.current() if saved_deck.is_empty() else Catalog.revision(saved_deck.catalog_version)
+	deck = Instance.initial(catalog) if saved_deck.is_empty() else saved_deck.duplicate(true)
 	_start = departure.duplicate(true)
 	if departure.has("passive_id"):
 		passive_id = departure.passive_id
@@ -42,7 +48,7 @@ func restart() -> void:
 	outcome = Outcome.ACTIVE
 	hand.clear()
 	discard.clear()
-	draw_pile.assign(range(Data.DECK.size()))
+	draw_pile.assign(range(deck.instances.size()))
 	_shuffle()
 	_begin_turn()
 
@@ -75,31 +81,18 @@ func intention() -> int:
 func incoming_damage() -> int:
 	return maxi(0, intention() - block)
 
+func model_for(card: int) -> Dictionary:
+	return catalog.models[deck.instances[card].card_id]
+
 func preview(card: int) -> Dictionary:
 	if not hand.has(card):
 		return {}
-	var id: String = Data.DECK[card]
-	var model: Dictionary = Data.CARDS[id]
-	var damage := 0
-	var shield := 0
-	match id:
-		"bash":
-			damage = Departure.damage(_start.hero)
-		"guard":
-			shield = 4 + floori(_start.hero.stats.vitality / 4.0)
-		"counter":
-			damage = 6 + block
-	var adjusted := effects.preview(model.attack, model.cost, damage)
-	var reason := ""
+	var result := Resolver.plan(model_for(card), _start.hero.stats, block, effects)
 	if outcome != Outcome.ACTIVE:
-		reason = "Combat terminé"
-	elif energy < adjusted.cost:
-		reason = "Énergie insuffisante"
-	return {
-		"id": id, "name": model.name, "cost": adjusted.cost, "attack": model.attack,
-		"damage": adjusted.damage, "block": shield, "reason": reason,
-		"bonus_damage": adjusted.damage - damage, "discount": model.cost - adjusted.cost,
-	}
+		result.reason = "Combat terminé"
+	elif energy < result.cost:
+		result.reason = "Énergie insuffisante"
+	return result
 
 func play(card: int) -> bool:
 	var effect := preview(card)
@@ -108,12 +101,15 @@ func play(card: int) -> bool:
 	energy -= effect.cost
 	hand.erase(card)
 	discard.append(card)
-	block += effect.block
-	var previous_hp := enemy_hp
-	enemy_hp = maxi(0, enemy_hp - effect.damage)
-	var dealt := previous_hp - enemy_hp
-	metrics.damage_dealt += dealt
-	metrics.largest_hit = maxi(metrics.largest_hit, dealt)
+	for step in effect.steps:
+		match step.op:
+			"gain_block":
+				block += step.amount
+			"damage":
+				var dealt := mini(enemy_hp, step.amount)
+				enemy_hp -= dealt
+				metrics.damage_dealt += dealt
+				metrics.largest_hit = maxi(metrics.largest_hit, dealt)
 	metrics.cards_played += 1
 	effects.on_card_played(effect.attack)
 	if enemy_hp == 0:

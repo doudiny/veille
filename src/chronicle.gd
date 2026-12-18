@@ -42,7 +42,7 @@ func begin(run: Dictionary, fight: Combat) -> bool:
 		entry.generated_stats = run.hero.generated_stats.duplicate()
 		if not fight.passive_id.is_empty():
 			entry.passive_id = fight.passive_id
-	active = {"id": profile.started, "combat": fight.snapshot()}
+	active = {"id": profile.started, "combat": fight.snapshot(), "deck": fight.deck.duplicate(true)}
 	return true
 
 func resume() -> Dictionary:
@@ -64,7 +64,7 @@ func resume() -> Dictionary:
 	var run := Rules.start(seed_value, hero, artifact)
 	# L’absence d’identifiant dans une ancienne incarnation vaut absence de passif.
 	run.passive_id = entry.get("passive_id", "")
-	_fight = Combat.new(run, seed_value)
+	_fight = Combat.new(run, seed_value, active.deck)
 	_fight.restore(active.combat, entry.metrics)
 	test_mode = false
 	return {"run": run, "combat": _fight}
@@ -93,6 +93,7 @@ func record(fight: Combat) -> bool:
 			# Seule une défaite résolue après les éventuelles résurrections compte.
 			return _finish("death", Combat.Data.WATCHER.id)
 	active.combat = fight.snapshot()
+	active.deck = fight.deck.duplicate(true)
 	return true
 
 func abandon() -> bool:

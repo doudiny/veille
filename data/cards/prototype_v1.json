@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "cards": [
+    {
+      "id": "bash", "name": "Heurt du bouclier", "class_id": "warrior",
+      "type": "attack", "cost": 1, "target": "single_enemy",
+      "hint": "Selon la Force", "icon": "strike",
+      "effects": [
+        {"op": "damage", "value": {"base": 4, "source": "stat", "key": "strength", "factor": 1, "divisor": 3}}
+      ]
+    },
+    {
+      "id": "guard", "name": "Garde", "class_id": "warrior",
+      "type": "defense", "cost": 1, "target": "self",
+      "hint": "Selon la Vitalité", "icon": "shield",
+      "effects": [
+        {"op": "gain_block", "value": {"base": 4, "source": "stat", "key": "vitality", "factor": 1, "divisor": 4}}
+      ]
+    },
+    {
+      "id": "counter", "name": "Contre", "class_id": "warrior",
+      "type": "attack", "cost": 2, "target": "single_enemy",
+      "hint": "6 + blocage actuel", "icon": "cross",
+      "effects": [
+        {"op": "damage", "value": {"base": 6, "source": "state", "key": "block", "factor": 1, "divisor": 1}}
+      ]
+    }
+  ]
+}

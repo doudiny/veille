@@ -1,10 +1,10 @@
 extends Button
 
-var _id: String
+var _icon: String
 var _ink: Color
 
 func _init(effect: Dictionary) -> void:
-	_id = effect.id
+	_icon = effect.icon
 	disabled = not effect.reason.is_empty()
 	_ink = Color("84dfd0") if effect.block else Color("f2bf79")
 	if disabled:
@@ -35,9 +35,10 @@ func _init(effect: Dictionary) -> void:
 	emblem.draw.connect(_draw_emblem.bind(emblem))
 	_line(box, effect.name, 17, _ink if disabled else Color("e6f3ee"))
 	var value := "+%d blocage" % effect.block if effect.block else "%d dégâts" % effect.damage
-	_line(box, value, 20, _ink)
-	var hints := {"bash": "Selon la Force", "guard": "Selon la Vitalité", "counter": "6 + blocage actuel"}
-	var hint: String = hints[_id]
+	if effect.block and effect.damage:
+		value = "+%d bloc. · %d dégâts" % [effect.block, effect.damage]
+	_line(box, value, 16 if effect.block and effect.damage else 20, _ink)
+	var hint: String = effect.hint
 	if effect.bonus_damage > 0:
 		hint = "Série  +%d inclus" % effect.bonus_damage
 	elif effect.discount > 0:
@@ -54,14 +55,14 @@ func _line(box: Control, caption: String, font_size: int, tint: Color) -> void:
 
 func _draw_emblem(icon: Control) -> void:
 	icon.draw_set_transform(icon.size / 2)
-	if _id != "counter":
+	if _icon != "cross":
 		var shield := PackedVector2Array([Vector2(-14,-13), Vector2(0,-17), Vector2(14,-13),
 			Vector2(12,5), Vector2(0,17), Vector2(-12,5), Vector2(-14,-13)])
 		icon.draw_polyline(shield, _ink, 2, true)
-		if _id == "guard":
+		if _icon == "shield":
 			icon.draw_line(Vector2(0,-11), Vector2(0,10), _ink, 3, true)
-	if _id != "guard":
+	if _icon != "shield":
 		icon.draw_line(Vector2(-10,9), Vector2(10,-9), _ink, 4, true)
 		icon.draw_polyline(PackedVector2Array([Vector2(-1,-9), Vector2(10,-9), Vector2(10,2)]), _ink, 3, true)
-		if _id == "counter":
+		if _icon == "cross":
 			icon.draw_line(Vector2(-13,-13), Vector2(13,13), _ink, 3, true)

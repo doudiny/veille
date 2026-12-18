@@ -17,7 +17,7 @@ func conserved(fight: Combat) -> bool:
 
 func find_card(fight: Combat, id: String) -> int:
 	for card in fight.hand:
-		if Combat.Data.DECK[card] == id:
+		if fight.model_for(card).id == id:
 			return card
 	return -1
 
@@ -37,6 +37,8 @@ func _initialize() -> void:
 
 func check() -> void:
 	var directory := "user://tests/%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	assert(preload("res://tests/duel_regression_checks.gd").check())
+	assert(preload("res://tests/card_engine_checks.gd").check(directory))
 	assert(SaveChecks.run_checks(directory))
 	assert(preload("res://tests/race_checks.gd").run_checks(directory))
 	assert(preload("res://tests/passive_checks.gd").run_checks(directory))

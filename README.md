@@ -1,6 +1,6 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2a.4 — passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2b.1 — moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -48,9 +48,9 @@ Le bouton **Statistiques** ouvre le bilan permanent et la liste des incarnations
 
 Dans Godot, ouvrir le dossier des données utilisateur du projet. Sous Windows, le chemin par défaut est `%APPDATA%\Godot\app_userdata\Veille`. Le fichier `user://profile.json` réunit trois sections distinctes, `profile`, `history` et `active`. Les identifiants d’incarnation sont séquentiels et uniques dans le profil. Les graines et états aléatoires sont conservés en texte pour préserver les entiers 64 bits.
 
-Chaque écriture passe par un fichier temporaire dans le même dossier, vidé sur disque, relu puis renommé. La copie `profile.json.bak` est ensuite actualisée de la même façon. Au chargement, la somme de contrôle et la cohérence des données sont vérifiées. En cas de corruption, le jeu essaie la copie de secours puis le temporaire. Si aucun fichier ne convient, le jeu préserve les fichiers et signale le problème. Une version inconnue bloque l’écriture. La v1 est le premier format. Les futures migrations devront convertir chaque version en mémoire, vérifier le résultat et conserver l’original avant toute réécriture.
+Chaque écriture passe par un fichier temporaire dans le même dossier, vidé sur disque, relu puis renommé. La copie `profile.json.bak` est ensuite actualisée de la même façon. Au chargement, la somme de contrôle et la cohérence des données sont vérifiées. En cas de corruption, le jeu essaie la copie de secours puis le temporaire. Si aucun fichier ne convient, le jeu préserve les fichiers et signale le problème. Une version inconnue bloque l’écriture. La v1 est le premier format. La v2 conserve le deck actif, sa révision et ses exemplaires. Une migration vérifie les données et archive le fichier v1 dans `profile.json.v1` avant réécriture. Une référence inconnue bloque l’écriture. Conserver les fichiers et restaurer les données de la révision requise.
 
-Les nouvelles incarnations ajoutent deux champs facultatifs au format v1, `race_id` et `generated_stats`. Le champ `stats` contient les valeurs finales. À la reprise, la différence entre les deux ensembles restitue les modificateurs d’origine. Les anciennes incarnations affichent « Race inconnue » et conservent exactement leurs valeurs sauvegardées.
+Les incarnations conservent deux champs facultatifs introduits en v1, `race_id` et `generated_stats`. Le champ `stats` contient les valeurs finales. À la reprise, la différence entre les deux ensembles restitue les modificateurs d’origine. Les anciennes incarnations affichent « Race inconnue » et conservent exactement leurs valeurs sauvegardées.
 
 Le lot 2a.4 ajoute `passive_id` à l’incarnation pour les couples définis et `passive_state` à leur combat actif. La réduction consommée et la série d’attaques sont restaurées. La main et le blocage contiennent déjà les gains du début de tour. Une ancienne incarnation sans identifiant reste sans passif, même si sa race est connue. Les revanches de test réinitialisent les effets du duel sans toucher à la position normale.
 
@@ -100,8 +100,12 @@ Le marqueur « OK / 10 races, 15 couples, 3 000 profils de base inchangés et re
 
 Vérifier « OK / 15 passifs, 4 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
 
+Les deux contrôles du [moteur de cartes](docs/veille/CARD_ENGINE.md) commencent par « OK / 1 000 duels » et « OK / catalogue ». La suite lit les références du lot 2a.4 sans les régénérer. Elle compare les actions, les aperçus et les piles, contrôle les effets successifs et migre trois profils v1 isolés.
+
+À la graine 7 avec la Cloche, jouer Garde avant toute attaque. Les deux Contres passent de 6 à 13 dégâts. Fermer puis reprendre sur le même profil de test et vérifier les 7 de blocage et les 2 énergies. Le contrôle en fenêtre inclut cet aperçu après Garde.
+
 ## État actuel
 
-Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Dans les [données du duel](data/duel.gd), chaque position du deck identifie un exemplaire distinct du modèle de carte. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
+Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Le [catalogue](data/cards/prototype_v1.json) définit les modèles et le [deck](data/decks/prototype_v1.json) définit leur ordre initial. Chaque exemplaire garde son identifiant en changeant de pile. Le [guide technique](docs/veille/CARD_ENGINE.md) décrit l’ajout de cartes en JSON et le versionnement. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
 
 La partie s’arrête au duel, sans récompense ni déblocage. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).

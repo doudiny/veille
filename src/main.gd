@@ -30,6 +30,9 @@ func _ready() -> void:
 	page.position = Vector2(80, 45)
 	page.size = Vector2(1120, 630)
 	page.add_theme_constant_override("separation", 10)
+	if Combat.Catalog.current().is_empty():
+		header("Catalogue de cartes indisponible", "Vérifier les données du prototype")
+		return
 	show_classes()
 
 func _draw() -> void:
@@ -140,7 +143,16 @@ func show_classes() -> void:
 			label_at(grid, "(%+d)" % delta if delta else "", 17, Color("73cebb") if delta > 0 else Color("f0ad9c"))
 		label_at(box, "Total %d    ·    %d PV max." % [Rules.total(candidate.stats), Rules.max_hp(candidate)], 17, PALE)
 		box.add_child(HSeparator.new())
-		label_at(box, "%s  ·  %d dégâts" % [candidate.card, Rules.damage(candidate)], 16, PALE)
+		var card_name: String = candidate.card
+		var damage: int
+		if candidate.id == "warrior":
+			var catalog := Combat.Catalog.current()
+			var model: Dictionary = catalog.models[catalog.preview_id]
+			card_name = model.name
+			damage = Combat.Resolver.plan(model, candidate.stats, 0, Combat.Effects.new({})).damage
+		else:
+			damage = Rules.damage(candidate)
+		label_at(box, "%s  ·  %d dégâts" % [card_name, damage], 16, PALE)
 		box.add_child(HSeparator.new())
 		passive_at(box, Passives.for_hero(candidate))
 		button_at(box, "Choisir", show_artifacts.bind(candidate))

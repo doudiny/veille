@@ -2,9 +2,10 @@ extends RefCounted
 
 const Chronicle = preload("res://src/chronicle.gd")
 const Rules = preload("res://src/departure.gd")
-const Duel = preload("res://data/duel.gd")
+const Catalog = preload("res://src/card_catalog.gd")
+const Instance = preload("res://src/card_instance.gd")
 const Passives = preload("res://src/passives.gd")
-const VERSION = 1
+const VERSION = 2
 
 var path: String
 var notice := ""
@@ -25,13 +26,23 @@ func load_profile() -> Chronicle:
 		if data.is_empty():
 			continue
 		var book := Chronicle.new(data)
-		if file == path + ".tmp":
+		if file == path + ".tmp" and data.version == VERSION:
 			# Ne pas tronquer le seul exemplaire intact pendant sa restauration.
 			if not _replace(path + ".bak", JSON.stringify(data)):
 				locked = true
 				notice = "Restauration impossible. Copie temporaire préservée."
 				return Chronicle.new()
-		if file != path:
+		if data.version == 1:
+			var original := FileAccess.get_file_as_string(file)
+			var archive := path + ".v1"
+			if FileAccess.file_exists(archive) and FileAccess.get_file_as_string(archive) != original:
+				archive += "." + original.sha256_text()
+			if not _replace(archive, original) or not save(book):
+				locked = true
+				notice = "Migration interrompue. Profil v1 préservé."
+				return Chronicle.new()
+			notice = "Profil migré en v2. Original conservé."
+		elif file != path:
 			if save(book) and notice.is_empty():
 				notice = "Profil restauré depuis la copie de secours."
 		elif FileAccess.get_file_as_string(path) != _backup_text():
@@ -84,9 +95,7 @@ func _read(file: String) -> Dictionary:
 	if parser.parse(FileAccess.get_file_as_string(file)) != OK or not parser.data is Dictionary:
 		return {}
 	var data: Dictionary = parser.data
-	# La v1 est le premier format publié. Insérer ici les migrations successives
-	# vN -> vN+1 en mémoire, avant validation. Ne jamais rétrograder un profil.
-	if data.get("version") != VERSION:
+	if data.get("version") != 1 and data.get("version") != VERSION:
 		if data.has("version") and typeof(data.version) in [TYPE_FLOAT, TYPE_INT]:
 			locked = true
 			notice = "Version de sauvegarde incompatible. Fichiers préservés."
@@ -95,10 +104,46 @@ func _read(file: String) -> Dictionary:
 		return {}
 	var checksum = data.get("checksum")
 	data.erase("checksum")
-	if checksum != JSON.stringify(data).sha256_text() or not _valid(data):
+	if checksum != JSON.stringify(data).sha256_text():
+		return {}
+	if data.get("active") is Dictionary and not data.active.is_empty():
+		if data.version == 1:
+			var historical := Catalog.revision(1)
+			if historical.is_empty():
+				return _unavailable("prototype v1")
+			data.active.deck = Instance.initial(historical)
+		var deck = data.active.get("deck")
+		if not deck is Dictionary or not deck.get("catalog_version") is int:
+			return {}
+		var catalog := Catalog.revision(deck.catalog_version)
+		if deck.get("deck_id") != Catalog.DECK_ID or catalog.is_empty():
+			return _unavailable(str(deck.get("deck_id")) + " v" + str(deck.catalog_version))
+		if deck.get("instances") is Array:
+			for item in deck.instances:
+				if item is Dictionary and not catalog.models.has(item.get("card_id")):
+					return _unavailable(str(item.get("card_id")))
+		if not Instance.valid(deck, catalog):
+			return {}
+	if data.get("history") is Array:
+		var choices := Rules.generate_base(1)
+		var classes: Array = choices.classes.map(func(h): return h.id)
+		var artifacts: Array = choices.artifacts.map(func(a): return a.id)
+		for entry in data.history:
+			if not entry is Dictionary:
+				return {}
+			if entry.get("class_id") not in classes or entry.get("artifact_id") not in artifacts:
+				return _unavailable("classe ou artefact")
+			if entry.has("passive_id") and not Passives.catalog().has(entry.passive_id):
+				return _unavailable(str(entry.passive_id))
+	if not _valid(data):
 		return {}
 	data.checksum = checksum
 	return data
+
+func _unavailable(reference: String) -> Dictionary:
+	locked = true
+	notice = "Référence indisponible (%s). Sauvegarde préservée." % reference
+	return {}
 
 # JSON décode les entiers en flottants. Les graines et états RNG sont des chaînes.
 static func _normalize(container: Variant) -> bool:
@@ -124,22 +169,17 @@ static func _valid(data: Dictionary) -> bool:
 		if not id is String:
 			return false
 	var expected := Chronicle.empty_profile()
-	var catalog := Rules.generate_base(1)
-	var classes: Array = catalog.classes.map(func(h): return h.id)
-	var artifacts: Array = catalog.artifacts.map(func(a): return a.id)
 	var running := false
 	for entry in data.history:
 		expected.started += 1
 		if running or not entry is Dictionary or entry.get("id") != expected.started:
 			return false
-		if not _integer_string(entry.get("seed")) or not entry.get("class_id") in classes or not entry.get("artifact_id") in artifacts:
+		if not _integer_string(entry.get("seed")):
 			return false
 		if not entry.get("stats") is Dictionary or not entry.get("metrics") is Dictionary or not entry.get("death_cause") is String:
 			return false
 		if entry.has("passive_id"):
 			if not entry.get("race_id") is String or entry.passive_id != entry.class_id + "." + entry.race_id:
-				return false
-			if not Passives.catalog().has(entry.passive_id):
 				return false
 		# Extension facultative du format v1. Une ancienne entrée ne contient ni l’un ni l’autre.
 		if entry.has("race_id") or entry.has("generated_stats"):
@@ -169,7 +209,7 @@ static func _valid(data: Dictionary) -> bool:
 			return false
 	if not running:
 		return data.active.is_empty()
-	if data.active.get("id") != profile.started or not _valid_combat(data.active.get("combat")):
+	if data.active.get("id") != profile.started or not _valid_combat(data.active.get("combat"), data.active.deck.instances.size()):
 		return false
 	var last: Dictionary = data.history.back()
 	var state: Dictionary = data.active.combat
@@ -181,7 +221,7 @@ static func _valid(data: Dictionary) -> bool:
 static func _integer_string(value: Variant) -> bool:
 	return value is String and value.is_valid_int() and str(value.to_int()) == value
 
-static func _valid_combat(state: Variant) -> bool:
+static func _valid_combat(state: Variant, count: int) -> bool:
 	if not state is Dictionary or not _integer_string(state.get("rng_state")):
 		return false
 	for field in ["hp", "enemy_hp", "turn", "energy", "block"]:
@@ -198,4 +238,4 @@ static func _valid_combat(state: Variant) -> bool:
 				return false
 			cards.append(card)
 	cards.sort()
-	return cards == range(Duel.DECK.size())
+	return cards == range(count)

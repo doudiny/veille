@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "id": "prototype.warrior",
+  "preview_id": "bash",
+  "cards": [
+    {"card_id": "bash", "count": 4},
+    {"card_id": "guard", "count": 4},
+    {"card_id": "counter", "count": 2}
+  ]
+}

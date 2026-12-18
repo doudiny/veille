@@ -4,7 +4,7 @@ Nom de travail • jeu solo de cartes au tour par tour • prototype PC en fran�
 
 **Question du premier test** — Un même pilleur de tombes joue-t-il différemment s’il a beaucoup de charisme ou de chance ? Le joueur doit pouvoir expliquer son choix en regardant ses cartes, puis vérifier son intuition au premier combat.
 
-Les règles générales figurent dans COMBAT.md. Les classes détaillées sont dans GUERRIER.md et PILLEUR.md. Le Mage reste à concevoir. Les cartes proposées sont des prototypes. Voir PROGRESS.md pour l’état des lots et UNIVERS.md pour les races (peuples).
+Les règles générales figurent dans COMBAT.md. Les classes détaillées sont dans GUERRIER.md et PILLEUR.md. [MAGE.md](MAGE.md) décrit le prototype du Mage. Les cartes proposées sont des prototypes. Voir PROGRESS.md pour l’état des lots et UNIVERS.md pour les races (peuples).
 
 ## Contrat de jeu
 
@@ -131,7 +131,15 @@ Créer un leurre, profiter de sa présence ou le sacrifier. Toutes les cartes so
 | 2a.2 · Historique | Enregistrer chaque incarnation dès le départ. | Restaurer le profil sans doubler un décès. Vérifier les anciennes sauvegardes. |
 | 2a.3 · Races | Dix races dont cinq disponibles au départ. Tirages indépendants par classe, caractéristiques finales, sélection et historique. | Couvrir les 15 couples initiaux, préserver les 3 000 profils avant bonus et reprendre les anciennes sauvegardes sans effet rétroactif. |
 | 2a.4 · Passifs de combinaison | [15 passifs](PASSIFS.md) définis, dont quatre actifs dans le duel du Guerrier. Les autres affichent leur dépendance. | Contrôler les 15 couples, les [effets du duel](LOT-2a-4.md) et la reprise sans attribution rétroactive. |
-| 2b · Trois styles | Neuf cartes fixes par classe et une carte fixe par peuple. Ajouter un ennemi supplémentaire. | Tester les trois classes sur les cinq mêmes graines. Chaque classe doit permettre une décision tactique propre dès le deuxième tour. |
+| 2b.1 · Moteur de cartes | [Catalogue et deck JSON, exemplaires et résolution ordonnée](CARD_ENGINE.md). Migrer les trois cartes du duel et les profils v1. | Comparer 1 000 duels à 2a.4, vérifier les aperçus purs et la reprise v2. |
+| 2b.2 · Statuts | Résistance, Faiblesse, Vulnérabilité et Poison. Conserver la provenance des dégâts. | Tester les durées, renouvellements, charges et interactions avec l’armure. |
+| 2b.3 · Critiques, Épuisement et Pacte | Critiques explicites, retrait d’un exemplaire et pouvoirs persistants. | Contrôler les probabilités, les piles et les déclenchements uniques. |
+| 2b.4 · Guerrier et peuples | Introduire le nouveau deck du Guerrier et les cartes de peuple. | Vérifier neuf exemplaires de classe et un de peuple, ainsi que les anciens duels. |
+| 2b.5 · Ennemis multiples | Ajouter un ennemi, des cibles individuelles et leurs intentions. | Contrôler les attaques de groupe, les morts et la reprise. |
+| 2b.6 · Pilleur de tombes | Deck, contrats, avarice, mises, D20, cadavres et leurres. | Vérifier les paiements uniques et la reproductibilité des jets. |
+| 2b.7 · Mage | Deck, incantations garanties, Surcharge et Concentration. | Seule une incantation avec Concentration est interrompue par une perte de PV causée par un ennemi pendant sa préparation. Exclure les sacrifices volontaires. |
+| 2b.8 · Catalogues restants | Intégrer les cartes restantes et leurs interactions. | Valider les références et les combinaisons d’effets. |
+| 2b.9 · Équilibrage | Simulations automatiques et essais comparatifs des trois classes. | Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 3 · Premier monde | Deux combats, un embranchement repos ou mini-boss, un boss. Ajouter le tirage de récompenses décrit ci-dessous. Après un combat ordinaire, prendre une carte parmi trois ou passer. | Les PV et le deck persistent. Les effets temporaires expirent. Reprendre après fermeture entre deux salles. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |

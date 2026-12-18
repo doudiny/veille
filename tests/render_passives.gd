@@ -18,7 +18,7 @@ func capture() -> void:
 			continue
 		var run: Dictionary = scene.Rules.start(i, warrior, options.artifacts[1])
 		var fight = scene.Combat.new(run, i)
-		var hand: Array = fight.hand.map(func(card): return scene.Combat.Data.DECK[card])
+		var hand: Array = fight.hand.map(func(card): return fight.model_for(card).id)
 		if warrior.race_id == "orc" and hand.count("bash") < 3:
 			continue
 		if warrior.race_id == "dwarf" and hand.count("guard") < 2:
@@ -62,6 +62,17 @@ func capture() -> void:
 	scene.abandon()
 	scene.show_statistics()
 	await render(scene, folder, "history")
+	scene.run_seed = seeds.orc
+	scene.show_classes()
+	scene.show_artifacts(scene.options.classes[2])
+	scene.confirm(scene.options.artifacts[1])
+	scene.enter_combat()
+	var guard: int = scene.combat.hand.filter(func(id): return scene.combat.model_for(id).id == "guard").front()
+	var counter: int = scene.combat.hand.filter(func(id): return scene.combat.model_for(id).id == "counter").front()
+	assert(scene.combat.preview(counter).damage == 6)
+	scene.play_card(guard)
+	assert(scene.combat.preview(counter).damage == 6 + scene.combat.block)
+	await render(scene, folder, "counter")
 	quit()
 
 func render(scene: Control, folder: String, screen: String) -> void:
