@@ -2,7 +2,7 @@
 
 État local au 18 décembre 2026 · Godot 4.8 stable
 
-**Dernier lot implémenté — 2a.3 · Races.** Le lot 2a.2 est validé. Seul le Guerrier peut combattre. Le lot 2a.4 n’a pas commencé.
+**Dernier lot implémenté — [2a.4 · Passifs de combinaison](LOT-2a-4.md).** Le lot 2a.3 est validé. Seul le Guerrier peut combattre. Le lot 2b n’a pas commencé.
 
 ## Avancement
 
@@ -15,7 +15,7 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2a.1 · Profils | Six caractéristiques, total affiché, Pilleur de tombes et aperçu de Coup précis. Sept totaux observés pour chaque classe sur 1 000 graines. | — | Évaluer la lisibilité sur d’autres écrans. |
 | 2a.2 · Historique | Profil JSON v1, statistiques, historique, reprise du duel, abandons confirmés, revanches isolées et événement en attente après cinq morts. | — | Évaluer le défilement avec un historique long et la lisibilité à plusieurs résolutions. |
 | 2a.3 · Races | Dix définitions, cinq disponibles, tirage indépendant, valeurs finales et modificateurs signés, PV, récapitulatif et historique. Compatibilité avec les anciens duels. | — | Vérifier le survol des noms et le parcours complet sur l’écran du joueur. |
-| 2a.4 · Passifs de combinaison | — | — | Associer un seul passif à chaque couple race et classe. Vérifier les 15 couples initiaux et leur stabilité après chargement. |
+| 2a.4 · Passifs de combinaison | 15 couples vérifiés, quatre effets actifs, onze différés, affichage et sauvegarde compatibles avec les anciens duels. | — | Évaluer en jeu les quatre effets avec les [graines de référence](../../README.md#vérifier-les-passifs). |
 | 2b · Trois styles | — | — | Construire trois decks de neuf exemplaires de classe et un de peuple. Ajouter un ennemi. Comparer les choix tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
 | 3b · Fragments | — | — | Inventaire et pouvoirs ennemis, fragment garanti de chaque boss. Tester trois activations puis une carte, l’annulation, l’inventaire plein et le double clic. |
@@ -38,7 +38,17 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 
 ## Points ouverts
 
-Le deck du Mage et les effets des passifs de combinaison restent à détailler. Le barème des critiques, Fouiller et les prix de forge restent des propositions. Le calendrier des extensions du combat (cibles multiples, statuts, critiques, sacrifices et épuisement) reste à préciser selon les cartes retenues.
+Le [catalogue validé pour les essais](PASSIFS.md) distingue les effets suivants.
+
+| Classe | Actifs | Différés et dépendances |
+| --- | --- | --- |
+| Guerrier | Vétéran, Discipline martiale, Forteresse vivante, Soif de bataille | Combat déloyal attend les statuts négatifs. |
+| Pilleur de tombes | Aucun | Négociateur attend le marchand, Œil du prédateur et Brutalité inattendue les critiques, Chercheur d’or les contrats et Opportuniste l’économie. |
+| Mage | Aucun | Érudit, Maîtrise arcanique, Gravure runique, Magie brutale et Magie instable attendent le combat du Mage. |
+
+Une combinaison verrouillée simulée sans définition reste consultable. Les anciens duels sans identifiant gardent leurs règles. Les nouvelles incarnations enregistrent le passif et la position active conserve la remise consommée ou la série en cours. Aucun changement du générateur, des decks ni des conditions de déblocage.
+
+Le barème des critiques, Fouiller et les prix de forge restent des propositions. Le calendrier des extensions du combat (cibles multiples, statuts, critiques, sacrifices et épuisement) reste à préciser selon les cartes retenues.
 
 ## Vérifications du 18 décembre 2026
 
@@ -48,6 +58,7 @@ Les [tests de sauvegarde](../../tests/save_checks.gd) couvrent création, lectur
 
 ```text
 OK / profil isolé, redémarrage, reprise, secours, seuil et revanches
+OK / 15 passifs, 4 effets actifs, reprise et anciens duels
 OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise
 OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 ```
@@ -55,3 +66,5 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 **Lot 2a.2 en fenêtre à 896 × 504** — Profil de test séparé. Fermeture après Garde au tour 2 puis reprise avec 54 PV, 7 de blocage, 2 énergies et les quatre mêmes cartes. Après Contre puis une revanche de test, le bilan affiche une incarnation, un duel gagné, aucune victoire complète, une élimination, 38 dégâts infligés, 6 reçus et un record de 11 PV retirés.
 
 **Lot 2a.3** — Rendus de sélection vérifiés en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. À la graine 1, le nouveau Guerrier elfe a 14 en Vitalité et 58 PV avant artefact. L’empreinte des 3 000 tirages avant bonus correspond au lot 2a.2. Les [tests des races](../../tests/race_checks.gd) couvrent aussi le déblocage artificiel du Vampire, deux rechargements et la conservation des modificateurs.
+
+**Lot 2a.4** — [Tests des passifs](../../tests/passive_checks.gd) sur profil isolé. Les trois Heurts de l’Orc infligent 6 dégâts de plus que la même séquence sans passif. La graine 1 conserve le scénario à 52 PV après les trois Heurts et Garde. Sélection contrôlée aux trois résolutions, récapitulatif, duel et historique du Gobelin à 1280 × 720. La comparaison du Mage gobelin reste différée avec son combat.

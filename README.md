@@ -1,6 +1,6 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2a.3 — races, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2a.4 — passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -15,7 +15,13 @@ Chaque classe reçoit indépendamment une race parmi Humain, Elfe, Nain, Orc et 
 
 Avant les modificateurs raciaux, le total varie de 57 à 63 et chaque caractéristique reste à deux points au plus de sa base. L’écran affiche les valeurs finales et indique les bonus et malus entre parenthèses, déjà inclus. La caractéristique principale de la classe reste en doré même si une autre la dépasse. Les PV avant artefact valent 30 + 2 × Vitalité finale. L’aperçu de Coup précis vaut 2 + plancher(0,30 × Dextérité finale) avant critique.
 
-Le [tirage des races](src/races.gd) utilise un générateur distinct. Les identifiants de type `race.vampire` dans `profile.unlocks` étendent les choix disponibles. Seuls les tests ajoutent un tel identifiant. Aucune condition de déblocage ni aucun passif de combinaison dans ce lot.
+Le [tirage des races](src/races.gd) utilise un générateur distinct. Les identifiants de type `race.vampire` dans `profile.unlocks` étendent les choix disponibles. Seuls les tests ajoutent un tel identifiant. Une race verrouillée ajoutée en test reste consultable sans passif.
+
+## Passifs de combinaison
+
+Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le marchand, les critiques, les contrats ou l’économie. Les cinq du Mage attendent son combat. Le Guerrier gobelin attend les statuts négatifs.
+
+Le [catalogue](data/passives.json) associe un identifiant `classe.race` à un effet, à ses valeurs et à un texte paramétré. [Passives](src/passives.gd) vérifie les références et les couples. [CombatEffects](src/combat_effects.gd) ajuste les aperçus, enregistre les cartes réellement jouées et applique les transitions de tour. Heurt du bouclier et Contre sont des attaques. Garde interrompt une série.
 
 ## Jouer le duel
 
@@ -27,7 +33,7 @@ Le Guetteur a 38 PV et attaque en boucle pour 6, 10 puis 4 dégâts. « Perte »
 | Garde | 4 | 1 | Ajoute 4 + plancher(Vitalité / 4) au blocage |
 | Contre | 2 | 2 | Inflige 6 + blocage actuel sans le consommer |
 
-« Terminer le tour » défausse le reste de la main, puis le blocage absorbe l’attaque avant les PV. À zéro PV, le duel s’arrête immédiatement. Sinon, le blocage disparaît et le guerrier repart avec 3 énergies et 5 cartes. La Cloche fendue donne une sixième carte au premier tour seulement. Si la pioche ne suffit pas, la défausse est mélangée pour compléter la main.
+« Terminer le tour » défausse le reste de la main, puis le blocage absorbe l’attaque avant les PV. À zéro PV, le duel s’arrête immédiatement. Sinon, le Guerrier repart avec 3 énergies et 5 cartes de base. Le blocage restant expire sauf conservation par Forteresse vivante. La Cloche fendue donne une sixième carte au premier tour seulement. Si la pioche ne suffit pas, la défausse est mélangée pour compléter la main.
 
 ## Profil, reprise et historique
 
@@ -46,11 +52,27 @@ Chaque écriture passe par un fichier temporaire dans le même dossier, vidé su
 
 Les nouvelles incarnations ajoutent deux champs facultatifs au format v1, `race_id` et `generated_stats`. Le champ `stats` contient les valeurs finales. À la reprise, la différence entre les deux ensembles restitue les modificateurs d’origine. Les anciennes incarnations affichent « Race inconnue » et conservent exactement leurs valeurs sauvegardées.
 
+Le lot 2a.4 ajoute `passive_id` à l’incarnation pour les couples définis et `passive_state` à leur combat actif. La réduction consommée et la série d’attaques sont restaurées. La main et le blocage contiennent déjà les gains du début de tour. Une ancienne incarnation sans identifiant reste sans passif, même si sa race est connue. Les revanches de test réinitialisent les effets du duel sans toucher à la position normale.
+
 ## Essais manuels
 
 Pour tester sans modifier le profil habituel, lancer depuis la racine `godot -- --test-profile`. Vérifier la mention « PROFIL DE TEST ». Ce profil séparé persiste dans `user://sandbox/`. Les tests automatisés emploient leurs propres dossiers sous `user://tests/`. Le lancement sans fenêtre de la scène seule reste en mémoire.
 
 À la graine 1 avec les cinq races initiales, vérifier le Pilleur gobelin (total 62, 48 PV), le Mage nain (61, 50 PV) et le Guerrier elfe (62, 58 PV). Le Pilleur affiche 16 en Dextérité et 6 dégâts. À la graine 2, le Pilleur et le Mage sont tous deux elfes. Le Pilleur affiche 13 en Dextérité et 5 dégâts. Relancer le projet pour revenir à la graine 1.
+
+### Vérifier les passifs
+
+Avec les cinq races initiales, choisir le Guerrier puis la Cloche fendue. Terminer ou abandonner le duel normal avant de changer d’incarnation. Les graines ci-dessous donnent les cartes nécessaires dès le premier tour.
+
+| Graine | Passif | Vérification |
+| --- | --- | --- |
+| 1 · Elfe | Discipline martiale | Jouer Garde et terminer le tour. Les 6 dégâts sont absorbés et la nouvelle main contient 6 cartes. Sans Garde, elle en contient 5. |
+| 2 · Humain | Vétéran | Jouer Garde. Le premier Heurt reste gratuit. Après l’avoir joué, les autres coûtent 1, même après reprise. |
+| 4 · Gobelin | Combat déloyal | Vérifier la mention « Prévu · Statuts négatifs ». Aucun bonus contre le Guetteur. |
+| 6 · Nain | Forteresse vivante | Jouer deux Gardes, terminer le tour. Le nouveau tour commence avec 4 points de blocage. |
+| 7 · Orc | Soif de bataille | Jouer trois Heurts. Les bonus sont 0, 2 puis 4. Reprendre après le premier conserve le bonus de 2. Intercaler Garde l’annule. |
+
+### Vérifier le duel et la reprise
 
 Pour une victoire rapide avec la Cloche fendue, jouer les trois Heurts au tour 1, terminer le tour, puis jouer Garde et Contre. Le Guerrier elfe commence avec 58 PV et termine avec 52. En passant tous les tours après une revanche, la défaite survient au tour 9.
 
@@ -75,6 +97,8 @@ Utiliser l’exécutable standard avec assertions actives. Vérifier l’absence
 Vérifier également « OK / profil isolé, redémarrage, reprise, secours, seuil et revanches ». La suite lance un second processus du même Godot pour relire une partie isolée.
 
 Le marqueur « OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise » couvre le catalogue, les modificateurs, la sélection et la reprise avec une race débloquée artificiellement. Les scénarios historiques de combat utilisent toujours les profils sans race.
+
+Vérifier « OK / 15 passifs, 4 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
 
 ## État actuel
 

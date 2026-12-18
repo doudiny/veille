@@ -37,7 +37,12 @@ func _init(effect: Dictionary) -> void:
 	var value := "+%d blocage" % effect.block if effect.block else "%d dégâts" % effect.damage
 	_line(box, value, 20, _ink)
 	var hints := {"bash": "Selon la Force", "guard": "Selon la Vitalité", "counter": "6 + blocage actuel"}
-	_line(box, effect.reason if disabled else hints[_id], 14, Color("f0ad9c") if disabled else Color("abc7c7"))
+	var hint: String = hints[_id]
+	if effect.bonus_damage > 0:
+		hint = "Série  +%d inclus" % effect.bonus_damage
+	elif effect.discount > 0:
+		hint = "Coût réduit de %d" % effect.discount
+	_line(box, effect.reason if disabled else hint, 14, Color("f0ad9c") if disabled else Color("abc7c7"))
 
 func _line(box: Control, caption: String, font_size: int, tint: Color) -> void:
 	var item := Label.new()

@@ -2,6 +2,8 @@ extends RefCounted
 
 const Departure = preload("res://src/departure.gd")
 const Data = preload("res://data/duel.gd")
+const Passives = preload("res://src/passives.gd")
+const Effects = preload("res://src/combat_effects.gd")
 enum Outcome { ACTIVE, VICTORY, DEFEAT }
 
 var _start: Dictionary
@@ -17,13 +19,20 @@ var energy: int
 var turn: int
 var outcome: Outcome
 var metrics: Dictionary
+var passive_id: String
+var effects: Effects
 
 func _init(departure: Dictionary, combat_seed: int) -> void:
 	_start = departure.duplicate(true)
+	if departure.has("passive_id"):
+		passive_id = departure.passive_id
+	else:
+		passive_id = Passives.for_hero(departure.hero).get("id", "")
 	_seed = combat_seed
 	restart()
 
 func restart() -> void:
+	effects = Effects.new(Passives.catalog().get(passive_id, {}))
 	metrics = {"damage_dealt": 0, "damage_taken": 0, "largest_hit": 0,
 		"kills": 0, "cards_played": 0, "blocked": 0}
 	_rng.seed = _seed
@@ -45,11 +54,13 @@ func _shuffle() -> void:
 		draw_pile[i] = draw_pile[j]
 		draw_pile[j] = tmp
 
-func _begin_turn() -> void:
+func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 	turn += 1
-	block = 0
+	var bonus := effects.on_turn_start(remaining_block, unhurt)
+	block = bonus.block
 	energy = 3
 	var count: int = _start.first_hand if turn == 1 else 5
+	count += bonus.draw
 	for i in count:
 		if draw_pile.is_empty():
 			draw_pile.assign(discard)
@@ -78,14 +89,16 @@ func preview(card: int) -> Dictionary:
 			shield = 4 + floori(_start.hero.stats.vitality / 4.0)
 		"counter":
 			damage = 6 + block
+	var adjusted := effects.preview(model.attack, model.cost, damage)
 	var reason := ""
 	if outcome != Outcome.ACTIVE:
 		reason = "Combat terminé"
-	elif energy < model.cost:
+	elif energy < adjusted.cost:
 		reason = "Énergie insuffisante"
 	return {
-		"id": id, "name": model.name, "cost": model.cost,
-		"damage": damage, "block": shield, "reason": reason,
+		"id": id, "name": model.name, "cost": adjusted.cost, "attack": model.attack,
+		"damage": adjusted.damage, "block": shield, "reason": reason,
+		"bonus_damage": adjusted.damage - damage, "discount": model.cost - adjusted.cost,
 	}
 
 func play(card: int) -> bool:
@@ -102,6 +115,7 @@ func play(card: int) -> bool:
 	metrics.damage_dealt += dealt
 	metrics.largest_hit = maxi(metrics.largest_hit, dealt)
 	metrics.cards_played += 1
+	effects.on_card_played(effect.attack)
 	if enemy_hp == 0:
 		metrics.kills += 1
 		outcome = Outcome.VICTORY
@@ -113,20 +127,24 @@ func end_turn() -> bool:
 	discard.append_array(hand)
 	hand.clear()
 	var previous_hp := hp
-	metrics.blocked += mini(block, intention())
+	var absorbed := mini(block, intention())
+	metrics.blocked += absorbed
 	hp = maxi(0, hp - incoming_damage())
 	metrics.damage_taken += previous_hp - hp
 	if hp == 0:
 		outcome = Outcome.DEFEAT
 	else:
-		_begin_turn()
+		_begin_turn(block - absorbed, hp == previous_hp)
 	return true
 
 func snapshot() -> Dictionary:
 	# Les états 64 bits ne passent pas par les flottants de JSON.
-	return {"turn": turn, "hp": hp, "enemy_hp": enemy_hp, "energy": energy,
+	var state := {"turn": turn, "hp": hp, "enemy_hp": enemy_hp, "energy": energy,
 		"block": block, "hand": hand.duplicate(), "draw_pile": draw_pile.duplicate(),
 		"discard": discard.duplicate(), "rng_state": str(_rng.state)}
+	if not passive_id.is_empty():
+		state.passive_state = effects.snapshot()
+	return state
 
 func restore(state: Dictionary, counters: Dictionary) -> void:
 	turn = state.turn
@@ -139,3 +157,4 @@ func restore(state: Dictionary, counters: Dictionary) -> void:
 	discard.assign(state.discard)
 	_rng.state = state.rng_state.to_int()
 	metrics = counters.duplicate()
+	effects.restore(state.get("passive_state", {}))

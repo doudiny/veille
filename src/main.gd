@@ -5,6 +5,7 @@ const Combat = preload("res://src/combat.gd")
 const CardButton = preload("res://src/card_button.gd")
 const Chronicle = preload("res://src/chronicle.gd")
 const Store = preload("res://src/profile_store.gd")
+const Passives = preload("res://src/passives.gd")
 var store: Store
 var book: Chronicle
 var sandbox := false
@@ -28,7 +29,7 @@ func _ready() -> void:
 	add_child(page)
 	page.position = Vector2(80, 45)
 	page.size = Vector2(1120, 630)
-	page.add_theme_constant_override("separation", 14)
+	page.add_theme_constant_override("separation", 10)
 	show_classes()
 
 func _draw() -> void:
@@ -63,8 +64,9 @@ func header(title: String, hint: String) -> HBoxContainer:
 		child.queue_free()
 	var banner := "V E I L L E     /     GRAINE   %06d" % run_seed
 	label_at(page, banner + ("     /     PROFIL DE TEST" if sandbox else ""), 16, GOLD)
-	label_at(page, title, 36, PALE)
-	label_at(page, hint, 18, MUTED)
+	label_at(page, title, 22 if title.length() > 42 else 36, PALE)
+	if not hint.is_empty():
+		label_at(page, hint, 18, MUTED)
 	return centered_row()
 
 func centered_row() -> HBoxContainer:
@@ -91,17 +93,29 @@ func panel(row: Control, title: String) -> VBoxContainer:
 	label_at(box, title, 28, GOLD)
 	return box
 
+func passive_at(box: Control, definition: Dictionary) -> void:
+	if definition.is_empty():
+		label_at(box, "Passif non défini", 16, MUTED)
+		return
+	var active := not definition.has("requires")
+	label_at(box, definition.name, 18, GOLD)
+	label_at(box, Passives.status(definition), 15, Color("84dfd0") if active else MUTED)
+	var text := label_at(box, Passives.description(definition), 15, PALE)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(326, 46)
+	text.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
 func show_classes() -> void:
 	combat = null
 	run = {}
 	hero = {}
 	options = Rules.generate(run_seed, book.profile.unlocks)
-	var hint := "Choisis un profil pour découvrir les trois artefacts."
+	var title := "Qui portera la lumière ?"
 	if store and not store.notice.is_empty():
-		hint = store.notice
+		title = store.notice
 	elif not book.active.is_empty():
-		hint = "Un duel est en pause. Reprends-le pour le terminer ou l’abandonner."
-	var row := header("Qui portera la lumière ?", hint)
+		title = "Un duel est en pause"
+	var row := header(title, "")
 	for candidate in options.classes:
 		var box := panel(row, candidate.name)
 		var race: Dictionary = options.races[candidate.race_id]
@@ -109,12 +123,13 @@ func show_classes() -> void:
 		race_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		race_label.tooltip_text = race.description
 		box.add_child(HSeparator.new())
-		box.add_theme_constant_override("separation", 6)
+		box.get_parent().custom_minimum_size.y = 478
+		box.add_theme_constant_override("separation", 3)
 		var grid := GridContainer.new()
 		grid.columns = 3
 		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		grid.add_theme_constant_override("h_separation", 18)
-		grid.add_theme_constant_override("v_separation", 3)
+		grid.add_theme_constant_override("v_separation", 1)
 		box.add_child(grid)
 		for key in Rules.STAT_KEYS:
 			var tint := GOLD if key == candidate.stat else PALE
@@ -126,6 +141,8 @@ func show_classes() -> void:
 		label_at(box, "Total %d    ·    %d PV max." % [Rules.total(candidate.stats), Rules.max_hp(candidate)], 17, PALE)
 		box.add_child(HSeparator.new())
 		label_at(box, "%s  ·  %d dégâts" % [candidate.card, Rules.damage(candidate)], 16, PALE)
+		box.add_child(HSeparator.new())
+		passive_at(box, Passives.for_hero(candidate))
 		button_at(box, "Choisir", show_artifacts.bind(candidate))
 	var actions := centered_row()
 	button_at(actions, "Nouvelle graine", new_seed)
@@ -154,7 +171,10 @@ func confirm(artifact: Dictionary) -> void:
 	var hint := "Le Guetteur t’attend." if warrior else "Pour ce premier duel, seul le guerrier peut combattre."
 	var row := header("Au seuil du premier monde", hint)
 	var box := panel(row, hero.name)
+	box.add_theme_constant_override("separation", 6)
 	label_at(box, options.races[hero.race_id].name, 18, MUTED)
+	passive_at(box, Passives.for_hero(hero))
+	box.add_child(HSeparator.new())
 	label_at(box, artifact.name, 20, GOLD)
 	label_at(box, "%d PV maximum" % run.max_hp, 20, PALE)
 	label_at(box, "%d cartes au premier tour" % run.first_hand, 18, PALE)
@@ -226,6 +246,9 @@ func show_combat() -> void:
 	var active := combat.outcome == Combat.Outcome.ACTIVE
 	var title := "Duel   ·   Tour %d" % combat.turn
 	var hint := "%s   ·   Le blocage expire au début de ton prochain tour." % run.artifact.name
+	var definition: Dictionary = Passives.catalog().get(combat.passive_id, {})
+	if not definition.is_empty():
+		hint = "%s    ·    %s    ·    %s" % [run.artifact.name, definition.name, Passives.status(definition)]
 	if not active:
 		title = "Victoire" if combat.outcome == Combat.Outcome.VICTORY else "Défaite"
 		hint = "Duel terminé au tour %d." % combat.turn
@@ -244,6 +267,8 @@ func show_combat() -> void:
 	var enemy := Combat.Data.WATCHER
 	health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"))
 	if active:
+		if not definition.is_empty():
+			label_at(page, Passives.description(definition), 16, PALE)
 		var status := centered_row()
 		label_at(status, "Pioche   %d" % combat.draw_pile.size(), 18, MUTED)
 		label_at(status, "Énergie   %d / 3" % combat.energy, 22, GOLD)
@@ -321,6 +346,11 @@ func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 	label_at(list, "N° %d    ·    %s    ·    %s" % [entry.id, names[entry.class_id], result], 19, GOLD)
 	var race := Rules.Races.display_name(options.races, entry.get("race_id", ""))
 	label_at(list, "%s    ·    Graine %s    ·    %s" % [race, entry.seed, names[entry.artifact_id]], 16, PALE)
+	if entry.has("passive_id"):
+		var definition: Dictionary = Passives.catalog()[entry.passive_id]
+		label_at(list, "%s    ·    %s" % [definition.name, Passives.status(definition)], 16, GOLD)
+		var description := label_at(list, Passives.description(definition), 15, PALE)
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var values := PackedStringArray()
 	for key in Rules.STAT_KEYS:
 		values.append("%s %d" % [Rules.STAT_LABELS[key], entry.stats[key]])

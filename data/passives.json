@@ -1,0 +1,77 @@
+[
+  {
+    "id": "warrior.human", "name": "Vétéran",
+    "effect": "first_attack_discount", "amount": 1,
+    "text": "La première attaque du combat coûte {amount} énergie de moins."
+  },
+  {
+    "id": "warrior.elf", "name": "Discipline martiale",
+    "effect": "unhurt_draw", "amount": 1,
+    "text": "Après un tour ennemi sans perte de PV, pioche {amount} carte de plus."
+  },
+  {
+    "id": "warrior.dwarf", "name": "Forteresse vivante",
+    "effect": "retain_block", "amount": 4,
+    "text": "Conserve jusqu’à {amount} points de blocage entre les tours."
+  },
+  {
+    "id": "warrior.orc", "name": "Soif de bataille",
+    "effect": "attack_streak", "amount": 2,
+    "text": "+{amount} dégâts par attaque précédente de la série, ce tour."
+  },
+  {
+    "id": "warrior.goblin", "name": "Combat déloyal",
+    "effect": "debuff_damage", "amount": 3, "requires": "Statuts négatifs",
+    "text": "+{amount} dégâts contre les ennemis qui subissent un statut négatif."
+  },
+  {
+    "id": "rogue.human", "name": "Négociateur",
+    "effect": "shop_discount", "amount": 15, "requires": "Marchand",
+    "text": "Les marchandises coûtent {amount} % moins cher."
+  },
+  {
+    "id": "rogue.elf", "name": "Œil du prédateur",
+    "effect": "critical_chance", "amount": 10, "requires": "Critiques",
+    "text": "+{amount} points de chance de critique sur les cartes éligibles."
+  },
+  {
+    "id": "rogue.dwarf", "name": "Chercheur d’or",
+    "effect": "contract_gold", "amount": 5, "requires": "Contrats",
+    "text": "Chaque contrat honoré rapporte {amount} PO de plus."
+  },
+  {
+    "id": "rogue.orc", "name": "Brutalité inattendue",
+    "effect": "critical_percent", "amount": 250, "requires": "Critiques",
+    "text": "Les critiques infligent {amount} % des dégâts de base."
+  },
+  {
+    "id": "rogue.goblin", "name": "Opportuniste",
+    "effect": "starting_gold", "amount": 40, "requires": "Économie",
+    "text": "Commence la partie avec {amount} PO de plus."
+  },
+  {
+    "id": "mage.human", "name": "Érudit",
+    "effect": "opening_draw", "amount": 2, "requires": "Combat du Mage",
+    "text": "Pioche {amount} cartes de plus au début de chaque combat."
+  },
+  {
+    "id": "mage.elf", "name": "Maîtrise arcanique",
+    "effect": "first_heavy_discount", "amount": 1, "threshold": 2, "requires": "Combat du Mage",
+    "text": "La première carte à {threshold} énergies ou plus du combat coûte {amount} de moins."
+  },
+  {
+    "id": "mage.dwarf", "name": "Gravure runique",
+    "effect": "heavy_card_block", "amount": 4, "threshold": 2, "requires": "Combat du Mage",
+    "text": "Après chaque carte à {threshold} énergies ou plus, gagne {amount} points de blocage."
+  },
+  {
+    "id": "mage.orc", "name": "Magie brutale",
+    "effect": "unarmored_damage", "amount": 2, "requires": "Combat du Mage",
+    "text": "Sans blocage, les attaques infligent {amount} dégâts de plus."
+  },
+  {
+    "id": "mage.goblin", "name": "Magie instable",
+    "effect": "random_turn_discount", "amount": 1, "requires": "Combat du Mage",
+    "text": "Chaque tour, −{amount} énergie sur une carte payante tirée au hasard ce tour."
+  }
+]

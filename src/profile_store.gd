@@ -3,6 +3,7 @@ extends RefCounted
 const Chronicle = preload("res://src/chronicle.gd")
 const Rules = preload("res://src/departure.gd")
 const Duel = preload("res://data/duel.gd")
+const Passives = preload("res://src/passives.gd")
 const VERSION = 1
 
 var path: String
@@ -135,6 +136,11 @@ static func _valid(data: Dictionary) -> bool:
 			return false
 		if not entry.get("stats") is Dictionary or not entry.get("metrics") is Dictionary or not entry.get("death_cause") is String:
 			return false
+		if entry.has("passive_id"):
+			if not entry.get("race_id") is String or entry.passive_id != entry.class_id + "." + entry.race_id:
+				return false
+			if not Passives.catalog().has(entry.passive_id):
+				return false
 		# Extension facultative du format v1. Une ancienne entrée ne contient ni l’un ni l’autre.
 		if entry.has("race_id") or entry.has("generated_stats"):
 			if not entry.get("race_id") is String or entry.race_id.is_empty() or not entry.get("generated_stats") is Dictionary:
@@ -163,7 +169,14 @@ static func _valid(data: Dictionary) -> bool:
 			return false
 	if not running:
 		return data.active.is_empty()
-	return data.active.get("id") == profile.started and _valid_combat(data.active.get("combat"))
+	if data.active.get("id") != profile.started or not _valid_combat(data.active.get("combat")):
+		return false
+	var last: Dictionary = data.history.back()
+	var state: Dictionary = data.active.combat
+	if not last.has("passive_id"):
+		return not state.has("passive_state")
+	var effects := Passives.Effects.new(Passives.catalog()[last.passive_id])
+	return effects.valid_state(state.get("passive_state"))
 
 static func _integer_string(value: Variant) -> bool:
 	return value is String and value.is_valid_int() and str(value.to_int()) == value

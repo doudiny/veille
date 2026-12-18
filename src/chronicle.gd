@@ -40,6 +40,8 @@ func begin(run: Dictionary, fight: Combat) -> bool:
 		var entry: Dictionary = history.back()
 		entry.race_id = run.hero.race_id
 		entry.generated_stats = run.hero.generated_stats.duplicate()
+		if not fight.passive_id.is_empty():
+			entry.passive_id = fight.passive_id
 	active = {"id": profile.started, "combat": fight.snapshot()}
 	return true
 
@@ -60,6 +62,8 @@ func resume() -> Dictionary:
 		if delta != 0:
 			hero.race_modifiers[key] = delta
 	var run := Rules.start(seed_value, hero, artifact)
+	# L’absence d’identifiant dans une ancienne incarnation vaut absence de passif.
+	run.passive_id = entry.get("passive_id", "")
 	_fight = Combat.new(run, seed_value)
 	_fight.restore(active.combat, entry.metrics)
 	test_mode = false

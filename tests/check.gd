@@ -39,6 +39,7 @@ func check() -> void:
 	var directory := "user://tests/%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	assert(SaveChecks.run_checks(directory))
 	assert(preload("res://tests/race_checks.gd").run_checks(directory))
+	assert(preload("res://tests/passive_checks.gd").run_checks(directory))
 	var sample: Dictionary = Rules.generate(1).classes[2].duplicate(true)
 	assert(sample.id == "warrior" and sample.stat == "strength")
 	assert(sample.base.vitality == 14 and sample.base.strength == 15)
@@ -128,6 +129,9 @@ func check() -> void:
 		for item in panel.find_children("*", "Label", true, false):
 			captions.append(item.text)
 		assert(candidate.name in captions)
+		var passive := Combat.Passives.for_hero(candidate)
+		assert(passive.name in captions and Combat.Passives.description(passive) in captions)
+		assert(Combat.Passives.status(passive) in captions)
 		assert(scene.options.races[candidate.race_id].name in captions)
 		for key in Rules.STAT_KEYS:
 			var pos := captions.find(Rules.STAT_LABELS[key])
@@ -149,6 +153,8 @@ func check() -> void:
 			assert(state.artifact == scene.options.artifacts[j])
 			var labels: Array = scene.page.find_children("*", "Label", true, false).map(func(item): return item.text)
 			assert(scene.options.races[state.hero.race_id].name in labels)
+			var definition := Combat.Passives.for_hero(state.hero)
+			assert(definition.name in labels and Combat.Passives.description(definition) in labels)
 			assert(state.max_hp == 30 + 2 * state.hero.stats.vitality + (8 if j == 0 else 0))
 			assert(state.first_hand == (6 if j == 1 else 5))
 			assert(state.dialogue_bonus == (2 if j == 2 else 0))
@@ -210,6 +216,7 @@ func check() -> void:
 	var history_labels: Array = scene.page.find_children("*", "Label", true, false)
 	var race_name: String = scene.options.races[scene.book.history[0].race_id].name
 	assert(history_labels.any(func(item): return item.text.begins_with(race_name + "    ·")))
+	assert(history_labels.any(func(item): return item.text.contains("Discipline martiale")))
 	action(scene.page, "Retour aux profils").pressed.emit()
 	action(scene.page, "Nouvelle graine").pressed.emit()
 	assert(scene.run.is_empty() and scene.run_seed == 2 and scene.options != initial_choices)
