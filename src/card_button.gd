@@ -1,0 +1,62 @@
+extends Button
+
+var _id: String
+var _ink: Color
+
+func _init(effect: Dictionary) -> void:
+	_id = effect.id
+	disabled = not effect.reason.is_empty()
+	_ink = Color("84dfd0") if effect.block else Color("f2bf79")
+	if disabled:
+		_ink = Color("94aaaf")
+	custom_minimum_size = Vector2(172, 202)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("142935") if state == "normal" else Color("234352")
+		if disabled:
+			style.bg_color = Color("101e29")
+		style.border_color = _ink if state == "hover" else _ink.darkened(0.5)
+		style.set_border_width_all(1)
+		style.border_width_top = 3
+		style.set_corner_radius_all(10)
+		add_theme_stylebox_override(state, style)
+
+	var box := VBoxContainer.new()
+	add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 6)
+	_line(box, "%d ÉNERGIE" % effect.cost, 14, _ink)
+	var emblem := Control.new()
+	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	emblem.custom_minimum_size.y = 42
+	box.add_child(emblem)
+	emblem.draw.connect(_draw_emblem.bind(emblem))
+	_line(box, effect.name, 17, _ink if disabled else Color("e6f3ee"))
+	var value := "+%d blocage" % effect.block if effect.block else "%d dégâts" % effect.damage
+	_line(box, value, 20, _ink)
+	var hints := {"bash": "Selon la Force", "guard": "Selon la Vitalité", "counter": "6 + blocage actuel"}
+	_line(box, effect.reason if disabled else hints[_id], 14, Color("f0ad9c") if disabled else Color("abc7c7"))
+
+func _line(box: Control, caption: String, font_size: int, tint: Color) -> void:
+	var item := Label.new()
+	item.text = caption
+	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	item.add_theme_font_size_override("font_size", font_size)
+	item.add_theme_color_override("font_color", tint)
+	box.add_child(item)
+
+func _draw_emblem(icon: Control) -> void:
+	icon.draw_set_transform(icon.size / 2)
+	if _id != "counter":
+		var shield := PackedVector2Array([Vector2(-14,-13), Vector2(0,-17), Vector2(14,-13),
+			Vector2(12,5), Vector2(0,17), Vector2(-12,5), Vector2(-14,-13)])
+		icon.draw_polyline(shield, _ink, 2, true)
+		if _id == "guard":
+			icon.draw_line(Vector2(0,-11), Vector2(0,10), _ink, 3, true)
+	if _id != "guard":
+		icon.draw_line(Vector2(-10,9), Vector2(10,-9), _ink, 4, true)
+		icon.draw_polyline(PackedVector2Array([Vector2(-1,-9), Vector2(10,-9), Vector2(10,2)]), _ink, 3, true)
+		if _id == "counter":
+			icon.draw_line(Vector2(-13,-13), Vector2(13,13), _ink, 3, true)

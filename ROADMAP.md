@@ -17,7 +17,7 @@ Chaque traversée compte exactement trois mondes. Le premier garde son identité
 | Lot | Livrable jouable | Critère de passage |
 | --- | --- | --- |
 | 0 · Inclus | Choix du profil et de l’objet, aperçu de carte, récapitulatif | Les neuf combinaisons fonctionnent. La même graine reproduit le tirage. |
-| 1 · Duel | Un guerrier contre un guetteur, intentions visibles, pioche et défausse | Gagner, perdre et rejouer sans état résiduel. Le calcul annoncé correspond au résultat. |
+| 1 · Duel implémenté | Un guerrier contre un guetteur, intentions visibles, pioche et défausse | Victoire, défaite, revanche et calculs testés automatiquement. Lisibilité et prise en main à vérifier en jeu. |
 | 2 · Trois styles | Trois decks de dix cartes, quatre modèles par classe, un ennemi supplémentaire | Tester les trois classes sur les cinq mêmes graines. Chaque classe doit permettre une décision tactique propre dès le deuxième tour. |
 | 3 · Premier monde | Deux combats, un embranchement repos ou rencontre, un boss. Après un combat ordinaire, prendre une carte parmi trois ou passer. | Les PV et le deck persistent. Les effets temporaires expirent. Reprendre après fermeture entre deux salles. |
 | 4 · Spécialisation | Après le premier boss, deux sous-classes par classe. Chacune apporte un passif et deux cartes au pool. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |

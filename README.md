@@ -1,17 +1,32 @@
 # Veille
 
-Prototype de sélection pour un roguelike de cartes. Nom provisoire. Testé en mode sans fenêtre avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lots 0 et 1 : sélection et premier duel. Testé en mode sans fenêtre avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
 1. Extraire toute l’archive dans un dossier de travail.
 2. Dans le gestionnaire de projets Godot, importer project.godot et lancer avec F5.
-3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Choisir une classe puis un artefact. Le récapitulatif termine le prototype. La première graine est volontairement fixe pour reproduire les essais.
-4. Ouvrir le dossier qui contient AGENTS.md dans VS Code avec Codex. Si souhaité, lancer « git init » dans ce dossier pour commencer l’historique.
+3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. La graine initiale est fixée à 1 pour reproduire les essais.
+4. Choisir le guerrier, emporter un artefact puis cliquer sur « Entrer en combat ». Le voleur et le mage restent consultables jusqu’au récapitulatif.
 
-## Premier message à copier dans Codex
+## Jouer le duel
 
-> Lis AGENTS.md, README.md, ROADMAP.md et docs/DESIGN.md. Implémente le lot 1 uniquement, en suivant le ticket détaillé de ROADMAP.md. Conserve le sélecteur existant et réutilise ses calculs. Ajoute les tests du combat, exécute les vérifications et mets à jour le README. Donne-moi ensuite les étapes pour tester manuellement une victoire, une défaite et une revanche avec la même graine. Indique les choix de conception qui restent ouverts.
+Le Guetteur a 38 PV et attaque en boucle pour 6, 10 puis 4 dégâts. « Perte » indique les PV que le guerrier perdrait en terminant le tour maintenant. Cliquer sur une carte la joue et la défausse.
+
+| Carte | Exemplaires | Énergie | Effet |
+| --- | ---: | ---: | --- |
+| Heurt du bouclier | 4 | 1 | Dégâts de l’aperçu : 4 + plancher(Force / 3) |
+| Garde | 4 | 1 | Ajoute 4 + plancher(Vitalité / 4) au blocage |
+| Contre | 2 | 2 | Inflige 6 + blocage actuel sans le consommer |
+
+« Terminer le tour » défausse le reste de la main, puis le blocage absorbe l’attaque avant les PV. À zéro PV, le duel s’arrête immédiatement. Sinon, le blocage disparaît et le guerrier repart avec 3 énergies et 5 cartes. La Cloche fendue donne une sixième carte au premier tour seulement. Si la pioche ne suffit pas, la défausse est mélangée pour compléter la main.
+
+## Essais manuels
+
+1. **Victoire** — À la graine 1, choisir Guerrier et Cloche fendue. Noter l’ordre des six cartes. Jouer uniquement les Heurts disponibles tant que l’énergie suffit, puis terminer le tour. Répéter jusqu’à « Victoire » : le Guetteur ne riposte pas au coup fatal.
+2. **Revanche** — Cliquer sur « Rejouer · même graine ». Comparer l’ordre des six cartes, les PV initiaux, le blocage nul, les 3 énergies et l’attaque prévue de 6. Refaire les mêmes actions doit reproduire les mêmes mains.
+3. **Défaite** — Rejouer et terminer tous les tours sans jouer de carte. À 0 PV, vérifier que la fin de tour n’est plus proposée. Tester à nouveau la revanche, puis « Retour aux profils » : la graine reste inchangée.
+4. **Lisibilité à contrôler en fenêtre** — Vérifier le survol et le clic sur toute la surface des six cartes, les jauges, la mise à jour de Contre après Garde et le motif « Énergie insuffisante ». Avec 13 en Vitalité face à une attaque de 10, Garde puis Contre doivent donner 7 de blocage, infliger 13 dégâts et laisser passer 3 dégâts.
 
 ## Vérifier
 
@@ -22,8 +37,10 @@ godot --headless --quit
 godot --headless --script tests/check.gd
 ~~~
 
-Attendre la ligne OK et vérifier l’absence d’erreur de script. Le test contrôle 1 000 graines, la sélection des neuf duos classe et objet et le redémarrage.
+Utiliser l’exécutable standard avec assertions actives. Vérifier l’absence d’erreur Godot et la ligne « OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche ». Les tests couvrent le sélecteur, les boutons du duel, la conservation des dix exemplaires, les actions refusées, la pioche bonus, le remélange, les calculs et les deux issues avec redémarrage.
 
 ## État actuel
 
-Le lot 0 calcule les profils, les dégâts d’aperçu, les PV, la taille de la première main et le bonus de dialogue. Les styles de jeu sont descriptifs. Combat, exploration, sauvegarde, événements et éditeur sont à développer. La présentation utilise une interface provisoire. Les thèmes et noms de docs/DESIGN.md sont des exemples à discuter.
+Le [générateur](src/departure.gd) reste inchangé. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Dans les [données du duel](data/duel.gd), chaque position du deck identifie un exemplaire distinct du modèle de carte. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
+
+La partie s’arrête au duel, sans récompense, sauvegarde ni déblocage. L’équilibrage et la présentation restent à évaluer. Les propositions de [conception](docs/DESIGN.md) et les [questions ouvertes](ROADMAP.md#à-décider-ensemble) des lots suivants ne sont pas tranchées.

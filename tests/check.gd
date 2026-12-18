@@ -1,7 +1,36 @@
 extends SceneTree
 const Rules = preload("res://src/departure.gd")
+const Combat = preload("res://src/combat.gd")
+const CardButton = preload("res://src/card_button.gd")
+
+func snapshot(fight: Combat) -> Array:
+	return [fight.hp, fight.enemy_hp, fight.block, fight.energy, fight.turn,
+		fight.outcome, fight.hand.duplicate(), fight.draw_pile.duplicate(),
+		fight.discard.duplicate(), fight._rng.state]
+
+func conserved(fight: Combat) -> bool:
+	var all := fight.hand + fight.discard + fight.draw_pile
+	all.sort()
+	return all == range(10)
+
+func find_card(fight: Combat, id: String) -> int:
+	for card in fight.hand:
+		if Combat.Data.DECK[card] == id:
+			return card
+	return -1
+
+func action(page: Control, caption: String) -> Button:
+	for button in page.find_children("*", "Button", true, false):
+		if button.text == caption:
+			return button
+	return null
 
 func _initialize() -> void:
+	if not OS.is_debug_build():
+		printerr("Les tests nécessitent une version de Godot avec assertions.")
+		quit(1)
+		return
+	create_timer(15.0).timeout.connect(func(): quit(1))
 	call_deferred("check")
 
 func check() -> void:
@@ -31,7 +60,104 @@ func check() -> void:
 			await process_frame
 			await process_frame
 			assert(scene.page.size.x <= 1121 and scene.page.size.y <= 631)
+			var enter := action(scene.page, "Entrer en combat")
+			assert((enter != null) == (state.hero.id == "warrior"))
+			if enter:
+				enter.pressed.emit()
+				await process_frame
+				await process_frame
+				assert(scene.page.size.x <= 1121 and scene.page.size.y <= 631)
+				var duel: Combat = scene.combat
+				assert(duel.hp == state.max_hp and duel.hand.size() == state.first_hand)
+				var initial := snapshot(duel)
+				var cards: Array = scene.page.find_children("*", "Button", true, false)
+				assert(cards[0] is CardButton)
+				cards[0].pressed.emit()
+				assert(duel.hand.size() == state.first_hand - 1)
+				action(scene.page, "Terminer le tour").pressed.emit()
+				assert(duel.turn == 2)
+				action(scene.page, "Rejouer · même graine").pressed.emit()
+				assert(snapshot(duel) == initial)
+				if state.first_hand == 6:
+					for win in [true, false]:
+						while duel.outcome == Combat.Outcome.ACTIVE:
+							var bash := find_card(duel, "bash")
+							if win and bash >= 0 and duel.energy > 0:
+								var index := duel.hand.find(bash)
+								scene.page.find_children("*", "Button", true, false)[index].pressed.emit()
+							else:
+								action(scene.page, "Terminer le tour").pressed.emit()
+							await process_frame
+						assert(duel.outcome == (Combat.Outcome.VICTORY if win else Combat.Outcome.DEFEAT))
+						assert(action(scene.page, "Terminer le tour") == null)
+						action(scene.page, "Rejouer · même graine").pressed.emit()
+						assert(snapshot(duel) == initial)
+				action(scene.page, "Retour aux profils").pressed.emit()
+				assert(scene.combat == null and scene.run.is_empty() and scene.run_seed == 1)
 	scene.new_seed()
 	assert(scene.run.is_empty() and scene.run_seed == 2)
-	print("OK / 1000 seeds, 9 combinations, restart")
+
+	var options := Rules.generate(1)
+	var hero: Dictionary = options.classes[2]
+	hero.stats = hero.base.duplicate()
+	var start := Rules.start(1, hero, options.artifacts[1])
+	var fight := Combat.new(start, start.seed)
+	assert(fight.hp == 56 and fight.enemy_hp == 38 and fight.intention() == 6)
+	assert(fight.hand.size() == 6 and fight.draw_pile.size() == 4 and conserved(fight))
+	var opening := snapshot(fight)
+	assert(not fight.play(-1) and not fight.play(fight.draw_pile[0]))
+	assert(snapshot(fight) == opening)
+	var remaining := fight.draw_pile.duplicate()
+	remaining.reverse()
+	assert(fight.end_turn())
+	assert(fight.hp == 50 and fight.hand.size() == 5 and fight.intention() == 10)
+	assert(fight.hand.slice(0, 4) == remaining and fight.draw_pile.size() == 5)
+	assert(fight.discard.is_empty() and conserved(fight))
+	var shuffled := snapshot(fight)
+	fight.restart()
+	assert(fight.end_turn() and snapshot(fight) == shuffled)
+
+	# Main contrôlée au deuxième tour : Garde, Contre, Heurt, Garde, Contre.
+	fight.hand.assign([4, 8, 0, 5, 9])
+	fight.draw_pile.assign([1, 2, 3, 6, 7])
+	assert(fight.preview(8).damage == 6 and fight.preview(4).block == 7)
+	assert(fight.play(4) and fight.block == 7 and fight.energy == 2)
+	assert(fight.preview(8).damage == 13 and fight.incoming_damage() == 3)
+	assert(fight.play(8) and fight.enemy_hp == 25 and fight.block == 7)
+	assert(fight.energy == 0 and fight.discard == [4, 8] and conserved(fight))
+	var exhausted := snapshot(fight)
+	assert(not fight.preview(0).reason.is_empty() and not fight.play(0))
+	assert(not fight.play(4) and snapshot(fight) == exhausted)
+	assert(fight.end_turn() and fight.hp == 47 and fight.intention() == 4)
+	assert(fight.block == 0 and fight.energy == 3 and fight.discard.size() == 5)
+	assert(fight.play(6) and fight.incoming_damage() == 0)
+	assert(fight.end_turn() and fight.hp == 47 and fight.intention() == 6)
+
+	fight.restart()
+	while fight.outcome == Combat.Outcome.ACTIVE:
+		var previous_turn := fight.turn
+		assert(fight.end_turn() and conserved(fight))
+		if fight.hp == 0:
+			assert(fight.turn == previous_turn and fight.hand.is_empty())
+	assert(fight.outcome == Combat.Outcome.DEFEAT and fight.hp == 0)
+	var lost := snapshot(fight)
+	assert(not fight.end_turn() and not fight.play(0) and snapshot(fight) == lost)
+	fight.restart()
+	assert(snapshot(fight) == opening)
+	while fight.outcome == Combat.Outcome.ACTIVE:
+		var bash := find_card(fight, "bash")
+		if bash >= 0 and fight.energy > 0:
+			var before := fight.enemy_hp
+			var damage: int = fight.preview(bash).damage
+			assert(damage == Rules.damage(hero))
+			assert(fight.play(bash) and fight.enemy_hp == maxi(0, before - damage))
+		else:
+			assert(fight.end_turn())
+		assert(conserved(fight))
+	assert(fight.outcome == Combat.Outcome.VICTORY and fight.enemy_hp == 0)
+	var won := snapshot(fight)
+	assert(not fight.play(fight.hand[0]) and not fight.end_turn() and snapshot(fight) == won)
+	fight.restart()
+	assert(snapshot(fight) == opening)
+	print("OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche")
 	quit()

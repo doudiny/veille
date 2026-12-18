@@ -1,0 +1,183 @@
+# Veille · Feuille de route
+
+Nom de travail • jeu solo de cartes au tour par tour • prototype PC en français
+
+**Question du premier test** — Un même pilleur de tombes joue-t-il différemment s’il a beaucoup de charisme ou de chance ? Le joueur doit pouvoir expliquer son choix en regardant ses cartes, puis vérifier son intuition au premier combat.
+
+Les règles générales figurent dans COMBAT.md. Les classes détaillées sont dans GUERRIER.md et PILLEUR.md. Le Mage reste à concevoir. Les cartes proposées sont des prototypes. Pour la prochaine tâche, suivre DEMARRAGE.md.
+
+## Contrat de jeu
+
+À chaque départ, trois profils sont proposés. Au lancement du jeu, ce sont le pilleur de tombes, le mage et le guerrier. Chacun dispose de son propre ensemble de cartes. Six caractéristiques modifient leurs valeurs ou leurs effets. On choisit ensuite un artefact parmi trois. Une spécialisation peut être acquise pendant la partie. Voir aussi UNIVERS.md pour les peuples et passifs de combinaison.
+
+Chaque traversée compte exactement trois mondes. Le premier garde son identité. Après chacun des deux premiers boss, le joueur choisit entre deux destinations distinctes. Le troisième boss conclut la partie. Des événements aléatoires peuvent se poursuivre dans un monde ultérieur. Remporter une première victoire débloque la création de classe.
+
+**Hypothèses à tester** — Les trois profils de base changent par leurs valeurs. Une victoire complète débloque l’éditeur. Les salles du premier monde peuvent varier. Les chiffres, contenus, noms et emplacements des choix ci-dessous sont des propositions.
+
+## Classes et constitution du deck
+
+Chaque classe de base définit neuf exemplaires fixes, doublons compris. Chaque peuple apporte une dixième carte fixe, identique pour toutes les classes. La graine peut changer l’ordre de pioche et les caractéristiques. Elle ne change jamais la composition du deck pour un couple donné. Le passif de combinaison reste distinct de la carte du peuple.
+
+| Classe | Spécialisation 1 | Spécialisation 2 | Spécialisation 3 |
+| --- | --- | --- | --- |
+| Guerrier | Gardien | Berserker | Maître d’armes |
+| Pilleur de tombes | Chasseur de primes | Profanateur | Flambeur |
+| Mage | Élémentaliste | Nécromancien | Illusionniste (piste retenue) |
+
+Quelle que soit sa source, une spécialisation active immédiatement un passif unique et rend cinq nouvelles cartes exclusives éligibles aux prochaines récompenses. Le joueur ne reçoit aucune carte à cet instant. Les neuf voies représentent 45 modèles exclusifs.
+
+## Pilleur de tombes · Deuxième classe
+
+Voir PILLEUR.md pour les contrats de deux tours, les mises, le D20 et les cadavres partagés avec le Nécromancien. Neuf cartes fixes — quatre Coups précis, trois Dérobades, Mort ou vif et Feinte. Ajouter la carte du peuple. Préserver les anciennes sauvegardes en conservant l’identifiant interne existant ou en prévoyant une migration. Revoir les passifs de combinaison devenus incompatibles.
+
+## Guerrier · Deck de départ
+
+Les quantités sont fixes. Arrondir les valeurs de base à l’entier inférieur après addition.
+
+| Copies | Carte | Énergie | Effet |
+| ---: | --- | ---: | --- |
+| 4 | Coup d’épée | 1 | 3 + 40 % de la Force en dégâts |
+| 3 | Garde | 1 | 3 + 30 % de la Vitalité en armure |
+| 1 | Frappe lourde | 2 | 6 + 70 % de la Force en dégâts |
+| 1 | Provocation | 1 | Faiblesse pendant le prochain tour de la cible et 20 % du Charisme en armure |
+| 1 | Carte du peuple | Variable | Selon le peuple |
+
+Coup de bouclier sort du deck initial. À 15 de Force, deux Coups d’épée infligent 18 dégâts et une Frappe lourde en inflige 16. La frappe économise une carte. Vérifier si cet avantage suffit lors des essais.
+
+## Cartes de peuple
+
+La carte de peuple peut être retirée ou améliorée comme les autres cartes. La retirer laisse intact le passif de combinaison. Les dix cartes sont fixes à la création uniquement.
+
+| Peuple | Carte | Coût | Effet de base |
+| --- | --- | ---: | --- |
+| Humain | Adaptation | 0 | Défausser une carte au choix et en piocher deux |
+| Elfe | Grâce ancestrale | 1 | 5 d’armure et une pioche |
+| Nain | Peau de pierre | 1 | Résistance un tour et 3 d’armure |
+| Orc | Cri de guerre | 1 | Vulnérabilité sur tous les ennemis pour ce tour |
+| Gobelin | Coup bas | 0 | 3 dégâts, critique de base à 25 % |
+| Vampire | Morsure | 1 | 5 dégâts et jusqu’à 2 PV volés selon les PV retirés |
+| Squelette | Reconstruction | 1 | 6 d’armure et suppression d’un statut négatif |
+| Revenant | Écho du passé | 1 | Récupérer une carte aléatoire de la défausse, coût réduit de 1 ce tour |
+| Lycanthrope | Instinct sauvage | 1 | 6 dégâts ou 12 sous 50 % des PV |
+| Sang-maudit | Sacrifice interdit | 0 | Sacrifier 3 PV, gagner 1 énergie et piocher une carte |
+
+## Cartes neutres
+
+Disponibles pour toutes les classes, exclusivement chez le marchand ou lors d’événements. Exclure ces cartes de tous les butins de combat, y compris les boss, et des cartes de départ. Conserver leur caractère rare et atypique.
+
+| Carte | Coût | Effet |
+| --- | ---: | --- |
+| Pile ou face | 0 | Une chance sur deux de gagner 2 énergies, sinon en perdre 1 |
+| Tout ou rien | 1 | Défausser la main puis piocher 5 cartes |
+| Le prix du sang | 0 | Sacrifier 10 % des PV maximum pour doubler les dégâts de la prochaine attaque |
+| Main du destin | 1 | Choisir parmi trois cartes aléatoires des autres classes et ajouter celle choisie en main pour ce combat |
+| Dernier recours | 0 | Sous 15 % des PV, gagner 20 d’armure |
+| Pacte du Fossoyeur | 2 | Réduire les PV maximum de 1 pour le reste de la partie et récupérer 10 PV |
+| Dé pipé | 1 | Infliger le résultat d’un D20 en dégâts. Sur 20, répéter gratuitement une seule fois |
+
+## Le forgeron
+
+Lieu dédié sur la carte, indépendant des événements aléatoires. Deux services seulement.
+
+- Améliorer plusieurs cartes. Chaque achat confirmé augmente le tarif de la prochaine amélioration de cette visite. Le prix initial revient à la prochaine rencontre avec un forgeron.
+- Détruire au maximum un exemplaire par rencontre, y compris la carte du peuple. Demander confirmation en montrant l’exemplaire choisi. Le prix de destruction reste à définir.
+
+Conserver les compteurs dans l’état de la rencontre. Fermer le menu ou recharger la partie ne réinitialise rien. Une annulation ne consomme aucune ressource. La destruction est indépendante du compteur des améliorations.
+
+### Améliorations
+
+Par défaut, chaque carte améliorable possède une évolution fixe. Quelques cartes peuvent proposer un choix explicite entre plusieurs branches. Un événement peut offrir une transformation exclusive absente de la forge. Montrer les effets avant et après en utilisant les caractéristiques actuelles. Appliquer la modification à l’exemplaire sélectionné uniquement.
+
+Proposition de prototype — une évolution définitive par exemplaire, quelle que soit sa source. Prix successifs de 30, 45 et 60 pièces, puis +15 par achat supplémentaire. Trois améliorations coûtent 135 pièces. À la forge suivante, la première coûte à nouveau 30.
+
+Exemple à tester — Coup d’épée coûte 1 énergie et inflige 3 + 40 % de la Force. À la forge, Taille profonde inflige 5 + 50 % de la Force. Lors d’un événement, Entaille précise conserve les dégâts initiaux et ajoute 15 % de critique de base modifié par la Chance. Les deux évolutions s’excluent.
+
+### Cartes déjà améliorées · Propositions à tester
+
+- Monde 3 seulement, hors reliques et événements spécifiques — 15 % par offre de récompense de combat de présenter une carte déjà améliorée parmi les trois. Tirer un seul emplacement éligible et figer le résultat. Ne pas modifier les sources des cartes neutres.
+- Relique rare « Marteau des trois serments » — dès son acquisition, améliorer automatiquement les trois prochaines cartes permanentes éligibles ajoutées au deck. Inclure les achats et événements. Exclure les cartes déjà améliorées, temporaires ou sans amélioration, ainsi que les souvenirs. Une carte refusée ne consomme aucune charge. Pour les rares cartes à branches, laisser choisir la branche lors de l’acquisition. Les évolutions exclusives d’événement restent réservées à leur rencontre.
+- Afficher l’effet de la relique avant le choix. Sauvegarder simultanément l’exemplaire et la charge. Un gain déjà amélioré au monde 3 ne consomme aucune charge. Aucun effet sur les tarifs de la forge.
+
+## Illusionniste · Troisième voie du Mage en discussion
+
+Créer un leurre, profiter de sa présence ou le sacrifier. Toutes les cartes sont utilisables sans intention dissimulée. Les deux nouveautés à tester sont Seconde silhouette et la condition de Miroir fêlé.
+
+**Passif — Double de brume.** Au début de chaque combat, créer un leurre. Le prochain coup ennemi qui vise le joueur le dissipe et perd jusqu’à 6 dégâts avant l’armure. Un seul leurre actif, persistant jusqu’au déclenchement. Une attaque multiple le consomme sur son premier coup. Aucun effet sur le poison. Afficher sa présence et l’absorption prévue.
+
+| Carte | Coût | Effet proposé |
+| --- | ---: | --- |
+| Silhouette de cire | 1 | Créer un leurre. Si un leurre existe déjà, gagner 5 d’armure à la place. |
+| Verre brisé | 1 | Dissiper son leurre pour infliger 8 dégâts à chaque ennemi. Nécessite un leurre. |
+| Seconde silhouette | 0 | Au début du prochain tour, créer un leurre. Si un leurre est encore présent, piocher une carte à la place. Une fois par tour. |
+| Miroir fêlé | 1 | Infliger 6 dégâts, ou 12 si un leurre est actif. Le leurre reste en jeu. |
+| Doublure funèbre | 2 | Créer un leurre si nécessaire. Le prochain leurre détruit par un coup inflige 12 dégâts à son attaquant. Effet non cumulable, perdu si le leurre est sacrifié. |
+
+### Tests de conception
+
+1. Comparer plusieurs graines pour chacun des quinze couples de départ. Toujours dix exemplaires, dont exactement une carte du peuple. Un mage nain et un pilleur de tombes nain reçoivent la même carte de peuple et deux passifs distincts.
+2. Comparer le deck avant et après spécialisation, par événement puis par boss sur deux parties séparées. Son contenu ne change pas. Les cinq modèles de la voie choisie deviennent accessibles et les dix autres restent exclus.
+3. Vérifier les deux sources de cartes neutres pour chaque classe et leur exclusion de toute table de butin de combat.
+4. Améliorer un Coup d’épée et détruire la carte de peuple. Recharger la visite. Les trois autres Coups d’épée restent inchangés, le tarif a augmenté et la destruction reste bloquée. Vérifier la remise à zéro à la forge suivante.
+5. Si l’Illusionniste est testé, vérifier qu’un leurre face à 3 × 4 laisse passer 8 dégâts avant armure. Un leurre sacrifié ne déclenche aucune riposte. Tester Seconde silhouette avec et sans leurre au tour suivant.
+6. Tester une offre passée, une carte déjà améliorée, trois acquisitions éligibles et une quatrième. Seules les trois acquisitions éligibles initiales bénéficient du Marteau.
+
+## Ordre de réalisation
+
+| Lot | Livrable jouable | Critère de passage |
+| --- | --- | --- |
+| 0 · Inclus | Choix du profil et de l’objet, aperçu de carte, récapitulatif | Les neuf combinaisons fonctionnent. La même graine reproduit le tirage. |
+| 1 · Duel réalisé localement | Un guerrier contre un guetteur, intentions visibles, pioche et défausse | Gagner, perdre et rejouer sans état résiduel. Le calcul annoncé correspond au résultat. |
+| 2a.1 · Profils | Ajouter la Dextérité et remplacer le Voleur par le Pilleur. Voir DEMARRAGE.md. | Duel existant et sélection jouables avec six caractéristiques. |
+| 2a.2 · Historique | Enregistrer chaque incarnation dès le départ. | Restaurer le profil sans doubler un décès. Vérifier les anciennes sauvegardes. |
+| 2a bis · Passifs | Un passif unique par couple peuple et classe. Supprimer les traits de personnalité et les passifs séparés de peuple ou de classe. | Contrôler les 15 couples de départ et la stabilité du passif au rechargement. |
+| 2b · Trois styles | Neuf cartes fixes par classe et une carte fixe par peuple. Ajouter un ennemi supplémentaire. | Tester les trois classes sur les cinq mêmes graines. Chaque classe doit permettre une décision tactique propre dès le deuxième tour. |
+| 3 · Premier monde | Deux combats, un embranchement repos ou mini-boss, un boss. Ajouter le tirage de récompenses décrit ci-dessous. Après un combat ordinaire, prendre une carte parmi trois ou passer. | Les PV et le deck persistent. Les effets temporaires expirent. Reprendre après fermeture entre deux salles. |
+| 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
+| 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
+| 4 · Spécialisation | Trois voies par classe, accessibles par événement ou contre la récompense de fin de monde. Chacune apporte un passif et cinq cartes exclusives aux récompenses futures, sans ajout immédiat au deck. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |
+| 5 · Traversée | Monde fixe A puis deux choix successifs parmi B, C et D. Une règle de terrain et un boss par destination. | Tester les six parcours ordonnés admissibles sur plusieurs graines. Aucun monde répété, aucune quatrième étape. |
+| 6 · Récits | Tester la rencontre du Flambeur, deux événements courts et une chaîne en trois temps. Tests de caractéristiques et conséquences persistantes. | Une promesse peut être tenue ou rompue quel que soit l’itinéraire. Recharger ne rejoue aucun gain. |
+| 6b · Souvenirs | Rencontre du Fossoyeur et cartes liées aux incarnations passées | Tester le seuil de cinq morts, la reprise et la consommation définitive. |
+| 7 · Héritage | Victoire finale, profil persistant et éditeur de classe | Avant la victoire, l’éditeur est verrouillé. Après redémarrage, la classe créée peut terminer une traversée. |
+| 8 · Démo | Direction artistique originale, sons, transitions, réglages, export PC | Faire jouer trois personnes sans explication. Relever les incompréhensions, vérifier les sauvegardes et les textes à plusieurs résolutions. |
+
+Livrer un lot à la fois. Après le lot 2, vérifier le plaisir du combat avant de produire davantage de cartes. Après le lot 5, mesurer durée et difficulté par itinéraire avant de multiplier les mondes.
+
+## Règles de progression · Version 9
+
+Cette version remplace les règles de progression antérieures. Conserver le duel réalisé localement. Les pistes chiffrées de réglage restent provisoires.
+
+- Force, Dextérité, Vitalité, Intelligence, Chance et Charisme. Varier légèrement le total de départ. Essayer 57 à 63 avant les modificateurs de peuple, avec davantage de tirages proches de 60. Remplacer les anciennes contraintes de 50 points et les indices fixes de statistiques, y compris pour les classes personnalisées.
+- Aucun niveau ni expérience. Jets de dés principalement hors combat. Les cartes de combat à dés utilisent le D20. La relance du Flambeur concerne le dé de combat uniquement.
+- Deck consultable à tout moment. Avant une décision, montrer les valeurs avant et après ainsi que les cartes affectées et les seuils franchis. Aucune relance des offres.
+- Combat ordinaire — or, une carte facultative parmi trois et possibilité de fragment. Aucune potion. 
+- Mini-boss — choisir une seule récompense parmi trois options distinctes. Chaque emplacement propose une relique ou +1 à une caractéristique imposée. Toutes les répartitions sont possibles.
+- Boss de monde — même structure, avec davantage de reliques rares, 1 % de légendaire par emplacement à Chance de référence, bonus généralement de +2 et exceptionnellement +3. La Chance influence la qualité des offres. La formule reste à tester.
+- Après les mondes 1 et 2, une quatrième option permet de renoncer aux trois propositions pour se spécialiser. Consulter les voies et revenir conserve le tirage. Une seule sous-classe, facultative et définitive. Si elle est déjà acquise, masquer cette option. Le fragment de boss reste garanti.
+- Une rencontre peut aussi accorder une relique, une caractéristique ou une voie. Le Flambeur peut former un pilleur de tombes sans spécialisation contre de l’or. Afficher le prix et les effets avant confirmation. Un refus laisse les occasions futures ouvertes.
+
+## Fragments d’âme · Dès la première incarnation
+
+Chaque fragment reproduit un pouvoir de l’ennemi vaincu. Le joueur peut en activer autant qu’il en possède au cours du même tour. Résoudre chaque pouvoir dans l’ordre choisi et retirer uniquement le fragment effectivement utilisé. Une cible invalide ou une annulation ne consomme rien.
+
+Chaque boss de monde donne systématiquement son propre fragment en supplément. Réserver cet objet en dehors du tirage. Le boss final le donne aussi. Son usage après la victoire reste à définir.
+
+Réglages de prototype proposés — trois emplacements, coût nul en énergie, 15 % après combat ordinaire et 40 % après mini-boss, un fragment maximum par combat. En cas d’inventaire plein, présenter le gain et laisser remplacer ou abandonner un fragment. Conserver les fragments entre les mondes jusqu’à utilisation ou fin de partie.
+
+## Souvenirs · Après la cinquième mort
+
+Dès la première partie, enregistrer les faits marquants sous forme de données structurées. Conserver l’identifiant d’incarnation, le peuple, la classe, les exploits, l’issue et la cause de mort éventuelle. Distinguer le nombre de décès du numéro de partie.
+
+Après cinq morts, garantir une rencontre narrative unique. Mise en scène proposée — le Fossoyeur accueille le joueur au prochain retour au sanctuaire, avant le choix des corps. Une victoire, un abandon ou une résurrection suivie de la poursuite de la partie ne comptent pas comme une mort définitive. Enregistrer la rencontre en attente avec le cinquième décès et le déblocage avec la fin du dialogue.
+
+Créer les souvenirs à partir de faits enregistrés. Exemple — après une mort par poison, proposer une carte qui immunise contre le poison pendant un combat. Si aucun exploit spécifique ne convient, utiliser la dernière mort réelle pour un souvenir générique. Conserver l’origine de la carte dans sa description.
+
+Proposition de fonctionnement — une carte souvenir non jouée circule dans le deck. Dès qu’elle est jouée, retirer son exemplaire de la partie entière et empêcher sa duplication. L’historique reste intact.
+
+## Tests de régression pour Codex
+
+1. Quatre morts et deux victoires laissent les souvenirs verrouillés. Le cinquième décès programme la scène. Recharger avant le dialogue le conserve. Recharger après sa conclusion ne le répète pas.
+2. Un souvenir doit correspondre à une incarnation existante. Défausser puis repiocher est possible. Après utilisation, le souvenir ne revient ni au mélange ni au combat suivant.
+3. Vérifier les quatre répartitions de butin, les bonus proches du plafond, le +3 et la légendaire sur tirage contrôlé. Revenir de la sélection de voie ou recharger conserve les offres.
+4. Tester le fragment de boss avec choix de relique, de bonus ou de voie, y compris inventaire plein. Un double clic ne donne jamais deux fragments.
+5. Enregistrer les coûts et récompenses d’événement ensemble. Une spécialisation obtenue avant le boss laisse disponibles les trois offres habituelles.
