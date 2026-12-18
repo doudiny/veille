@@ -16,6 +16,10 @@ func _init(directory: String) -> void:
 
 func load_profile() -> Chronicle:
 	var found := false
+	var legacy := Chronicle.new().document()
+	legacy.version = 1
+	var empty_v1 := JSON.stringify(legacy)
+	var only_empty_v1 := true
 	for file in [path, path + ".bak", path + ".tmp"]:
 		if not FileAccess.file_exists(file):
 			continue
@@ -24,6 +28,10 @@ func load_profile() -> Chronicle:
 		if locked:
 			return Chronicle.new()
 		if data.is_empty():
+			# L'ancien profil vierge est le seul document sans somme récupérable.
+			# Toute autre copie illisible empêche de le substituer à une progression.
+			if FileAccess.get_file_as_string(file) != empty_v1:
+				only_empty_v1 = false
 			continue
 		var book := Chronicle.new(data)
 		if file == path + ".tmp" and data.version == VERSION:
@@ -33,16 +41,8 @@ func load_profile() -> Chronicle:
 				notice = "Restauration impossible. Copie temporaire préservée."
 				return Chronicle.new()
 		if data.version == 1:
-			var original := FileAccess.get_file_as_string(file)
-			var archive := path + ".v1"
-			if FileAccess.file_exists(archive) and FileAccess.get_file_as_string(archive) != original:
-				archive += "." + original.sha256_text()
-			if not _replace(archive, original) or not save(book):
-				locked = true
-				notice = "Migration interrompue. Profil v1 préservé."
-				return Chronicle.new()
-			notice = "Profil migré en v2. Original conservé."
-		elif file != path:
+			return _migrate_v1(book, FileAccess.get_file_as_string(file))
+		if file != path:
 			if save(book) and notice.is_empty():
 				notice = "Profil restauré depuis la copie de secours."
 		elif FileAccess.get_file_as_string(path) != _backup_text():
@@ -50,12 +50,25 @@ func load_profile() -> Chronicle:
 				notice = "Profil chargé, copie de secours indisponible."
 		return book
 	var fresh := Chronicle.new()
+	if found and only_empty_v1:
+		return _migrate_v1(fresh, empty_v1)
 	if found:
 		locked = true
 		notice = "Sauvegardes illisibles. Fichiers préservés, profil indisponible."
 	else:
 		save(fresh)
 	return fresh
+
+func _migrate_v1(book: Chronicle, original: String) -> Chronicle:
+	var archive := path + ".v1"
+	if FileAccess.file_exists(archive) and FileAccess.get_file_as_string(archive) != original:
+		archive += "." + original.sha256_text()
+	if not _replace(archive, original) or not save(book):
+		locked = true
+		notice = "Migration interrompue. Profil v1 préservé."
+		return Chronicle.new()
+	notice = "Profil migré en v2. Original conservé."
+	return book
 
 func _backup_text() -> String:
 	return FileAccess.get_file_as_string(path + ".bak") if FileAccess.file_exists(path + ".bak") else ""

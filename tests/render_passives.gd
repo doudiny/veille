@@ -8,7 +8,9 @@ func capture() -> void:
 	var scene = load("res://main.tscn").instantiate()
 	var folder := "user://tests/passives_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	scene.store = preload("res://src/profile_store.gd").new(folder)
+	preload("res://tests/save_checks.gd").prepare_empty_v1(scene.store)
 	root.add_child(scene)
+	assert(not scene.store.locked)
 	print(ProjectSettings.globalize_path(folder))
 	var seeds := {}
 	for i in range(1, 100):

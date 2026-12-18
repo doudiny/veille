@@ -16,6 +16,17 @@ static func _write(path: String, text: String) -> void:
 	file.store_string(text)
 	file.close()
 
+static func empty_v1() -> String:
+	var data := Store.Chronicle.new().document()
+	data.version = 1
+	return JSON.stringify(data)
+
+static func prepare_empty_v1(store: Store) -> void:
+	assert(store.path.begins_with("user://tests/"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(store.path.get_base_dir()))
+	for suffix in ["", ".bak"]:
+		_write(store.path + suffix, empty_v1())
+
 static func run_checks(directory: String) -> bool:
 	var token := str(Time.get_ticks_usec() + OS.get_process_id() * 1000000000)
 	var store := Store.new("user://tests/reload-" + token)
@@ -106,6 +117,21 @@ static func run_checks(directory: String) -> bool:
 		else:
 			assert(book.profile.events.gravedigger == "pending")
 	var saved := FileAccess.get_file_as_string(store.path)
+	# Un secours vérifié avec progression est prioritaire sur un ancien profil vierge.
+	_write(store.path, empty_v1())
+	assert(store.load_profile().profile.deaths == 6)
+	assert(FileAccess.get_file_as_string(store.path) == saved)
+	var unsigned: Dictionary = JSON.parse_string(saved)
+	assert(Store._normalize(unsigned))
+	unsigned.erase("checksum")
+	unsigned.version = 1
+	for text in [JSON.stringify(unsigned), empty_v1().replace('"version":1', '"version":2'),
+			empty_v1().replace('"version":1', '"version":1,"checksum":"incorrect"')]:
+		var rejected := Store.new(directory.path_join("unsigned"))
+		prepare_empty_v1(rejected)
+		_write(rejected.path, text)
+		rejected.load_profile()
+		assert(rejected.locked and FileAccess.get_file_as_string(rejected.path) == text)
 	# Interruption après écriture du temporaire, avant le remplacement.
 	_write(store.path + ".tmp", "{")
 	assert(store.load_profile().profile.deaths == 6)

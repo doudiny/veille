@@ -84,3 +84,4 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 - Après migration, 1 000 empreintes identiques, 30 traces détaillées identiques, 15 combinaisons passif et artefact. Aucune mutation après 1 000 consultations de main pour chacun des profils Humain et Orc. Carte fictive limitée aux tests, 3 puis 8 de blocage et 10 dégâts.
 - Profils isolés, reprise avec ou sans passif, secours, second processus et protection des références indisponibles vérifiés. Les six groupes de tests passent.
 - Sélection contrôlée en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. Récapitulatif, duel, historique et Contre après Garde à 1280 × 720. À la graine 7, les deux Contres affichent 13 pour 7 de blocage.
+- **Correctif de reprise.** L’ancien profil v1 vierge sans somme de contrôle et sa copie identique bloquaient « Entrer en combat ». La récupération archive ce format exact après recherche d’une copie vérifiée. Une progression sans somme reste protégée.

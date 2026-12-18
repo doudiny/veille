@@ -114,7 +114,14 @@ func check() -> void:
 		assert(totals[id].size() == 7 and varied.has(id))
 	var scene = load("res://main.tscn").instantiate()
 	scene.store = Store.new(directory.path_join("ui"))
+	SaveChecks.prepare_empty_v1(scene.store)
 	root.add_child(scene)
+	assert(not scene.store.locked)
+	assert(FileAccess.get_file_as_string(scene.store.path + ".v1") == SaveChecks.empty_v1())
+	assert(JSON.parse_string(FileAccess.get_file_as_string(scene.store.path)).version == 2)
+	var reopened := Store.new(directory.path_join("ui"))
+	assert(reopened.load_profile().profile.started == 0 and not reopened.locked)
+	print("OK / ancien profil vierge sans somme de contrôle, archive et reprise v2")
 	await process_frame
 	await process_frame
 	assert(scene.page.size.x <= 1121 and scene.page.size.y <= 631)

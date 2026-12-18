@@ -110,6 +110,8 @@ Le document v2 contient `profile`, `history` et `active`. Une incarnation en cou
 
 Après vérification de la somme v1, le lecteur reconstruit le deck historique en mémoire pour une partie active. L’historique terminé reste inchangé. Il contrôle le document, archive les octets d’origine dans `profile.json.v1` (suffixe de somme si nécessaire), puis écrit le profil v2 et son secours avec les remplacements temporaires existants. Une référence indisponible verrouille les écritures avec un message. Conserver les fichiers et rétablir la révision manquante avant de relancer. En cas de corruption, le lecteur peut récupérer la copie de secours ou le temporaire.
 
+Exception historique pour un premier lancement sans progression — si aucune copie vérifiée ne peut être chargée et que chaque fichier présent est exactement le document initial v1 vide sans somme de contrôle, le lecteur l’archive et écrit le profil v2. Un document différent, même accompagné d’une copie vierge, ne bénéficie pas de cette exception.
+
 ## Ajouter une carte simple uniquement en JSON
 
 Dans une révision de travail, ajouter cet objet à `cards` du catalogue.
