@@ -41,6 +41,7 @@ func check() -> void:
 	assert(preload("res://tests/card_engine_checks.gd").check(directory))
 	assert(preload("res://tests/status_checks.gd").check(directory))
 	assert(preload("res://tests/power_checks.gd").check(directory))
+	assert(preload("res://tests/warrior_checks.gd").check(directory))
 	assert(SaveChecks.run_checks(directory))
 	assert(preload("res://tests/race_checks.gd").run_checks(directory))
 	assert(preload("res://tests/passive_checks.gd").run_checks(directory))
@@ -115,6 +116,7 @@ func check() -> void:
 	for id in primary:
 		assert(totals[id].size() == 7 and varied.has(id))
 	var scene = load("res://main.tscn").instantiate()
+	scene.scenario = Combat.Catalog.revision(1)
 	scene.store = Store.new(directory.path_join("ui"))
 	SaveChecks.prepare_empty_v1(scene.store)
 	root.add_child(scene)

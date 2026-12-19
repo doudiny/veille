@@ -46,15 +46,17 @@ Coup de bouclier sort du deck initial. À 15 de Force, deux Coups d’épée inf
 
 ## Cartes de peuple
 
-La carte de peuple peut être retirée ou améliorée comme les autres cartes. La retirer laisse intact le passif de combinaison. Les dix cartes sont fixes à la création uniquement.
+Les cinq premières lignes suivent les [décisions du lot 2b.4](Veille-2b4.md). Seul Trait de lune peut réaliser un critique parmi ces cinq cartes. Les cinq dernières lignes restent des propositions pour les peuples verrouillés.
+
+Une seule carte de peuple est garantie à la création. Chaque copie pourra évoluer indépendamment, y compris par amélioration ou transformation. Retirer la carte laisse intact le passif de combinaison. Les valeurs de forge restent à tester.
 
 | Peuple | Carte | Coût | Effet de base |
 | --- | --- | ---: | --- |
-| Humain | Adaptation | 0 | Défausser une carte au choix et en piocher deux |
-| Elfe | Grâce ancestrale | 1 | 5 d’armure et une pioche |
-| Nain | Peau de pierre | 1 | Résistance un tour et 3 d’armure |
-| Orc | Cri de guerre | 1 | Vulnérabilité sur tous les ennemis pour ce tour |
-| Gobelin | Coup bas | 0 | 3 dégâts, critique de base à 25 % |
+| Humain | Instinct de survie | 1 | 3 + 25 % du Charisme en armure, puis piocher 1 carte |
+| Elfe | Trait de lune | 1 | 4 + 20 % de la Dextérité en dégâts. Critique de base 20 % modifié par la Chance. Piocher 1 carte si critique |
+| Nain | Serment de pierre | 2 | 8 + 35 % de la Vitalité en armure, puis Résistance sur soi pendant 1 tour |
+| Orc | Fureur ancestrale | 1 | 5 + 25 % de la Force en dégâts, +4 si aucune armure au moment du coup |
+| Gobelin | Poussière aux yeux | 1 | Faiblesse sur la cible pendant 1 tour, puis 2 + 20 % de la Chance en dégâts |
 | Vampire | Morsure | 1 | 5 dégâts et jusqu’à 2 PV volés selon les PV retirés |
 | Squelette | Reconstruction | 1 | 6 d’armure et suppression d’un statut négatif |
 | Revenant | Écho du passé | 1 | Récupérer une carte aléatoire de la défausse, coût réduit de 1 ce tour |
@@ -135,8 +137,8 @@ Créer un leurre, profiter de sa présence ou le sacrifier. Toutes les cartes so
 | 2b.2 · Statuts | [Résistance, Faiblesse, Vulnérabilité et Poison](STATUSES.md). Conserver la provenance des dégâts et activer Combat déloyal. | Tester les durées, renouvellements, charges et interactions avec l’armure. |
 | 2b.3 · Critiques, Épuisement et Pactes | [Critiques explicites, épuisement et pouvoirs persistants](POWERS.md). | Contrôler la Chance, le hasard indépendant, le cumul et la reprise. |
 | 2b.3 bis · Décor et acteurs | Première tranche intégrée. Décor animé, cinq variantes du Guerrier, Guetteur et réactions aux résultats du moteur. | Contrôler la garde, les impacts, les critiques, les deux issues et la reprise dans les trois résolutions. |
-| 2b.3 bis · Interface et cartes | Deuxième tranche à venir. Revoir les contrôles, les jauges et la présentation des cartes avant le nouveau deck du Guerrier. | Préserver l’accès aux infobulles, aux piles, aux Pactes, aux intentions et aux deux valeurs de dégâts. |
-| 2b.4 · Guerrier et peuples | Introduire le nouveau deck du Guerrier et les cartes de peuple. | Vérifier neuf exemplaires de classe et un de peuple, ainsi que les anciens duels. |
+| 2b.3 bis · Interface et cartes | Deuxième tranche à venir. Revoir les contrôles, les jauges et la présentation des cartes avec le nouveau deck du Guerrier. | Préserver l’accès aux infobulles, aux piles, aux Pactes, aux intentions et aux deux valeurs de dégâts. |
+| 2b.4 · Guerrier et peuples | [Départ du Guerrier et cinq cartes partagées](Veille-2b4.md) intégrés. | Neuf exemplaires de classe, un de peuple, quinze profils de calcul et compatibilité des reprises et revanches. |
 | 2b.5 · Ennemis multiples | Ajouter un ennemi, des cibles individuelles et leurs intentions. | Contrôler les attaques de groupe, les morts et la reprise. |
 | 2b.6 · Pilleur de tombes | Deck, contrats, avarice, mises, D20, cadavres et leurres. | Vérifier les paiements uniques et la reproductibilité des jets. |
 | 2b.7 · Mage | Deck, incantations garanties, Surcharge et Concentration. | Seule une incantation avec Concentration est interrompue par une perte de PV causée par un ennemi pendant sa préparation. Exclure les sacrifices volontaires. |

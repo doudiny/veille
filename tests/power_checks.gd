@@ -154,7 +154,7 @@ static func _save(directory: String) -> bool:
 		assert(not Store._valid_powers(bad, book.active.deck, store.scenario))
 	var duplicate := state.duplicate(true)
 	duplicate.hand.append(9)
-	assert(not Store._valid_combat(duplicate, 12))
+	assert(not Store._valid_combat(duplicate, book.active.deck.instances))
 	var corrupted := state.duplicate(true)
 	corrupted.pacts[0].amount = 300
 	assert(not Store._valid_powers(corrupted, book.active.deck, store.scenario))

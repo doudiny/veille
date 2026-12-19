@@ -19,11 +19,13 @@ func _initialize() -> void:
 	create_timer(60).timeout.connect(func(): quit(1))
 	call_deferred("check")
 
-func start(n: int, key: String, statuses := false, powers := false) -> void:
+func start(n: int, key: String, statuses := false, powers := false, current := false) -> void:
 	if is_instance_valid(scene):
 		scene.free()
 	scene = load("res://main.tscn").instantiate()
 	scene.store = Store.new(folder.path_join(key))
+	if not current:
+		scene.scenario = scene.Combat.Catalog.revision(1)
 	if statuses:
 		scene.sandbox = true
 		scene.scenario = StatusChecks.scenario()
@@ -32,6 +34,11 @@ func start(n: int, key: String, statuses := false, powers := false) -> void:
 		scene.scenario = preload("res://tests/power_checks.gd").scenario()
 	scene.run_seed = n
 	root.add_child(scene)
+	if current:
+		var labels: Array = scene.page.find_children("*", "Label", true, false)
+		var id: String = scene.options.races[scene.options.classes[2].race_id].card_id
+		var name_text: String = scene.Combat.Catalog.current().models[id].name
+		assert(labels.any(func(l): return l.text.begins_with("Coup d’épée") and name_text in l.tooltip_text))
 	scene.show_artifacts(scene.options.classes[2])
 	scene.confirm(scene.options.artifacts[1])
 	scene.enter_combat()
@@ -92,6 +99,47 @@ func capture(key: String) -> void:
 		assert(picture.get_size() == root.size)
 		assert(picture.save_png(folder.path_join("%s-%d.png" % [key, root.size.x])) == OK)
 
+func check_starters(size: Vector2i) -> void:
+	for n in [3, 5, 10, 11, 16, 90]:
+		start(n, "starter_%d_%d" % [n, size.x], false, false, true)
+		var fight: Store.Chronicle.Combat = scene.combat
+		var race: String = scene.hero.race_id
+		assert(fight.catalog.version == 2 and fight.hand.size() == 6 and 9 in fight.hand)
+		var opening := fight.snapshot()
+		var model := fight.model_for(9)
+		var key := "depart_%s_%d" % [race, n]
+		await capture(key)
+		for item in scene.page.find_children("*", "Button", true, false):
+			if item is Card:
+				assert(point(item))
+				for line in item.find_children("*", "Label", true, false):
+					assert(item.get_global_rect().grow(1).encloses(line.get_global_rect()), line.text)
+		assert(fight.snapshot() == opening)
+		assert(model.hint in card(model.id).tooltip_text)
+		if n == 3:
+			assert(fight.preview(9).damage == 13)
+			assert(point(card("warrior.guard"), true))
+			assert(fight.preview(9).damage == 9)
+			await layout()
+		var plan := fight.preview(9)
+		assert(point(card(model.id), true))
+		assert(view.phase == ("strike" if plan.attack else "guard"))
+		assert(fight.enemy_hp == 38 - (plan.critical_damage if n == 90 else plan.damage))
+		assert(fight.hand.size() == (6 if n in [16,90] else (4 if n == 3 else 5)))
+		assert(view.critical_pop == (n == 90))
+		if n in [5,11]:
+			assert(fight.intention() == 4)
+		advance(25)
+		await capture(key + "_effet")
+		var after := fight.snapshot()
+		scene.show_classes()
+		scene.book = scene.store.load_profile()
+		scene.resume_combat()
+		assert(scene.combat.snapshot() == after and scene.combat.deck == fight.deck)
+		scene.replay()
+		assert(scene.combat.snapshot() == opening)
+	print("OK / ", size, " — départs 2b.4, six cartes, clics, critique, reprise et revanche")
+
 func check() -> void:
 	folder = "user://tests/visuals_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	print(ProjectSettings.globalize_path(folder))
@@ -116,6 +164,7 @@ func check() -> void:
 	for size in SIZES:
 		if windowed:
 			root.size = size
+		await check_starters(size)
 		start(1, "guard_%d" % size.x)
 		await layout()
 		assert(point(card("guard"), true))

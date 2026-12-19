@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "catalog_version": 2,
+  "id": "prototype.warrior",
+  "preview_id": "warrior.sword",
+  "add_race_card": true,
+  "cards": [
+    {
+      "card_id": "warrior.sword",
+      "count": 4
+    },
+    {
+      "card_id": "warrior.guard",
+      "count": 3
+    },
+    {
+      "card_id": "warrior.heavy",
+      "count": 1
+    },
+    {
+      "card_id": "warrior.taunt",
+      "count": 1
+    }
+  ]
+}

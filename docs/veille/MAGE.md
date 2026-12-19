@@ -17,7 +17,7 @@ Garder la base actuelle du Mage et la génération du lot 2a.3. L’Intelligence
 
 Méditation ne donne ni pioche ni énergie. Ne regarder que les cartes disponibles, sans mélanger la défausse. Arrondir à l’entier inférieur. La carte de peuple reste indépendante.
 
-Point de test pour le lot Mage — aucune des neuf cartes fixes ne coûte 2. Les passifs du Mage elfe et du Mage nain risquent de rester inactifs au départ. Variante à comparer avant validation — Explosion arcanique coûte 2 et inflige 12 + 80 % de l’Intelligence après un tour. Ne pas changer les passifs pour compenser sans essai.
+Point de test pour le lot Mage — aucune des neuf cartes fixes ne coûte 2. Le [Serment de pierre](Veille-2b4.md) du Mage nain coûte 2 et pourra déclencher Gravure runique. Pour le Mage elfe, Trait de lune coûte 1 et le passif risque de rester inactif au départ. Variante à comparer avant validation — Explosion arcanique coûte 2 et inflige 12 + 80 % de l’Intelligence après un tour. Ne pas changer les passifs pour compenser sans essai.
 
 ## Incantation et Surcharge
 

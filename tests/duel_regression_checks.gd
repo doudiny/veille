@@ -45,7 +45,7 @@ static func references() -> Dictionary:
 	for n in range(1, 1001):
 		var options := Rules.generate(n)
 		var start := Rules.start(n, options.classes[2], options.artifacts[n % 3])
-		var fight := Combat.new(start, n)
+		var fight := Combat.new(start, n, {}, Combat.Catalog.revision(1))
 		covered[fight.passive_id + "/" + start.artifact.id] = true
 		var steps := trace(fight, n % 5)
 		if steps.is_empty():

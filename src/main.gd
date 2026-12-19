@@ -84,7 +84,7 @@ func clear_page() -> void:
 
 func banner_text() -> String:
 	var banner := "V E I L L E     /     GRAINE   %06d" % run_seed
-	if not scenario.is_empty():
+	if scenario.get("deck_id", "").begins_with("test."):
 		banner += "     /     POUVOIRS" if scenario.deck_id == "test.powers" else "     /     STATUTS"
 	return banner + ("     /     PROFIL DE TEST" if sandbox else "")
 
@@ -177,7 +177,18 @@ func show_classes() -> void:
 			damage = Combat.Resolver.plan(model, candidate.stats, 0, Combat.Effects.new({})).damage
 		else:
 			damage = Rules.damage(candidate)
-		label_at(box, "%s  ·  %d dégâts" % [card_name, damage], 16, PALE)
+		var preview := label_at(box, "%s  ·  %d dégâts" % [card_name, damage], 16, PALE)
+		if candidate.id == "warrior" and scenario.is_empty():
+			var current := Combat.Catalog.current()
+			if current.race_cards.has(candidate.race_id):
+				var counts := {}
+				for id in current.order:
+					counts[id] = counts.get(id, 0) + 1
+				preview.mouse_filter = Control.MOUSE_FILTER_STOP
+				preview.tooltip_text = "Deck du Guerrier"
+				for id in counts:
+					preview.tooltip_text += "\n%d × %s" % [counts[id], current.models[id].name]
+				preview.tooltip_text += "\n1 × " + current.models[current.race_cards[candidate.race_id]].name
 		box.add_child(HSeparator.new())
 		passive_at(box, Passives.for_hero(candidate))
 		button_at(box, "Choisir", show_artifacts.bind(candidate))

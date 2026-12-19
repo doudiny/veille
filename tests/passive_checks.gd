@@ -53,7 +53,7 @@ static func run_checks(directory: String) -> bool:
 	var store := Store.new(directory.path_join("passives"))
 	var book := store.load_profile()
 	var human := _run(2)
-	var fight := Combat.new(human, 2)
+	var fight := Combat.new(human, 2, {}, Combat.Catalog.revision(1))
 	assert(fight.passive_id == "warrior.human")
 	_hand(fight, [4, 0, 1, 8, 5])
 	assert(book.begin(human, fight))
@@ -72,7 +72,7 @@ static func run_checks(directory: String) -> bool:
 	assert(book.abandon())
 
 	var elf := _run(1, 0)
-	fight = Combat.new(elf, 1)
+	fight = Combat.new(elf, 1, {}, Combat.Catalog.revision(1))
 	assert(fight.passive_id == "warrior.elf" and fight.hand.size() == 5)
 	fight.block = 6
 	assert(fight.end_turn() and fight.hand.size() == 6 and fight.block == 0)
@@ -80,7 +80,7 @@ static func run_checks(directory: String) -> bool:
 	fight.block = 5
 	assert(fight.end_turn() and fight.hand.size() == 5 and fight.hp == elf.max_hp - 1)
 	elf = _run(1)
-	fight = Combat.new(elf, 1)
+	fight = Combat.new(elf, 1, {}, Combat.Catalog.revision(1))
 	assert(book.begin(elf, fight) and fight.hand.size() == 6)
 	for card in fight.hand.duplicate():
 		if fight.preview(card).id == "bash":
@@ -95,18 +95,18 @@ static func run_checks(directory: String) -> bool:
 	assert(book.abandon())
 
 	for remainder in [7, 2, 0]:
-		fight = Combat.new(_run(6), 6)
+		fight = Combat.new(_run(6), 6, {}, Combat.Catalog.revision(1))
 		assert(fight.passive_id == "warrior.dwarf" and fight.block == 0)
 		fight.block = 6 + remainder
 		assert(fight.end_turn() and fight.block == mini(4, remainder))
 		assert(fight.metrics.blocked == 6 and fight.end_turn() and fight.block == 0)
 
 	var orc := _run(3)
-	fight = Combat.new(orc, 3)
+	fight = Combat.new(orc, 3, {}, Combat.Catalog.revision(1))
 	assert(fight.passive_id == "warrior.orc")
 	var reference := orc.duplicate(true)
 	reference.passive_id = ""
-	var plain := Combat.new(reference, 3)
+	var plain := Combat.new(reference, 3, {}, Combat.Catalog.revision(1))
 	assert(plain.hand == fight.hand)
 	_hand(plain, [0, 1, 2, 4, 8])
 	assert(plain.play(0) and plain.play(1) and plain.play(2))
@@ -133,7 +133,7 @@ static func run_checks(directory: String) -> bool:
 	assert(original.preview(1).damage == damage + 2 and book.abandon())
 
 	var goblin := _run(4)
-	fight = Combat.new(goblin, 4)
+	fight = Combat.new(goblin, 4, {}, Combat.Catalog.revision(1))
 	assert(fight.passive_id == "warrior.goblin" and fight.effects.effect == "debuff_damage")
 	assert("Actif" == Passives.status(Passives.for_hero(goblin.hero)))
 	_hand(fight, [0, 1])
@@ -141,7 +141,7 @@ static func run_checks(directory: String) -> bool:
 
 	# Une entrée v1 avec race, créée avant les passifs, reste strictement inchangée.
 	var old := Chronicle.new()
-	fight = Combat.new(human, 2)
+	fight = Combat.new(human, 2, {}, Combat.Catalog.revision(1))
 	assert(old.begin(human, fight))
 	old.history[0].erase("passive_id")
 	old.active.combat.erase("passive_state")

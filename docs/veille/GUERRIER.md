@@ -22,7 +22,7 @@
 | 1 | Frappe lourde | 2 | 6 + 70 % de Force en dégâts | 8 + 90 % de Force |
 | 1 | Provocation | 1 | Faiblesse à une cible pour son prochain tour et 20 % du Charisme en armure | Faiblesse pendant deux tours |
 
-La dixième carte dépend du peuple. Le passif de combinaison est indépendant. Les cartes neutres restent réservées au marchand et aux événements.
+La dixième carte dépend du peuple selon les [cinq définitions validées du lot 2b.4](Veille-2b4.md). Le passif de combinaison est indépendant. Les cartes neutres restent réservées au marchand et aux événements.
 
 ## Récompenses générales · 12 communes
 

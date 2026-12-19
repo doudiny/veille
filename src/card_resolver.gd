@@ -31,12 +31,15 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 		if not effects.can_activate(model):
 			result.reason = "Pacte déjà actif"
 	if model.has("critical"):
-		result.critical = Effects.critical(model.critical, stats.luck)
+		result.critical = Effects.critical(model.critical, stats.luck, effects.critical_bonus())
 		result.critical_damage = 0
 	var first := true
 	for effect in model.effects:
 		var value := amount(effect.value, stats, block)
 		match effect.op:
+			"draw":
+				result.steps.append({"op": "draw", "amount": value, "on_critical": effect.has("when")})
+				continue
 			"gain_block":
 				block += value
 				result.block += value
@@ -46,6 +49,10 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 				result.steps.append({"op": effect.op, "status_id": effect.status_id, "amount": value, "target": recipient})
 				continue
 			"damage":
+				if effect.has("unarmored_bonus"):
+					result.unarmored_bonus = effect.unarmored_bonus
+				if block == 0:
+					value += effect.get("unarmored_bonus", 0) + effects.unarmored_bonus()
 				if first:
 					result.bonus_damage += effects.target_bonus(Statuses.negative(target))
 					value += result.bonus_damage
@@ -59,4 +66,8 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 				result.steps.append(hit)
 				continue
 		result.steps.append({"op": effect.op, "amount": value})
+	var extra := effects.after_card_block(result.cost)
+	if extra > 0:
+		result.block += extra
+		result.steps.append({"op": "gain_block", "amount": extra})
 	return result

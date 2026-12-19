@@ -116,28 +116,39 @@ static func _card_error(card: Dictionary) -> String:
 	if not card.effects is Array or card.effects.is_empty():
 		return "effects"
 	var offensive := false
-	var has_status := false
+	var has_support := false
 	for i in card.effects.size():
 		var effect = card.effects[i]
 		if effect is Dictionary and effect.get("op") == "apply_status":
-			has_status = true
+			has_support = true
 			if not _fields(effect, ["op", "value", "status_id"], ["target"]) or not Statuses.catalog().has(effect.status_id):
 				return "effects[%d].status_id" % i
 			if effect.get("target", card.target) not in ["self", "single_enemy"]:
 				return "effects[%d].target" % i
-		elif not _fields(effect, ["op", "value"]) or effect.op not in ["damage", "gain_block"]:
+		elif effect is Dictionary and effect.get("op") == "draw":
+			has_support = true
+			if not _fields(effect, ["op", "value"], ["when"]):
+				return "effects[%d].draw" % i
+			if effect.has("when") and (effect.when != "critical" or not card.has("critical") or i == 0 or card.effects[i-1].op != "damage"):
+				return "effects[%d].when" % i
+		elif effect is Dictionary and effect.get("op") == "damage":
+			if not _fields(effect, ["op", "value"], ["unarmored_bonus"]):
+				return "effects[%d].damage" % i
+			if effect.has("unarmored_bonus") and not _number(effect, "unarmored_bonus", 1):
+				return "effects[%d].unarmored_bonus" % i
+		elif not _fields(effect, ["op", "value"]) or effect.op != "gain_block":
 			return "effects[%d].op" % i
 		if not _formula(effect.value):
 			return "effects[%d].value" % i
 		offensive = offensive or effect.op == "damage"
-	if not offensive and has_status and card.type == "skill" and card.target in ["self", "single_enemy"]:
+	if not offensive and has_support and card.type == "skill" and card.target in ["self", "single_enemy"]:
 		return ""
 	if card.type != ("attack" if offensive else "defense") or card.target != ("single_enemy" if offensive else "self"):
 		return "type/target"
 	return ""
 
 static func parse(cards: Variant, deck: Variant, version := 1, deck_id := DECK_ID) -> Dictionary:
-	if not _fields(cards, ["schema_version", "catalog_version", "cards"]) or not _fields(deck, ["schema_version", "catalog_version", "cards", "id", "preview_id"]):
+	if not _fields(cards, ["schema_version", "catalog_version", "cards"]) or not _fields(deck, ["schema_version", "catalog_version", "cards", "id", "preview_id"], ["add_race_card"]):
 		return {"error": "structure du catalogue ou du deck"}
 	for doc in [cards, deck]:
 		if doc.schema_version != 1 or doc.catalog_version != version or version < 1:
@@ -168,5 +179,16 @@ static func parse(cards: Variant, deck: Variant, version := 1, deck_id := DECK_I
 			order.append(row.card_id)
 	if order.size() < 6:
 		return {"error": "deck trop court pour la Cloche"}
-	var uses_crit := order.any(func(id): return models[id].has("critical"))
-	return {"uses_crit": uses_crit, "deck_id": deck.id, "preview_id": deck.preview_id, "models": models, "order": order, "version": version}
+	var race_cards := {}
+	if deck.has("add_race_card"):
+		if deck.add_race_card != true or order.size() != 9 or order.any(func(id): return models[id].get("class_id") != "warrior"):
+			return {"error": "deck.add_race_card"}
+		var races := Rules.Races.catalog(Rules.STAT_KEYS)
+		for race in Rules.Races.available(races, []):
+			if not models.has(race.card_id) or models[race.card_id].has("class_id") or race.card_id in race_cards.values():
+				return {"error": "carte de peuple — " + race.id}
+			race_cards[race.id] = race.card_id
+		if race_cards.is_empty():
+			return {"error": "aucun peuple initial"}
+	var uses_crit := models.values().any(func(model): return model.has("critical"))
+	return {"race_cards": race_cards, "uses_crit": uses_crit, "deck_id": deck.id, "preview_id": deck.preview_id, "models": models, "order": order, "version": version}

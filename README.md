@@ -1,6 +1,6 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2b.3 bis, première tranche — décor et acteurs animés, critiques, Épuisement, Pactes, statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2b.4 — nouveau deck du Guerrier, cinq cartes de peuple, décor et acteurs animés, critiques, Épuisement, Pactes, statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -19,7 +19,7 @@ Avec la Cloche fendue, comparer les graines 2 (Humain), 1 (Elfe), 6 (Nain), 7 (O
 
 ## Races et caractéristiques
 
-Chaque classe reçoit indépendamment une race parmi Humain, Elfe, Nain, Orc et Gobelin. Plusieurs corps peuvent partager la même race. Survoler son nom affiche une courte description. Les cinq autres races du [catalogue](data/races.json) sont verrouillées. Les références aux cartes sont réservées au lot 2b.
+Chaque classe reçoit indépendamment une race parmi Humain, Elfe, Nain, Orc et Gobelin. Plusieurs corps peuvent partager la même race. Survoler son nom affiche une courte description. Les cinq autres races du [catalogue](data/races.json) sont verrouillées. Chaque peuple initial fournit une carte partagée entre les classes. Survoler la ligne « Coup d’épée » à la sélection pour consulter le deck du Guerrier.
 
 Avant les modificateurs raciaux, le total varie de 57 à 63 et chaque caractéristique reste à deux points au plus de sa base. L’écran affiche les valeurs finales et indique les bonus et malus entre parenthèses, déjà inclus. La caractéristique principale de la classe reste en doré même si une autre la dépasse. Les PV avant artefact valent 30 + 2 × Vitalité finale. L’aperçu de Coup précis vaut 2 + plancher(0,30 × Dextérité finale) avant critique.
 
@@ -27,9 +27,9 @@ Le [tirage des races](src/races.gd) utilise un générateur distinct. Les identi
 
 ## Passifs de combinaison
 
-Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le combat du Pilleur, le marchand, les contrats ou l’économie. Les cinq du Mage attendent son combat. Les cinq passifs du Guerrier sont actifs. Combat déloyal du Gobelin exige une cible avec un statut négatif, situation disponible dans le scénario isolé.
+Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le combat du Pilleur, le marchand, les contrats ou l’économie. Les cinq du Mage attendent son combat. Les cinq passifs du Guerrier sont actifs. Combat déloyal du Gobelin exige une cible avec un statut négatif, notamment après Provocation ou dès le coup de Poussière aux yeux.
 
-Le [catalogue](data/passives.json) associe un identifiant `classe.race` à un effet, à ses valeurs et à un texte paramétré. [Passives](src/passives.gd) vérifie les références et les couples. [CombatEffects](src/combat_effects.gd) ajuste les aperçus, enregistre les cartes réellement jouées et applique les transitions de tour. Heurt du bouclier et Contre sont des attaques. Garde interrompt une série.
+Le [catalogue](data/passives.json) associe un identifiant `classe.race` à un effet, à ses valeurs et à un texte paramétré. [Passives](src/passives.gd) vérifie les références et les couples. [CombatEffects](src/combat_effects.gd) ajuste les aperçus, enregistre les cartes réellement jouées et applique les transitions de tour. Garde et Provocation interrompent une série d’attaques.
 
 ## Jouer le duel
 
@@ -37,9 +37,13 @@ Le Guetteur a 38 PV et attaque en boucle pour 6, 10 puis 4 dégâts. « Perte »
 
 | Carte | Exemplaires | Énergie | Effet |
 | --- | ---: | ---: | --- |
-| Heurt du bouclier | 4 | 1 | Dégâts de l’aperçu : 4 + plancher(Force / 3) |
-| Garde | 4 | 1 | Ajoute 4 + plancher(Vitalité / 4) au blocage |
-| Contre | 2 | 2 | Inflige 6 + blocage actuel sans le consommer |
+| Coup d’épée | 4 | 1 | 3 + 40 % de la Force en dégâts |
+| Garde | 3 | 1 | 3 + 30 % de la Vitalité en armure |
+| Frappe lourde | 1 | 2 | 6 + 70 % de la Force en dégâts |
+| Provocation | 1 | 1 | Faiblesse pendant 1 tour, puis 20 % du Charisme en armure |
+| [Carte du peuple](docs/veille/Veille-2b4.md) | 1 | 1 ou 2 | Selon le peuple, voir les essais ci-dessous |
+
+Les valeurs de base sont arrondies vers le bas. Un duel déjà enregistré garde ses exemplaires et sa révision, y compris en revanche. Si tu retrouves Heurt du bouclier et Contre, termine ce duel ou démarre un profil de test séparé pour essayer le nouveau départ.
 
 « Terminer le tour » défausse le reste de la main, puis le blocage absorbe l’attaque avant les PV. À zéro PV, le duel s’arrête immédiatement. Sinon, le Guerrier repart avec 3 énergies et 5 cartes de base. Le blocage restant expire sauf conservation par Forteresse vivante. La Cloche fendue donne une sixième carte au premier tour seulement. Si la pioche ne suffit pas, la défausse est mélangée pour compléter la main.
 
@@ -64,7 +68,7 @@ Le lot 2a.4 ajoute `passive_id` à l’incarnation pour les couples définis et 
 
 ## Essayer les critiques, l’Épuisement et les Pactes
 
-Lancer `godot -- --test-profile --powers` depuis la racine. Ce scénario utilise `user://sandbox/powers/` et son propre deck de douze exemplaires. Vérifier les mentions « POUVOIRS » et « PROFIL DE TEST ». Le lancement normal avec F5 garde les dix cartes historiques.
+Lancer `godot -- --test-profile --powers` depuis la racine. Ce scénario utilise `user://sandbox/powers/` et son propre deck de douze exemplaires. Vérifier les mentions « POUVOIRS » et « PROFIL DE TEST ». F5 utilise le deck normal.
 
 À la graine 4, choisir le Guerrier gobelin et la Cloche fendue. Jouer Brèche pour passer de 8 et 16 dégâts à 16 et 33 sur Frappe précise. Garder la Frappe en main, jouer les deux Remparts, le Prédateur et Dernier effort. Ouvrir « Épuisées » pour retrouver quatre exemplaires. Au tour suivant, jouer un Vétéran puis Exécution parfaite. Vérifier le second Vétéran bloqué, le critique à 24 et l’armure à 10. Voir [POWERS.md](docs/veille/POWERS.md) pour les règles et la reprise.
 
@@ -72,7 +76,7 @@ Le contrôle « OK / critiques déterministes, épuisement, pactes et reprise »
 
 ## Essayer les quatre statuts
 
-Depuis la racine, utiliser `godot -- --test-profile --statuses`. Les mentions « STATUTS » et « PROFIL DE TEST » doivent apparaître. Ce scénario possède son propre dossier `user://sandbox/statuses/`. Le lancement normal par F5 garde le deck historique.
+Depuis la racine, utiliser `godot -- --test-profile --statuses`. Les mentions « STATUTS » et « PROFIL DE TEST » doivent apparaître. Ce scénario possède son propre dossier `user://sandbox/statuses/`. F5 utilise le deck normal.
 
 À la graine 4 proposée, choisir Guerrier gobelin et Cloche fendue. Jouer Intimidation, Brèche puis Posture défensive. Les Lames toxiques annoncent 12 dégâts et le Guetteur 3. Jouer les deux Lames puis terminer le tour. Le Guetteur conserve 5 PV et 5 charges de poison. Passer le tour suivant donne la victoire avant sa riposte. Voir [STATUSES.md](docs/veille/STATUSES.md) pour les durées, la reprise et les autres essais.
 
@@ -89,21 +93,22 @@ Avec les cinq races initiales, choisir le Guerrier puis la Cloche fendue. Termin
 | Graine | Passif | Vérification |
 | --- | --- | --- |
 | 1 · Elfe | Discipline martiale | Jouer Garde et terminer le tour. Les 6 dégâts sont absorbés et la nouvelle main contient 6 cartes. Sans Garde, elle en contient 5. |
-| 2 · Humain | Vétéran | Jouer Garde. Le premier Heurt reste gratuit. Après l’avoir joué, les autres coûtent 1, même après reprise. |
-| 4 · Gobelin | Combat déloyal | Vérifier « Combat déloyal · Actif ». Le deck historique ne pose aucun malus. Aucun bonus contre le Guetteur. |
-| 6 · Nain | Forteresse vivante | Jouer deux Gardes, terminer le tour. Le nouveau tour commence avec 4 points de blocage. |
-| 7 · Orc | Soif de bataille | Jouer trois Heurts. Les bonus sont 0, 2 puis 4. Reprendre après le premier conserve le bonus de 2. Intercaler Garde l’annule. |
+| 3 · Orc | Soif de bataille | Fureur ancestrale annonce 13 dégâts sans armure et 9 après Garde. En revanche, jouer Coup d’épée sans se protéger donne 15 sur Fureur. |
+| 5 · Gobelin | Combat déloyal | Poussière aux yeux inflige 7 dégâts et réduit l’intention de 6 à 4. Ajouter Provocation ne double pas le bonus. |
+| 6 · Nain | Forteresse vivante | Jouer deux Gardes et terminer le tour. Le nouveau tour commence avec 4 points de blocage. |
+| 10 · Elfe | Discipline martiale | Trait de lune inflige 6 dégâts sans critique. Il reste cinq cartes en main. |
+| 11 · Nain | Forteresse vivante | Serment de pierre donne 12 de blocage et Résistance. Le Guetteur annonce 4 dégâts. |
+| 16 · Humain | Vétéran | Instinct de survie ajoute 5 de blocage et pioche une carte. Le premier Coup d’épée reste gratuit. |
+| 90 · Elfe | Discipline martiale | Jouer Trait de lune en premier. Le critique à 12 apparaît en doré et la pioche ramène la main à six cartes. |
 
 ### Vérifier le duel et la reprise
 
-Pour une victoire rapide avec la Cloche fendue, jouer les trois Heurts au tour 1, terminer le tour, puis jouer Garde et Contre. Le Guerrier elfe commence avec 58 PV et termine avec 52. En passant tous les tours après une revanche, la défaite survient au tour 9.
-
-1. **Victoire** — À la graine 1, choisir Guerrier et Cloche fendue. Noter l’ordre des six cartes. Jouer uniquement les Heurts disponibles tant que l’énergie suffit, puis terminer le tour. Répéter jusqu’à « Victoire » : le Guetteur ne riposte pas au coup fatal.
+1. **Victoire** — À la graine 1 avec la Cloche fendue, jouer trois Coups d’épée puis terminer le tour. Continuer avec les attaques disponibles jusqu’à la victoire. Le Guetteur ne riposte pas au coup fatal.
 2. **Revanche** — Cliquer sur « Rejouer · même graine ». Comparer l’ordre des six cartes, les PV initiaux, le blocage nul, les 3 énergies et l’attaque prévue de 6. Refaire les mêmes actions doit reproduire les mêmes mains.
 3. **Défaite** — Rejouer et terminer tous les tours sans jouer de carte. À 0 PV, vérifier que la fin de tour n’est plus proposée. Tester à nouveau la revanche, puis « Retour aux profils » : la graine reste inchangée.
-4. **Lisibilité à contrôler en fenêtre** — Vérifier le survol et le clic sur toute la surface des six cartes, les jauges, la mise à jour de Contre après Garde et le motif « Énergie insuffisante ». Avec 13 en Vitalité face à une attaque de 10, Garde puis Contre doivent donner 7 de blocage, infliger 13 dégâts et laisser passer 3 dégâts.
-5. **Sauvegarde** — Dans un nouveau duel normal à la graine 1 avec la Cloche, jouer trois Heurts, terminer le tour, jouer Garde puis fermer le jeu. Relancer avec le même profil et reprendre. Vérifier les 52 PV, 7 de blocage, 2 énergies, quatre cartes et 11 PV adverses. Jouer Contre et consulter le bilan. Cette incarnation elfe doit avoir 38 dégâts infligés, 6 reçus et un record de 11.
-6. **Historique** — Une revanche perdue ne change pas ce bilan. Revenir aux profils et entrer à nouveau en combat pour enregistrer une vraie défaite. Dans une autre incarnation, annuler puis confirmer un abandon. Vérifier les deux issues distinctes après redémarrage.
+4. **Lisibilité** — Vérifier le survol et le clic sur les six cartes, les jauges, les aperçus et le motif « Énergie insuffisante ».
+5. **Sauvegarde** — À la graine 5 avec la Cloche, jouer Poussière aux yeux puis fermer le jeu. Relancer avec le même profil et reprendre. Vérifier les 31 PV adverses, la Faiblesse, les deux énergies et la main de cinq cartes.
+6. **Historique** — Une revanche perdue ne change pas le bilan permanent. Revenir aux profils et entrer à nouveau en combat pour enregistrer une vraie défaite. Dans une autre incarnation, annuler puis confirmer un abandon. Vérifier les deux issues distinctes après redémarrage.
 
 ## Vérifier
 
@@ -118,7 +123,7 @@ Utiliser l’exécutable standard avec assertions actives. Vérifier l’absence
 
 Vérifier également « OK / profil isolé, redémarrage, reprise, secours, seuil et revanches ». La suite lance un second processus du même Godot pour relire une partie isolée.
 
-Le marqueur « OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise » couvre le catalogue, les modificateurs, la sélection et la reprise avec une race débloquée artificiellement. Les scénarios historiques de combat utilisent toujours les profils sans race.
+Le marqueur « OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise » couvre le catalogue, les modificateurs, la sélection et la reprise avec une race débloquée artificiellement. Les essais antérieurs aux peuples conservent leurs profils sans race. Les duels de référence du lot 2a.4 conservent leurs peuples et passifs.
 
 Vérifier « OK / 15 passifs, 5 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
 
@@ -126,7 +131,9 @@ Le marqueur « OK / 4 statuts » couvre le [scénario de test](tests/fixtures/st
 
 Les deux contrôles du [moteur de cartes](docs/veille/CARD_ENGINE.md) commencent par « OK / 1 000 duels » et « OK / catalogue ». La suite lit les références du lot 2a.4 sans les régénérer. Elle compare les actions, les aperçus et les piles, contrôle les effets successifs et migre trois profils v1 isolés.
 
-À la graine 7 avec la Cloche, jouer Garde avant toute attaque. Les deux Contres passent de 6 à 13 dégâts. Fermer puis reprendre sur le même profil de test et vérifier les 7 de blocage et les 2 énergies. Le contrôle en fenêtre inclut cet aperçu après Garde.
+Dans le contrôle automatisé du duel historique en révision 1, à la graine 7 avec la Cloche, jouer Garde avant toute attaque. Les deux Contres passent de 6 à 13 dégâts. Fermer puis reprendre sur le même profil de test et vérifier les 7 de blocage et les 2 énergies. Le contrôle en fenêtre inclut cet aperçu après Garde.
+
+Le marqueur « OK / 100 départs Guerrier » couvre le lot 2b.4. Le test en fenêtre exerce les cinq cartes de peuple et les deux issues du jet de Trait de lune.
 
 ### Contrôles du décor et des acteurs
 
@@ -141,6 +148,6 @@ Le [préréglage Windows](export_presets.cfg) inclut les JSON lus directement, d
 
 ## État actuel
 
-Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Le [catalogue](data/cards/prototype_v1.json) définit les modèles et le [deck](data/decks/prototype_v1.json) définit leur ordre initial. Chaque exemplaire garde son identifiant en changeant de pile. Le [guide technique](docs/veille/CARD_ENGINE.md) décrit l’ajout de cartes en JSON et le versionnement. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
+Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Le [catalogue](data/cards/prototype_v2.json) définit les modèles et le [deck](data/decks/prototype_v2.json) définit leur ordre initial. Chaque exemplaire garde son identifiant en changeant de pile. Le [guide technique](docs/veille/CARD_ENGINE.md) décrit l’ajout de cartes en JSON et le versionnement. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
 
 La partie s’arrête au duel, sans récompense ni déblocage. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).

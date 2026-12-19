@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "catalog_version": 2,
+  "cards": [
+    {
+      "id": "warrior.sword",
+      "name": "Coup d’épée",
+      "class_id": "warrior",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Selon la Force",
+      "effects": [
+        {
+          "op": "damage",
+          "value": { "base": 3, "source": "stat", "key": "strength", "factor": 40, "divisor": 100 }
+        }
+      ]
+    },
+    {
+      "id": "warrior.guard",
+      "name": "Garde",
+      "class_id": "warrior",
+      "type": "defense",
+      "cost": 1,
+      "target": "self",
+      "hint": "Selon la Vitalité",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": { "base": 3, "source": "stat", "key": "vitality", "factor": 30, "divisor": 100 }
+        }
+      ]
+    },
+    {
+      "id": "warrior.heavy",
+      "name": "Frappe lourde",
+      "class_id": "warrior",
+      "type": "attack",
+      "cost": 2,
+      "target": "single_enemy",
+      "hint": "Selon la Force",
+      "effects": [
+        {
+          "op": "damage",
+          "value": { "base": 6, "source": "stat", "key": "strength", "factor": 70, "divisor": 100 }
+        }
+      ],
+      "icon": "cross"
+    },
+    {
+      "id": "warrior.taunt",
+      "name": "Provocation",
+      "class_id": "warrior",
+      "type": "skill",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Faiblesse 1 tour",
+      "effects": [
+        {
+          "op": "apply_status",
+          "status_id": "weakness",
+          "value": { "base": 1 }
+        },
+        {
+          "op": "gain_block",
+          "value": { "base": 0, "source": "stat", "key": "charisma", "factor": 20, "divisor": 100 }
+        }
+      ]
+    },
+    {
+      "id": "race.adaptation",
+      "name": "Instinct de survie",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Pioche 1 carte",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": { "base": 3, "source": "stat", "key": "charisma", "factor": 25, "divisor": 100 }
+        },
+        {
+          "op": "draw",
+          "value": { "base": 1 }
+        }
+      ]
+    },
+    {
+      "id": "race.ancestral_grace",
+      "name": "Trait de lune",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Critique → pioche 1",
+      "effects": [
+        {
+          "op": "damage",
+          "value": { "base": 4, "source": "stat", "key": "dexterity", "factor": 20, "divisor": 100 }
+        },
+        {
+          "op": "draw",
+          "value": { "base": 1 },
+          "when": "critical"
+        }
+      ],
+      "critical": {
+        "base_chance": 20,
+        "use_luck": true
+      }
+    },
+    {
+      "id": "race.stone_skin",
+      "name": "Serment de pierre",
+      "type": "skill",
+      "cost": 2,
+      "target": "self",
+      "hint": "Résistance 1 tour",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": { "base": 8, "source": "stat", "key": "vitality", "factor": 35, "divisor": 100 }
+        },
+        {
+          "op": "apply_status",
+          "status_id": "resistance",
+          "value": { "base": 1 }
+        }
+      ]
+    },
+    {
+      "id": "race.war_cry",
+      "name": "Fureur ancestrale",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "+4 sans armure",
+      "effects": [
+        {
+          "op": "damage",
+          "value": { "base": 5, "source": "stat", "key": "strength", "factor": 25, "divisor": 100 },
+          "unarmored_bonus": 4
+        }
+      ]
+    },
+    {
+      "id": "race.low_blow",
+      "name": "Poussière aux yeux",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Faiblesse 1 tour",
+      "effects": [
+        {
+          "op": "apply_status",
+          "status_id": "weakness",
+          "value": { "base": 1 }
+        },
+        {
+          "op": "damage",
+          "value": { "base": 2, "source": "stat", "key": "luck", "factor": 20, "divisor": 100 }
+        }
+      ]
+    }
+  ]
+}

@@ -230,7 +230,7 @@ static func _valid(data: Dictionary) -> bool:
 			return false
 	if not running:
 		return data.active.is_empty()
-	if data.active.get("id") != profile.started or not _valid_combat(data.active.get("combat"), data.active.deck.instances.size()):
+	if data.active.get("id") != profile.started or not _valid_combat(data.active.get("combat"), data.active.deck.instances):
 		return false
 	var last: Dictionary = data.history.back()
 	var state: Dictionary = data.active.combat
@@ -252,9 +252,12 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 	var expected := []
 	var seen := {}
 	for id in state.get("exhausted", []):
-		if not id is int or id < 0 or id >= deck.instances.size():
+		if not id is int:
 			return false
-		var model: Dictionary = catalog.models[deck.instances[id].card_id]
+		var item := Instance.find(deck, id)
+		if item.is_empty():
+			return false
+		var model: Dictionary = catalog.models[item.card_id]
 		if model.has("pact"):
 			var source := Passives.Effects.pact_source(model, id)
 			if source.mode == "unique" and seen.has(model.id):
@@ -265,7 +268,7 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 			return false
 	return expected == state.get("pacts", [])
 
-static func _valid_combat(state: Variant, count: int) -> bool:
+static func _valid_combat(state: Variant, instances: Array) -> bool:
 	if not state is Dictionary or not _integer_string(state.get("rng_state")):
 		return false
 	for field in ["hp", "enemy_hp", "turn", "energy", "block"]:
@@ -282,4 +285,6 @@ static func _valid_combat(state: Variant, count: int) -> bool:
 				return false
 			cards.append(card)
 	cards.sort()
-	return cards == range(count)
+	var expected := instances.map(func(item): return item.instance_id)
+	expected.sort()
+	return cards == expected

@@ -1,4 +1,4 @@
-# Veille · Moteur de cartes · lots 2b.1 à 2b.3
+# Veille · Moteur de cartes · lots 2b.1 à 2b.4
 
 ## Du catalogue au duel
 
@@ -22,9 +22,18 @@ La génération des personnages reste indépendante. Les considérations de clas
 
 Le prototype historique porte le numéro 1. Pour un changement de gameplay approuvé, préparer les deux fichiers `prototype_vN.json` de même numéro dans `data/cards/` et `data/decks/`, renseigner leur `catalog_version` et changer ce numéro dans `current.json`. Conserver les anciens fichiers. Corriger une illustration, un nom ou une aide dans la révision concernée ne demande aucune copie. Redémarrer le jeu pour recharger les données mises en cache.
 
+## Départ du Guerrier en révision 2
+
+Le [modèle du deck](../../data/decks/prototype_v2.json) développe neuf exemplaires de classe. Avec `add_race_card`, la création ajoute une seule fois le modèle `card_id` du [peuple](../../data/races.json). Le [catalogue](../../data/cards/prototype_v2.json) conserve ces clés historiques, auparavant réservées. Les définitions de peuple n’imposent aucune classe. Les caractéristiques finales incluent déjà les bonus. Les identifiants `warrior.sword`, `warrior.guard`, `warrior.heavy` et `warrior.taunt` restent distincts des récompenses et du deck historique.
+
+- `draw` emploie la même pioche et le même remélange que le début de tour. Avec `"when":"critical"`, il doit suivre directement un coup éligible et lit le résultat de cet impact. Le plan ne tire ni carte ni nombre aléatoire.
+- `unarmored_bonus` dans une opération `damage` ajoute un montant fixe si le blocage projeté au moment du coup vaut zéro. Les bonus précèdent les multiplicateurs.
+- La révision 2 enregistre le flux critique pour tout le catalogue, même si le deck courant ne contient pas Trait de lune. La reprise restaure les exemplaires sauvegardés. Une revanche réinitialise le combat avec leur révision et leur ordre d’origine. Le profil reste en version 2.
+- La révision 1 demeure disponible pour les anciens duels, les profils sans peuple et les essais de peuples encore verrouillés. Les scénarios dédiés fournissent leurs propres catalogues.
+
 ## Cartes
 
-Le [catalogue livré](../../data/cards/prototype_v1.json) contient les trois modèles historiques. Voici un exemple minimal de document valide pour le parseur de cartes. Le deck doit référencer des modèles présents dans ce document.
+Le [catalogue historique](../../data/cards/prototype_v1.json) contient les trois modèles historiques. Voici un exemple minimal de document valide pour le parseur de cartes. Le deck doit référencer des modèles présents dans ce document.
 
 ```json
 {
@@ -67,7 +76,7 @@ Le [guide des pouvoirs](POWERS.md) décrit les champs facultatifs `critical`, `k
 
 ### Valeurs et opérations
 
-Les opérations sont `damage`, `gain_block` et `apply_status`. Une quantité fixe s’écrit `{"base": 5}`. Une formule exige les cinq champs `base`, `source`, `key`, `factor` et `divisor`.
+Les opérations sont `damage`, `gain_block`, `draw` et `apply_status`. Une quantité fixe s’écrit `{"base": 5}`. Une formule exige les cinq champs `base`, `source`, `key`, `factor` et `divisor`.
 
 - `stat` lit `strength`, `dexterity`, `vitality`, `intelligence`, `luck` ou `charisma`.
 - `state` lit uniquement `block`.
@@ -108,7 +117,7 @@ Le [deck historique](../../data/decks/prototype_v1.json) utilise les champs obli
 {"instance_id": 3, "card_id": "bash", "upgrade_id": null}
 ```
 
-`instance_id` et `card_id` sont obligatoires. `upgrade_id` peut être absent, nul ou contenir un identifiant comme `spectral_blade`. Il est conservé individuellement sans effet en 2b.1. Le compteur `next_instance_id` progresse sans tirage. Les piles ne contiennent que les entiers. Le prototype vérifie encore que les exemplaires correspondent au deck de départ et que chacun apparaît dans une seule pile.
+`instance_id` et `card_id` sont obligatoires. `upgrade_id` peut être absent, nul ou contenir un identifiant comme `spectral_blade`. Il est conservé individuellement sans effet en 2b.1. Le compteur `next_instance_id` progresse sans tirage. Les piles ne contiennent que les entiers. La révision 1 et les scénarios contrôlent la composition historique. En révision 2, les identifiants doivent être uniques et inférieurs au prochain identifiant. Ils peuvent être discontinus. Chaque identifiant doit apparaître dans une seule pile. Un changement de `card_id` ou de `upgrade_id` concerne uniquement cet exemplaire. Les [tests](../../tests/warrior_checks.gd) simulent ces changements sans ajouter de source de duplication ni de forge.
 
 ## Aperçu, passifs et exécution
 
@@ -139,7 +148,7 @@ Dans une révision de travail, ajouter cet objet à `cards` du catalogue.
 }
 ```
 
-Dans le deck de travail, remplacer une copie de Heurt en passant son groupe à 3 et en ajoutant `{"card_id":"warrior.test_strike","count":1}`. Sélectionner la révision de travail dans `current.json`. Lancer un nouveau duel isolé. La carte doit annoncer 7 dégâts hors bonus et retirer au plus les PV restants. Cette carte d’exemple ne figure pas dans le jeu livré.
+Dans une copie de travail du deck historique, remplacer une copie de Heurt en passant son groupe à 3 et en ajoutant `{"card_id":"warrior.test_strike","count":1}`. Sélectionner la révision de travail dans `current.json`. Lancer un nouveau duel isolé. La carte doit annoncer 7 dégâts hors bonus et retirer au plus les PV restants. Cette carte d’exemple ne figure pas dans le jeu livré.
 
 ## Ajouter une opération et la tester
 

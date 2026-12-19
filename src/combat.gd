@@ -42,7 +42,14 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 	catalog = scenario
 	if catalog.is_empty():
 		catalog = Catalog.current() if saved_deck.is_empty() else Catalog.revision(saved_deck.catalog_version)
-	deck = Instance.initial(catalog) if saved_deck.is_empty() else saved_deck.duplicate(true)
+	if saved_deck.is_empty():
+		var race_id: String = departure.hero.get("race_id", "")
+		# Profils sans peuple et peuples verrouillés des essais historiques.
+		if not catalog.race_cards.is_empty() and not catalog.race_cards.has(race_id):
+			catalog = Catalog.revision(1)
+		deck = Instance.initial(catalog, race_id)
+	else:
+		deck = saved_deck.duplicate(true)
 	_start = departure.duplicate(true)
 	if departure.has("passive_id"):
 		passive_id = departure.passive_id
@@ -71,7 +78,7 @@ func restart() -> void:
 	outcome = Outcome.ACTIVE
 	hand.clear()
 	discard.clear()
-	draw_pile.assign(range(deck.instances.size()))
+	draw_pile.assign(deck.instances.map(func(item): return item.instance_id))
 	_shuffle()
 	_begin_turn()
 
@@ -89,7 +96,9 @@ func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 	block = bonus.block
 	energy = 3
 	var count: int = _start.first_hand if turn == 1 else 5
-	count += bonus.draw
+	_draw(count + bonus.draw)
+
+func _draw(count: int) -> void:
 	for i in count:
 		if draw_pile.is_empty():
 			if discard.is_empty():
@@ -113,7 +122,7 @@ func incoming_damage() -> int:
 	return maxi(0, intention() + poison - block)
 
 func model_for(card: int) -> Dictionary:
-	return catalog.models[deck.instances[card].card_id]
+	return catalog.models[Instance.find(deck, card).card_id]
 
 func preview(card: int) -> Dictionary:
 	if not hand.has(card):
@@ -142,6 +151,9 @@ func play(card: int) -> bool:
 		effects.pacts.append(Effects.pact_source(model_for(card), card))
 	for step in effect.steps:
 		match step.op:
+			"draw":
+				if not step.on_critical or resolved_hits.back().critical:
+					_draw(step.amount)
 			"gain_block":
 				block += step.amount
 			"apply_status":

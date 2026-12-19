@@ -68,11 +68,15 @@ func _init(effect: Dictionary) -> void:
 		_line(box, text, 13, _ink)
 		tooltip_text += "Critique à %d %% · %d dégâts" % [chance, effect.critical_damage]
 	if effect.bonus_damage > 0:
-		hint = "Bonus +%d inclus" % effect.bonus_damage
-		if not effect.hint.is_empty() and not tooltip_text.is_empty():
-			hint = "+%d inclus · %s" % [effect.bonus_damage, effect.hint]
+		var bonus := "Bonus +%d inclus" % effect.bonus_damage
+		if tooltip_text.is_empty() and not effect.has("unarmored_bonus"):
+			hint = bonus
+		tooltip_text += "\n" + bonus
 	elif effect.discount > 0:
 		hint = "Coût réduit de %d" % effect.discount
+	if not effect.hint.is_empty() and effect.hint not in tooltip_text:
+		tooltip_text += "\n" + effect.hint
+	tooltip_text = tooltip_text.strip_edges()
 	_line(box, effect.reason if disabled else hint, 14, Color("f0ad9c") if disabled else Color("abc7c7"))
 
 func _line(box: Control, caption: String, font_size: int, tint: Color) -> void:

@@ -2,7 +2,7 @@
 
 État local au 19 décembre 2026 · Godot 4.8 stable
 
-**Lot 2b.3 techniquement validé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+**Lot 2b.4 implémenté, à essayer en jeu.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
 ## Avancement
 
@@ -20,7 +20,7 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2b.2 · Statuts | Quatre statuts, opération apply_status, provenance, Combat déloyal, interface, sauvegarde v2 et scénario isolé. | — | Évaluer les infobulles et le confort de lecture en jeu. |
 | 2b.3 · Critiques, Épuisement et Pactes | Flux indépendant, aperçus, pile consultable, trois pouvoirs, deux modes de cumul, reprise v2 et scénario isolé. | — | Essai manuel des infobulles et du rythme de jeu. |
 | 2b.3 bis · Présentation du combat | Décor animé, cinq variantes du Guerrier, Guetteur, attaque, garde, blocage, blessure, critiques et fins de duel. | — | Deuxième tranche à réaliser après essai de la première. Interface, cartes et lisibilité des nombreux effets. |
-| 2b.4 · Guerrier et peuples | — | — | Introduire le nouveau deck du Guerrier et les cartes de peuple. Vérifier neuf exemplaires de classe et un de peuple, ainsi que les anciens duels. |
+| 2b.4 · Guerrier et peuples | Neuf exemplaires de classe, une carte de peuple, pioche conditionnelle et sauvegarde des copies. | — | Évaluer l’intérêt de Frappe lourde face à deux Coups d’épée. |
 | 2b.5 · Ennemis multiples | — | — | Ajouter un ennemi, des cibles individuelles et leurs intentions. Contrôler les attaques de groupe, les morts et la reprise. |
 | 2b.6 · Pilleur de tombes | — | — | Deck, contrats, avarice, mises, D20, cadavres et leurres. Vérifier les paiements uniques et la reproductibilité des jets. |
 | 2b.7 · Mage | — | — | Deck, incantations garanties, Surcharge et Concentration. Seule une incantation avec Concentration est interrompue par une perte de PV causée par un ennemi pendant sa préparation. Exclure les sacrifices volontaires. |
@@ -39,9 +39,9 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 ## État technique et limites du lot
 
 - **Profils.** Les [données](../../data/start.json) définissent les bases, les dominantes et les formules d’aperçu. Le [générateur](../../src/departure.gd) utilise six tirages binaires pour faire varier le budget de 57 à 63, puis quatre transferts bornés à total constant. Écart maximal de deux points par valeur, dominante préservée à égalité près. Une même graine reproduit les nouveaux profils. Les tirages ont changé depuis le lot 1.
-- **Races.** Le [catalogue](../../data/races.json) et le [tirage indépendant](../../src/races.gd) interviennent après la génération de base. La dominante et les contraintes de budget et de variation s’appliquent avant les bonus. Les calculs utilisent les valeurs finales. Les futures cartes sont uniquement référencées.
+- **Races.** Le [catalogue](../../data/races.json) et le [tirage indépendant](../../src/races.gd) interviennent après la génération de base. La dominante et les contraintes de budget et de variation s’appliquent avant les bonus. Les calculs utilisent les valeurs finales. Les cinq cartes initiales utilisent les références du catalogue. Les peuples verrouillés restent inchangés.
 - **Compatibilité.** Les champs facultatifs `race_id` et `generated_stats` complètent les valeurs finales `stats` en v1. Une reprise conserve la race et les valeurs enregistrées, indépendamment des déblocages actuels. Les anciennes incarnations restent sans race, affichées « Race inconnue ».
-- **Duel.** [Le deck actuel](../../data/decks/prototype_v1.json) conserve quatre Heurts, quatre Gardes et deux Contres. Le [futur deck du Guerrier](GUERRIER.md) relève du lot 2b.4. L’interface affiche encore « blocage » pour l’Armure.
+- **Duel.** Le [deck en révision 2](../../data/decks/prototype_v2.json) s’applique aux nouveaux départs. Les anciens duels et leurs revanches conservent la [révision 1](../../data/decks/prototype_v1.json). L’interface affiche « blocage » pour l’armure.
 - **Progression.** [La chronique](../../src/chronicle.gd) ouvre une incarnation à l’entrée en combat et distingue victoire du duel, victoire finale, défaite définitive et abandon. Les revanches de test laissent le bilan et la partie normale intacts. La cinquième mort marque la rencontre du Fossoyeur en attente. Le dialogue et les souvenirs restent au lot 6b.
 - **Sauvegarde.** [Le stockage](../../src/profile_store.gd) rassemble profil, historique et duel actif dans un document versionné sous `user://`. Chaque action valide du duel normal enregistre les compteurs et la position complète. La v2 introduit les exemplaires et archive le profil v1 avant réécriture. Une version incompatible est préservée. Voir le [README](../../README.md) pour la récupération et les tests isolés.
 
@@ -110,3 +110,11 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 - Godot 4.8, neuf groupes historiques réussis avant et après intégration, 1 000 duels, 30 traces et 3 000 profils conservés. Scénarios `--statuses` et `--powers` relancés en profil isolé. Le [parcours supplémentaire](../../tests/duel_visuals.gd) vérifie les cinq apparences, la reprise en garde, les clics rapides, le blocage, les blessures, les deux issues, le poison, la revanche et le retour aux profils.
 - Contrôles en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. Survol des quatre statuts et des Pactes, contrôle des intentions et aperçus, refus du Vétéran en double et ouverture de la pile épuisée. Le bandeau compact corrige un débordement lors d’un critique avec les trois Pactes. Export du paquet vérifié avec poses et licence.
 - Prochaine tranche uniquement après validation visuelle. Revoir la hiérarchie du bandeau, les textes longs, la place des statuts et des Pactes, les indicateurs de pile et les illustrations des cartes. La disposition actuelle dégage le quai avec les contrôles existants. Aucun visuel de carte ni règle de la démonstration n’est utilisé.
+
+
+## 19 décembre 2026 · Lot 2b.4
+
+- [Spécification](Veille-2b4.md) et [catalogue partagé](../../data/cards/prototype_v2.json). La sélection présente Coup d’épée et la composition au survol. Les définitions historiques, les profils, les tirages de caractéristiques et les passifs restent inchangés.
+- **Simulations** — [100 départs et 15 profils](../../tests/warrior_checks.gd), remélange, seuil d’armure, ordre des statuts, Pactes, critique sans second jet, reprise et revanche. Deux copies testées avec amélioration, changement de modèle et suppression indépendants. Les 1 000 empreintes et 30 traces historiques restent identiques.
+- **En fenêtre** — [Parcours automatisé](../../tests/duel_visuals.gd) à 1280 × 720, 1600 × 900 et 1920 × 1080. Six cartes, textes, survols, clics, animations, cinq peuples, Trait de lune avec et sans critique, reprise et revanche. Duel historique, statuts et pouvoirs conservés. [Graines et résultats à reproduire](../../README.md#vérifier-les-passifs).
+- **Limites** — Œil du prédateur du Pilleur elfe, Gravure runique du Mage nain et Magie brutale du Mage orc sont simulés par activation locale des définitions dans les tests. Leur activation réelle attend les combats des classes correspondantes. Aucune source de duplication, forge, transformation ou suppression jouable. Les valeurs de forge restent des propositions.

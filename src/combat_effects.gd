@@ -5,6 +5,7 @@ const SUPPORTED = ["first_attack_discount", "attack_streak", "retain_block", "un
 var pacts := []
 var effect := ""
 var amount := 0
+var threshold := 0
 var discount_used := false
 var streak := 0
 
@@ -12,6 +13,7 @@ func _init(definition: Dictionary) -> void:
 	if not definition.has("requires"):
 		effect = definition.get("effect", "")
 		amount = definition.get("amount", 0)
+		threshold = definition.get("threshold", 0)
 
 # Lecture pure, commune à l’affichage et à la validation de l’action.
 func preview(attack: bool, cost: int, damage: int) -> Dictionary:
@@ -49,6 +51,15 @@ static func critical(rule: Dictionary, luck: int, extra := 0, override_ratio := 
 	var ratio := rule if override_ratio.is_empty() else override_ratio
 	return {"chance": 100 if guaranteed else clampi(chance, 0, 100),
 		"factor": ratio.get("factor", 2), "divisor": ratio.get("divisor", 1)}
+
+func critical_bonus() -> int:
+	return amount if effect == "critical_chance" else 0
+
+func unarmored_bonus() -> int:
+	return amount if effect == "unarmored_damage" else 0
+
+func after_card_block(cost: int) -> int:
+	return amount if effect == "heavy_card_block" and cost >= threshold else 0
 
 func target_bonus(negative: bool) -> int:
 	return total("attack_bonus") + (amount if effect == "debuff_damage" and negative else 0)

@@ -7,6 +7,7 @@ func _initialize() -> void:
 func capture() -> void:
 	var scene = load("res://main.tscn").instantiate()
 	var folder := "user://tests/passives_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	scene.scenario = scene.Combat.Catalog.revision(1)
 	scene.store = preload("res://src/profile_store.gd").new(folder)
 	preload("res://tests/save_checks.gd").prepare_empty_v1(scene.store)
 	root.add_child(scene)
@@ -19,7 +20,7 @@ func capture() -> void:
 		if seeds.has(warrior.race_id):
 			continue
 		var run: Dictionary = scene.Rules.start(i, warrior, options.artifacts[1])
-		var fight = scene.Combat.new(run, i)
+		var fight = scene.Combat.new(run, i, {}, scene.scenario)
 		var hand: Array = fight.hand.map(func(card): return fight.model_for(card).id)
 		if warrior.race_id == "orc" and hand.count("bash") < 3:
 			continue
