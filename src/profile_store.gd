@@ -143,7 +143,7 @@ func _read(file: String) -> Dictionary:
 					return _unavailable("statuts invalides")
 			if not combat.get("enemy_block", 0) is int:
 				return {}
-		if not Instance.valid(deck, catalog):
+		if not Instance.valid(deck, catalog) or not _valid_powers(combat, deck, catalog):
 			return {}
 	if data.get("history") is Array:
 		var choices := Rules.generate_base(1)
@@ -242,6 +242,29 @@ static func _valid(data: Dictionary) -> bool:
 static func _integer_string(value: Variant) -> bool:
 	return value is String and value.is_valid_int() and str(value.to_int()) == value
 
+# Vérifier les sources d'après la révision sauvegardée sans déclencher leurs effets.
+static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary) -> bool:
+	if not state is Dictionary or not state.get("exhausted", []) is Array or not state.get("pacts", []) is Array:
+		return false
+	if catalog.uses_crit or state.has("crit_rng_state"):
+		if not _integer_string(state.get("crit_rng_state")):
+			return false
+	var expected := []
+	var seen := {}
+	for id in state.get("exhausted", []):
+		if not id is int or id < 0 or id >= deck.instances.size():
+			return false
+		var model: Dictionary = catalog.models[deck.instances[id].card_id]
+		if model.has("pact"):
+			var source := Passives.Effects.pact_source(model, id)
+			if source.mode == "unique" and seen.has(model.id):
+				return false
+			seen[model.id] = true
+			expected.append(source)
+		elif "exhaust" not in model.get("keywords", []):
+			return false
+	return expected == state.get("pacts", [])
+
 static func _valid_combat(state: Variant, count: int) -> bool:
 	if not state is Dictionary or not _integer_string(state.get("rng_state")):
 		return false
@@ -250,7 +273,7 @@ static func _valid_combat(state: Variant, count: int) -> bool:
 			return false
 	if state.hp < 1 or state.enemy_hp < 1 or state.turn < 1 or state.energy > 3:
 		return false
-	var cards := []
+	var cards: Array = state.get("exhausted", []).duplicate()
 	for pile in ["hand", "draw_pile", "discard"]:
 		if not state.get(pile) is Array:
 			return false

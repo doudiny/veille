@@ -14,6 +14,11 @@ var deck: Dictionary
 var _start: Dictionary
 var _seed: int
 var _rng := RandomNumberGenerator.new()
+# Domaine stable indépendant du mélange, même pour les graines 64 bits.
+const CRIT_SALT = 0x435249545F563031
+var _crit_rng := RandomNumberGenerator.new()
+var exhausted: Array[int] = []
+var resolved_hits := []
 var draw_pile: Array[int] = []
 var hand: Array[int] = []
 var discard: Array[int] = []
@@ -24,6 +29,8 @@ var enemy_block: int
 var player_statuses := {}
 var enemy_statuses := {}
 var last_damage := {}
+# Impact de l'attaque seule, même si le poison produit ensuite un autre impact.
+var last_enemy_hit := {}
 var energy: int
 var turn: int
 var outcome: Outcome
@@ -49,6 +56,9 @@ func restart() -> void:
 	metrics = {"damage_dealt": 0, "damage_taken": 0, "largest_hit": 0,
 		"kills": 0, "cards_played": 0, "blocked": 0}
 	_rng.seed = _seed
+	_crit_rng.seed = _seed ^ CRIT_SALT
+	exhausted.clear()
+	resolved_hits.clear()
 	hp = _start.max_hp
 	enemy_hp = Data.WATCHER.max_hp
 	turn = 0
@@ -57,6 +67,7 @@ func restart() -> void:
 	player_statuses.clear()
 	enemy_statuses.clear()
 	last_damage.clear()
+	last_enemy_hit = {}
 	outcome = Outcome.ACTIVE
 	hand.clear()
 	discard.clear()
@@ -81,6 +92,8 @@ func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 	count += bonus.draw
 	for i in count:
 		if draw_pile.is_empty():
+			if discard.is_empty():
+				break
 			draw_pile.assign(discard)
 			discard.clear()
 			_shuffle()
@@ -108,9 +121,12 @@ func preview(card: int) -> Dictionary:
 	var result := Resolver.plan(model_for(card), _start.hero.stats, block, effects, player_statuses, enemy_statuses)
 	if outcome != Outcome.ACTIVE:
 		result.reason = "Combat terminé"
-	elif energy < result.cost:
+	elif result.reason.is_empty() and energy < result.cost:
 		result.reason = "Énergie insuffisante"
 	return result
+
+func _roll(chance: int) -> bool:
+	return chance == 100 or (chance > 0 and _crit_rng.randi_range(1, 100) <= chance)
 
 func play(card: int) -> bool:
 	var effect := preview(card)
@@ -118,7 +134,12 @@ func play(card: int) -> bool:
 		return false
 	energy -= effect.cost
 	hand.erase(card)
-	discard.append(card)
+	resolved_hits.clear()
+	var exhaust: bool = "exhaust" in effect.keywords or effect.has("pact")
+	if not exhaust:
+		discard.append(card)
+	if effect.has("pact"):
+		effects.pacts.append(Effects.pact_source(model_for(card), card))
 	for step in effect.steps:
 		match step.op:
 			"gain_block":
@@ -127,9 +148,19 @@ func play(card: int) -> bool:
 				var states := player_statuses if step.target == "self" else enemy_statuses
 				Statuses.apply(states, step.status_id, step.amount, Statuses.PLAYER)
 			"damage":
-				_hit(Statuses.ENEMY, step.amount, Statuses.CARD, Statuses.PLAYER, card)
+				var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
+				var value: int = step.critical_damage if critical else step.amount
+				_hit(Statuses.ENEMY, value, Statuses.CARD, Statuses.PLAYER, card)
+				last_damage.critical = critical
+				resolved_hits.append(last_damage)
+				if critical:
+					block += effects.total("critical_hit")
 				if enemy_hp == 0:
 					break
+	if exhaust:
+		exhausted.append(card)
+	if outcome != Outcome.ACTIVE:
+		effects.pacts.clear()
 	metrics.cards_played += 1
 	effects.on_card_played(effect.attack)
 	return true
@@ -165,6 +196,7 @@ func _start_phase(target: String, states: Dictionary) -> bool:
 		_hit(target, tick.amount, Statuses.POISON, tick.source)
 		Statuses.expire(states, "after_tick")
 		if outcome != Outcome.ACTIVE:
+			effects.pacts.clear()
 			return false
 	Statuses.expire(states, "after_poison")
 	return true
@@ -172,6 +204,8 @@ func _start_phase(target: String, states: Dictionary) -> bool:
 func end_turn() -> bool:
 	if outcome != Outcome.ACTIVE:
 		return false
+	resolved_hits.clear()
+	last_enemy_hit = {}
 	discard.append_array(hand)
 	hand.clear()
 	Statuses.expire(player_statuses, "action_end")
@@ -180,7 +214,9 @@ func end_turn() -> bool:
 	enemy_block = 0
 	var previous_hp := hp
 	_hit(Statuses.PLAYER, intention(), Statuses.ATTACK, Statuses.ENEMY)
+	last_enemy_hit = last_damage.duplicate()
 	if outcome != Outcome.ACTIVE:
+		effects.pacts.clear()
 		return true
 	Statuses.expire(enemy_statuses, "action_end")
 	if _start_phase(Statuses.PLAYER, player_statuses):
@@ -192,6 +228,12 @@ func snapshot() -> Dictionary:
 	var state := {"turn": turn, "hp": hp, "enemy_hp": enemy_hp, "energy": energy,
 		"block": block, "hand": hand.duplicate(), "draw_pile": draw_pile.duplicate(),
 		"discard": discard.duplicate(), "rng_state": str(_rng.state)}
+	if catalog.uses_crit:
+		state.crit_rng_state = str(_crit_rng.state)
+	if not exhausted.is_empty():
+		state.exhausted = exhausted.duplicate()
+	if not effects.pacts.is_empty():
+		state.pacts = effects.pacts.duplicate(true)
 	if not player_statuses.is_empty():
 		state.player_statuses = player_statuses.duplicate(true)
 	if not enemy_statuses.is_empty():
@@ -203,10 +245,17 @@ func snapshot() -> Dictionary:
 	return state
 
 func restore(state: Dictionary, counters: Dictionary) -> void:
+	exhausted.assign(state.get("exhausted", []))
+	effects.pacts = state.get("pacts", []).duplicate(true)
+	resolved_hits.clear()
+	_crit_rng.seed = _seed ^ CRIT_SALT
+	if state.has("crit_rng_state"):
+		_crit_rng.state = state.crit_rng_state.to_int()
 	player_statuses = state.get("player_statuses", {}).duplicate(true)
 	enemy_statuses = state.get("enemy_statuses", {}).duplicate(true)
 	enemy_block = state.get("enemy_block", 0)
 	last_damage.clear()
+	last_enemy_hit = {}
 	turn = state.turn
 	hp = state.hp
 	enemy_hp = state.enemy_hp

@@ -13,7 +13,7 @@ Complément à ROADMAP.md. Préserver le duel déjà réalisé dans le dépôt l
 - Maintenir une liste initiale courte de statuts. Une esquive éventuelle doit être décrite par un effet explicite.
 
 - Toutes les cibles ennemies vivantes sont accessibles indépendamment de leur position. Aucune ligne ni interception automatique.
-- Un coup critique double les dégâts. Une spécialisation en Chance doit permettre un taux de 100 % pendant une partie. Une Chance basse pénalise légèrement les cartes avec un taux de base.
+- Un coup critique double les dégâts par défaut. Une spécialisation en Chance doit permettre un taux de 100 % pendant une partie. Une Chance basse pénalise légèrement les cartes avec un taux de base.
 
 ## Armure et quatre statuts initiaux
 
@@ -28,15 +28,15 @@ Conserver le blocage du duel sous le nom affiché « Armure ». Un point absorbe
 
 Le Poison additionne ses charges. Pour les autres statuts, conserver la durée la plus longue sans modifier l’intensité. Le poison ignore la Faiblesse de sa source, ne peut pas être critique et utilise les multiplicateurs de la cible puis son armure disponible. Il se déclenche avant l’expiration de Résistance et Vulnérabilité et avant le retrait de l’armure. Faiblesse diminue après la phase d’action complète du porteur.
 
-Le [lot 2b.2](STATUSES.md) applique la formule de carte, les bonus fixes, puis les coefficients de Faiblesse, Vulnérabilité et Résistance avec un seul arrondi inférieur pour les multiplicateurs. L’armure absorbe ensuite les dégâts avant le décompte des PV réellement retirés. Aucun critique n’est encore résolu.
+Le [lot 2b.2](STATUSES.md) applique la formule de carte, les bonus fixes, puis les coefficients de Faiblesse, Vulnérabilité et Résistance avec un seul arrondi inférieur pour les multiplicateurs. L’armure absorbe ensuite les dégâts avant le décompte des PV réellement retirés. Le [lot 2b.3](POWERS.md) insère le multiplicateur critique entre les bonus fixes et les statuts, sans arrondi intermédiaire.
 
-## Critiques · Barème proposé à tester
+## Critiques · Barème du lot 2b.3
 
 Pour les cartes à probabilité de critique, calculer l’écart entre la Chance effective et 10. Ajouter 7 points de pourcentage par point au-dessus de 10 ou soustraire 1 point par point manquant. Borner le résultat entre 0 et 100 %. Une carte sans critique ne passe jamais par cette formule. Un critique explicitement garanti par une condition reste garanti quand la condition est satisfaite. Ce barème concerne uniquement le combat.
 
-Un critique double les dégâts. Afficher sur la carte la probabilité finale et les deux résultats possibles. Les aperçus ne consomment aucun tirage.
+Un critique double les dégâts par défaut. Afficher sur la carte la probabilité finale et les deux résultats possibles. Les aperçus ne consomment aucun tirage.
 
-Ordre proposé — valeur de la carte avec bonus de caractéristiques, critique éventuel, multiplicateurs applicables, arrondi inférieur unique, absorption par l’armure, retrait des PV. Exemple avec Résistance et 6 d’armure contre 12 dégâts : 9 après réduction, puis 3 PV perdus.
+Ordre retenu — valeur de la carte avec bonus de caractéristiques, critique éventuel, multiplicateurs applicables, arrondi inférieur unique, absorption par l’armure, retrait des PV. Exemple avec Résistance et 6 d’armure contre 12 dégâts : 9 après réduction, puis 3 PV perdus.
 
 Lecture retenue — seuil configurable par ennemi. Exemple de test avec 15 en Intelligence. Survoler le symbole ? indique le seuil. Consulter l’intention ne change jamais l’action prévue.
 
@@ -85,6 +85,6 @@ Après validation de la cible et de l’énergie, payer les coûts et ramener le
 - Avec 4 PV et une résurrection disponible, vérifier que la résurrection se déclenche une fois et que les dégâts de Dîme du bourreau sont appliqués une seule fois.
 - Jouer l’une de deux Dîmes du bourreau. Mélanger la défausse, puis vérifier que le second exemplaire est toujours accessible et que les deux reviennent au prochain combat.
 
-## Proposition · Pacte
+## Pacte et Épuisement
 
-Jouer une carte avec Pacte active son effet passif jusqu’à la fin du combat et épuise l’exemplaire joué. Afficher une icône et une infobulle sur le personnage. À la fin du combat, retirer l’effet et rendre la carte au deck. Par défaut, suggestion de limiter à une activation par modèle de Pacte par combat et de signaler si le même effet est déjà actif avant toute dépense. À tester avec les doublons légendaires. Épuisement seul ne crée jamais de passif.
+Un Pacte payé active son pouvoir et épuise l’exemplaire. Le mode par défaut `stack` cumule les contributions. Le mode `unique` bloque les doublons du même modèle avant paiement. Les pouvoirs expirent à la fin du duel. Une carte avec Épuisement seul ne crée aucun pouvoir. La pile épuisée est consultable et exclue du remélange. Voir [POWERS.md](POWERS.md) pour les déclencheurs et le scénario isolé.

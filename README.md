@@ -1,6 +1,6 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2b.2 — statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2b.3 bis, première tranche — décor et acteurs animés, critiques, Épuisement, Pactes, statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -8,6 +8,14 @@ Prototype de roguelike de cartes, nom provisoire. Lot 2b.2 — statuts, moteur d
 2. Dans le gestionnaire de projets Godot, importer project.godot et lancer avec F5.
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. La graine initiale est fixée à 1 pour reproduire les essais.
 4. Choisir le Guerrier, emporter un artefact puis cliquer sur « Entrer en combat ». Le Pilleur de tombes et le Mage restent consultables jusqu’au récapitulatif.
+
+## Décor et personnages du duel
+
+À la première ouverture, laisser Godot terminer l’import des textures et de la police. En ligne de commande sur une copie neuve, exécuter `godot --headless --import` avant les tests.
+
+Le duel utilise [la scène animée](veille_visuals/battle_view.tscn) du relais artistique à l’échelle logique 1280 × 720. [DuelStage](src/duel_stage.gd) affiche la race et le blocage enregistrés, puis les résultats calculés par le moteur. Les coups critiques portent un nombre doré plus grand et un point d’exclamation. Les dégâts flottants indiquent les PV réellement perdus. Une reprise ne rejoue aucun impact. Les clics rapides interrompent les animations sans attendre leur fin.
+
+Avec la Cloche fendue, comparer les graines 2 (Humain), 1 (Elfe), 6 (Nain), 7 (Orc) et 4 (Gobelin). À la graine 6, jouer deux Gardes et terminer le tour. Le Nain reste en garde avec 4 de blocage. Dans le scénario des pouvoirs, vérifier aussi la garde obtenue par les Remparts et le Prédateur. Dans celui des statuts, une élimination par le poison au début du tour du Guetteur annule son attaque.
 
 ## Races et caractéristiques
 
@@ -19,7 +27,7 @@ Le [tirage des races](src/races.gd) utilise un générateur distinct. Les identi
 
 ## Passifs de combinaison
 
-Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le marchand, les critiques, les contrats ou l’économie. Les cinq du Mage attendent son combat. Les cinq passifs du Guerrier sont actifs. Combat déloyal du Gobelin exige une cible avec un statut négatif, situation disponible dans le scénario isolé.
+Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le combat du Pilleur, le marchand, les contrats ou l’économie. Les cinq du Mage attendent son combat. Les cinq passifs du Guerrier sont actifs. Combat déloyal du Gobelin exige une cible avec un statut négatif, situation disponible dans le scénario isolé.
 
 Le [catalogue](data/passives.json) associe un identifiant `classe.race` à un effet, à ses valeurs et à un texte paramétré. [Passives](src/passives.gd) vérifie les références et les couples. [CombatEffects](src/combat_effects.gd) ajuste les aperçus, enregistre les cartes réellement jouées et applique les transitions de tour. Heurt du bouclier et Contre sont des attaques. Garde interrompt une série.
 
@@ -53,6 +61,14 @@ Chaque écriture passe par un fichier temporaire dans le même dossier, vidé su
 Les incarnations conservent deux champs facultatifs introduits en v1, `race_id` et `generated_stats`. Le champ `stats` contient les valeurs finales. À la reprise, la différence entre les deux ensembles restitue les modificateurs d’origine. Les anciennes incarnations affichent « Race inconnue » et conservent exactement leurs valeurs sauvegardées.
 
 Le lot 2a.4 ajoute `passive_id` à l’incarnation pour les couples définis et `passive_state` à leur combat actif. La réduction consommée et la série d’attaques sont restaurées. La main et le blocage contiennent déjà les gains du début de tour. Une ancienne incarnation sans identifiant reste sans passif, même si sa race est connue. Les revanches de test réinitialisent les effets du duel sans toucher à la position normale.
+
+## Essayer les critiques, l’Épuisement et les Pactes
+
+Lancer `godot -- --test-profile --powers` depuis la racine. Ce scénario utilise `user://sandbox/powers/` et son propre deck de douze exemplaires. Vérifier les mentions « POUVOIRS » et « PROFIL DE TEST ». Le lancement normal avec F5 garde les dix cartes historiques.
+
+À la graine 4, choisir le Guerrier gobelin et la Cloche fendue. Jouer Brèche pour passer de 8 et 16 dégâts à 16 et 33 sur Frappe précise. Garder la Frappe en main, jouer les deux Remparts, le Prédateur et Dernier effort. Ouvrir « Épuisées » pour retrouver quatre exemplaires. Au tour suivant, jouer un Vétéran puis Exécution parfaite. Vérifier le second Vétéran bloqué, le critique à 24 et l’armure à 10. Voir [POWERS.md](docs/veille/POWERS.md) pour les règles et la reprise.
+
+Le contrôle « OK / critiques déterministes, épuisement, pactes et reprise » complète les suites historiques. Le script de rendu contrôle aussi la main, Brèche, les Pactes et le critique aux trois résolutions.
 
 ## Essayer les quatre statuts
 
@@ -111,6 +127,17 @@ Le marqueur « OK / 4 statuts » couvre le [scénario de test](tests/fixtures/st
 Les deux contrôles du [moteur de cartes](docs/veille/CARD_ENGINE.md) commencent par « OK / 1 000 duels » et « OK / catalogue ». La suite lit les références du lot 2a.4 sans les régénérer. Elle compare les actions, les aperçus et les piles, contrôle les effets successifs et migre trois profils v1 isolés.
 
 À la graine 7 avec la Cloche, jouer Garde avant toute attaque. Les deux Contres passent de 6 à 13 dégâts. Fermer puis reprendre sur le même profil de test et vérifier les 7 de blocage et les 2 énergies. Le contrôle en fenêtre inclut cet aperçu après Garde.
+
+### Contrôles du décor et des acteurs
+
+~~~sh
+godot --headless --fixed-fps 60 --script tests/duel_visuals.gd
+godot --fixed-fps 60 --script tests/duel_visuals.gd -- --test-profile
+~~~
+
+Le [parcours visuel](tests/duel_visuals.gd) utilise des profils privés dans `user://tests/`. Le second lancement produit des captures dans le dossier annoncé par Godot. Il contrôle les clics et les survols, les états de combat et la disposition des contrôles à 1280 × 720, 1600 × 900 et 1920 × 1080. Vérifier « OK / décor, cinq races, profil historique, interruption et revanche » et l’absence d’erreurs.
+
+Le [préréglage Windows](export_presets.cfg) inclut les JSON lus directement, dont `veille_visuals/poses.json`, et la [licence OFL de Lora](veille_visuals/OFL.txt). Vérification du contenu avec `godot --headless --export-pack "Windows Desktop" .godot/visual-export.zip`. L’atlas des cartes du relais reste inutilisé et exclu du paquet.
 
 ## État actuel
 

@@ -25,6 +25,14 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 		"bonus_damage": bonus.damage, "discount": model.cost - bonus.cost,
 		"hint": model.get("hint", ""), "icon": model.get("icon", "strike" if attack else "shield")
 	}
+	result.keywords = model.get("keywords", [])
+	if model.has("pact"):
+		result.pact = model.pact
+		if not effects.can_activate(model):
+			result.reason = "Pacte déjà actif"
+	if model.has("critical"):
+		result.critical = Effects.critical(model.critical, stats.luck)
+		result.critical_damage = 0
 	var first := true
 	for effect in model.effects:
 		var value := amount(effect.value, stats, block)
@@ -42,7 +50,13 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 					result.bonus_damage += effects.target_bonus(Statuses.negative(target))
 					value += result.bonus_damage
 					first = false
-				value = Statuses.damage(value, Statuses.CARD, own, target)
-				result.damage += value
+				var hit := {"op": "damage", "amount": Statuses.damage(value, Statuses.CARD, own, target)}
+				if result.has("critical"):
+					var crit: Dictionary = result.critical
+					hit.critical_damage = Statuses.damage(value, Statuses.CARD, own, target, crit.factor, crit.divisor)
+					result.critical_damage += hit.critical_damage
+				result.damage += hit.amount
+				result.steps.append(hit)
+				continue
 		result.steps.append({"op": effect.op, "amount": value})
 	return result

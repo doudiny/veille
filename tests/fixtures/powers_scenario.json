@@ -1,0 +1,182 @@
+{
+  "catalog": {
+    "schema_version": 1,
+    "catalog_version": 1,
+    "cards": [
+      {
+        "id": "test.precise",
+        "name": "Frappe précise",
+        "cost": 1,
+        "type": "attack",
+        "target": "single_enemy",
+        "critical": {
+          "base_chance": 20,
+          "use_luck": true
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "value": {
+              "base": 8
+            }
+          }
+        ]
+      },
+      {
+        "id": "test.perfect",
+        "name": "Exécution parfaite",
+        "cost": 2,
+        "type": "attack",
+        "target": "single_enemy",
+        "critical": {
+          "base_chance": 100
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "value": {
+              "base": 10
+            }
+          }
+        ]
+      },
+      {
+        "id": "test.effort",
+        "name": "Dernier effort",
+        "cost": 0,
+        "type": "defense",
+        "target": "self",
+        "keywords": [
+          "exhaust"
+        ],
+        "effects": [
+          {
+            "op": "gain_block",
+            "value": {
+              "base": 12
+            }
+          }
+        ]
+      },
+      {
+        "id": "test.wall",
+        "name": "Pacte du rempart",
+        "cost": 1,
+        "type": "power",
+        "target": "self",
+        "keywords": [
+          "pact"
+        ],
+        "pact": {
+          "trigger": "turn_started",
+          "amount": 3
+        },
+        "effects": []
+      },
+      {
+        "id": "test.hunter",
+        "name": "Pacte du prédateur",
+        "cost": 1,
+        "type": "power",
+        "target": "self",
+        "keywords": [
+          "pact"
+        ],
+        "pact": {
+          "trigger": "critical_hit",
+          "amount": 4
+        },
+        "effects": []
+      },
+      {
+        "id": "test.veteran",
+        "name": "Pacte du vétéran",
+        "cost": 1,
+        "type": "power",
+        "target": "self",
+        "keywords": [
+          "pact"
+        ],
+        "pact": {
+          "trigger": "attack_bonus",
+          "amount": 2,
+          "mode": "unique"
+        },
+        "effects": []
+      },
+      {
+        "id": "test.breach",
+        "name": "Brèche",
+        "cost": 0,
+        "type": "skill",
+        "target": "single_enemy",
+        "hint": "Ennemi · 1 tour",
+        "effects": [
+          {
+            "op": "apply_status",
+            "status_id": "vulnerable",
+            "value": {
+              "base": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "deck": {
+    "schema_version": 1,
+    "catalog_version": 1,
+    "id": "test.powers",
+    "preview_id": "test.precise",
+    "cards": [
+      {
+        "card_id": "test.hunter",
+        "count": 1
+      },
+      {
+        "card_id": "test.veteran",
+        "count": 1
+      },
+      {
+        "card_id": "test.precise",
+        "count": 1
+      },
+      {
+        "card_id": "test.wall",
+        "count": 1
+      },
+      {
+        "card_id": "test.effort",
+        "count": 1
+      },
+      {
+        "card_id": "test.breach",
+        "count": 1
+      },
+      {
+        "card_id": "test.precise",
+        "count": 1
+      },
+      {
+        "card_id": "test.veteran",
+        "count": 1
+      },
+      {
+        "card_id": "test.hunter",
+        "count": 1
+      },
+      {
+        "card_id": "test.wall",
+        "count": 1
+      },
+      {
+        "card_id": "test.effort",
+        "count": 1
+      },
+      {
+        "card_id": "test.perfect",
+        "count": 1
+      }
+    ]
+  }
+}

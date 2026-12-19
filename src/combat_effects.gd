@@ -2,6 +2,7 @@ extends RefCounted
 
 const SUPPORTED = ["first_attack_discount", "attack_streak", "retain_block", "unhurt_draw", "debuff_damage"]
 
+var pacts := []
 var effect := ""
 var amount := 0
 var discount_used := false
@@ -23,8 +24,34 @@ func preview(attack: bool, cost: int, damage: int) -> Dictionary:
 				damage += streak * amount
 	return {"cost": cost, "damage": damage}
 
+# Les sources sont conservées dans l'ordre d'activation. Aucun événement ne rejoue une carte.
+static func pact_source(model: Dictionary, instance_id: int) -> Dictionary:
+	return {"card_id": model.id, "instance_id": instance_id, "mode": model.pact.get("mode", "stack"),
+		"trigger": model.pact.trigger, "amount": model.pact.amount}
+
+func can_activate(model: Dictionary) -> bool:
+	return model.pact.get("mode", "stack") != "unique" or not pacts.any(func(p): return p.card_id == model.id)
+
+func total(trigger: String) -> int:
+	var value := 0
+	for pact in pacts:
+		if pact.trigger == trigger:
+			value += pact.amount
+	return value
+
+# Point de calcul partagé par le plan normal et le plan critique.
+static func critical(rule: Dictionary, luck: int, extra := 0, override_ratio := {}, guaranteed := false) -> Dictionary:
+	var delta := luck - 10
+	var modifier := delta * 7 if delta >= 0 else delta
+	var chance: int = rule.base_chance + extra
+	if rule.get("use_luck", false):
+		chance += modifier
+	var ratio := rule if override_ratio.is_empty() else override_ratio
+	return {"chance": 100 if guaranteed else clampi(chance, 0, 100),
+		"factor": ratio.get("factor", 2), "divisor": ratio.get("divisor", 1)}
+
 func target_bonus(negative: bool) -> int:
-	return amount if effect == "debuff_damage" and negative else 0
+	return total("attack_bonus") + (amount if effect == "debuff_damage" and negative else 0)
 
 func on_card_played(attack: bool) -> void:
 	match effect:
@@ -37,7 +64,7 @@ func on_card_played(attack: bool) -> void:
 func on_turn_start(remaining_block: int, unhurt: bool) -> Dictionary:
 	streak = 0
 	return {
-		"block": mini(remaining_block, amount) if effect == "retain_block" else 0,
+		"block": (mini(remaining_block, amount) if effect == "retain_block" else 0) + total("turn_started"),
 		"draw": amount if effect == "unhurt_draw" and unhurt else 0,
 	}
 

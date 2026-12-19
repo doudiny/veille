@@ -77,7 +77,7 @@ static func _formula(v: Variant) -> bool:
 	return (v.source == "stat" and v.key in Rules.STAT_KEYS) or (v.source == "state" and v.key == "block")
 
 static func _card_error(card: Dictionary) -> String:
-	if not _fields(card, ["id", "name", "type", "cost", "target", "effects"], ["class_id", "hint", "icon"]):
+	if not _fields(card, ["id", "name", "type", "cost", "target", "effects"], ["class_id", "hint", "icon", "critical", "keywords", "pact"]):
 		return "champs manquants ou inconnus"
 	if not card.name is String or card.name.strip_edges().is_empty() or not card.get("hint", "") is String:
 		return "name/hint"
@@ -87,6 +87,32 @@ static func _card_error(card: Dictionary) -> String:
 		return "icon"
 	if not _number(card, "cost"):
 		return "cost"
+	var keywords = card.get("keywords", [])
+	if not keywords is Array:
+		return "keywords"
+	for key in keywords:
+		if key not in ["exhaust", "pact"] or keywords.count(key) > 1:
+			return "keywords"
+	if card.has("critical"):
+		var crit = card.critical
+		if card.type != "attack" or not _fields(crit, ["base_chance"], ["use_luck", "factor", "divisor"]):
+			return "critical"
+		if not _number(crit, "base_chance") or crit.base_chance > 100 or not crit.get("use_luck", false) is bool:
+			return "critical.base_chance/use_luck"
+		if crit.has("factor") or crit.has("divisor"):
+			if not _number(crit, "factor", 1) or not _number(crit, "divisor", 1) or crit.factor < crit.divisor:
+				return "critical.factor/divisor"
+	if card.has("pact") != ("pact" in keywords):
+		return "pact/keywords"
+	if card.has("pact"):
+		if card.type != "power" or card.target != "self" or card.effects != []:
+			return "pact.type/target/effects"
+		var pact = card.pact
+		if not _fields(pact, ["trigger", "amount"], ["mode"]) or not _number(pact, "amount", 1):
+			return "pact.amount"
+		if pact.get("mode", "stack") not in ["stack", "unique"] or pact.trigger not in ["turn_started", "critical_hit", "attack_bonus"]:
+			return "pact.mode/trigger"
+		return ""
 	if not card.effects is Array or card.effects.is_empty():
 		return "effects"
 	var offensive := false
@@ -142,4 +168,5 @@ static func parse(cards: Variant, deck: Variant, version := 1, deck_id := DECK_I
 			order.append(row.card_id)
 	if order.size() < 6:
 		return {"error": "deck trop court pour la Cloche"}
-	return {"deck_id": deck.id, "preview_id": deck.preview_id, "models": models, "order": order, "version": version}
+	var uses_crit := order.any(func(id): return models[id].has("critical"))
+	return {"uses_crit": uses_crit, "deck_id": deck.id, "preview_id": deck.preview_id, "models": models, "order": order, "version": version}

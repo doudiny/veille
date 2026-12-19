@@ -82,11 +82,10 @@ static func expire(states: Dictionary, phase: String) -> void:
 				states.erase(id)
 
 # Un seul quotient après les bonus fixes et tous les multiplicateurs.
-static func damage(base: int, kind: String, attacker: Dictionary, target: Dictionary) -> int:
-	if kind == SACRIFICE or (attacker.is_empty() and target.is_empty()):
+static func damage(base: int, kind: String, attacker: Dictionary, target: Dictionary, factor := 1, divisor := 1) -> int:
+	if kind == SACRIFICE or (factor == divisor and attacker.is_empty() and target.is_empty()):
 		return base
-	var numerator := base
-	var divisor := 1
+	var numerator := base * factor
 	var definitions := catalog()
 	for id in definitions:
 		var rule: Dictionary = definitions[id]

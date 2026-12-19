@@ -100,6 +100,8 @@ func record(fight: Combat) -> bool:
 func abandon() -> bool:
 	if test_mode or active.is_empty():
 		return false
+	if _fight != null:
+		_fight.effects.pacts.clear()
 	return _finish("abandoned")
 
 func _finish(result: String, cause := "") -> bool:

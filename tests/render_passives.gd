@@ -99,7 +99,43 @@ func capture() -> void:
 	scene.end_turn()
 	assert(scene.combat.enemy_statuses.poison.value == 2)
 	await render(scene, folder, "after_poison")
+	scene.queue_free()
+	await process_frame
+	scene = load("res://main.tscn").instantiate()
+	scene.store = preload("res://src/profile_store.gd").new(folder.path_join("powers"))
+	scene.sandbox = true
+	scene.scenario = preload("res://tests/power_checks.gd").scenario()
+	scene.run_seed = 4
+	root.add_child(scene)
+	scene.show_artifacts(scene.options.classes[2])
+	scene.confirm(scene.options.artifacts[1])
+	scene.enter_combat()
+	await power_views(scene, folder, "opening")
+	scene.play_card(5)
+	assert(scene.combat.preview(2).critical_damage == 33)
+	await power_views(scene, folder, "breach")
+	for id in [9,3,0]:
+		scene.play_card(id)
+	scene.end_turn()
+	scene.play_card(1)
+	await power_views(scene, folder, "pacts")
+	scene.show_exhausted()
+	await process_frame
+	var dialog: AcceptDialog = scene.get_child(-1)
+	assert(dialog.visible and "Pacte du rempart" in dialog.dialog_text)
+	dialog.hide()
+	scene.play_card(11)
+	await power_views(scene, folder, "critical")
 	quit()
+
+func power_views(scene: Control, folder: String, name_prefix: String) -> void:
+	for resolution in [Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080)]:
+		root.size = resolution
+		await render(scene, folder, name_prefix)
+		if scene.page.size.x > 1120 or scene.page.size.y > 630:
+			push_error("Débordement " + name_prefix)
+			quit(1)
+			return
 
 func render(scene: Control, folder: String, screen: String) -> void:
 	for frame in 6:

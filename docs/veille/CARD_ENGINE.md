@@ -1,4 +1,4 @@
-# Veille · Moteur de cartes · lots 2b.1 et 2b.2
+# Veille · Moteur de cartes · lots 2b.1 à 2b.3
 
 ## Du catalogue au duel
 
@@ -56,10 +56,14 @@ Les trois champs racine sont obligatoires. La liste `cards` doit être non vide.
 | `name` | Nom français obligatoire, non vide. |
 | `type`, `target` | Obligatoires. Une carte contenant des dégâts est une `attack` sur `single_enemy`. Une défense emploie `defense` et `self`. Une carte de statut sans dégâts peut aussi utiliser `skill` et viser `self` ou `single_enemy`. Les gains de blocage bénéficient toujours au joueur. |
 | `cost` | Entier obligatoire, positif ou nul, en énergie. |
-| `effects` | Liste ordonnée non vide. Chaque ligne contient `op` et `value`. L’application de statut exige aussi `status_id` et accepte `target`. |
+| `effects` | Liste ordonnée non vide sauf pour un Pacte, qui exige une liste vide. Chaque ligne contient `op` et `value`. L’application de statut exige aussi `status_id` et accepte `target`. |
 | `class_id` | Facultatif parmi `warrior`, `rogue`, `mage`. Seul le Guerrier combat actuellement. |
 | `hint` | Aide facultative, vide par défaut. |
 | `icon` | Facultatif parmi `strike`, `shield`, `cross`. Par défaut, frappe pour une attaque et bouclier pour une défense. |
+
+### Critiques et mots-clés du lot 2b.3
+
+Le [guide des pouvoirs](POWERS.md) décrit les champs facultatifs `critical`, `keywords` et `pact`. Les critiques sont calculés par coup, uniquement sur les attaques éligibles. Le plan stocke les deux résultats sans tirage. Le modèle `power` cible `self`, déclare le mot-clé `pact`, un pouvoir et une liste `effects` vide. `exhaust` retire seulement l’exemplaire joué pour la durée du duel.
 
 ### Valeurs et opérations
 
@@ -110,7 +114,7 @@ Le [deck historique](../../data/decks/prototype_v1.json) utilise les champs obli
 
 `Combat.preview` demande un plan à `CardResolver.plan`. La réduction de la première attaque et le bonus de série proviennent de `CombatEffects.preview`. Le premier coup reçoit le bonus de série une seule fois. Le résolveur parcourt les effets dans l’ordre et modifie uniquement une copie locale du blocage. Avec 3 de blocage initial, un gain de 5 suivi de dégâts égaux à 2 plus le blocage annonce un gain de 5, un total final de 8 et 10 dégâts avant bonus.
 
-Le plan contient le coût, le motif d’indisponibilité, les totaux et les étapes individuelles. La consultation ne déplace aucune carte, ne consomme aucun bonus et ne touche pas au générateur. Au clic, `Combat.play` redemande le plan. Une action refusée laisse le duel intact. Une action acceptée paie une fois, défausse l’exemplaire puis applique chaque étape. Les métriques comptent les PV réellement retirés par coup. Une seule notification de carte jouée précède la vérification de victoire. Les bonus de début de tour restent dans le moteur existant.
+Le plan contient le coût, le motif d’indisponibilité, les totaux et les étapes individuelles. La consultation ne déplace aucune carte, ne consomme aucun bonus et ne touche pas au générateur. Au clic, `Combat.play` redemande le plan. Une action refusée laisse le duel intact. Une action acceptée paie une fois. Les exemplaires ordinaires sont défaussés avant les étapes, les autres rejoignent la pile d’épuisement après résolution. Les métriques comptent les PV réellement retirés par coup. Une seule notification de carte jouée précède la vérification de victoire. Les bonus de début de tour restent dans le moteur existant.
 
 ## Reprise et migration
 

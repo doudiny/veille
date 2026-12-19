@@ -40,6 +40,7 @@ func check() -> void:
 	assert(preload("res://tests/duel_regression_checks.gd").check())
 	assert(preload("res://tests/card_engine_checks.gd").check(directory))
 	assert(preload("res://tests/status_checks.gd").check(directory))
+	assert(preload("res://tests/power_checks.gd").check(directory))
 	assert(SaveChecks.run_checks(directory))
 	assert(preload("res://tests/race_checks.gd").run_checks(directory))
 	assert(preload("res://tests/passive_checks.gd").run_checks(directory))
@@ -183,7 +184,7 @@ func check() -> void:
 				var duel: Combat = scene.combat
 				assert(duel.hp == state.max_hp and duel.hand.size() == state.first_hand)
 				var initial := snapshot(duel)
-				var cards: Array = scene.page.find_children("*", "Button", true, false)
+				var cards: Array = scene.page.find_children("*", "Button", true, false).filter(func(b): return b is CardButton)
 				assert(cards[0] is CardButton)
 				cards[0].pressed.emit()
 				assert(duel.hand.size() == state.first_hand - 1)
@@ -199,7 +200,7 @@ func check() -> void:
 							var bash := find_card(duel, "bash")
 							if win and bash >= 0 and duel.energy > 0:
 								var index := duel.hand.find(bash)
-								scene.page.find_children("*", "Button", true, false)[index].pressed.emit()
+								scene.page.find_children("*", "Button", true, false).filter(func(b): return b is CardButton)[index].pressed.emit()
 							else:
 								action(scene.page, "Terminer le tour").pressed.emit()
 							await process_frame

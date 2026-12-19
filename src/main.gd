@@ -18,6 +18,7 @@ var run_seed := 1
 var options: Dictionary
 var hero: Dictionary
 var run: Dictionary
+var stage := preload("res://src/duel_stage.gd").new()
 var page := VBoxContainer.new()
 
 func _ready() -> void:
@@ -25,10 +26,13 @@ func _ready() -> void:
 	if store == null and DisplayServer.get_name() != "headless":
 		sandbox = "--test-profile" in OS.get_cmdline_user_args()
 		var directory := "user://sandbox" if sandbox else "user://"
-		if sandbox and "--statuses" in OS.get_cmdline_user_args():
-			directory = "user://sandbox/statuses"
-			var fixture = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/status_scenario.json"))
-			scenario = Combat.Catalog.parse(fixture.catalog, fixture.deck, 1, "test.statuses")
+		var args := OS.get_cmdline_user_args()
+		if sandbox and ("--statuses" in args or "--powers" in args):
+			var mode := "powers" if "--powers" in args else "statuses"
+			directory = "user://sandbox/" + mode
+			var path := "res://tests/fixtures/%s_scenario.json" % ("status" if mode == "statuses" else mode)
+			var fixture = JSON.parse_string(FileAccess.get_file_as_string(path))
+			scenario = Combat.Catalog.parse(fixture.catalog, fixture.deck, 1, "test." + mode)
 			if scenario.has("error"):
 				push_error(scenario.error)
 				return
@@ -37,6 +41,7 @@ func _ready() -> void:
 	if store:
 		store.scenario = scenario
 	book = store.load_profile() if store else Chronicle.new()
+	add_child(stage)
 	add_child(page)
 	page.position = Vector2(80, 45)
 	page.size = Vector2(1120, 630)
@@ -67,29 +72,36 @@ func label_at(parent: Control, value: String, font_size: int, tint: Color) -> La
 func button_at(parent: Control, caption: String, action: Callable) -> void:
 	var item := Button.new()
 	item.text = caption
-	item.custom_minimum_size = Vector2(230,46)
+	item.custom_minimum_size = Vector2(230, 36 if stage.visible else 46)
 	item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	item.pressed.connect(action)
 	parent.add_child(item)
 
-func header(title: String, hint: String) -> HBoxContainer:
+func clear_page() -> void:
 	for child in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
+
+func banner_text() -> String:
 	var banner := "V E I L L E     /     GRAINE   %06d" % run_seed
 	if not scenario.is_empty():
-		banner += "     /     STATUTS"
-	label_at(page, banner + ("     /     PROFIL DE TEST" if sandbox else ""), 16, GOLD)
+		banner += "     /     POUVOIRS" if scenario.deck_id == "test.powers" else "     /     STATUTS"
+	return banner + ("     /     PROFIL DE TEST" if sandbox else "")
+
+func header(title: String, hint: String) -> HBoxContainer:
+	stage.suspend()
+	clear_page()
+	label_at(page, banner_text(), 16, GOLD)
 	label_at(page, title, 22 if title.length() > 42 else 36, PALE)
 	if not hint.is_empty():
 		label_at(page, hint, 18, MUTED)
 	return centered_row()
 
-func centered_row() -> HBoxContainer:
+func centered_row(parent: Control = page) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 22)
-	page.add_child(row)
+	parent.add_child(row)
 	return row
 
 func panel(row: Control, title: String) -> VBoxContainer:
@@ -254,10 +266,11 @@ func health_at(row: Control, title: String, current: int, maximum: int, tint: Co
 	var box := VBoxContainer.new()
 	box.custom_minimum_size.x = 340
 	row.add_child(box)
-	label_at(box, "%s    ·    %d / %d PV" % [title, current, maximum], 21, PALE)
+	label_at(box, "%s    ·    %d / %d PV" % [title, current, maximum], 17, PALE)
+	box.add_theme_constant_override("separation", 1)
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
-	bar.custom_minimum_size.y = 13
+	bar.custom_minimum_size.y = 10
 	bar.max_value = maximum
 	bar.value = current
 	for part in ["background", "fill"]:
@@ -283,7 +296,65 @@ func health_at(row: Control, title: String, current: int, maximum: int, tint: Co
 		badge.tooltip_text = "%s · %s · %d %s\n%s" % [definition.name, "positif" if positive else "négatif",
 			states[id].value, "charge(s)" if unit == "ch" else "tour(s)", definition.description]
 
+func show_exhausted() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = "Cartes épuisées"
+	var lines := PackedStringArray()
+	for id in combat.exhausted:
+		lines.append("N° %d   ·   %s" % [id, combat.model_for(id).name])
+	dialog.dialog_text = "\n".join(lines) if not lines.is_empty() else "Aucune carte épuisée."
+	dialog.exclusive = true
+	add_child(dialog)
+	dialog.visibility_changed.connect(func():
+		if not dialog.visible:
+			dialog.queue_free())
+	dialog.popup_centered(Vector2i(360, 160))
+
+func show_pacts(parent: Control) -> void:
+	var groups := {}
+	for pact in combat.effects.pacts:
+		if not groups.has(pact.card_id):
+			groups[pact.card_id] = []
+		groups[pact.card_id].append(pact.instance_id)
+	var row := centered_row(parent)
+	for id in groups:
+		var model: Dictionary = combat.catalog.models[id]
+		var text := "%s ×%d · %s" % [model.name, groups[id].size(), CardButton.pact_text(model.pact)]
+		var badge := label_at(row, text, 14, GOLD)
+		badge.mouse_filter = Control.MOUSE_FILTER_STOP
+		badge.tooltip_text = "%s · %s par exemplaire\nSources %s · jusqu’à la fin du combat" % [
+			model.name, CardButton.pact_text(model.pact), str(groups[id])]
+
+# Le cadre de référence reste à l'échelle 1. Ces zones réutilisent les
+# contrôles du duel en laissant le quai libre entre les jauges et la main.
+func duel_band(frame: Control, y: int, height: int, tint: Color) -> VBoxContainer:
+	var background := ColorRect.new()
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background.color = tint
+	background.position = Vector2(0, y) - page.position
+	background.size = Vector2(1280, height)
+	frame.add_child(background)
+	var stack := VBoxContainer.new()
+	stack.position = Vector2(0, y - page.position.y)
+	stack.size = Vector2(1120, height)
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 2)
+	frame.add_child(stack)
+	return stack
+
 func show_combat() -> void:
+	if not stage.visible:
+		stage.sync(combat, hero.get("race_id", ""))
+	clear_page()
+	var frame := Control.new()
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(frame)
+	var top := duel_band(frame, 0, 48, Color("0b1420fa"))
+	top.position.x = 20 - page.position.x
+	top.size.x = 1240
+	var gauges := duel_band(frame, 48, 63, Color("0b1420df"))
+	var bottom := duel_band(frame, 437, 283, Color("0b1420e6"))
+	bottom.add_theme_constant_override("separation", 4)
 	var active := combat.outcome == Combat.Outcome.ACTIVE
 	var title := "Duel   ·   Tour %d" % combat.turn
 	var hint := "%s   ·   Le blocage expire au début de ton prochain tour." % run.artifact.name
@@ -297,8 +368,20 @@ func show_combat() -> void:
 		hint = "Revanche de test · Statistiques permanentes inchangées."
 	elif store and not store.notice.is_empty():
 		hint = store.notice
-	var row := header(title, hint)
-	health_at(row, hero.name, combat.hp, run.max_hp, Color("73cebb"), combat.player_statuses)
+	var crits := combat.resolved_hits.filter(func(hit): return hit.critical)
+	if not crits.is_empty():
+		var amounts := crits.map(func(hit): return str(hit.amount))
+		hint += "   ·   Critique ! %s dégâts" % " + ".join(amounts)
+	if active and not combat.effects.pacts.is_empty() and combat.effects.effect == "debuff_damage":
+		hint += "   ·   +%d actif" % combat.effects.amount if Combat.Statuses.negative(combat.enemy_statuses) else "   ·   Cible sans malus"
+	var headline := centered_row(top)
+	var compact_banner := banner_text().replace("     /     ", " · ").replace("V E I L L E", "VEILLE")
+	label_at(headline, compact_banner, 13, GOLD)
+	label_at(headline, title, 18, PALE)
+	label_at(headline, hint.replace("    ·    ", " · "), 14, MUTED)
+	var row := centered_row(gauges)
+	var race_name: String = options.races.get(hero.race_id, {}).get("name", "Race inconnue")
+	health_at(row, hero.name + " · " + race_name, combat.hp, run.max_hp, Color("73cebb"), combat.player_statuses)
 	var middle := VBoxContainer.new()
 	middle.custom_minimum_size.x = 300
 	row.add_child(middle)
@@ -311,23 +394,31 @@ func show_combat() -> void:
 	var enemy := Combat.Data.WATCHER
 	health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"), combat.enemy_statuses)
 	if active:
-		if not definition.is_empty():
+		if not combat.effects.pacts.is_empty():
+			show_pacts(top)
+		elif not definition.is_empty():
 			var description := Passives.description(definition)
 			if combat.effects.effect == "debuff_damage":
 				description += "   ·   " + ("Bonus actif" if Combat.Statuses.negative(combat.enemy_statuses) else "Cible sans malus")
-			label_at(page, description, 16, PALE)
-		var status := centered_row()
+			label_at(top, description, 14, PALE)
+		var status := centered_row(bottom)
 		label_at(status, "Pioche   %d" % combat.draw_pile.size(), 18, MUTED)
 		label_at(status, "Énergie   %d / 3" % combat.energy, 22, GOLD)
 		label_at(status, "Défausse   %d" % combat.discard.size(), 18, MUTED)
-		var cards := centered_row()
+		var pile := Button.new()
+		pile.text = "Épuisées · %d" % combat.exhausted.size()
+		pile.tooltip_text = "Consulter les cartes retirées pour ce combat"
+		pile.pressed.connect(show_exhausted)
+		status.add_child(pile)
+		var cards := centered_row(bottom)
 		cards.add_theme_constant_override("separation", 10)
 		for card in combat.hand:
 			var button := CardButton.new(combat.preview(card))
 			button.pressed.connect(play_card.bind(card))
 			cards.add_child(button)
-		button_at(page, "Terminer le tour", end_turn)
-	var actions := centered_row()
+	var actions := centered_row(bottom)
+	if active:
+		button_at(actions, "Terminer le tour", end_turn)
 	button_at(actions, "Rejouer · même graine", replay)
 	button_at(actions, "Retour aux profils", show_classes)
 	if active and not book.test_mode:
@@ -340,15 +431,20 @@ func after_action() -> void:
 		show_combat()
 
 func play_card(card: int) -> void:
+	var before := combat.block
 	if combat.play(card):
 		after_action()
+		stage.present(combat, before, false)
 
 func end_turn() -> void:
+	var before := combat.block
 	if combat.end_turn():
 		after_action()
+		stage.present(combat, before, true)
 
 func replay() -> void:
 	book.replay(combat)
+	stage.sync(combat, hero.race_id)
 	show_combat()
 
 func show_statistics() -> void:

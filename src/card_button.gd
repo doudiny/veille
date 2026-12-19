@@ -3,6 +3,13 @@ extends Button
 var _icon: String
 var _ink: Color
 
+static func pact_text(pact: Dictionary) -> String:
+	match pact.trigger:
+		"turn_started": return "+%d armure / tour" % pact.amount
+		"critical_hit": return "+%d armure / crit." % pact.amount
+		"attack_bonus": return "+%d dégâts / attaque" % pact.amount
+	return ""
+
 func _init(effect: Dictionary) -> void:
 	_icon = effect.icon
 	disabled = not effect.reason.is_empty()
@@ -33,7 +40,7 @@ func _init(effect: Dictionary) -> void:
 	emblem.custom_minimum_size.y = 42
 	box.add_child(emblem)
 	emblem.draw.connect(_draw_emblem.bind(emblem))
-	_line(box, effect.name, 17, _ink if disabled else Color("e6f3ee"))
+	_line(box, effect.name, 15 if effect.name.length() >= 17 else 17, _ink if disabled else Color("e6f3ee"))
 	var value := "+%d blocage" % effect.block if effect.block else "%d dégâts" % effect.damage
 	for step in effect.steps:
 		if step.op == "apply_status":
@@ -44,11 +51,25 @@ func _init(effect: Dictionary) -> void:
 				value = summary
 	if effect.block and effect.damage:
 		value = "+%d bloc. · %d dégâts" % [effect.block, effect.damage]
-	_line(box, value, 16 if effect.block and effect.damage else 20, _ink)
 	var hint: String = effect.hint
+	if effect.has("pact"):
+		value = pact_text(effect.pact)
+		hint = "Pacte unique" if effect.pact.get("mode", "stack") == "unique" else "Pacte cumulable"
+		tooltip_text = hint + " · Épuisement\n" + value + " jusqu’à la fin du combat."
+	elif "exhaust" in effect.keywords:
+		hint = "Épuisement"
+		tooltip_text += "Retirée du combat après utilisation."
+	_line(box, value, 15 if effect.has("pact") or (effect.block and effect.damage) else 20, _ink)
+	if effect.has("critical"):
+		var chance: int = effect.critical.chance
+		var text := "Crit. %d %% · %d dégâts" % [chance, effect.critical_damage]
+		if chance == 100:
+			text = "Crit. garanti · %d dégâts" % effect.critical_damage
+		_line(box, text, 13, _ink)
+		tooltip_text += "Critique à %d %% · %d dégâts" % [chance, effect.critical_damage]
 	if effect.bonus_damage > 0:
 		hint = "Bonus +%d inclus" % effect.bonus_damage
-		if not tooltip_text.is_empty():
+		if not effect.hint.is_empty() and not tooltip_text.is_empty():
 			hint = "+%d inclus · %s" % [effect.bonus_damage, effect.hint]
 	elif effect.discount > 0:
 		hint = "Coût réduit de %d" % effect.discount

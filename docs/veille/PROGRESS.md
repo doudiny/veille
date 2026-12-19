@@ -1,8 +1,8 @@
 # Veille · Suivi des lots
 
-État local au 18 décembre 2026 · Godot 4.8 stable
+État local au 19 décembre 2026 · Godot 4.8 stable
 
-**Dernier lot implémenté — [2b.2 · Statuts](STATUSES.md).** Le lot 2b.1 est validé. Le Guerrier reste la seule classe jouable. Le lot 2b.3 n’a pas commencé.
+**Lot 2b.3 techniquement validé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
 ## Avancement
 
@@ -18,7 +18,8 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2a.4 · Passifs de combinaison | 15 couples vérifiés, cinq effets actifs depuis 2b.2, dix différés, affichage et sauvegarde compatibles avec les anciens duels. | — | Évaluer en jeu les effets avec les [graines de référence](../../README.md#vérifier-les-passifs). |
 | 2b.1 · Moteur de cartes | Catalogue, deck, exemplaires, aperçu, résolution, migration v2 et références 2a.4. | — | Vérification manuelle des infobulles et de la reprise sur le poste du joueur. |
 | 2b.2 · Statuts | Quatre statuts, opération apply_status, provenance, Combat déloyal, interface, sauvegarde v2 et scénario isolé. | — | Évaluer les infobulles et le confort de lecture en jeu. |
-| 2b.3 · Critiques, Épuisement et Pacte | — | — | Critiques explicites, retrait d’un exemplaire et pouvoirs persistants. Contrôler les probabilités, les piles et les déclenchements uniques. |
+| 2b.3 · Critiques, Épuisement et Pactes | Flux indépendant, aperçus, pile consultable, trois pouvoirs, deux modes de cumul, reprise v2 et scénario isolé. | — | Essai manuel des infobulles et du rythme de jeu. |
+| 2b.3 bis · Présentation du combat | Décor animé, cinq variantes du Guerrier, Guetteur, attaque, garde, blocage, blessure, critiques et fins de duel. | — | Deuxième tranche à réaliser après essai de la première. Interface, cartes et lisibilité des nombreux effets. |
 | 2b.4 · Guerrier et peuples | — | — | Introduire le nouveau deck du Guerrier et les cartes de peuple. Vérifier neuf exemplaires de classe et un de peuple, ainsi que les anciens duels. |
 | 2b.5 · Ennemis multiples | — | — | Ajouter un ennemi, des cibles individuelles et leurs intentions. Contrôler les attaques de groupe, les morts et la reprise. |
 | 2b.6 · Pilleur de tombes | — | — | Deck, contrats, avarice, mises, D20, cadavres et leurres. Vérifier les paiements uniques et la reproductibilité des jets. |
@@ -51,12 +52,12 @@ Le [catalogue validé pour les essais](PASSIFS.md) distingue les effets suivants
 | Classe | Actifs | Différés et dépendances |
 | --- | --- | --- |
 | Guerrier | Vétéran, Discipline martiale, Forteresse vivante, Soif de bataille, Combat déloyal | — |
-| Pilleur de tombes | Aucun | Négociateur attend le marchand, Œil du prédateur et Brutalité inattendue les critiques, Chercheur d’or les contrats et Opportuniste l’économie. |
+| Pilleur de tombes | Aucun | Négociateur attend le marchand, Œil du prédateur et Brutalité inattendue le combat du Pilleur, Chercheur d’or les contrats et Opportuniste l’économie. |
 | Mage | Aucun | Érudit, Maîtrise arcanique, Gravure runique, Magie brutale et Magie instable attendent le combat du Mage. |
 
 Une combinaison verrouillée simulée sans définition reste consultable. Les anciens duels sans identifiant gardent leurs règles. Les nouvelles incarnations enregistrent le passif et la position active conserve la remise consommée ou la série en cours. Aucun changement du générateur, des decks ni des conditions de déblocage.
 
-Le barème des critiques, Fouiller et les prix de forge restent des propositions. Le calendrier des extensions du combat (cibles multiples, critiques, sacrifices et épuisement) reste à préciser selon les cartes retenues.
+Le barème des critiques est intégré. Fouiller et les prix de forge restent des propositions.
 
 ## Vérifications du 18 décembre 2026
 
@@ -92,3 +93,20 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 - Les 1 000 empreintes et les 30 traces historiques concordent. Les huit groupes de tests passent sous Godot 4.8. Les anciens profils sans statut restent compatibles.
 - Le [scénario isolé](STATUSES.md) vérifie le cumul, les durées, la provenance, le poison mortel, les deux ordres d’effets, les aperçus répétés, le refus des références inconnues et la reprise avant et après un déclenchement.
 - Lancement avec les deux arguments de test. Affichage simultané des quatre statuts contrôlé en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. Lame à 12, intention à 3, puis 2 charges restantes après reprise et passage du tour avec une seule Lame.
+
+
+## Contrôles du lot 2b.3
+
+- Godot 4.8 standard, neuf groupes de tests réussis. Les 1 000 comparaisons, 30 traces détaillées et 3 000 profils historiques concordent.
+- [Tests des pouvoirs](../../tests/power_checks.gd) sur profil isolé. Contrôles du taux, des tirages par coup, du multiplicateur 5/2 avec statuts, des piles, des cumuls et de la reprise. Récupération depuis la copie de secours après altération du mode de cumul.
+- Scénarios `--powers` et `--statuses` lancés avec `--test-profile`. Contrôles en fenêtre de l’ouverture, de Brèche, des Pactes et du critique à 1280 × 720, 1600 × 900 et 1920 × 1080. Ouverture de la pile épuisée contrôlée.
+
+
+## 19 décembre 2026 · Première tranche du 2b.3 bis
+
+- Le [composant du relais](../../veille_visuals/battle_view.tscn) est instancié une seule fois derrière la page. Son traitement est suspendu hors combat. Les profils historiques gardent la mention « Race inconnue » avec une apparence humaine de secours. Le jeu n’enregistre aucune substitution.
+- [DuelStage](../../src/duel_stage.gd) présente les actions après résolution et sauvegarde. L’impact ennemi est conservé temporairement à part pour distinguer une attaque bloquée d’une perte de PV due au poison. Aucun état visuel n’est sauvegardé. Une animation secondaire de garde ou de disparition peut être interrompue par l’action suivante. Une mort du Guetteur par poison avant sa phase d’attaque lance directement sa disparition.
+- Les critiques sont signalés par un nombre doré de 35 pixels et « ! » contre 27 pixels pour un coup normal. La garde reflète le blocage final, y compris la conservation du Nain et les effets des Pactes du rempart et du prédateur.
+- Godot 4.8, neuf groupes historiques réussis avant et après intégration, 1 000 duels, 30 traces et 3 000 profils conservés. Scénarios `--statuses` et `--powers` relancés en profil isolé. Le [parcours supplémentaire](../../tests/duel_visuals.gd) vérifie les cinq apparences, la reprise en garde, les clics rapides, le blocage, les blessures, les deux issues, le poison, la revanche et le retour aux profils.
+- Contrôles en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. Survol des quatre statuts et des Pactes, contrôle des intentions et aperçus, refus du Vétéran en double et ouverture de la pile épuisée. Le bandeau compact corrige un débordement lors d’un critique avec les trois Pactes. Export du paquet vérifié avec poses et licence.
+- Prochaine tranche uniquement après validation visuelle. Revoir la hiérarchie du bandeau, les textes longs, la place des statuts et des Pactes, les indicateurs de pile et les illustrations des cartes. La disposition actuelle dégage le quai avec les contrôles existants. Aucun visuel de carte ni règle de la démonstration n’est utilisé.
