@@ -33,6 +33,46 @@ const ink="#10141e"
 const white="#fff1d3"
 const gold="#edc886"
 
+const MageActor = preload("res://veille_visuals/mage/mage.gd")
+var mage_actor: MageActor
+var show_mage := false
+
+func set_hero_class(class_id: String) -> void:
+    show_mage = class_id == "mage"
+    if show_mage and not mage_actor:
+        mage_actor = MageActor.new()
+        add_child(mage_actor)
+        mage_actor.position = Vector2(286,431)
+    if mage_actor:
+        mage_actor.visible = show_mage
+    update_mage()
+    queue_redraw()
+
+func update_mage() -> void:
+    if not show_mage:
+        return
+    if mage_actor.race != race:
+        mage_actor.configure(race)
+    var clip := 1 if shield>0 else 0
+    var seconds := fmod(time,4.0)
+    match phase:
+        "strike":
+            clip = 3 if held else 2
+            seconds = age
+        "guard":
+            if not held:
+                clip = 7
+                seconds = age
+        "enemy":
+            clip = 1 if held else 0
+            if hit:
+                clip = 4 if damage==0 else 5
+                seconds = maxf(0,age-0.52)
+        "lost":
+            clip = 6
+            seconds = age
+    mage_actor.pose(clip,seconds)
+
 func sync_state(race_id:String, armor:int, outcome:String="ready") -> void:
     race = maxi(0,RACES.find(race_id))
     shield = maxi(0,armor)
@@ -42,6 +82,7 @@ func sync_state(race_id:String, armor:int, outcome:String="ready") -> void:
     held = shield>0
     popage = 1.0
     critical_pop = false
+    update_mage()
     queue_redraw()
 
 ## Déclencher sur un événement déjà résolu. Une animation plus récente a priorité.
@@ -58,6 +99,7 @@ func present(action:String, armor_before:int, armor_after:int, hp_lost:int=0, ca
     pop = caption
     popx = 968 if action=="strike" else 290
     popage = 1.0
+    update_mage()
     queue_redraw()
 
 func _process(delta):
@@ -76,6 +118,7 @@ func _process(delta):
             popage = 0.0
     if not ended() and phase!="ready" and age>=LENGTHS[phase]:
         phase="ready"
+    update_mage()
     queue_redraw()
 
 func pick(flag,a,b):
@@ -147,11 +190,11 @@ func watcher():
         var t = pick(motion,time,0)
         var lean = 0.013*sin(t*1.7)+0.09*wind-0.11*push+0.1*stun
         var scale_y = 0.273*(0.986+0.014*sin(t*1.7))*fade
-        cut("watch",[0,0,813,0,816,845,1081,1220,1080,1254,0,1254],966,434,lean,510,1212,0.273,scale_y,fade)
         var sx = 908+wind*14-push*29+stun*18
         var sy = 294+sin(t*1.7)*4-wind*41+push*12+95*(1-fade)
         var rot = -0.13+wind*0.35-push*0.36+0.025*sin(t*1.3)
         cut("watch",[830,0,1254,0,1254,1200,1072,1200,1040,322,830,322],sx,sy,rot,1110,469,0.21,0.21,fade)
+        cut("watch",[0,0,813,0,816,845,1081,1220,1080,1254,0,1254],966,434,lean,510,1212,0.273,scale_y,fade)
         var lx = sx-34*cos(rot)+47*sin(rot)
         var ly = sy-34*sin(rot)-47*cos(rot)
         var sw = sin(t*2)*0.09+wind*0.37-push*0.65
@@ -185,12 +228,12 @@ func actors():
         f = age/1.3
         alpha = 1-smoothstep(0.6,1.55,age)
     watcher()
-    if alpha>0.001:
+    if not show_mage and alpha>0.001:
         hero(race,286,431,0.304,mode,f,alpha)
     if phase=="strike" and age>=0.4 and age<0.56:
         var q = (age-0.4)/0.16
         ln(940+q*81,231+q*90,1032,333,"#fff5c9",4*(1-q))
-    if ended():
+    if ended() and not (show_mage and phase=="lost"):
         var x = pick(phase=="lost",285,960)
         var start = pick(phase=="lost",0.55,0.1)
         for i in range(26):

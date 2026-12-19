@@ -118,3 +118,9 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 - **Simulations** — [100 départs et 15 profils](../../tests/warrior_checks.gd), remélange, seuil d’armure, ordre des statuts, Pactes, critique sans second jet, reprise et revanche. Deux copies testées avec amélioration, changement de modèle et suppression indépendants. Les 1 000 empreintes et 30 traces historiques restent identiques.
 - **En fenêtre** — [Parcours automatisé](../../tests/duel_visuals.gd) à 1280 × 720, 1600 × 900 et 1920 × 1080. Six cartes, textes, survols, clics, animations, cinq peuples, Trait de lune avec et sans critique, reprise et revanche. Duel historique, statuts et pouvoirs conservés. [Graines et résultats à reproduire](../../README.md#vérifier-les-passifs).
 - **Limites** — Œil du prédateur du Pilleur elfe, Gravure runique du Mage nain et Magie brutale du Mage orc sont simulés par activation locale des définitions dans les tests. Leur activation réelle attend les combats des classes correspondantes. Aucune source de duplication, forge, transformation ou suppression jouable. Les valeurs de forge restent des propositions.
+
+### Présentation du duel · Mage C2 et Guetteur
+
+- [Mage C2](../../veille_visuals/mage/mage.gd) intégré à la vue du duel pour les cinq peuples. La classe est transmise à l’entrée, à la reprise et en revanche. Le livre reste devant le col et disparaît avec la main pendant la chute. La main droite du Guetteur et sa crosse passent derrière la robe.
+- Le premier duel reste réservé au Guerrier. Aucun changement de règles, de cartes ou de sauvegardes. Le [test de présentation du Mage](../../tests/test_mage.gd) sélectionne directement la classe dans la vue.
+- Godot 4.8, profil isolé. Démarrage et tests/check.gd réussis avant et après intégration. Tests du Mage réussis. Parcours tests/duel_visuals.gd du Guerrier réussi sans fenêtre et avec rendu à 1280 × 720, 1600 × 900 et 1920 × 1080.

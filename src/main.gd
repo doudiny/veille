@@ -355,7 +355,7 @@ func duel_band(frame: Control, y: int, height: int, tint: Color) -> VBoxContaine
 
 func show_combat() -> void:
 	if not stage.visible:
-		stage.sync(combat, hero.get("race_id", ""))
+		stage.sync(combat, hero.get("race_id", ""), hero.get("id", ""))
 	clear_page()
 	var frame := Control.new()
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -455,7 +455,7 @@ func end_turn() -> void:
 
 func replay() -> void:
 	book.replay(combat)
-	stage.sync(combat, hero.race_id)
+	stage.sync(combat, hero.race_id, hero.id)
 	show_combat()
 
 func show_statistics() -> void:

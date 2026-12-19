@@ -16,12 +16,13 @@ func suspend() -> void:
 	view.set_process(false)
 	set_process(false)
 
-func sync(fight: Combat, race_id: String) -> void:
+func sync(fight: Combat, race_id: String, class_id: String = "warrior") -> void:
 	pending = ""
 	set_process(false)
 	show()
 	view.set_process(true)
 	var race := race_id if race_id in view.RACES else "human"
+	view.set_hero_class(class_id)
 	view.sync_state(race, fight.block, _result(fight))
 
 func _result(fight: Combat) -> String:
