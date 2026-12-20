@@ -1,6 +1,6 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2c.1 bis — carte élargie et aventure de 15 étapes sur profil isolé. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2c.2b — récompenses de combat et consultation du deck dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -41,6 +41,44 @@ foreach ($phase in 0..5) {
 ~~~
 
 Vérifier « OK / Carte et reprise », neuf lignes « OK / Abbaye » et trois lignes « OK / Détour » en fenêtre et six lignes « OK / Processus » pour la reprise après fermeture. Les tests utilisent `user://tests/`.
+
+## Tester les récompenses
+
+Avec F5, commencer une nouvelle aventure sur la graine 2, choisir la Cloche fendue puis la deuxième destination depuis la gauche (1c). Vaincre le Sonneur sans langue. Les primes de Contrat s’ajoutent aux montants de salle ci-dessous.
+
+| Classe | Or de salle | Fragment enregistré | Cartes dans l’ordre |
+| --- | ---: | --- | --- |
+| Pilleur de tombes | 13 PO | Sonneur sans langue | Feinte, Dérobade, Mort ou vif |
+| Mage | 14 PO | Aucun | Projectile arcanique, Barrière magique, Concentration |
+| Guerrier | 12 PO | Aucun | Provocation, Garde, Frappe lourde |
+
+Ouvrir le deck, fermer avec Échap, revenir aux profils puis reprendre l’aventure. Comparer les trois propositions et la bourse. Cliquer sur une carte pour passer de 10 à 11 exemplaires, ou sur **Passer** pour rester à 10. L’or et le fragment restent acquis. Les fragments ne sont pas utilisables à ce stade. Les cartes de départ sont provisoirement communes. Voir les [règles et mesures](docs/veille/REWARDS.md).
+
+~~~powershell
+godot --headless --script tests/check.gd
+godot --headless --script tests/reward_stats.gd
+godot --fixed-fps 60 --script tests/reward_visuals.gd -- --test-profile
+godot --fixed-fps 60 --script tests/deck_visuals.gd -- --test-profile
+godot --fixed-fps 60 --script tests/map_visuals.gd -- --test-profile
+~~~
+
+## Consulter ses cartes
+
+Avec F5 et la graine 2, choisir une classe et la Cloche fendue. Sur la carte, le bouton **Deck · 10** se trouve en bas à droite. Pendant les événements et les récompenses, le chercher en haut à droite. En combat, il se trouve dans la barre des actions. Pioche, Défausse et Épuisées sont aussi des raccourcis directs.
+
+1. Sélectionner une destination sans confirmer. Ouvrir le deck, chercher un nom ou saisir `#0` pour le premier exemplaire. Filtrer par coût, type ou origine, inverser le tri et cliquer sur une carte pour lire sa fiche. La grille et la fiche défilent séparément.
+2. Fermer avec Échap ou **Fermer**. La destination doit rester sélectionnée. Passer par le sanctuaire de gauche puis le puits pour vérifier la consultation en plein événement.
+3. En combat, inspecter les six onglets. La pioche est classée par nom à l’ouverture. Vérifier qu’un choix de cible, de défausse ou d’accélération reste disponible après fermeture. Avec le Mage, jouer Explosion arcanique puis consulter Incantations avant la résolution.
+4. Ouvrir le deck devant une récompense. Le total augmente uniquement après avoir pris une carte. Passer conserve le total.
+5. Pour les Pactes, lancer `godot -- --test-profile --powers` et suivre le scénario de la graine 4 décrit plus bas. Les deux Remparts ont chacun un numéro. Leurs sources apparaissent dans Pactes et leurs cartes dans Épuisées.
+
+La suite principale inclut les [contrôles de consultation](tests/deck_checks.gd). Le parcours en fenêtre affiche « OK / Consultation » aux trois résolutions.
+
+~~~powershell
+godot --headless --script tests/check.gd
+godot --fixed-fps 60 --script tests/deck_visuals.gd -- --test-profile
+godot --fixed-fps 60 --script tests/multi_visuals.gd -- --test-profile
+~~~
 
 ## Essayer les rencontres
 

@@ -205,11 +205,15 @@ func model_for(card: int) -> Dictionary:
 	return catalog.models[Instance.find(deck, card).card_id]
 
 func _plan(card: int, resolving := false, target := "") -> Dictionary:
+	return plan_instance(model_for(card),card,resolving,target)
+
+# Même calcul pour une carte en main et pour les exemplaires consultés dans les piles.
+func plan_instance(model: Dictionary, card: int, resolving := false, target := "") -> Dictionary:
 	var states := enemy_statuses
 	if group:
 		var unit := formation.find(target)
 		states = unit.statuses if not unit.is_empty() and unit.hp > 0 else {}
-	return Resolver.plan(model_for(card), stats(), block, effects, player_statuses, states,
+	return Resolver.plan(model, stats(), block, effects, player_statuses, states,
 		not casting.entries.is_empty(), card, resolving)
 
 func spell_preview(card: int, candidate := "") -> Dictionary:

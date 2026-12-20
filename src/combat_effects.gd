@@ -49,13 +49,15 @@ func total(trigger: String) -> int:
 			value += pact.amount
 	return value
 
+static func luck_modifier(luck: int) -> int:
+	var delta := luck - 10
+	return delta * 7 if delta >= 0 else delta
+
 # Point de calcul partagé par le plan normal et le plan critique.
 static func critical(rule: Dictionary, luck: int, extra := 0, override_ratio := {}, guaranteed := false) -> Dictionary:
-	var delta := luck - 10
-	var modifier := delta * 7 if delta >= 0 else delta
 	var chance: int = rule.base_chance + extra
 	if rule.get("use_luck", false):
-		chance += modifier
+		chance += luck_modifier(luck)
 	var ratio := rule if override_ratio.is_empty() else override_ratio
 	return {"chance": 100 if guaranteed else clampi(chance, 0, 100),
 		"factor": ratio.get("factor", 2), "divisor": ratio.get("divisor", 1)}

@@ -2,7 +2,19 @@
 
 État local au 20 décembre 2026 · Godot 4.8 stable
 
-**Lot 2b.8 validé. Lot 2c.1 bis implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+**Lot 2c.2b implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+
+## 20 décembre 2026 · Lot 2c.2b
+
+- **Récompenses** — Or de salle distinct des primes, trois cartes facultatives sans relance ni compensation, un tirage de fragment à 30 %. [Mesures et conventions](REWARDS.md).
+- **Contrôles** — 100 000 offres par monde et par catalogue à 10 de Chance. Trois classes aux trois résolutions, consultation, prise, passage, six processus de reprise, offres anciennes sur les deux graphes. Graines 12 et 17 du Pilleur gobelin, paiement de 62 PO au total après une prime de 10 et un gain de 12. [Essai manuel](../../README.md#tester-les-récompenses).
+- **À confirmer** — Source uniforme parmi les ennemis initiaux vaincus. Fragments enregistrés sans consommation. Rareté commune de transition pour les cartes de départ. Aucun catalogue de classe supplémentaire.
+
+## 20 décembre 2026 · Lot 2c.2a
+
+- **Consultation** — Bouton permanent en aventure et en combat, six vues, recherche, filtre, tri, grille défilante et fiche détaillée. [Procédure de vérification](../../README.md#consulter-ses-cartes).
+- **Contrôles** — Trois classes, révisions historiques et scénarios, doublons, transformation, amélioration individuelle, carte temporaire simulée, piles vides, incantations et Pactes. Contrôle de 200 exemplaires en mémoire et de 100 en fenêtre. Après 1 000 consultations, le profil, les piles, les tirages de pioche, de critique et de cible sont inchangés.
+- **Limites** — Aucun nouveau catalogue ni nouvelle rareté. Les futurs aperçus d’amélioration nécessitent des définitions de cartes. Aucun changement de format de sauvegarde.
 
 ## 20 décembre 2026 · Acteurs de l’abbaye
 
@@ -34,8 +46,10 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2b.8 · Comportements et rencontres | [Trois prototypes, cinq compositions](Veille-2b8.md), intentions engagées, soins, Rage, transformation et reprise. | — | [Essais en jeu](../../README.md#essayer-les-rencontres), illustration des trois acteurs, réglages et limites d’apparition. |
 | 2c.1 · Exploration | [Première aventure](EXPLORATION.md), carte, 15 étapes, quête, récompenses de test, continuité et reprise. | — | Essai joueur des [graines 1, 2 et 5](../../README.md#essayer-labbaye). Évaluer rythme, difficulté, lisibilité et choix. |
 | 2c.1 bis · Carte étendue | [Quatre voies, brume et icônes](EXPLORATION.md#mesures-comparées), zoom, reprise v1 et v2. | — | Évaluer les convergences locales, la visibilité et les décisions sur une nouvelle aventure. |
+| 2c.2a · Consultation | [Deck et piles de combat](CARD_ENGINE.md), détails par exemplaire et projections sans tirage. | — | Essai joueur des filtres et de la lisibilité des calculs. |
+| 2c.2b · Récompenses | [Or et offres figées](REWARDS.md), fragments de test et compatibilité des anciennes offres. | — | Confirmer la source du fragment dans les groupes. |
 | 2b.9 · Équilibrage | — | — | Simulations automatiques et essais comparatifs des trois classes. Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
-| Catalogues de récompenses | — | — | Avant les offres du premier monde. Préparer les cartes générales et de classe. Numéro à confirmer. |
+| 2c.2c à 2c.2e · Catalogues de récompenses | — | — | Préparer les cartes de classe dans les futurs lots. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
 | 3b · Fragments | — | — | Inventaire et pouvoirs ennemis, fragment garanti de chaque boss. Tester trois activations puis une carte, l’annulation, l’inventaire plein et le double clic. |
 | 3c · Forge et marchand | — | — | Forge sur la carte, améliorations par exemplaire, tarif croissant par visite et une destruction maximum. Vérifier la reprise et réserver les cartes neutres au marchand et aux événements. |

@@ -5,6 +5,7 @@ const Modifiers = preload("res://src/stat_modifiers.gd")
 const Rules = preload("res://src/departure.gd")
 const Combat = preload("res://src/combat.gd")
 const CardButton = preload("res://src/card_button.gd")
+const DeckView = preload("res://src/deck_view.gd")
 const Chronicle = preload("res://src/chronicle.gd")
 const Store = preload("res://src/profile_store.gd")
 const Passives = preload("res://src/passives.gd")
@@ -415,19 +416,22 @@ func health_at(row: Control, title: String, current: int, maximum: int, tint: Co
 		badge.tooltip_text = "%s · %s · %d %s\n%s" % [definition.name, "positif" if positive else "négatif",
 			states[id].value, "charge(s)" if unit == "ch" else "tour(s)", definition.description]
 
+func deck_button(parent: Control) -> Button:
+	var deck: Dictionary = book.active.deck if book.active.has("deck") else combat.deck
+	return DeckView.shortcut(parent,"Deck · %d " % deck.instances.size(),browse_cards,true)
+
+func browse_cards(key := "deck") -> void:
+	if has_node("DeckView"): return
+	var deck: Dictionary = book.active.deck if book.active.has("deck") else combat.deck
+	var fight := combat if stage.visible or (journey != null and journey.state.mode == "combat") else null
+	var browser := DeckView.new()
+	browser.open(self,DeckView.Index.new(deck,hero,fight),key)
+	var screen := page.get_child(0)
+	if screen is AbbeyView and screen.focused_offer != null:
+		browser.previous_focus = screen.focused_offer
+
 func show_exhausted() -> void:
-	var dialog := AcceptDialog.new()
-	dialog.title = "Cartes épuisées"
-	var lines := PackedStringArray()
-	for id in combat.exhausted:
-		lines.append("N° %d   ·   %s" % [id, combat.model_for(id).name])
-	dialog.dialog_text = "\n".join(lines) if not lines.is_empty() else "Aucune carte épuisée."
-	dialog.exclusive = true
-	add_child(dialog)
-	dialog.visibility_changed.connect(func():
-		if not dialog.visible:
-			dialog.queue_free())
-	dialog.popup_centered(Vector2i(360, 160))
+	browse_cards("exhausted")
 
 func show_modifiers(parent: Control) -> void:
 	var row := centered_row(parent)
@@ -635,7 +639,9 @@ func show_combat() -> void:
 		var enemy := Combat.Data.WATCHER
 		health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"), combat.enemy_statuses)
 	if combat.formation.phase:
-		label_at(bottom, "Résolution de gauche à droite", 20, GOLD)
+		var phase_row := centered_row(bottom)
+		label_at(phase_row, "Résolution de gauche à droite", 20, GOLD)
+		deck_button(phase_row)
 		actor_wait = 1.10 if not combat.last_enemy_hit.is_empty() else 0.48
 		return
 	if active:
@@ -658,14 +664,10 @@ func show_combat() -> void:
 		if not choice.is_empty():
 			choice_controls(status, choice)
 		else:
-			label_at(status, "Pioche   %d" % combat.draw_pile.size(), 18, MUTED)
+			DeckView.shortcut(status,"Pioche · %d" % combat.draw_pile.size(),browse_cards.bind("draw"))
 			label_at(status, "Énergie   %d / 3" % combat.energy, 22, GOLD)
-			label_at(status, "Défausse   %d" % combat.discard.size(), 18, MUTED)
-			var pile := Button.new()
-			pile.text = "Épuisées · %d" % combat.exhausted.size()
-			pile.tooltip_text = "Consulter les cartes retirées pour ce combat"
-			pile.pressed.connect(show_exhausted)
-			status.add_child(pile)
+			DeckView.shortcut(status,"Défausse · %d" % combat.discard.size(),browse_cards.bind("discard"))
+			DeckView.shortcut(status,"Épuisées · %d" % combat.exhausted.size(),show_exhausted)
 			if sandbox and scenario.get("deck_id") == "test.modifiers":
 				lab_controls(status)
 		var cards := centered_row(bottom)
@@ -682,6 +684,8 @@ func show_combat() -> void:
 			if choice.is_empty():
 				aim.buttons[card] = button
 	var actions := centered_row(bottom)
+	actions.add_theme_constant_override("separation",14)
+	deck_button(actions)
 	if active and choice.is_empty():
 		button_at(actions, "Terminer le tour", end_turn)
 	elif choice == "accelerate":

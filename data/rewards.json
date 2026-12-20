@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "gold": {
+    "ordinary": [[10,15],[15,20],[20,25]],
+    "elite": [[20,30],[30,40],[40,50]],
+    "mini": [[30,45],[45,60],[60,75]],
+    "boss": [[50,75],[75,100],[100,125]]
+  },
+  "rarity": [[7500,2300,200],[6500,3100,400],[5500,3800,700]],
+  "fragment": 3000,
+  "starter_fallback": {
+    "1": ["bash","guard","counter"],
+    "2": ["warrior.sword","warrior.guard","warrior.heavy","warrior.taunt"],
+    "3": ["mage.projectile","mage.barrier","mage.word","mage.explosion","mage.focus"],
+    "4": ["rogue.precise","rogue.dodge","rogue.bounty","rogue.feint"]
+  }
+}

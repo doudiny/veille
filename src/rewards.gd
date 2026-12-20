@@ -1,0 +1,116 @@
+extends RefCounted
+
+const Encounters = preload("res://src/encounters.gd")
+const RANKS = ["common","rare","legendary"]
+const LABELS = ["Commune","Rare","Légendaire"]
+const SYMBOLS = ["◆","◆◆","◆◆◆"]
+const SCALE = 10000
+static var rules := Encounters.read("rewards")
+var pools := [[],[],[]]
+var provisional := false
+var version: int
+
+# Liste positive de modèles. Aucune exploration du deck ni des autres catalogues.
+func _init(catalog: Dictionary, class_id: String, candidates: Variant = null) -> void:
+	version = catalog.version
+	var entries: Array = [] if candidates == null else candidates
+	if candidates == null and rules.starter_fallback.has(str(version)):
+		provisional = true
+		for id in rules.starter_fallback[str(version)]:
+			entries.append({"id":id,"rarity":"common"})
+	var seen := {}
+	for item in entries:
+		var model: Dictionary = catalog.models.get(item.id,{})
+		var rank := RANKS.find(item.rarity)
+		if rank < 0 or seen.has(item.id) or model.get("class_id") != class_id: continue
+		if item.id in catalog.race_cards.values() or not item.get("eligible",true): continue
+		if item.get("origin","class") != "class" or model.get("origin","class") != "class": continue
+		if not model.get("reward_eligible",true): continue
+		seen[item.id] = true
+		pools[rank].append(item.id)
+	for pool in pools: pool.sort()
+
+static func weights(world: int, luck: int) -> Array:
+	var base: Array = rules.rarity[world-1]
+	# Saturer le transfert avant la multiplication, sans plafonner la Chance.
+	var transfer: int = base[0]
+	if luck < 10+ceili(base[0]/90.0):
+		transfer = 90*(maxi(luck,0)-10)
+	var rare := roundi(transfer*5.0/6.0)
+	return [base[0]-transfer,base[1]+rare,base[2]+transfer-rare]
+
+static func rank_for(weights_by_rank: Array, roll: int) -> int:
+	if roll < weights_by_rank[0]: return 0
+	return 1 if roll < weights_by_rank[0]+weights_by_rank[1] else 2
+
+static func key(seed_value: int, world: int, room: String, catalog_version: int) -> String:
+	return "reward/%d/%d/%d/%d/%s/" % [rules.version,catalog_version,seed_value,world,room]
+
+static func draw(prefix: String, purpose: String, low: int, high: int) -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (prefix+purpose).hash()
+	return rng.randi_range(low,high)
+
+func generate(seed_value: int, world: int, room: String, category: String, luck: int, initial: Array) -> Dictionary:
+	var prefix := key(seed_value,world,room,version)
+	var bounds: Array = rules.gold[category][world-1]
+	var result := {"version":rules.version,"catalog":version,"category":category,
+		"gold":draw(prefix,"gold",bounds[0],bounds[1]),"paid":false}
+	if category != "ordinary": return result
+	result.luck = luck
+	# À la victoire tous les membres initiaux sont vaincus. Les invocations
+	# n'appartiennent jamais à cette liste, même après réutilisation d'une place.
+	result.fragment = draw(prefix,"fragment",0,SCALE-1) < rules.fragment
+	if result.fragment and not initial.is_empty():
+		result.source = initial[draw(prefix,"source",0,initial.size()-1)]
+	var distribution := weights(world,luck)
+	var rolls := []
+	for slot in 3:
+		rolls.append(rank_for(distribution,draw(prefix,"rank/%d" % slot,0,SCALE-1)))
+	result.slots = choose(prefix,rolls)
+	result.provisional = provisional
+	return result
+
+func choose(prefix: String, rolls: Array) -> Array:
+	var slots := []
+	var remaining := pools.duplicate(true)
+	for i in rolls.size():
+		var wanted: int = rolls[i]
+		var rank := wanted
+		while rank >= 0 and remaining[rank].is_empty(): rank -= 1
+		if rank < 0:
+			rank = wanted+1
+			while rank < remaining.size() and remaining[rank].is_empty(): rank += 1
+		if rank == remaining.size(): break
+		var pool: Array = remaining[rank]
+		var index := draw(prefix,"model/%d" % i,0,pool.size()-1)
+		slots.append({"id":pool.pop_at(index),"rolled":wanted,"rank":rank})
+	return slots
+
+# Lire le reçu sauvegardé sans relancer un tirage, même si le vivier s'étoffe.
+static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, catalog: Dictionary, mode: String, world: int) -> bool:
+	var category := "ordinary" if kind == "combat" else kind
+	if category not in ["ordinary","elite","mini"] or not v.loot is Dictionary: return false
+	var receipt: Dictionary = v.loot
+	if receipt.get("version") != rules.version or receipt.get("catalog") != catalog.version: return false
+	if receipt.get("run_id") != entry.id or receipt.get("room") != room or receipt.get("category") != category: return false
+	var bounds: Array = rules.gold[category][world-1]
+	if receipt.get("paid") != true or not receipt.get("gold") is int or receipt.gold < bounds[0] or receipt.gold > bounds[1]: return false
+	if not receipt.get("bounty") is int or receipt.bounty < 0 or receipt.bounty > entry.bounty_gold: return false
+	if category != "ordinary":
+		return mode == "map" and not v.has("offers") and not v.has("reward") and not receipt.has("fragment")
+	if not receipt.get("luck") is int or receipt.luck < 0 or not receipt.get("fragment") is bool: return false
+	if receipt.fragment != receipt.has("source"): return false
+	if receipt.fragment and receipt.source not in Encounters.catalog.groups[v.encounter].positions: return false
+	if not entry.get("fragment_rolls") is Dictionary or entry.fragment_rolls.get(room) != receipt.get("source",""): return false
+	if not receipt.get("slots") is Array or not v.get("offers") is Array or receipt.slots.size() != v.offers.size() or v.offers.size() > 3: return false
+	if not receipt.get("provisional") is bool: return false
+	for i in v.offers.size():
+		var slot = receipt.slots[i]
+		var id = v.offers[i]
+		if not slot is Dictionary or slot.get("id") != id or v.offers.find(id) != i: return false
+		if not catalog.models.has(id) or catalog.models[id].get("class_id") != entry.class_id or id in catalog.race_cards.values(): return false
+		if slot.get("rank") not in [0,1,2] or slot.get("rolled") not in [0,1,2]: return false
+		if receipt.provisional and (slot.rank != 0 or id not in rules.starter_fallback.get(str(catalog.version),[])): return false
+	if mode == "reward": return not v.has("reward")
+	return mode == "map" and (v.get("reward") == "" or v.get("reward") in v.offers)

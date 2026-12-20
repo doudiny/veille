@@ -122,9 +122,9 @@ func capture() -> void:
 	await power_views(scene, folder, "pacts")
 	scene.show_exhausted()
 	await process_frame
-	var dialog: AcceptDialog = scene.get_child(-1)
-	assert(dialog.visible and "Pacte du rempart" in dialog.dialog_text)
-	dialog.hide()
+	var dialog = scene.get_node("DeckView")
+	assert(dialog.visible and dialog.pile == "exhausted" and dialog.inventory.piles.exhausted.any(func(r): return r.name == "Pacte du rempart"))
+	dialog.close()
 	scene.play_card(11)
 	await power_views(scene, folder, "critical")
 	quit()

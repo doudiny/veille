@@ -33,7 +33,8 @@ static func restart(path: String, phase: int) -> bool:
 		4:
 			assert(j.state.mode == "scene" and j.choose(1))
 		5:
-			assert(j.state.mode == "map" and j.state.facts == ["corde_coupee"] and j.state.gold == 5)
+			assert(j.state.mode == "map" and j.state.facts == ["corde_coupee"])
+			assert(j.state.gold == j.state.visits["1b"].loot.gold and j.state.gold in range(10,16))
 			assert(j.book.active.deck.instances.size() == 11 and j.book.history.size() == 1)
 			assert(M.SECRET in M.horizon(j.state.world,M.WELL,j.state.facts).back())
 	assert(disk.save(j.book))
@@ -229,11 +230,14 @@ static func route(hero: int, branch: int, path: String, seed_value := 2, version
 				if j.state.mode != "combat": break
 				assert(turn(j.fight) and j.record())
 			if depth == 15: break
-			assert(j.state.mode == "reward",str(j.state.path))
-			j = reload_run(j,path)
-			var card: String = j.visit.offers[0]
-			assert(j.reward(card) and not j.reward(card))
-			cards += 1
+			if j.room.kind in ["elite","mini"]:
+				assert(j.state.mode == "map" and j.visit.loot.paid and not j.visit.has("offers"))
+			else:
+				assert(j.state.mode == "reward",str(j.state.path))
+				j = reload_run(j,path)
+				var card: String = j.visit.offers[0]
+				assert(j.reward(card) and not j.reward(card))
+				cards += 1
 			assert(j.book.active.deck.instances.size() == cards)
 		assert(j.state.world == world and j.state.mode == "map")
 		if depth == 7 and j.state.quest == "open" and "8b" in j.exits():
@@ -266,10 +270,12 @@ static func independence(path: String) -> bool:
 		delayed.fight._roll(50)
 	assert(finish_room(direct) and finish_room(delayed))
 	assert(delayed.fight.turn > direct.fight.turn and direct.visit.offers == delayed.visit.offers)
+	assert(delayed.visit.loot == direct.visit.loot)
 	assert(direct.reward("") and delayed.reward("") and bypass.choose(0))
 	for j in [direct,delayed,bypass]:
 		assert(j.travel("2b") and finish_room(j))
 		assert(j.visit.offers == direct.visit.offers and j.state.world == direct.state.world)
+		assert(j.visit.loot == direct.visit.loot)
 	assert(M.pool(1,"combat",["appel_repondu"],"quest").is_empty())
 	assert(M.pool(8,"combat",[],"quest").is_empty() and M.danger("derniere_procession") == 14)
 	var goblin := start(9,0)

@@ -1,4 +1,12 @@
-# Veille · Moteur de cartes · lots 2b.1 à 2b.7
+# Veille · Moteur de cartes
+
+## Consultation · 2c.2a
+
+[DeckIndex](../../src/deck_index.gd) construit une projection par exemplaire avec le catalogue de la sauvegarde ou celui du scénario actif. Hors combat, le deck appartient à l’incarnation. L’aperçu prend les caractéristiques du personnage, son passif initial et zéro armure. En combat, `Combat.plan_instance` partage le calcul du moteur. Sans cible unique, la projection ordinaire exclut les statuts individuels des adversaires. Les incantations utilisent leur cible et le calcul de résolution. Les Pactes renvoient à leurs exemplaires sources déjà épuisés.
+
+L’identifiant croissant de création donne l’ordre d’acquisition et départage les doublons. Le modèle actuel de chaque exemplaire reflète les transformations. La fiche conserve la référence d’amélioration lorsqu’elle existe. Les catalogues actuels ne fournissent ni rareté ni définition d’amélioration future. Aucun niveau ou effet supplémentaire n’est déduit. Une carte propre au combat peut figurer dans ses piles sans entrer dans le deck de l’incarnation. Ce cas est simulé dans les tests.
+
+[DeckView](../../src/deck_view.gd) utilise les boutons de carte existants. La pioche est copiée puis rangée par identifiant avant tout tri de présentation. Son onglet s’ouvre par nom. Les filtres et le tri ne travaillent que sur les projections. La fenêtre désactive temporairement le traitement de la scène de jeu et conserve son écran, sa sélection et ses décisions. Aucune action métier, écriture de sauvegarde ou consommation aléatoire à l’ouverture, pendant la consultation ou à la fermeture.
 
 ## Du catalogue au duel
 

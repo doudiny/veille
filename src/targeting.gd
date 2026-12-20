@@ -76,6 +76,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
 		return
+	# Ouvrir le deck conserve la cible en cours de sélection.
+	var hovered := get_viewport().gui_get_hovered_control()
+	if not held and hovered != null and hovered.is_in_group("deck_shortcuts") and hovered.get_global_rect().has_point(cursor):
+		return
 	var id := over(cursor)
 	if redirect:
 		if event.pressed and id != "":

@@ -140,8 +140,10 @@ Les récompenses, la Dualité, la Surcharge, les sorts interdits et les voies re
 | 2b.8 · Comportements et rencontres | [Trois prototypes, transformation et cinq rencontres](Veille-2b8.md) sur profil isolé. | Tester Rage, l’ordre des actions, les choix pondérés et la reprise avant et après la chute. |
 | 2c.1 · Exploration du monde 1 | [Aventure de test de 15 étapes](EXPLORATION.md) selon la [fiche v2](Veille-2c1-v2.md). Carte à trois pas, journal, puits, sacristie, beffroi et trois finales provisoires. | Contrôler 1 000 graines, les conséquences, la continuité d’une seule incarnation et les reprises. Réserver la carte définitive, les services complets et les véritables boss aux suites. |
 | 2c.1 bis · Itinéraires | [Carte étendue](Veille-2c1-bis.md), quatre voies indépendantes, sept colonnes, brume à trois déplacements, icônes et zoom. | [Comparatif sur 1 000 graines](EXPLORATION.md#mesures-comparées), compatibilité des deux générateurs et essais des deux vues. Recueillir le ressenti joueur. |
+| 2c.2a · Consultation | [Deck et piles](CARD_ENGINE.md), exemplaires, recherche, filtres, tris et fiches de calcul. | Préserver la confidentialité de la pioche, les décisions et les tirages. Tester les parcours aux trois résolutions. |
+| 2c.2b · Récompenses | [Or, offres et fragments](REWARDS.md) selon [la fiche validée](Veille-2c2b.md). | Contrôler les distributions, les substitutions et la reprise sans double gain. |
 | 2b.9 · Équilibrage | Simulations automatiques et essais comparatifs des trois classes. | Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
-| Avant les récompenses définitives du premier monde · Catalogues de cartes | Préparer les catalogues de récompenses des trois classes et les cartes générales initialement envisagés en 2b.8. Numéro à confirmer. | Vérifier les restrictions de distribution, les révisions et les exemplaires avant le tirage. |
+| 2c.2c à 2c.2e · Catalogues de cartes | Préparer les catalogues de récompenses des trois classes lors des futurs lots. | Vérifier les restrictions de distribution, les révisions et les exemplaires avant le tirage. |
 | 3 · Premier monde | Deux combats, un embranchement repos ou mini-boss, un boss. Ajouter le tirage de récompenses décrit ci-dessous. Après un combat ordinaire, prendre une carte parmi trois ou passer. | Les PV et le deck persistent. Les effets temporaires expirent. Reprendre après fermeture entre deux salles. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
@@ -173,7 +175,7 @@ Chaque fragment reproduit un pouvoir de l’ennemi vaincu. Le joueur peut en act
 
 Chaque boss de monde donne systématiquement son propre fragment en supplément. Réserver cet objet en dehors du tirage. Le boss final le donne aussi. Son usage après la victoire reste à définir.
 
-Réglages de prototype proposés — trois emplacements, coût nul en énergie, 15 % après combat ordinaire et 40 % après mini-boss, un fragment maximum par combat. En cas d’inventaire plein, présenter le gain et laisser remplacer ou abandonner un fragment. Conserver les fragments entre les mondes jusqu’à utilisation ou fin de partie.
+Le lot 2c.2b fixe le tirage ordinaire à 30 %, un fragment maximum par combat. Source enregistrée sur profil de test. Réglages futurs proposés — trois emplacements, coût nul en énergie et 40 % après mini-boss. En cas d’inventaire plein, présenter le gain et laisser remplacer ou abandonner un fragment. Conserver les fragments entre les mondes jusqu’à utilisation ou fin de partie.
 
 ## Souvenirs · Après la cinquième mort
 

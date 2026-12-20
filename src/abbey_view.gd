@@ -17,8 +17,10 @@ var j: J
 var chart: Control
 var snapshot := {}
 var hover_label: Label
+var route_note := ""
 var legend: Control
 var selected := ""
+var focused_offer: Button
 var confirmation: Label
 var confirm: Button
 
@@ -55,6 +57,8 @@ func build(owner_ui, journal := false) -> void:
 	if not journal and s.mode == "map":
 		show_routes()
 		return
+	if not ui.book.active.is_empty():
+		ui.deck_button(self).position = Vector2(979,-13)
 	var depth: int = s.path.size()-1
 	text_at("V E I L L E    /    MONDE  I     •     GRAINE  %s     •     PROFIL DE TEST" % s.world.seed,0,0,1120,14,GOLD)
 	text_at("L’abbaye des absents",0,29,400,30,PALE,true)
@@ -105,7 +109,10 @@ func show_routes() -> void:
 	var s := j.state
 	text_at("TEST  ·  Graine %s   /   %s    ·    %d/%d PV    ·    %d PO    ·    %d cartes" % [
 		s.world.seed,j.run.hero.name,s.hp,s.max_hp,s.gold,ui.book.active.deck.instances.size()],-68,588,570,15,GREEN)
-	hover_label = text_at("",515,588,655,15,GOLD)
+	if s.path.size() > 1 and j.visit.has("loot") and j.visit.loot.category != "ordinary":
+		route_note = "Salle  +%d PO    ·    Primes déjà reçues  +%d PO" % [j.visit.loot.gold,j.visit.loot.bounty]
+	hover_label = text_at(route_note,515,588,520,15,GOLD)
+	ui.deck_button(self).position = Vector2(1058,581)
 	confirmation = text_at("Sélectionne un sceau doré.",-64,630,385,16,PALE)
 	confirm = action("Confirmer le déplacement",326,620,263,ui.map_action.bind("travel",self))
 	confirm.disabled = true
@@ -122,7 +129,7 @@ func draw_legend() -> void:
 
 func inspect(id: String) -> void:
 	if not is_instance_valid(hover_label): return
-	hover_label.text = ""
+	hover_label.text = route_note
 	for node in snapshot.nodes:
 		if node.id == id and node.label != "":
 			hover_label.text = node.label + ("   ·   "+node.hint if node.has("hint") else "")
@@ -150,8 +157,18 @@ func show_scene() -> void:
 		action(j.visit.options[i].label,270,310+i*62,580,ui.map_action.bind("choice",i))
 
 func show_reward() -> void:
-	text_at("Le passage est libre",0,128,1120,27,GOLD,true)
-	text_at(j.visit.get("revelation","Choisis une carte ou passe. Les valeurs incluent tes caractéristiques de départ."),0,173,1120,18,PALE)
+	var loot: Dictionary = j.visit.get("loot",{})
+	var acquired := "Offre historique   ·   +5 PO après ton choix, même en passant"
+	if not loot.is_empty():
+		acquired = "Or acquis   +%d PO     ·     Primes déjà reçues   +%d PO" % [loot.gold,loot.bounty]
+		if loot.fragment:
+			acquired += "     ·     Fragment d’âme enregistré (test)   ·   " + J.C.Formation.MODELS[loot.source].name
+	text_at(acquired,0,128,1120,17,GREEN)
+	text_at(j.visit.get("revelation","Le passage est libre"),0,160,1120,21,PALE,true)
+	var note := "Choisis une carte ou passe sans compensation."
+	if loot.get("provisional",false): note += "    ·    Cartes de départ et rareté provisoires"
+	if j.visit.offers.is_empty(): note = "Aucune carte disponible. Passe pour continuer."
+	text_at(note,0,198,1120,16,MUTED)
 	var catalog := J.C.Catalog.revision(ui.book.active.deck.catalog_version)
 	for i in j.visit.offers.size():
 		var key: String = j.visit.offers[i]
@@ -159,12 +176,19 @@ func show_reward() -> void:
 		var plan := J.C.Resolver.plan(model,j.run.hero.stats,0,J.C.Effects.new({}))
 		var b := Card.new(plan,false,"Cible")
 		b.name = "Offer"+str(i)
+		b.focus_entered.connect(func(): focused_offer = b)
 		add_child(b)
-		b.position = Vector2(225+235*i,222)
+		var x: int = 459+238*i-119*(j.visit.offers.size()-1)
+		b.position = Vector2(x,254)
 		b.size = Vector2(202,208)
+		if not loot.is_empty():
+			var rank: int = loot.slots[i].rank
+			var rarity: String = J.Rewards.LABELS[rank]
+			text_at(J.Rewards.SYMBOLS[rank]+"  "+rarity,x,226,202,15,[MUTED,Color("88bcff"),GOLD][rank])
+			b.tooltip_text = (rarity+"\n"+b.tooltip_text).strip_edges()
+			b.accessibility_name = model.name+" · "+rarity
 		b.pressed.connect(ui.map_action.bind("reward",key))
-	action("Passer",430,449,260,ui.map_action.bind("reward",""))
-	text_at("Gain dans les deux cas   ·   5 PO",0,512,1120,16,GOLD)
+	action("Passer",430,487,260,ui.map_action.bind("reward",""))
 
 func show_log() -> void:
 	text_at("Journal de l’incarnation",0,150,1120,23,GOLD,true)

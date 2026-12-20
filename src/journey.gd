@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Map = preload("res://src/abbey.gd")
+const Rewards = preload("res://src/rewards.gd")
 const C = preload("res://src/combat.gd")
 var book
 var run: Dictionary
@@ -83,6 +84,7 @@ func travel(id: String) -> bool:
 	sync_wallet()
 	if room.has("base"):
 		visit.encounter = Map.encounter(room,state.facts)
+		visit.bounty_before = state.bounty
 		visit.seed = Map.local_seed(run.seed,"combat",id)
 		var departure := run.duplicate(true)
 		departure.encounter = visit.encounter
@@ -169,8 +171,28 @@ func record() -> bool:
 		state.quest = "resolved"
 		visit.revelation = "Le registre du noyé porte le nom de la fillette, rayé aujourd’hui." if "appel_repondu" in state.facts else "La corde nouée révèle le nom brodé au poignet du Sonneur, « Agathe »."
 		state.journal.append(visit.revelation)
-	visit.offers = Map.offers(run.seed,state.path.back(),fight.catalog.order)
-	state.mode = "reward"
+	# La catégorie de salle est indépendante du groupe réutilisé par le laboratoire.
+	var category: String = "ordinary" if room.kind == "combat" else room.kind
+	var rewards := Rewards.new(fight.catalog,run.hero.id)
+	var loot := rewards.generate(run.seed,state.world.world,state.path.back(),category,
+		fight.stats().luck,fight.formation.initial)
+	# Un seul enregistrement atomique après victoire, avant tout choix de carte.
+	visit.loot = loot
+	loot.run_id = book.active.id
+	loot.room = state.path.back()
+	loot.bounty = state.bounty-visit.get("bounty_before",state.bounty)
+	state.gold += loot.gold
+	loot.paid = true
+	sync_wallet()
+	if category == "ordinary":
+		var entry: Dictionary = book.history.back()
+		if not entry.has("fragment_rolls"): entry.fragment_rolls = {}
+		entry.fragment_rolls[loot.room] = loot.get("source","")
+		visit.offers = loot.slots.map(func(slot): return slot.id)
+		state.mode = "reward"
+	else:
+		state.mode = "map"
+		fight = null
 	return true
 
 func reward(card: String) -> bool:
@@ -179,7 +201,7 @@ func reward(card: String) -> bool:
 	visit.reward = card
 	if card != "":
 		C.Instance.create(book.active.deck,card)
-	state.gold += 5
+	if not visit.has("loot"): state.gold += 5 # Offre historique encore en attente.
 	sync_wallet()
 	state.mode = "map"
 	fight = null
@@ -216,8 +238,12 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 			if mode == "scene" or v.get("encounter") != Map.encounter(r,s.facts) or v.get("seed") != Map.local_seed(entry.seed.to_int(),"combat",id):
 				return false
 			if mode == "combat":
+				if v.has("loot") or v.has("offers") or v.has("reward"): return false
+				if v.has("bounty_before") and (not v.bounty_before is int or v.bounty_before < 0 or v.bounty_before > s.bounty): return false
 				if not active.combat is Dictionary or active.combat.get("hp") != s.hp or not active.combat.get("formation") is Dictionary or active.combat.formation.get("encounter") != v.encounter:
 					return false
+			elif v.has("loot"):
+				if not Rewards.valid(v,entry,id,r.kind,catalog,mode,s.world.world): return false
 			elif r.kind == "boss" or v.get("offers") != Map.offers(entry.seed.to_int(),id,catalog.order) or (mode == "map") != v.has("reward"):
 				return false
 			elif v.has("reward") and v.reward != "" and v.reward not in v.offers:

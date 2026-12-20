@@ -97,10 +97,17 @@ func route(hero: int, bypass := false) -> void:
 				assert(j.state.mode == "complete")
 				await capture("fin%d" % hero)
 				break
+			if j.room.kind in ["elite","mini"]:
+				assert(j.state.mode == "map" and j.visit.loot.paid)
+				await layout()
+				continue
 			assert(j.state.mode == "reward")
 			if depth == 8:
+				var frozen: Dictionary = j.visit.duplicate(true)
 				await open_map(hero,true)
 				j = scene.journey
+				assert(j.visit == frozen and j.visit.loot.paid)
+				await capture("butin%d" % hero)
 				if hero == 1: await capture("butin")
 			await layout()
 			assert(point(scene.page.get_child(0).get_node("Offer0"),true))
