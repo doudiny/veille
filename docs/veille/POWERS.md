@@ -1,5 +1,9 @@
 # Veille · Critiques, Épuisement et Pactes
 
+## Extension du lot 2b.4 bis
+
+Les [Pactes de caractéristiques](MODIFIERS.md) utilisent les déclencheurs `stat` et `stat_per_turn`. Le second sert uniquement aux essais. Les montants et reliquats actifs sont conservés par exemplaire. Le scénario `--test-profile --powers` garde son deck et sa sauvegarde d’origine.
+
 ## Essai du lot 2b.3
 
 Depuis la racine, utiliser Godot 4.8 avec les arguments utilisateur après le séparateur.
@@ -35,7 +39,7 @@ Seul un modèle d’attaque possédant `critical` est éligible. Exemple de déf
 - `base_chance` est un entier obligatoire entre 0 et 100. `use_luck` vaut faux par défaut. Si activé, ajouter Chance − 10 sous 10 et 7 × (Chance − 10) à partir de 10. Ajouter les éventuels bonus puis borner entre 0 et 100.
 - Le multiplicateur par défaut vaut 2. La paire entière `"factor":5,"divisor":2` dans `critical` donne ×2,5. Les deux termes doivent être strictement positifs, avec un rapport au moins égal à 1.
 - `{"base_chance":100}` garantit le critique sans dépendre de la Chance. [CombatEffects.critical](../../src/combat_effects.gd) accepte aussi un bonus de probabilité, un remplacement du rapport et une garantie conditionnelle pour de futures règles GDScript. Aucun script ni condition arbitraire n’est chargé depuis le JSON.
-- Le [résolveur](../../src/card_resolver.gd) calcule les deux valeurs sans tirage. Au montant de la formule sont ajoutés les bonus fixes, puis le rapport critique, Faiblesse, Vulnérabilité et Résistance. La division entière intervient une seule fois pour tous les multiplicateurs. L’armure absorbe ensuite les dégâts et les statistiques comptent les PV retirés. Le poison n’emprunte jamais ce chemin critique.
+- Le [résolveur](../../src/card_resolver.gd) calcule les deux valeurs sans tirage. Au montant de la formule sont ajoutés les bonus fixes, puis le rapport critique, Faiblesse, Vulnérabilité et Résistance. La division entière intervient une seule fois pour tous les multiplicateurs. L’armure puis les PV temporaires absorbent ensuite les dégâts et les statistiques comptent les PV retirés. Le poison n’emprunte jamais ce chemin critique.
 - [Combat](../../src/combat.gd) initialise un générateur distinct avec la graine du combat combinée par XOR avec la constante stable `0x435249545F563031`. Chaque étape de dégâts exécutée sur la cible actuelle tire un entier entre 1 et 100 inclus et réussit si le résultat ne dépasse pas le taux. Les extrêmes 0 et 100, les cartes non éligibles, les aperçus et les actions refusées ne tirent rien. Les coups suivants ne sont pas lancés après une élimination.
 - `resolved_hits` recense les impacts de la dernière carte, dont `critical`, la cible, le montant, l’armure absorbée et les PV perdus. Le bandeau signale les critiques jusqu’à l’action suivante. Cet affichage transitoire est effacé à la reprise.
 

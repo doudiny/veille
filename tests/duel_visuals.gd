@@ -19,13 +19,16 @@ func _initialize() -> void:
 	create_timer(60).timeout.connect(func(): quit(1))
 	call_deferred("check")
 
-func start(n: int, key: String, statuses := false, powers := false, current := false) -> void:
+func start(n: int, key: String, statuses := false, powers := false, current := false, modifiers := false) -> void:
 	if is_instance_valid(scene):
 		scene.free()
 	scene = load("res://main.tscn").instantiate()
 	scene.store = Store.new(folder.path_join(key))
 	if not current:
 		scene.scenario = scene.Combat.Catalog.revision(1)
+	if modifiers:
+		scene.sandbox = true
+		scene.scenario = scene.Lab.scenario()
 	if statuses:
 		scene.sandbox = true
 		scene.scenario = StatusChecks.scenario()
@@ -140,6 +143,65 @@ func check_starters(size: Vector2i) -> void:
 		assert(scene.combat.snapshot() == opening)
 	print("OK / ", size, " — départs 2b.4, six cartes, clics, critique, reprise et revanche")
 
+func check_modifiers(size: Vector2i) -> void:
+	start(5, "modifiers_%d" % size.x, false, false, false, true)
+	var f: Store.Chronicle.Combat = scene.combat
+	assert(f.hand == [5,7,1,0,4,6] and f.preview(1).critical.chance == 34)
+	await capture("modificateurs")
+	assert(point(card("neutral.luck"), true))
+	assert(f.preview(1).critical.chance == 48)
+	await layout()
+	assert(point(card("neutral.luck"), true))
+	assert(f.preview(1).critical.chance == 62)
+	await layout()
+	assert(point(button("Vol FOR"), true))
+	assert(f.intention() == 9 and f.preview(0).damage == 7)
+	await layout()
+	assert(point(button("FOR ↔ INT"), true))
+	assert(f.stats().strength == 5 and f.stats().intelligence == 11)
+	await capture("echange")
+	var saved := f.snapshot()
+	scene.show_classes()
+	scene.book = scene.store.load_profile()
+	scene.resume_combat()
+	f = scene.combat
+	assert(f.snapshot() == saved)
+	await layout()
+	assert(point(button("Restituer"), true))
+	assert(f.intention() == 5 and f.preview(0).damage == 9)
+	await layout()
+	assert(point(button("Vol VIT"), true))
+	assert(f.max_hp() == 52 and f.hp == 52)
+	await layout()
+	assert(point(button("Restituer"), true))
+	assert(f.max_hp() == 58 and f.hp == 52)
+	await layout()
+	assert(point(card("neutral.vitality"), true))
+	assert(f.incoming_damage() == 0 and f.modifiers.temporary_hp() == 6)
+	await capture("reserve")
+	var badges := 0
+	for label in scene.page.find_children("*", "Label", true, false):
+		if label.text == "CHC 16":
+			assert(point(label) and label.tooltip_text.count("Faveur du destin") == 2)
+			badges += 1
+		if label.text.begins_with("VIT "):
+			assert(point(label) and "6 PV temp." in label.tooltip_text)
+			badges += 1
+	assert(badges == 2)
+	assert(point(button("Sacrifice"), true))
+	assert(f.hp == 49 and f.modifiers.temporary_hp() == 6)
+	await layout()
+	assert(point(button("Terminer le tour"), true))
+	assert(f.modifiers.temporary_hp() == 1 and f.hp == 49)
+	await layout()
+	assert(point(card("test.growth"), true))
+	assert(f.stats().strength == 16)
+	await capture("progressif")
+	scene.replay()
+	assert(scene.combat.stats().strength == 15 and scene.combat.stats().luck == 12)
+	assert(scene.combat.modifiers.temporary_hp() == 0 and scene.combat.effects.pacts.is_empty())
+	print("OK / ", size, " — modificateurs, vol, restitution, échange, Pactes et réserve")
+
 func check() -> void:
 	folder = "user://tests/visuals_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	print(ProjectSettings.globalize_path(folder))
@@ -164,6 +226,7 @@ func check() -> void:
 	for size in SIZES:
 		if windowed:
 			root.size = size
+		await check_modifiers(size)
 		await check_starters(size)
 		start(1, "guard_%d" % size.x)
 		await layout()

@@ -1,6 +1,6 @@
 # Veille · Lot 2a.4 — Passifs de combinaison
 
-Version de travail retenue pour les premiers essais. À intégrer après le lot 2a.3. Chaque couple classe et peuple initial possède exactement un passif fixe. Les modificateurs de caractéristiques du peuple restent applicables. Aucun passif racial ou de classe séparé, aucun trait de personnalité. Les sous-classes et reliques restent indépendantes.
+Les cinq passifs du Guerrier et les cinq du Mage sont actifs au lot 2b.5. Les effets du Pilleur restent différés. Chaque couple classe et peuple initial possède exactement un passif fixe. Les modificateurs de caractéristiques du peuple restent applicables. Aucun passif racial ou de classe séparé, aucun trait de personnalité. Les sous-classes et reliques restent indépendantes.
 
 ## Catalogue
 
@@ -24,7 +24,11 @@ Les identifiants proposés utilisent les clés de classe et de peuple. Vérifier
 | mage.orc | Magie brutale | Les attaques infligent 2 dégâts supplémentaires tant que le Mage ne possède aucune armure. |
 | mage.goblin | Magie instable | Au début de chaque tour, une carte aléatoire de la main coûte 1 énergie de moins pendant ce tour. |
 
-## Périmètre proposé pour Codex
+## Application au Mage · 2b.5
+
+Érudit et la Cloche fendue portent la première main à huit cartes. Maîtrise arcanique reste disponible tant qu’aucune carte de coût au moins 2 n’a été jouée. Le départ elfe ne contient aucune carte de ce coût. Le Serment de pierre nain en coûte 2 et déclenche Gravure runique. Magie brutale vérifie l’armure lors de chaque impact. Magie instable choisit après la pioche de début de tour, avec une remise liée à un exemplaire et conservée à la reprise. Voir [les tests](../../tests/mage_checks.gd).
+
+## Périmètre historique du lot 2a.4
 
 1. Vérifier l’état du lot 2a.3 et les identifiants réellement utilisés. Intégrer les 15 définitions dans un catalogue de données. Séparer les valeurs d’équilibrage des textes. Valider l’unicité et la couverture des cinq peuples initiaux pour chacune des trois classes.
 2. Afficher nom et effet dès la sélection puis dans le récapitulatif. Enregistrer l’identifiant avec l’incarnation. Conserver les anciens duels à l’identique sans leur attribuer d’effet rétroactif.

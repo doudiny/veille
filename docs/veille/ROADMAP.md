@@ -4,7 +4,7 @@ Nom de travail • jeu solo de cartes au tour par tour • prototype PC en fran�
 
 **Question du premier test** — Un même pilleur de tombes joue-t-il différemment s’il a beaucoup de charisme ou de chance ? Le joueur doit pouvoir expliquer son choix en regardant ses cartes, puis vérifier son intuition au premier combat.
 
-Les règles générales figurent dans COMBAT.md. Les classes détaillées sont dans GUERRIER.md et PILLEUR.md. [MAGE.md](MAGE.md) décrit le prototype du Mage. Les cartes proposées sont des prototypes. Voir PROGRESS.md pour l’état des lots et UNIVERS.md pour les races (peuples).
+Les règles générales figurent dans COMBAT.md. Les classes détaillées sont dans GUERRIER.md et PILLEUR.md. [MAGE.md](MAGE.md) décrit le duel du Mage et les orientations futures. Les cartes proposées sont des prototypes. Voir PROGRESS.md pour l’état des lots et UNIVERS.md pour les races (peuples).
 
 ## Contrat de jeu
 
@@ -22,11 +22,11 @@ Chaque classe de base définit neuf exemplaires fixes, doublons compris. Chaque 
 | --- | --- | --- | --- |
 | Guerrier | Gardien | Berserker | Maître d’armes |
 | Pilleur de tombes | Chasseur de primes | Profanateur | Flambeur |
-| Mage | Élémentaliste | Nécromancien | Illusionniste (piste retenue) |
+| Mage | Élémentaliste | Nécromancien | Illusionniste |
 
-Quelle que soit sa source, une spécialisation active immédiatement un passif unique et rend cinq nouvelles cartes exclusives éligibles aux prochaines récompenses. Le joueur ne reçoit aucune carte à cet instant. Les neuf voies représentent 45 modèles exclusifs.
+Pour le Guerrier et le Pilleur, une spécialisation donne un passif et ouvre cinq cartes exclusives aux récompenses futures. La [v3 du Mage](MAGE.md#spécialisations) prévoit dix cartes par voie et trois offres communes facultatives à son acquisition. Ces spécialisations restent à développer.
 
-## Pilleur de tombes · Deuxième classe
+## Pilleur de tombes
 
 Voir PILLEUR.md pour les contrats de deux tours, les mises, le D20 et les cadavres partagés avec le Nécromancien. Neuf cartes fixes — quatre Coups précis, trois Dérobades, Mort ou vif et Feinte. Ajouter la carte du peuple. Préserver les anciennes sauvegardes en conservant l’identifiant interne existant ou en prévoyant une migration. Revoir les passifs de combinaison devenus incompatibles.
 
@@ -77,6 +77,8 @@ Disponibles pour toutes les classes, exclusivement chez le marchand ou lors d’
 | Pacte du Fossoyeur | 2 | Réduire les PV maximum de 1 pour le reste de la partie et récupérer 10 PV |
 | Dé pipé | 1 | Infliger le résultat d’un D20 en dégâts. Sur 20, répéter gratuitement une seule fois |
 
+Les six [Pactes neutres de caractéristiques](MODIFIERS.md) du lot 2b.4 bis suivent les mêmes restrictions de distribution. Seul le scénario isolé les distribue aujourd’hui. Les malédictions, les reliques et les rencontres des annexes de [la fiche v3](Veille-2b4-bis-v3.md) restent réservées aux lots de contenu.
+
 ## Le forgeron
 
 Lieu dédié sur la carte, indépendant des événements aléatoires. Deux services seulement.
@@ -100,24 +102,16 @@ Exemple à tester — Coup d’épée coûte 1 énergie et inflige 3 + 40 % de l
 - Relique rare « Marteau des trois serments » — dès son acquisition, améliorer automatiquement les trois prochaines cartes permanentes éligibles ajoutées au deck. Inclure les achats et événements. Exclure les cartes déjà améliorées, temporaires ou sans amélioration, ainsi que les souvenirs. Une carte refusée ne consomme aucune charge. Pour les rares cartes à branches, laisser choisir la branche lors de l’acquisition. Les évolutions exclusives d’événement restent réservées à leur rencontre.
 - Afficher l’effet de la relique avant le choix. Sauvegarder simultanément l’exemplaire et la charge. Un gain déjà amélioré au monde 3 ne consomme aucune charge. Aucun effet sur les tarifs de la forge.
 
-## Illusionniste · Troisième voie du Mage en discussion
+## Mage · Duel et suite de la conception
 
-Créer un leurre, profiter de sa présence ou le sacrifier. Toutes les cartes sont utilisables sans intention dissimulée. Les deux nouveautés à tester sont Seconde silhouette et la condition de Miroir fêlé.
+Le Mage affronte le Guetteur avec trois Projectiles arcaniques, trois Barrières magiques, Parole interdite, Explosion arcanique, Concentration et une carte de peuple. Les dégâts subis n’interrompent pas les incantations. Concentration est une carte de choix et d’accélération. Voir [MAGE.md](MAGE.md) pour les coefficients et les effets.
 
-**Passif — Double de brume.** Au début de chaque combat, créer un leurre. Le prochain coup ennemi qui vise le joueur le dissipe et perd jusqu’à 6 dégâts avant l’armure. Un seul leurre actif, persistant jusqu’au déclenchement. Une attaque multiple le consomme sur son premier coup. Aucun effet sur le poison. Afficher sa présence et l’absorption prévue.
-
-| Carte | Coût | Effet proposé |
-| --- | ---: | --- |
-| Silhouette de cire | 1 | Créer un leurre. Si un leurre existe déjà, gagner 5 d’armure à la place. |
-| Verre brisé | 1 | Dissiper son leurre pour infliger 8 dégâts à chaque ennemi. Nécessite un leurre. |
-| Seconde silhouette | 0 | Au début du prochain tour, créer un leurre. Si un leurre est encore présent, piocher une carte à la place. Une fois par tour. |
-| Miroir fêlé | 1 | Infliger 6 dégâts, ou 12 si un leurre est actif. Le leurre reste en jeu. |
-| Doublure funèbre | 2 | Créer un leurre si nécessaire. Le prochain leurre détruit par un coup inflige 12 dégâts à son attaquant. Effet non cumulable, perdu si le leurre est sacrifié. |
+Les récompenses, la Dualité, la Surcharge, les sorts interdits et les voies restent pour plus tard. Pour l’[Illusionniste](MAGE.md#illusionniste), Double de brume interceptera le premier coup entier. Les intentions cachées restent en discussion.
 
 ### Tests de conception
 
 1. Comparer plusieurs graines pour chacun des quinze couples de départ. Toujours dix exemplaires, dont exactement une carte du peuple. Un mage nain et un pilleur de tombes nain reçoivent la même carte de peuple et deux passifs distincts.
-2. Comparer le deck avant et après spécialisation, par événement puis par boss sur deux parties séparées. Son contenu ne change pas. Les cinq modèles de la voie choisie deviennent accessibles et les dix autres restent exclus.
+2. Comparer le deck avant et après spécialisation. Pour le Mage, essayer les huit combinaisons des trois offres initiales et vérifier la reprise sans double attribution.
 3. Vérifier les deux sources de cartes neutres pour chaque classe et leur exclusion de toute table de butin de combat.
 4. Améliorer un Coup d’épée et détruire la carte de peuple. Recharger la visite. Les trois autres Coups d’épée restent inchangés, le tarif a augmenté et la destruction reste bloquée. Vérifier la remise à zéro à la forge suivante.
 5. Si l’Illusionniste est testé, vérifier qu’un leurre face à 3 × 4 laisse passer 8 dégâts avant armure. Un leurre sacrifié ne déclenche aucune riposte. Tester Seconde silhouette avec et sans leurre au tour suivant.
@@ -132,22 +126,23 @@ Créer un leurre, profiter de sa présence ou le sacrifier. Toutes les cartes so
 | 2a.1 · Profils | Ajouter la Dextérité et remplacer le Voleur par le Pilleur. Voir DEMARRAGE.md. | Duel existant et sélection jouables avec six caractéristiques. |
 | 2a.2 · Historique | Enregistrer chaque incarnation dès le départ. | Restaurer le profil sans doubler un décès. Vérifier les anciennes sauvegardes. |
 | 2a.3 · Races | Dix races dont cinq disponibles au départ. Tirages indépendants par classe, caractéristiques finales, sélection et historique. | Couvrir les 15 couples initiaux, préserver les 3 000 profils avant bonus et reprendre les anciennes sauvegardes sans effet rétroactif. |
-| 2a.4 · Passifs de combinaison | [15 passifs](PASSIFS.md) définis, dont quatre actifs au lot 2a.4 et cinq depuis le lot 2b.2. Les autres affichent leur dépendance. | Contrôler les 15 couples, les [effets du duel](LOT-2a-4.md) et la reprise sans attribution rétroactive. |
+| 2a.4 · Passifs de combinaison | [15 passifs](PASSIFS.md) définis, dont dix actifs depuis le lot 2b.5. Les autres affichent leur dépendance. | Contrôler les 15 couples, les [effets du duel](LOT-2a-4.md) et la reprise sans attribution rétroactive. |
 | 2b.1 · Moteur de cartes | [Catalogue et deck JSON, exemplaires et résolution ordonnée](CARD_ENGINE.md). Migrer les trois cartes du duel et les profils v1. | Comparer 1 000 duels à 2a.4, vérifier les aperçus purs et la reprise v2. |
 | 2b.2 · Statuts | [Résistance, Faiblesse, Vulnérabilité et Poison](STATUSES.md). Conserver la provenance des dégâts et activer Combat déloyal. | Tester les durées, renouvellements, charges et interactions avec l’armure. |
 | 2b.3 · Critiques, Épuisement et Pactes | [Critiques explicites, épuisement et pouvoirs persistants](POWERS.md). | Contrôler la Chance, le hasard indépendant, le cumul et la reprise. |
 | 2b.3 bis · Décor et acteurs | Première tranche intégrée. Décor animé, cinq variantes du Guerrier, Guetteur et réactions aux résultats du moteur. | Contrôler la garde, les impacts, les critiques, les deux issues et la reprise dans les trois résolutions. |
 | 2b.3 bis · Interface et cartes | Deuxième tranche à venir. Revoir les contrôles, les jauges et la présentation des cartes avec le nouveau deck du Guerrier. | Préserver l’accès aux infobulles, aux piles, aux Pactes, aux intentions et aux deux valeurs de dégâts. |
 | 2b.4 · Guerrier et peuples | [Départ du Guerrier et cinq cartes partagées](Veille-2b4.md) intégrés. | Neuf exemplaires de classe, un de peuple, quinze profils de calcul et compatibilité des reprises et revanches. |
-| 2b.5 · Ennemis multiples | Ajouter un ennemi, des cibles individuelles et leurs intentions. | Contrôler les attaques de groupe, les morts et la reprise. |
+| 2b.4 bis · Caractéristiques dynamiques | [Sources signées et durées](MODIFIERS.md), Pactes fixes, progression d’essai, vols par instance, échange et PV temporaires. | Vérifier la reprise entre deux effets, les intentions visibles, le plafonnement des PV sans soin, la restitution et les revanches. |
+| 2b.5 · Mage jouable | [Deck initial, cinq passifs et trois emplacements](MAGE.md). | Lancer, accélérer, défausser au choix, reprendre et rejouer sans second paiement. |
 | 2b.6 · Pilleur de tombes | Deck, contrats, avarice, mises, D20, cadavres et leurres. | Vérifier les paiements uniques et la reproductibilité des jets. |
-| 2b.7 · Mage | Deck, incantations garanties, Surcharge et Concentration. | Seule une incantation avec Concentration est interrompue par une perte de PV causée par un ennemi pendant sa préparation. Exclure les sacrifices volontaires. |
+| À replanifier · Ennemis multiples | Ajouter un ennemi, des cibles individuelles et leurs intentions. | Contrôler les attaques de groupe, la réorientation des sorts, les morts et la reprise. |
 | 2b.8 · Catalogues restants | Intégrer les cartes restantes et leurs interactions. | Valider les références et les combinaisons d’effets. |
 | 2b.9 · Équilibrage | Simulations automatiques et essais comparatifs des trois classes. | Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 3 · Premier monde | Deux combats, un embranchement repos ou mini-boss, un boss. Ajouter le tirage de récompenses décrit ci-dessous. Après un combat ordinaire, prendre une carte parmi trois ou passer. | Les PV et le deck persistent. Les effets temporaires expirent. Reprendre après fermeture entre deux salles. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
-| 4 · Spécialisation | Trois voies par classe, accessibles par événement ou contre la récompense de fin de monde. Chacune apporte un passif et cinq cartes exclusives aux récompenses futures, sans ajout immédiat au deck. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |
+| 4 · Spécialisation | Trois voies par classe, accessibles par événement ou contre la récompense de fin de monde. Appliquer les règles de chaque classe, dont les trois offres facultatives du Mage. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |
 | 5 · Traversée | Monde fixe A puis deux choix successifs parmi B, C et D. Une règle de terrain et un boss par destination. | Tester les six parcours ordonnés admissibles sur plusieurs graines. Aucun monde répété, aucune quatrième étape. |
 | 6 · Récits | Tester la rencontre du Flambeur, deux événements courts et une chaîne en trois temps. Tests de caractéristiques et conséquences persistantes. | Une promesse peut être tenue ou rompue quel que soit l’itinéraire. Recharger ne rejoue aucun gain. |
 | 6b · Souvenirs | Rencontre du Fossoyeur et cartes liées aux incarnations passées | Tester le seuil de cinq morts, la reprise et la consommation définitive. |

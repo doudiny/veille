@@ -1,4 +1,4 @@
-# Veille · Moteur de cartes · lots 2b.1 à 2b.4
+# Veille · Moteur de cartes · lots 2b.1 à 2b.5
 
 ## Du catalogue au duel
 
@@ -10,7 +10,7 @@
 | [CombatEffects](../../src/combat_effects.gd) | Ajuste le coût et les dégâts en lecture seule. Enregistre les cartes jouées et les transitions de tour. |
 | [Combat](../../src/combat.gd) | Possède le deck, les piles, les compteurs, l’état du Guetteur et le générateur dédié. Valide les actions, applique les opérations et décide de l’issue. |
 | [Chronicle](../../src/chronicle.gd) et [ProfileStore](../../src/profile_store.gd) | Séparent le deck actif des statistiques permanentes, migrent les anciens profils et protègent les écritures. |
-| [Main](../../src/main.gd) et [CardButton](../../src/card_button.gd) | Présentent les résultats. La sélection du Guerrier calcule la carte indiquée par le deck avec zéro blocage et sans passif. Les autres profils gardent leur aperçu historique. |
+| [Main](../../src/main.gd) et [CardButton](../../src/card_button.gd) | Présentent les résultats. La sélection du Guerrier et du Mage calcule la carte indiquée par le deck avec zéro blocage et sans passif. Les autres profils gardent leur aperçu historique. |
 
 La génération des personnages reste indépendante. Les considérations de classe servent à l’origine des cartes. Les opérations lisent les caractéristiques par nom, quelle que soit la classe.
 
@@ -18,9 +18,24 @@ La génération des personnages reste indépendante. Les considérations de clas
 
 - Le champ `version` du profil vaut 2.
 - Le champ `schema_version` des fichiers de données vaut 1 et décrit la structure JSON.
-- Le champ `catalog_version` désigne une révision explicite des règles du duel. [current.json](../../data/decks/current.json) choisit la révision des nouveaux duels.
+- Le champ `catalog_version` désigne une révision explicite des règles du duel. [current.json](../../data/decks/current.json) choisit la révision des nouveaux duels du Guerrier. Le Mage emploie la révision 3.
 
 Le prototype historique porte le numéro 1. Pour un changement de gameplay approuvé, préparer les deux fichiers `prototype_vN.json` de même numéro dans `data/cards/` et `data/decks/`, renseigner leur `catalog_version` et changer ce numéro dans `current.json`. Conserver les anciens fichiers. Corriger une illustration, un nom ou une aide dans la révision concernée ne demande aucune copie. Redémarrer le jeu pour recharger les données mises en cache.
+
+## Incantation et Concentration · 2b.5
+
+La [révision 3](../../data/cards/prototype_v3.json) contient cinq modèles de classe. `CardCatalog.starting` sélectionne le catalogue par classe et `revision` recharge celui de la sauvegarde. Les cinq références raciales du Mage proviennent du catalogue figé de révision 2. Le [deck](../../data/decks/prototype_v3.json) contient neuf exemplaires de classe puis un du peuple.
+
+- `delay` est un entier strictement positif. Une carte différée quitte la main et occupe une place dans [Incantations](../../src/incantations.gd). Les trois emplacements sont indépendants des caractéristiques. Les exemplaires en attente sont exclus de la pioche et du remélange.
+- Le coût, la remise, le passif de carte jouée et les compteurs sont engagés une seule fois, au lancement. Le résolveur recalcule les effets avec les valeurs effectives à la résolution. Le gain de blocage conditionnel de Parole utilise `when = casting`. Gravure runique ne s’applique pas une deuxième fois.
+- Après les phases de statut, l’expiration des effets de tour et le renouvellement de l’armure et de l’énergie, les délais baissent. Les sorts prêts sont traités par ordre de lancement. La cible est vérifiée avant chaque sort. Sans cible vivante le combat s’arrête. Une seule cible restante est choisie automatiquement. Plusieurs remplaçants suspendent la file et la pioche. Cette dernière branche est simulée dans les tests.
+- `focus` demande une sélection annulable avant paiement si un sort est présent. Sinon, l’exemplaire de Concentration reste hors de la défausse pendant sa pioche, puis le joueur défausse une carte de sa main, y compris celle reçue. La fin de tour reste bloquée pendant un choix.
+- `active.combat.casting` est facultatif dans le profil v2. Il contient les entrées ordonnées (`instance_id`, `remaining`, `target`), le choix et la pioche en attente. Chaque exemplaire doit apparaître exactement une fois parmi main, pioche, défausse, épuisement et file. Les contrôles de reprise valident les références, les délais et la cohérence du choix.
+- Le Gobelin utilise un tirage distinct dérivé de la graine du combat et du numéro de tour. L’identifiant remisé est sauvegardé dans `passive_state`. Le tirage ne décale ni mélange ni critique. Une carte défaussée perd sa remise.
+
+## Caractéristiques dynamiques
+
+[StatModifiers](../../src/stat_modifiers.gd) compose les caractéristiques effectives à partir du profil de départ et des sources enregistrées. Chaque aperçu appelle `Combat.stats()`. L’exécution relit le plan avant paiement. Les charges de prochaine carte sont consommées après validation. La [fiche technique](MODIFIERS.md) décrit les Pactes, les durées et l’extension facultative de la sauvegarde. Les révisions 1 et 2 restent intactes.
 
 ## Départ du Guerrier en révision 2
 
@@ -66,7 +81,7 @@ Les trois champs racine sont obligatoires. La liste `cards` doit être non vide.
 | `type`, `target` | Obligatoires. Une carte contenant des dégâts est une `attack` sur `single_enemy`. Une défense emploie `defense` et `self`. Une carte de statut sans dégâts peut aussi utiliser `skill` et viser `self` ou `single_enemy`. Les gains de blocage bénéficient toujours au joueur. |
 | `cost` | Entier obligatoire, positif ou nul, en énergie. |
 | `effects` | Liste ordonnée non vide sauf pour un Pacte, qui exige une liste vide. Chaque ligne contient `op` et `value`. L’application de statut exige aussi `status_id` et accepte `target`. |
-| `class_id` | Facultatif parmi `warrior`, `rogue`, `mage`. Seul le Guerrier combat actuellement. |
+| `class_id` | Facultatif parmi `warrior`, `rogue`, `mage`. Le Guerrier et le Mage sont jouables. |
 | `hint` | Aide facultative, vide par défaut. |
 | `icon` | Facultatif parmi `strike`, `shield`, `cross`. Par défaut, frappe pour une attaque et bouclier pour une défense. |
 
@@ -76,7 +91,7 @@ Le [guide des pouvoirs](POWERS.md) décrit les champs facultatifs `critical`, `k
 
 ### Valeurs et opérations
 
-Les opérations sont `damage`, `gain_block`, `draw` et `apply_status`. Une quantité fixe s’écrit `{"base": 5}`. Une formule exige les cinq champs `base`, `source`, `key`, `factor` et `divisor`.
+Les opérations sont `damage`, `gain_block`, `draw`, `focus` et `apply_status`. Une quantité fixe s’écrit `{"base": 5}`. Une formule exige les cinq champs `base`, `source`, `key`, `factor` et `divisor`.
 
 - `stat` lit `strength`, `dexterity`, `vitality`, `intelligence`, `luck` ou `charisma`.
 - `state` lit uniquement `block`.

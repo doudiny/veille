@@ -1,13 +1,13 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2b.4 — nouveau deck du Guerrier, cinq cartes de peuple, décor et acteurs animés, critiques, Épuisement, Pactes, statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2b.5 — Mage jouable, incantations, caractéristiques dynamiques, nouveau deck du Guerrier, cinq cartes de peuple, décor et acteurs animés, critiques, Épuisement, Pactes, statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
 1. Extraire toute l’archive dans un dossier de travail.
 2. Dans le gestionnaire de projets Godot, importer project.godot et lancer avec F5.
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. La graine initiale est fixée à 1 pour reproduire les essais.
-4. Choisir le Guerrier, emporter un artefact puis cliquer sur « Entrer en combat ». Le Pilleur de tombes et le Mage restent consultables jusqu’au récapitulatif.
+4. Choisir le Guerrier ou le Mage, emporter un artefact puis cliquer sur « Entrer en combat ». Le Pilleur de tombes reste consultable jusqu’au récapitulatif.
 
 ## Décor et personnages du duel
 
@@ -27,11 +27,32 @@ Le [tirage des races](src/races.gd) utilise un générateur distinct. Les identi
 
 ## Passifs de combinaison
 
-Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le combat du Pilleur, le marchand, les contrats ou l’économie. Les cinq du Mage attendent son combat. Les cinq passifs du Guerrier sont actifs. Combat déloyal du Gobelin exige une cible avec un statut négatif, notamment après Provocation ou dès le coup de Poussière aux yeux.
+Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le combat du Pilleur, le marchand, les contrats ou l’économie. Les dix passifs du Mage et du Guerrier sont actifs. Combat déloyal du Gobelin exige une cible avec un statut négatif, notamment après Provocation ou dès le coup de Poussière aux yeux.
 
 Le [catalogue](data/passives.json) associe un identifiant `classe.race` à un effet, à ses valeurs et à un texte paramétré. [Passives](src/passives.gd) vérifie les références et les couples. [CombatEffects](src/combat_effects.gd) ajuste les aperçus, enregistre les cartes réellement jouées et applique les transitions de tour. Garde et Provocation interrompent une série d’attaques.
 
-## Jouer le duel
+## Essayer le Mage
+
+Lancer `godot -- --test-profile`, choisir le Mage et la **Cloche fendue**. Utiliser « Nouvelle graine » pour atteindre la graine souhaitée avec les cinq peuples initiaux. Les scénarios spéciaux du Guerrier ne sont pas nécessaires.
+
+- **4 · Nain** — Jouer Explosion arcanique, Parole interdite puis Projectile arcanique. Parole ajoute 3 de blocage. Terminer le tour. L’Explosion se résout avant la pioche, le Guetteur conserve 7 PV. Achever le duel et rejouer avec la même graine.
+- **19 · Gobelin** — Parole coûte 0 ce tour. Lancer Explosion puis Concentration. Fermer et relancer avec le même argument, reprendre et sélectionner Explosion n°7. Le Guetteur passe de 38 à 22 PV immédiatement. Parole n’accorde plus de blocage.
+- **16 · Humain** — Sur les huit cartes initiales, jouer Concentration sans incantation. Après la pioche, cliquer sur la carte à défausser, y compris la dernière piochée. La reprise pendant le choix ne fait pas repiocher.
+- **10 · Nain** — Serment de pierre donne 15 de blocage, dont 4 de Gravure runique.
+- **15 · Orc** — Comparer Explosion accélérée avec et sans Barrière préalable. Le bonus de 2 dépend du blocage à l’impact.
+- **9 · Elfe** — Essayer Explosion puis Concentration. Maîtrise arcanique est active mais le deck elfe ne contient aucune carte à 2 énergies. Les tests isolés vérifient sa réduction.
+
+Les trois emplacements indiquent les exemplaires, délais, cibles et prévisions actuelles. Le [deck de départ](docs/veille/MAGE.md) contient une seule Explosion. Le test en fenêtre ajoute deux copies dans un duel isolé pour contrôler les trois choix.
+
+```sh
+godot --headless --script tests/check.gd
+godot --headless --script tests/test_mage.gd
+godot --fixed-fps 60 --script tests/mage_visuals.gd -- --test-profile
+```
+
+Vérifier « OK / Mage, 100 départs » puis « OK Mage C2 » et une ligne « OK / Mage » par résolution. Les captures sont dans le dossier indiqué par le script.
+
+## Jouer le duel du Guerrier
 
 Le Guetteur a 38 PV et attaque en boucle pour 6, 10 puis 4 dégâts. « Perte » indique les PV que le guerrier perdrait en terminant le tour maintenant. Cliquer sur une carte la joue et la défausse.
 
@@ -65,6 +86,26 @@ Chaque écriture passe par un fichier temporaire dans le même dossier, vidé su
 Les incarnations conservent deux champs facultatifs introduits en v1, `race_id` et `generated_stats`. Le champ `stats` contient les valeurs finales. À la reprise, la différence entre les deux ensembles restitue les modificateurs d’origine. Les anciennes incarnations affichent « Race inconnue » et conservent exactement leurs valeurs sauvegardées.
 
 Le lot 2a.4 ajoute `passive_id` à l’incarnation pour les couples définis et `passive_state` à leur combat actif. La réduction consommée et la série d’attaques sont restaurées. La main et le blocage contiennent déjà les gains du début de tour. Une ancienne incarnation sans identifiant reste sans passif, même si sa race est connue. Les revanches de test réinitialisent les effets du duel sans toucher à la position normale.
+
+## Essayer les caractéristiques dynamiques
+
+Depuis la racine du projet dans PowerShell avec Godot 4.8 installé dans Téléchargements, lancer cette commande.
+
+~~~powershell
+& "$HOME\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64.exe" -- --test-profile --modifiers
+~~~
+
+Avec Godot dans le PATH, utiliser `godot -- --test-profile --modifiers`. Vérifier « MODIFICATEURS » et « PROFIL DE TEST ». Les fichiers de cet essai sont dans `user://sandbox/modifiers/`. Le scénario exige le profil de test. F5 conserve le duel normal.
+
+Choisir **graine 5, Guerrier gobelin, Cloche fendue**. Le scénario ajoute 2 en Chance pour cette incarnation aux 10 points du profil. Survoler les six valeurs en haut pour lire les sources, leurs durées et les numéros d’exemplaire. CHC signifie Chance et CHA Charisme. Les boutons d’essai à droite d’Épuisées ne dépensent pas d’énergie. Chaque action acceptée en partie normale de ce scénario est sauvegardée. Une revanche reste en mémoire uniquement.
+
+1. **Critique** — Jouer une Faveur du destin. Sur Trait de lune, la probabilité passe de 34 à 48 %. Revenir aux profils, reprendre et jouer la seconde pour atteindre 62 %. Coup d’épée reste sans critique.
+2. **Vol et restitution** — Cliquer sur « Vol FOR ». Le Guetteur passe de 5 à 9 dégâts et Coup d’épée de 9 à 7. Échanger FOR et INT, puis quitter et reprendre. Les valeurs sont 5 et 11. « Restituer » annule les effets du Guetteur et rétablit son attaque à 5.
+3. **Vitalité** — À pleine vie, essayer « Vol VIT » puis « Restituer » avant de jouer Cœur de pierre. Les PV passent de 58/58 à 52/52 puis 52/58. Jouer Cœur de pierre pour obtenir 6 PV temporaires. « Sacrifice » retire 3 vrais PV. Passer le tour laisse 49/58 et 1 PV temporaire. Un sacrifice peut tuer.
+4. **Progression** — Jouer Élan croissant au deuxième tour. La Force augmente de 1 immédiatement puis à chaque nouveau tour. Le cumul disparaît à la revanche.
+5. **Durées** — En revanche, tester « +5 FOR » puis « −4 FOR ». Le premier bonus attend une carte utilisant la Force, le second expire au prochain tour. Une carte refusée ne consomme rien.
+
+Essayer séparément le vol de Vitalité et les bonus temporaires de Vitalité. Leur interaction reste à décider. [Règles et limites](docs/veille/MODIFIERS.md).
 
 ## Essayer les critiques, l’Épuisement et les Pactes
 
@@ -125,13 +166,15 @@ Vérifier également « OK / profil isolé, redémarrage, reprise, secours, seui
 
 Le marqueur « OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise » couvre le catalogue, les modificateurs, la sélection et la reprise avec une race débloquée artificiellement. Les essais antérieurs aux peuples conservent leurs profils sans race. Les duels de référence du lot 2a.4 conservent leurs peuples et passifs.
 
-Vérifier « OK / 15 passifs, 5 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
+Vérifier « OK / 15 passifs, 10 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
 
 Le marqueur « OK / 4 statuts » couvre le [scénario de test](tests/fixtures/status_scenario.json), les phases, l’armure, les morts, l’ordre des opérations et la reprise sans double déclenchement. Le script de rendu contrôle également les deux porteurs et les valeurs après une reprise.
 
 Les deux contrôles du [moteur de cartes](docs/veille/CARD_ENGINE.md) commencent par « OK / 1 000 duels » et « OK / catalogue ». La suite lit les références du lot 2a.4 sans les régénérer. Elle compare les actions, les aperçus et les piles, contrôle les effets successifs et migre trois profils v1 isolés.
 
 Dans le contrôle automatisé du duel historique en révision 1, à la graine 7 avec la Cloche, jouer Garde avant toute attaque. Les deux Contres passent de 6 à 13 dégâts. Fermer puis reprendre sur le même profil de test et vérifier les 7 de blocage et les 2 énergies. Le contrôle en fenêtre inclut cet aperçu après Garde.
+
+Vérifier « OK / caractéristiques, six Pactes, durées, vols, échange, PV temporaires et reprise ». Le parcours visuel ajoute le marqueur « modificateurs, vol, restitution, échange, Pactes et réserve » aux trois résolutions.
 
 Le marqueur « OK / 100 départs Guerrier » couvre le lot 2b.4. Le test en fenêtre exerce les cinq cartes de peuple et les deux issues du jet de Trait de lune.
 

@@ -1,12 +1,13 @@
 extends RefCounted
 
-const SUPPORTED = ["first_attack_discount", "attack_streak", "retain_block", "unhurt_draw", "debuff_damage"]
+const SUPPORTED = ["opening_draw", "first_heavy_discount", "heavy_card_block", "unarmored_damage", "random_turn_discount", "first_attack_discount", "attack_streak", "retain_block", "unhurt_draw", "debuff_damage"]
 
 var pacts := []
 var effect := ""
 var amount := 0
 var threshold := 0
 var discount_used := false
+var discounted: Variant = null
 var streak := 0
 
 func _init(definition: Dictionary) -> void:
@@ -16,7 +17,9 @@ func _init(definition: Dictionary) -> void:
 		threshold = definition.get("threshold", 0)
 
 # Lecture pure, commune à l’affichage et à la validation de l’action.
-func preview(attack: bool, cost: int, damage: int) -> Dictionary:
+func preview(attack: bool, cost: int, damage: int, card := -1) -> Dictionary:
+	if (effect == "first_heavy_discount" and not discount_used and cost >= threshold) or (effect == "random_turn_discount" and discounted == card):
+		cost = maxi(0, cost - amount)
 	if attack:
 		match effect:
 			"first_attack_discount":
@@ -28,8 +31,11 @@ func preview(attack: bool, cost: int, damage: int) -> Dictionary:
 
 # Les sources sont conservées dans l'ordre d'activation. Aucun événement ne rejoue une carte.
 static func pact_source(model: Dictionary, instance_id: int) -> Dictionary:
-	return {"card_id": model.id, "instance_id": instance_id, "mode": model.pact.get("mode", "stack"),
+	var source := {"card_id": model.id, "instance_id": instance_id, "mode": model.pact.get("mode", "stack"),
 		"trigger": model.pact.trigger, "amount": model.pact.amount}
+	if model.pact.has("stat"):
+		source.stat = model.pact.stat
+	return source
 
 func can_activate(model: Dictionary) -> bool:
 	return model.pact.get("mode", "stack") != "unique" or not pacts.any(func(p): return p.card_id == model.id)
@@ -64,8 +70,14 @@ func after_card_block(cost: int) -> int:
 func target_bonus(negative: bool) -> int:
 	return total("attack_bonus") + (amount if effect == "debuff_damage" and negative else 0)
 
-func on_card_played(attack: bool) -> void:
+func on_card_played(attack: bool, cost := 0, card := -1) -> void:
 	match effect:
+		"random_turn_discount":
+			if discounted == card:
+				discounted = null
+		"first_heavy_discount":
+			if cost >= threshold:
+				discount_used = true
 		"first_attack_discount":
 			if attack:
 				discount_used = true
@@ -79,15 +91,21 @@ func on_turn_start(remaining_block: int, unhurt: bool) -> Dictionary:
 		"draw": amount if effect == "unhurt_draw" and unhurt else 0,
 	}
 
+func opening_draw() -> int:
+	return amount if effect == "opening_draw" else 0
+
 func snapshot() -> Dictionary:
 	match effect:
-		"first_attack_discount":
+		"random_turn_discount":
+			return {"discounted":discounted}
+		"first_heavy_discount", "first_attack_discount":
 			return {"discount_used": discount_used}
 		"attack_streak":
 			return {"streak": streak}
 	return {}
 
 func restore(state: Dictionary) -> void:
+	discounted = state.get("discounted")
 	discount_used = state.get("discount_used", false)
 	streak = state.get("streak", 0)
 
@@ -95,7 +113,9 @@ func valid_state(state: Variant) -> bool:
 	if not state is Dictionary:
 		return false
 	match effect:
-		"first_attack_discount":
+		"random_turn_discount":
+			return state.has("discounted") and (state.discounted == null or state.discounted is int)
+		"first_heavy_discount", "first_attack_discount":
 			return state.get("discount_used") is bool
 		"attack_streak":
 			return state.get("streak") is int and state.streak >= 0

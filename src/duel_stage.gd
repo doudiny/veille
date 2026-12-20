@@ -4,6 +4,8 @@ const Combat = preload("res://src/combat.gd")
 const BattleView = preload("res://veille_visuals/battle_view.tscn")
 var view = BattleView.instantiate()
 var pending := ""
+var spell_pop := ""
+var spell_critical := false
 var guard_before := 0
 
 func _ready() -> void:
@@ -67,7 +69,15 @@ func present(fight: Combat, before: int, enemy_turn: bool) -> void:
 			view.present(result, before, fight.block)
 		return
 	view.present(action, before, fight.block, loss, caption, critical)
-	if result != "ready":
+	if enemy_turn and not fight.resolved_hits.is_empty():
+		var total := 0
+		spell_critical = false
+		for hit in fight.resolved_hits:
+			total += hit.hp_lost
+			spell_critical = spell_critical or hit.critical
+		spell_pop = "−%d" % total + (" !" if spell_critical else "")
+		pending = "spell_win" if result == "won" else "spell"
+	elif result != "ready":
 		pending = result
 	elif (enemy_turn and fight.block > 0) or (action == "strike" and fight.block > before):
 		# Le blocage final inclut déjà conservation et gains du nouveau tour.
@@ -78,6 +88,11 @@ func present(fight: Combat, before: int, enemy_turn: bool) -> void:
 func _process(_delta: float) -> void:
 	# Suivre la phase réelle du composant, y compris si sa vitesse change.
 	if view.phase == "ready" and not pending.is_empty():
+		if pending in ["spell", "spell_win"]:
+			view.present("strike", view.shield, view.shield, 0, spell_pop, spell_critical)
+			pending = "won" if pending == "spell_win" else ""
+			set_process(not pending.is_empty())
+			return
 		if pending == "guard":
 			view.present("guard", guard_before, view.shield, 0, "Garde · %d" % view.shield)
 		else:

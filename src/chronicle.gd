@@ -91,7 +91,9 @@ func record(fight: Combat) -> bool:
 			return _finish("duel_win")
 		Combat.Outcome.DEFEAT:
 			# Seule une défaite résolue après les éventuelles résurrections compte.
-			var cause := "poison" if fight.last_damage.get("kind") == Combat.Statuses.POISON else Combat.Data.WATCHER.id
+			var cause: String = fight.last_damage.get("kind", "")
+			if cause not in [Combat.Statuses.POISON, Combat.Statuses.SACRIFICE]:
+				cause = Combat.Data.WATCHER.id
 			return _finish("death", cause)
 	active.combat = fight.snapshot()
 	active.deck = fight.deck.duplicate(true)
@@ -101,7 +103,7 @@ func abandon() -> bool:
 	if test_mode or active.is_empty():
 		return false
 	if _fight != null:
-		_fight.effects.pacts.clear()
+		_fight.finish_effects()
 	return _finish("abandoned")
 
 func _finish(result: String, cause := "") -> bool:

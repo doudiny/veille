@@ -9,7 +9,7 @@ Complément à ROADMAP.md. Préserver le duel déjà réalisé dans le dépôt l
 - Les cartes définissent les défenses. Aucune affinité défensive propre aux classes. À caractéristiques, effets et cible identiques, la même carte donne le même résultat pour tous.
 - Une seule catégorie de dégâts. Le thème de la carte peut rester visible dans le nom et les illustrations. Une flamme ou une lame suit le même calcul.
 - Une attaque ne peut être critique que si la carte le précise. La Chance seule ne rend aucune autre attaque éligible. Une carte peut indiquer une probabilité de base et un modificateur de Chance.
-- Les intentions ordinaires affichent l’action et ses valeurs. Pour une intention dissimulée, comparer l’Intelligence effective du personnage au seuil requis. À partir du seuil inclus, révéler l’intention exacte. Aucune intervention du hasard dans cette révélation.
+- Les intentions ordinaires affichent immédiatement l’action et ses valeurs recalculées. La dissimulation des intentions reste en discussion.
 - Maintenir une liste initiale courte de statuts. Une esquive éventuelle doit être décrite par un effet explicite.
 
 - Toutes les cibles ennemies vivantes sont accessibles indépendamment de leur position. Aucune ligne ni interception automatique.
@@ -28,7 +28,7 @@ Conserver le blocage du duel sous le nom affiché « Armure ». Un point absorbe
 
 Le Poison additionne ses charges. Pour les autres statuts, conserver la durée la plus longue sans modifier l’intensité. Le poison ignore la Faiblesse de sa source, ne peut pas être critique et utilise les multiplicateurs de la cible puis son armure disponible. Il se déclenche avant l’expiration de Résistance et Vulnérabilité et avant le retrait de l’armure. Faiblesse diminue après la phase d’action complète du porteur.
 
-Le [lot 2b.2](STATUSES.md) applique la formule de carte, les bonus fixes, puis les coefficients de Faiblesse, Vulnérabilité et Résistance avec un seul arrondi inférieur pour les multiplicateurs. L’armure absorbe ensuite les dégâts avant le décompte des PV réellement retirés. Le [lot 2b.3](POWERS.md) insère le multiplicateur critique entre les bonus fixes et les statuts, sans arrondi intermédiaire.
+Le [lot 2b.2](STATUSES.md) applique la formule de carte, les bonus fixes, puis les coefficients de Faiblesse, Vulnérabilité et Résistance avec un seul arrondi inférieur pour les multiplicateurs. L’armure absorbe ensuite les dégâts, puis les PV temporaires, avant le décompte des PV réellement retirés. Le [lot 2b.3](POWERS.md) insère le multiplicateur critique entre les bonus fixes et les statuts, sans arrondi intermédiaire.
 
 ## Critiques · Barème du lot 2b.3
 
@@ -36,16 +36,16 @@ Pour les cartes à probabilité de critique, calculer l’écart entre la Chance
 
 Un critique double les dégâts par défaut. Afficher sur la carte la probabilité finale et les deux résultats possibles. Les aperçus ne consomment aucun tirage.
 
-Ordre retenu — valeur de la carte avec bonus de caractéristiques, critique éventuel, multiplicateurs applicables, arrondi inférieur unique, absorption par l’armure, retrait des PV. Exemple avec Résistance et 6 d’armure contre 12 dégâts : 9 après réduction, puis 3 PV perdus.
+Ordre retenu — valeur de la carte avec bonus de caractéristiques, critique éventuel, multiplicateurs applicables, arrondi inférieur unique, absorption par l’armure, PV temporaires, puis PV réels. Exemple avec Résistance et 6 d’armure contre 12 dégâts : 9 après réduction, puis 3 PV perdus.
 
-Lecture retenue — seuil configurable par ennemi. Exemple de test avec 15 en Intelligence. Survoler le symbole ? indique le seuil. Consulter l’intention ne change jamais l’action prévue.
+Le [lot 2b.4 bis](MODIFIERS.md) recalcule les six caractéristiques du joueur, avec un plancher de zéro. Les ennemis n’ont aucune caractéristique propre. Les points volés restent rattachés à leur propriétaire et à la capacité concernée.
 
 ## Vérifications pour Codex
 
 1. Finir avec 2 énergies et deux cartes en main. Sans bonus, repartir avec 3 énergies et une nouvelle pioche après défausse.
 2. Jouer la même carte de défense avec les trois classes. Vérifier les mêmes gains sans condition de classe.
 3. Avec 20 en Chance, une carte sans clause critique ne lance aucun tirage de critique. Avec 14 en Chance, la carte exemple affiche 58 % et 5 ou 10 dégâts avant défense.
-4. Avec le seuil proposé, vérifier les cas 14, 15 et 16 en Intelligence. Une intention ordinaire reste précise dans les trois cas.
+4. Vérifier qu’un échange de Force et d’Intelligence ne masque aucune intention visible.
 5. Vérifier que le calcul de prévisualisation correspond aux PV réellement perdus et que le chargement d’une partie ne change pas une intention déjà choisie.
 
 6. Vérifier que le joueur peut cibler directement chacun des trois ennemis vivants puis que la cible vaincue disparaît des options.
@@ -73,7 +73,7 @@ Exemple de progression à tester — 14 de Chance au départ, deux mini-boss à 
 
 - **Épuisement** — après utilisation, retirer l’exemplaire joué jusqu’au prochain combat. Il ne rejoint pas la défausse et ne revient pas au mélange. Les autres exemplaires restent utilisables. Les souvenirs consommés restent soumis à leur règle de disparition pour toute la partie.
 - **Doublons** — une carte légendaire possédée reste éligible aux récompenses. Chaque exemplaire a sa propre amélioration et son propre état d’épuisement.
-- **Sacrifice** — le joueur peut jouer une carte même si le sacrifice atteint ou dépasse ses PV. L’armure et la Résistance ne réduisent pas ce coût. Un avertissement visuel peut signaler le danger sans bloquer l’action.
+- **Sacrifice** — le joueur peut jouer une carte même si le sacrifice atteint ou dépasse ses PV. L’armure, les PV temporaires et la Résistance ne réduisent pas ce coût. Un avertissement visuel peut signaler le danger sans bloquer l’action.
 
 ### Ordre proposé pour les sacrifices mortels
 
@@ -84,6 +84,10 @@ Après validation de la cible et de l’énergie, payer les coûts et ramener le
 - Dîme du bourreau coûte 5 PV. Tester avec 6, 5 et 4 PV. Sans résurrection, les trois actions sont autorisées et seule la première inflige les dégâts.
 - Avec 4 PV et une résurrection disponible, vérifier que la résurrection se déclenche une fois et que les dégâts de Dîme du bourreau sont appliqués une seule fois.
 - Jouer l’une de deux Dîmes du bourreau. Mélanger la défausse, puis vérifier que le second exemplaire est toujours accessible et que les deux reviennent au prochain combat.
+
+## Incantations du Mage
+
+Trois places indépendantes de l’Intelligence. Le lancement paie une seule fois et sort l’exemplaire des piles. Les coups reçus ne l’interrompent pas. Au début du tour, après renouvellement de l’armure et de l’énergie, résoudre les sorts arrivés à zéro dans l’ordre de lancement avant de piocher. Recalculer les valeurs au moment de chaque résolution. Une victoire met immédiatement fin à cette phase. [Concentration](MAGE.md) avance un sort choisi ou, sans sort, fait piocher puis défausser manuellement une carte.
 
 ## Pacte et Épuisement
 

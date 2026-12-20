@@ -1,110 +1,187 @@
-# Veille · Mage — prototype de conception
+# Veille · Mage
 
-**Direction retenue** — permettre à un Mage de se développer en dehors de l’Intelligence dès le premier monde. Si la cible d’une incantation meurt avant la résolution, le joueur choisit une autre cible vivante. Les valeurs, passifs, cartes et règles détaillées ci-dessous sont proposés pour essai. Ce document ne modifie pas le lot de développement en cours.
+**Lot 2b.5 jouable** — le duel du Guetteur comprend le deck de départ, les cinq passifs de peuple, l’Incantation et Concentration. Les sections sur les évolutions, les récompenses et les voies décrivent des lots futurs. Cette fiche fusionne [la v3](MAGE-v3.md), [les rares](Veille-Mage-Rares.md) et les références techniques historiques. La v3 prévaut sur les anciennes valeurs.
 
-## Progression
+## Départ validé
 
-Garder la base actuelle du Mage et la génération du lot 2a.3. L’Intelligence porte les cartes de départ. Les récompenses du premier monde ouvrent les autres orientations, avant même la spécialisation. Les valeurs du deck ci-dessous restent à tester lors du lot Mage. Ne pas modifier le prototype pendant le lot 2a.4.
+Conserver la dominante Intelligence et le générateur actuel. Avant variations et peuple, FOR 6, DEX 9, VIT 8, INT 15, CHC 11, CHA 11. CHC désigne la Chance et CHA le Charisme.
 
-## Départ · 9 cartes fixes et la carte du peuple
+| Copies | Carte | Coût | Effet |
+|---|---|---|---|
+| 3 | Projectile arcanique | 1 | 4 + 30 % INT en dégâts. |
+| 3 | Barrière magique | 1 | 3 + 25 % INT en armure. |
+| 1 | Parole interdite | 1 | 3 + 30 % INT en dégâts. Si une incantation est en attente, gagne 3 d’armure. |
+| 1 | Explosion arcanique | 1 | Incantation 1. Inflige 10 + 40 % INT à une cible. |
+| 1 | Concentration | 0 | Avance une incantation de 1. Sans incantation, pioche 1 puis défausse 1 carte au choix. |
+| 1 | Carte du peuple | Variable | Réutiliser la carte déjà livrée en 2b.4. |
 
-| Copies | Carte | Coût | Effet | Forge proposée |
-|---|---|---:|---|---|
-| 4 | Projectile arcanique | 1 | 2 + 40 % de l’Intelligence en dégâts | Base 4 |
-| 3 | Barrière magique | 1 | 2 + 30 % de l’Intelligence en armure | Base 4 |
-| 1 | Explosion arcanique | 1 | Incantation 1. Inflige 8 + 50 % de l’Intelligence à une cible. | Base 11 |
-| 1 | Méditation | 0 | Regarde les 2 premières cartes de ta pioche. Tu peux en placer une sous la pioche. | Regarde 3 cartes |
+Concentration améliorée avance une incantation de 1 et pioche 1 carte. À 15 INT, les quatre premières cartes valent respectivement 8 dégâts, 6 armure, 7 dégâts et éventuellement 3 armure et 16 dégâts différés, avant passifs et statuts.
 
-Méditation ne donne ni pioche ni énergie. Ne regarder que les cartes disponibles, sans mélanger la défausse. Arrondir à l’entier inférieur. La carte de peuple reste indépendante.
+### Références du moteur
 
-Point de test pour le lot Mage — aucune des neuf cartes fixes ne coûte 2. Le [Serment de pierre](Veille-2b4.md) du Mage nain coûte 2 et pourra déclencher Gravure runique. Pour le Mage elfe, Trait de lune coûte 1 et le passif risque de rester inactif au départ. Variante à comparer avant validation — Explosion arcanique coûte 2 et inflige 12 + 80 % de l’Intelligence après un tour. Ne pas changer les passifs pour compenser sans essai.
+Le [catalogue du Mage](../../data/cards/prototype_v3.json) et son [deck](../../data/decks/prototype_v3.json) utilisent la révision 3 et la clé `prototype.mage`. Les modèles de départ sont `mage.projectile`, `mage.barrier`, `mage.word`, `mage.explosion` et `mage.focus`. La carte du peuple conserve son identifiant et sa définition de révision 2. Les coefficients utilisent les caractéristiques effectives et la partie entière. Les améliorations restent hors du duel.
 
-## Incantation et Surcharge
+Le [moteur](CARD_ENGINE.md) sépare les exemplaires et les définitions. Les règles de pioche, de critique et de statut du Guerrier restent communes. Le [composant de présentation](../../src/duel_stage.gd) sélectionne le Mage C2 existant et présente l’impact différé après l’attaque ennemie. Voir les [essais reproductibles](../../README.md#essayer-le-mage).
 
-- Incantation X — payer la carte une fois et la placer dans un des trois emplacements proposés. Elle reste hors des piles. Décrémenter au début des tours suivants, après renouvellement de l’énergie et retrait de l’ancienne armure. Résoudre à zéro dans l’ordre de lancement avant la pioche normale. Même procédure si une accélération atteint zéro pendant le tour.
+### Magie
+
+Trois emplacements d’incantation, extensibles par reliques, indépendants de l’Intelligence. Les dégâts reçus n’interrompent pas la préparation. **Pour un futur lot**, Dualité pour les sorts à deux modes. Seules les cartes qui le précisent permettent de choisir entre effet immédiat et différé. Une file pleine laisse accessible le mode immédiat. Ce dernier ne crée aucune incantation. Explosion arcanique reste différée, sauf accélération.
+
+**Surcharge prévue pour plus tard.** Dépenser automatiquement l’énergie disponible après réductions. Chaque unité manquante coûte 3 PV. Le sacrifice ignore armure et Résistance et peut tuer. Seuls des effets explicites permettront de payer volontairement en PV.
+
+- Incantation X — payer la carte une fois et la placer dans un des emplacements disponibles. Elle reste hors des piles. Décrémenter au début des tours suivants, après renouvellement de l’énergie et retrait de l’ancienne armure. Résoudre à zéro dans l’ordre de lancement avant la pioche normale. Même procédure si une accélération atteint zéro pendant le tour.
 - Vérifier la cible juste avant chaque résolution. Conserver la cible si elle vit. Sinon, demander une nouvelle cible, ou sélectionner automatiquement la seule encore vivante. Sans ennemi, terminer le combat. Jusqu’au choix, suspendre les autres résolutions. Sauvegarder la file, les délais, les cibles et tout choix en attente. Ni second paiement ni nouveau déclenchement des passifs de carte jouée.
-- Après résolution, défausser la carte sauf Épuisement. Une file pleine bloque le lancement avant paiement. Afficher délai, cible et valeur prévue.
+- Après résolution, défausser la carte sauf Épuisement. Une file pleine bloque le mode différé avant paiement. Afficher délai, cible et valeur prévue.
 - Surcharge — uniquement sur les cartes marquées. Après réductions, chaque énergie manquante coûte 3 PV. Montrer le coût avant validation. Suivre les règles de sacrifice de COMBAT.md, y compris la possibilité de mourir. Ne jamais rembourser en énergie les PV sacrifiés.
 - Calculer les dégâts à la résolution. Tous les dégâts restent universels. Les noms élémentaires servent à identifier les sorts.
 
-## 24 cartes générales · 12 communes
+### Orientations et sorts interdits · conception future
 
-| ID | Carte | Coût | Effet | Forge |
-|---|---|---:|---|---|
-| mage.c01 | Éclat d’obsidienne | 1 | Inflige 3 + 50 % de la Force. Si tu as de l’armure, ajoute 3. | Bonus de 5 |
-| mage.c02 | Poing de pierre | 2 | Inflige 7 + Force et gagne 4 d’armure. | 7 d’armure |
-| mage.c03 | Geste vif | 1 | Gagne 2 + 40 % de Dextérité en armure et avance une incantation de 1 si possible. | Base 5 |
-| mage.c04 | Aiguilles de verre | 1 | Deux coups de 2 + 20 % de Dextérité sur une cible. | Base 3 par coup |
-| mage.c05 | Offrande | 0 | Sacrifie 3 PV. Inflige autant de dégâts que ta Vitalité. Épuisement. | Sacrifie 2 PV |
-| mage.c06 | Mur de chair | 1 | Sacrifie 2 PV. Gagne 3 + Vitalité en armure. | Base 6 |
-| mage.c07 | Onde de choc | 2 | Inflige 5 + 40 % d’Intelligence à chaque ennemi. | Base 8 |
-| mage.c08 | Encre vive | 1 | Incantation 1. Inflige 6 + 80 % d’Intelligence. | Base 10 |
-| mage.c09 | Étincelle errante | 1 | 7 dégâts. Critique de base à 25 % modifié par la Chance. | 9 dégâts |
-| mage.c10 | Orage en bouteille | 1 | Incantation 1. Inflige 10 + D20 divisé par 2, arrondi vers le bas pour la moitié du dé. | Base 14 |
-| mage.c11 | Voix du caveau | 1 | Applique Faiblesse et gagne 50 % du Charisme en armure. | 70 % du Charisme |
-| mage.c12 | Chœur funèbre | 2 | Incantation 1. Inflige 4 + Charisme à chaque ennemi. | Base 7 |
+Les récompenses du premier monde doivent permettre de jouer Force, Dextérité, Vitalité, Intelligence, Chance ou Charisme sans attendre une sous-classe. Ces stratégies sont combinables.
 
-## 8 rares
+Le principe des sorts interdits est validé. Conserver les exemples suivants à part des 29 récompenses générales. Accès envisagé par événement. Les chiffres restent à éprouver.
 
-| ID | Carte | Coût | Effet | Forge |
-|---|---|---:|---|---|
-| mage.r01 | Armure sculptée | 1 | Gagne autant d’armure que ta Force. | +4 armure |
-| mage.r02 | Double geste | 1 | Avance toutes tes incantations de 1. Si Dextérité ≥ 12, pioche 1 carte. | Seuil 10 |
-| mage.r03 | Dette vitale | 2 | Surcharge. Inflige 6 + Vitalité. Si tu paies des PV pour cette carte, ajoute 6. | Base 10 |
-| mage.r04 | Lecture interdite | 0 | Sacrifie 2 PV et pioche 2 cartes. Épuisement. | Pioche 3 |
-| mage.r05 | Présage | 1 | Les deux prochaines incantations offensives de ce combat gagnent 20 % de critique de base modifié par la Chance. Aucun cumul sur une même incantation. | 30 % |
-| mage.r06 | Ordre du silence | 1 | Inflige autant de dégâts que ton Charisme. Si la cible souffre de Faiblesse, lui applique aussi Vulnérabilité après les dégâts. | +4 dégâts |
-| mage.r07 | Fontaine de mana | 1 | Incantation 1. Gagne 2 énergies. Épuisement. | 3 énergies |
-| mage.r08 | Rituel interdit | 0 | Sacrifie 4 PV pour résoudre immédiatement une incantation au choix. | Sacrifie 2 PV |
+- Le Soleil noir · 3 énergies. Incantation 3. Perdre 3 PV maximum pour cette incarnation dès le lancement. Infliger 60 dégâts à tous les ennemis. Épuisement.
+- Le Dernier Mot · 0 énergie. Ramener ses PV à 1 et résoudre immédiatement les incantations avec +50 % de dégâts. Épuisement.
+- Le Livre sans fin · 2 énergies. Pacte. Dupliquer la première incantation lancée chaque tour si une place reste libre, au prix de 2 PV. La copie ne peut pas se dupliquer elle-même.
 
-## 4 légendaires
 
-| ID | Carte | Coût | Effet | Forge |
-|---|---|---:|---|---|
-| mage.l01 | Météore | 2 | Incantation 2. Inflige 35 dégâts à tous les ennemis. | 42 dégâts |
-| mage.l02 | Cathédrale de chair | 2 | Pacte. Au premier sacrifice de chaque tour, gagne 50 % de ta Vitalité en armure. | Coût 1 |
-| mage.l03 | Le dernier mot | 2 | Surcharge. Inflige deux fois ton Charisme à une cible. Si elle survit, applique Faiblesse. | +6 dégâts |
-| mage.l04 | Les mains de l’horloger | 2 | Pacte. La première incantation lancée chaque tour a un délai réduit de 1. | Coût 1 |
+### Critères de recette du lot 2b.5
 
-## Élémentaliste · Passif proposé — Résonance
+- Charger les valeurs effectives via le système 2b.4 bis. Arrondir selon le moteur existant. À 15 INT, lancer Explosion, passer à 20 INT avant sa résolution et vérifier 16 puis 18 avant autres effets. Ne pas mémoriser les dégâts au lancement. Tester aussi la restitution après un vol.
+- Avec Explosion en attente, Parole accorde 3 armure. Si Concentration résout d’abord la dernière Explosion, Parole ne donne plus d’armure. Vérifier aussi Concentration sans sort, y compris la défausse de la carte juste piochée. Aucune défausse automatique arbitraire.
+- Conserver les phases des statuts et la fin immédiate du combat. Une résolution létale avant pioche ne doit ni piocher ni laisser agir l’ennemi. Tester trois emplacements occupés, annulation avant paiement, plusieurs résolutions ordonnées et remélange sans duplication.
+- Activer les cinq passifs existants en suivant PASSIFS.md et le catalogue local. Humain +2 cartes à l’ouverture, Elfe −1 sur la première carte de coût ≥2, Nain +4 armure après chaque carte de coût ≥2, Orc +2 aux attaques sans armure, Gobelin −1 sur une carte de coût positif après pioche pour le tour. Tester Elfe et Nain avec une carte de test à 2. Vérifier le passif Orc à la résolution et le maintien du choix gobelin après reprise.
+- Afficher les sorts, la cible, le délai, l’aperçu actualisé et le choix de Concentration. Prévoir une main humaine élargie. Sauvegarder les identifiants d’exemplaires, l’ordre, les délais et décisions en attente. Reprendre après paiement, avant résolution et pendant un choix. Tester aussi victoire, défaite, historique et revanche isolée.
+- Réutiliser le duel du Guetteur et les artefacts. Les cibles multiples peuvent être simulées. Réserver Dualité, Surcharge et forge aux lots qui les utilisent. Ne pas créer de récompenses pour les tester.
+- Préserver profils, anciens duels, révisions et références historiques. Rejouer les suites existantes et les scénarios isolés, puis vérifier à 1280 × 720, 1600 × 900 et 1920 × 1080. Documenter commandes, graines et tests non réalisés.
 
-La première incantation offensive résolue chaque tour inflige 4 dégâts supplémentaires à chaque cible touchée, une seule fois par cible. Le deck initial contient déjà Explosion arcanique.
+## Suite de la conception
 
-| ID | Carte | Coût | Effet | Forge |
-|---|---|---:|---|---|
-| mage.e01 | Pluie de braises | 1 | Incantation 1. Inflige 9 dégâts à chaque ennemi. | 12 dégâts |
-| mage.e02 | Déferlante | 2 | Inflige 10 dégâts à tous, plus 4 par incantation en attente. | Base 13 |
-| mage.e03 | Marteau de basalte | 2 | Incantation 1. Inflige 12 + Force et gagne 6 d’armure. | Base 17 |
-| mage.e04 | Éclair fourchu | 1 | 6 dégâts à deux cibles distinctes si possible. Critique de base à 20 % par cible. | Base 8 |
-| mage.e05 | Œil du cyclone | 1 | Gagne 8 d’armure. Si une incantation est en attente, gagne Résistance. | 12 d’armure |
+Les identifiants connus sont conservés ci-dessous. Les numéros des rares indiquent l’ordre de lecture. Les cartes sans identifiant attendent leur futur lot. Les identifiants historiques `mage.c01` (Éclat d’obsidienne), `mage.c03` (Geste vif), `mage.c11` (Voix du caveau), `mage.r05` (Présage) et `mage.l03` (ancienne légendaire Le dernier mot) restent réservés. Le sort interdit du même nom a une autre fonction. `mage.r08` désignait Rituel interdit, désormais Rituel du sang.
 
-## Nécromancien · Passif proposé — Dernières volontés
+29 récompenses générales, 30 cartes de spécialisation, 5 modèles de départ et 3 sorts interdits donnent 67 modèles propres au Mage. Les cartes de peuple et les Pactes neutres sont séparés. Ne pas réattribuer un identifiant utilisé dans une sauvegarde. Les valeurs de forge sont des cibles de test. Les intentions cachées restent suspendues.
 
-Débloque les cadavres et Fouiller pour le Mage. Une fois par tour, consomme un cadavre pour réduire de 1 le délai d’une incantation. Permet d’utiliser la voie avant la première récompense exclusive. Fouiller coûte 1 énergie, une fois par tour à réserve vide, même face à un boss solitaire.
+### 12 communes
 
-| ID | Carte | Coût | Effet | Forge |
-|---|---|---:|---|---|
-| mage.n01 | Appel du caveau | 1 | Crée 2 cadavres et gagne 4 d’armure. | 7 d’armure |
-| mage.n02 | Voix empruntées | 1 | Consomme 1 cadavre. Inflige 6 + Charisme à une cible. | Base 10 |
-| mage.n03 | Reliquaire | 1 | Consomme 1 cadavre pour obtenir un fragment ordinaire aléatoire. Épuisement. | Coût 0 |
-| mage.n04 | Rempart d’ossements | 1 | Gagne 5 d’armure. Tu peux consommer 1 cadavre pour ajouter ta Vitalité. | Base 9 |
-| mage.n05 | Procession | 2 | Incantation 1. Inflige 12 dégâts à chaque ennemi et crée 1 cadavre. | 16 dégâts |
+Les trois lignes marquées * sont des substitutions proposées à Éclat d’obsidienne, Geste vif et Voix du caveau. Elles restent à confirmer. Vérifier plus tard si la Dextérité a assez de débouchés.
 
-## Illusionniste · Double de brume
+| Carte | Coût | Effet | Forge |
+|---|---:|---|---|
+| Résonance * | 1 | 5 dégâts +4 par incantation en attente. | À définir |
+| Poing de pierre · `mage.c02` | 2 | 9 + FOR dégâts et 4 armure. | 7 armure |
+| Cendres protectrices * | 1 | 6 armure. Résistance 1 tour si une incantation a été résolue ce tour. | À définir |
+| Aiguilles de verre · `mage.c04` | 1 | Trois coups de 3 sur une cible. | Trois coups de 4 |
+| Offrande · `mage.c05` | 0 | Sacrifie 3 PV et gagne 1 énergie. Épuisement. | Sacrifie 1 PV |
+| Mur de chair · `mage.c06` | 1 | Sacrifie 2 PV et gagne 3 + VIT armure. | Base 6 |
+| Onde de choc · `mage.c07` | 2 | 11 dégâts à tous les ennemis. | 15 |
+| Encre vive · `mage.c08` | 1 | Dualité. 6 dégâts maintenant ou 18 avec Incantation 1. | 8 ou 22 |
+| Étincelle errante · `mage.c09` | 1 | 7 dégâts. Critique de base 25 %. | 9 |
+| Orage en bouteille · `mage.c10` | 1 | Incantation 1. 8 + ⌊D20 ÷ 2⌋ dégâts. | Base 11 |
+| Sceau d’anticipation * | 1 | Incantation 1. Gagne 13 armure. | À définir |
+| Chœur funèbre · `mage.c12` | 2 | Dualité. CHA dégâts à une cible maintenant ou 4 + CHA à tous avec Incantation 1. | +3 aux deux modes |
 
-Commence chaque combat avec un leurre. Il absorbe jusqu’à 6 dégâts du prochain coup avant l’armure, puis disparaît. Un seul leurre à la fois. Il persiste entre les tours. Seul le premier coup d’une attaque multiple est concerné. Le poison ne le déclenche pas.
+### 12 rares
 
-| ID | Carte | Coût | Effet | Forge |
-|---|---|---:|---|---|
-| mage.i01 | Silhouette de cire | 1 | Crée un leurre. S’il existe déjà, gagne 5 d’armure. | 9 d’armure |
-| mage.i02 | Verre brisé | 1 | Sacrifie le leurre pour infliger 8 dégâts à tous les ennemis. | 12 dégâts |
-| mage.i03 | Seconde silhouette | 0 | Au prochain tour, crée un leurre ou pioche 1 carte s’il existe déjà. Une fois par tour. | Pioche 2 si présent |
-| mage.i04 | Miroir fêlé | 1 | Inflige 6 dégâts, ou 12 si un leurre est actif. | 8 ou 16 dégâts |
-| mage.i05 | Doublure funèbre | 2 | Crée un leurre si nécessaire. Sa destruction par un coup inflige 12 dégâts à son attaquant. Non cumulable. Un sacrifice annule la riposte. | 18 dégâts |
+| N° | Carte | Énergie | Effet retenu |
+|---|---|---:|---|
+| 01 | Armure sculptée · `mage.r01` | 1 | Gagne autant d’armure que ta Force. |
+| 02 | Double geste · `mage.r02` | 1 | Réduis de 1 le délai de toutes tes incantations. |
+| 03 | Dette vitale · `mage.r03` | 2 | Surcharge. Inflige 6 + Vitalité. Ajoute 6 si des PV ont été sacrifiés pour payer la carte. |
+| 04 | Lecture interdite · `mage.r04` | 0 | Sacrifie 2 PV et pioche 2 cartes. Épuisement. |
+| 05 | Constellation brisée | 1 | Incantation 1. Inflige 12 dégâts. Critique de base 30 %, modifié par la Chance. Sur critique, avance une autre incantation de 1 si possible. |
+| 06 | Ordre du silence · `mage.r06` | 1 | Inflige 11 dégâts. Si la cible souffre de Faiblesse, lui applique ensuite Vulnérabilité. |
+| 07 | Fontaine de mana · `mage.r07` | 1 | Incantation 1. Gagne 2 énergies à la résolution. Épuisement. |
+| 08 | Rituel du sang · `mage.r08` | 0 | Sacrifie 4 PV pour résoudre immédiatement une incantation au choix. |
+| 09 | Connaissance interdite | 1 | Pacte. Gagne 5 INT et perds 3 VIT pendant ce combat. |
+| 10 | Catalyseur de malédictions | 1 | Pacte. Chaque fois que tu pioches une Malédiction, avance toutes tes incantations de 1. |
+| 11 | Distorsion temporelle | 2 | Double les dégâts des incantations actuellement en attente et augmente leur délai de 1. Épuisement. |
+| 12 | Mémoire fragmentée | 1 | Récupère un exemplaire de la défausse. Il coûte 0 ce tour et gagne Épuisement. Mémoire fragmentée s’épuise également. |
 
-## Essais avant équilibrage
+#### Arbitrages proposés pour les essais
 
-- À 15 en Intelligence, vérifier 8 dégâts, 6 d’armure et 15 dégâts différés. Comparer la variante à 2 énergies, soit 24 dégâts différés.
-- Tester les premières récompenses en Force, Dextérité, Vitalité, Chance et Charisme sur les profils existants. Vérifier que chaque orientation permet de changer de stratégie sans attendre un seuil élevé.
-- Vérifier qu’un délai réduit à zéro déclenche une seule résolution, que deux sorts visant le même ennemi peuvent être réorientés séparément et qu’une reprise pendant le choix ne rejoue aucun effet.
-- Tester la survie du Mage de sang sur plusieurs salles. Le coût en PV reste mortel. Vérifier les effets de Pacte avec les doublons avant validation.
+- Tirer la rareté avant de tirer la carte. Augmenter le nombre de modèles rares ne doit pas augmenter la fréquence des offres rares.
+- Pour Distorsion temporelle, tester une amplification au maximum par incantation. Sans cette limite, deux exemplaires font passer Météore de 34 à 68 puis 136 dégâts. Une autre option consiste à accepter le cumul avec son coût en temps et en énergie.
+- Pour Mémoire fragmentée, limiter l’Épuisement ajouté à la prochaine utilisation pendant ce tour. Si la carte reste en main à la fin du tour, rétablir ses propriétés normales. Conserver un éventuel Épuisement natif. Aucun changement permanent du deck.
+- Connaissance interdite implique de préciser l’effet d’un malus de VIT volontaire sur les PV actuels avant implémentation. Catalyseur doit réagir aux cartes Malédiction réellement piochées. Les reliques maudites seules ne déclenchent rien.
+- Les valeurs de forge et les règles de cumul des deux Pactes atypiques restent à tester. Conserver les Pactes neutres de caractéristiques dans le catalogue marchand et événements.
+
+### 5 légendaires
+
+| Carte | Coût | Effet | Forge |
+|---|---:|---|---|
+| Météore · `mage.l01` | 2 | Dualité. 14 dégâts à une cible maintenant ou 34 avec Incantation 2. | 18 ou 42 |
+| Cathédrale de chair · `mage.l02` | 2 | Pacte. Au premier sacrifice de PV de chaque tour, gagne 50 % de ta VIT en armure. | Coût 1 |
+| Mains de l’horloger · `mage.l04` | 2 | Pacte. Avance de 1 la première incantation lancée chaque tour. | Coût 1 |
+| Voix du roi mort | 2 | Surcharge. Un coup de 2 × CHA. Faiblesse 1 tour si la cible survit. | +6 dégâts |
+| Grimoire vivant | 2 | Pacte. Au début de chaque tour, ajoute en main une carte générale aléatoire du Mage hors Grimoire. Elle coûte 1 de moins, minimum 0, et gagne Épuisement. Elle disparaît après le combat. | Choisis parmi deux |
+
+## Spécialisations
+
+Une seule voie active jusqu’à la fin de l’incarnation. Un événement rare peut exceptionnellement permettre d’en changer. Le sort des anciennes cartes et les règles de remplacement restent à préciser avant de développer cet événement. Accès en récompense de boss de fin de monde à la place d’un autre gain, ou par événement.
+
+Recevoir le passif et examiner les trois premières communes de la voie. Accepter ou refuser chaque carte indépendamment, de zéro à trois ajouts. Le passif reste acquis. Sauvegarder les décisions sans doubler les ajouts. Dans chaque tableau les trois premières lignes sont ces offres, la quatrième est commune, les quatre suivantes sont rares et les deux dernières légendaires.
+
+Après une victoire offrant des cartes, proposer trois choix, avec une seule prise facultative et sans relance. Deux emplacements généraux. Pour le troisième, après spécialisation, tirer une seule fois à 50 % entre la voie active et le catalogue général. La rareté est indépendante de la taille des catalogues. Avant spécialisation, trois choix généraux. Les sept autres cartes deviennent accessibles en récompense. Hypothèse de prototype à confirmer, les trois offres initiales peuvent aussi revenir en récompense. Les doublons dans le deck restent possibles. Conserver l’offre au rechargement.
+
+### Élémentaliste
+
+**Résonance élémentaire** — la première incantation offensive résolue chaque tour gagne 4 dégâts par cible, une seule fois par cible. Les éléments restent visuels. Les runes s’illuminent à la résolution.
+
+| Carte | Coût | Effet | Forge |
+|---|---:|---|---|
+| Pluie de braises · `mage.e01` | 1 | Incantation 1. 9 dégâts à tous. | 12 |
+| Déferlante · `mage.e02` | 2 | 10 dégâts à tous +4 par incantation en attente. | Base 13 |
+| Œil du cyclone · `mage.e05` | 1 | 8 armure. Si une incantation est en attente, Résistance 1 tour. | 12 armure |
+| Marteau de basalte · `mage.e03` | 2 | Incantation 1. 12 + FOR dégâts et 6 armure. | Base 17 |
+| Éclair fourchu · `mage.e04` | 1 | Deux coups de 6 sur deux cibles distinctes, ou sur la seule cible. Critique de base 20 % par coup. | 8 par coup |
+| Avalanche | 2 | Incantation 2. 16 dégâts à tous, puis Faiblesse 1 tour aux survivants. | 21 |
+| Combustion | 0 | Annule une incantation. Inflige à tous 8 dégâts par tour restant sur celle-ci. | 11 par tour |
+| Tempête intérieure | 1 | Pacte. Chaque incantation résolue inflige 3 dégâts à un ennemi aléatoire. Ces dégâts ne déclenchent pas le Pacte. | 5 |
+| Cataclysme | 3 | Incantation 3. Détruit l’armure des ennemis puis inflige 45 dégâts à tous. | Délai 2 |
+| Colère des quatre vents | 2 | Pacte. Toutes les 3 incantations résolues, la prochaine attaque frappe tous les ennemis. Fixer ce bonus au lancement, même si différé. | Toutes les 2 |
+
+### Nécromancien
+
+**Dernières volontés** — débloque les cadavres et Fouiller. Une fois par tour, consommer 1 cadavre sans dépense d’énergie pour avancer une incantation de 1. Fouiller coûte 1 énergie et crée 1 cadavre une fois par tour à réserve vide, même contre un boss seul. Ressource réservée au Pilleur et au Nécromancien, perdue en fin de combat. Les invocations mortes ne fournissent aucun cadavre. Grimoire d’os et lueurs vertes.
+
+Deux invocations simultanées au maximum. Elles ont des PV et une attaque, sans caractéristiques. Elles agissent en fin de tour du joueur, par ordre d’arrivée, contre un ennemi vivant aléatoire sauf indication. Afficher les cibles ennemies. Si une invocation ciblée disparaît avant l’action, l’ennemi choisit une nouvelle cible valide selon sa règle habituelle. Si seul le Mage reste, il est visé. Actualiser l’intention dès le changement et conserver la cible après reprise. Ne pas retirer deux fois les ressources.
+
+| Carte | Coût | Effet | Forge |
+|---|---:|---|---|
+| Appel du caveau · `mage.n01` | 1 | Crée 2 cadavres et gagne 4 armure. | 7 armure |
+| Soldat oublié | 2 | Consomme 1 cadavre. Invoque un squelette de 10 PV qui inflige 4 dégâts. | 14 PV et 6 dégâts |
+| Rempart d’ossements · `mage.n04` | 1 | 5 armure. Possibilité de consommer 1 cadavre pour ajouter sa propre VIT à l’armure. | Base 9 |
+| Voix empruntées · `mage.n02` | 1 | Consomme 1 cadavre et inflige 6 + CHA dégâts. | Base 10 |
+| Procession · `mage.n05` | 2 | Incantation 1. 12 dégâts à tous et crée 1 cadavre. | 16 |
+| Reliquaire · `mage.n03` | 1 | Consomme 1 cadavre pour obtenir un fragment ordinaire aléatoire. Épuisement. | Coût 0 |
+| Explosion macabre | 1 | Sacrifie une invocation. Inflige ses PV maximum en dégâts à tous. | 150 % des PV maximum |
+| Archer sans visage | 2 | Consomme 1 cadavre. Invoque un archer de 6 PV qui inflige 7 dégâts à l’ennemi aux PV les plus bas. | 9 PV et 9 dégâts |
+| Abomination | 3 | Consomme tous les cadavres, minimum 2, sans plafond. Invoque une créature avec 8 PV et 3 dégâts par cadavre. Épuisement. | 10 PV et 4 dégâts par cadavre |
+| Le Roi sans tombe | 2 | Pacte. À la première mort d’une invocation alliée chaque tour, sacrifice inclus, invoque gratuitement un Soldat oublié. | Soldat amélioré |
+
+**Soutien des invocations** — principe validé. Variantes de forge à tester en remplacement du gain d’armure supplémentaire de chaque carte, une seule amélioration par carte. Appel du caveau conserve ses 4 armure et soigne une invocation de 5 PV sans dépasser son maximum. Rempart conserve sa base de 5 et son option VIT, et accorde 6 armure à une invocation jusqu’au prochain tour du Mage. Les deux restent jouables sans invocation. Ces variantes sont des propositions.
+
+### Illusionniste
+
+**Double de brume** — un leurre au début du combat, puis un après chaque troisième incantation lancée. Remettre le compteur à zéro même si un leurre existe déjà. Un seul leurre persistant. Il intercepte entièrement le premier coup reçu et ses malus associés avant l’armure. Aucun excédent ne touche le Mage. Les coups suivants passent. Le poison périodique et les sacrifices ignorent le leurre. Montrer un double spectral qui se brise à l’impact.
+
+| Carte | Coût | Effet | Forge |
+|---|---:|---|---|
+| Silhouette de cire · `mage.i01` | 1 | Crée un leurre. Si déjà présent, gagne 5 armure. | 9 armure |
+| Miroir fêlé · `mage.i04` | 1 | 6 dégâts ou 14 avec un leurre. | 9 ou 18 |
+| Concentration profonde | 1 | Crée un leurre et avance une incantation au choix de 1 si possible. | Avance de 2 |
+| Verre brisé · `mage.i02` | 1 | Sacrifie le leurre pour infliger 10 dégâts à tous. | 15 |
+| Doublure funèbre · `mage.i05` | 2 | Crée un leurre si nécessaire. Si un ennemi le détruit, il subit 15 dégâts. | 22 |
+| Reflet imparfait | 1 | Copie une attaque en main. La copie coûte 0, inflige 50 % des dégâts et disparaît si inutilisée à la fin du tour. | 75 % |
+| Seconde silhouette · `mage.i03` | 0 | Au prochain tour, crée un leurre ou pioche 1 carte si déjà présent. Une fois par tour. | Pioche 2 |
+| Prison de verre | 2 | Incantation 2. 28 dégâts ou 42 si un coup a détruit un leurre pendant l’attente. | 35 ou 50 |
+| Dédoublement | 2 | Pacte. Répète la première attaque de chaque tour à 30 % de dégâts, sans récursion. | 50 % |
+| Mirage perpétuel | 2 | Pacte. Quand une attaque détruit le leurre, avance toutes les incantations de 1. | Pioche aussi 1 carte à la première destruction du tour |
+
+### Cas de test futurs
+
+- Détruire un leurre sur un coup de 40 laisse l’armure intacte. Sur trois coups de 4, les deux derniers atteignent les défenses. Sacrifier le leurre ne déclenche pas Mirage.
+- Sacrifier l’Archer ciblé avant la phase ennemie. Vérifier le nouveau ciblage avec et sans autre allié et après reprise. Avec cinq cadavres, Abomination a 40 PV et frappe à 15 avant forge.
+- Une incantation offensive de zone touche trois cibles. Résonance élémentaire ajoute 4 à chacune. Annuler un sort par Combustion ne compte pas comme une résolution.
+- Tester les huit combinaisons d’acceptation des trois cartes de voie, la reprise pendant la sélection et les deux branches du tirage à 50 %. Aucune carte d’une autre voie dans les offres normales.

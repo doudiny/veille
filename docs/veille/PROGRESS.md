@@ -2,7 +2,7 @@
 
 État local au 19 décembre 2026 · Godot 4.8 stable
 
-**Lot 2b.4 implémenté, à essayer en jeu.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+**Lot 2b.4 bis validé. Lot 2b.5 implémenté, à essayer en jeu.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
 ## Avancement
 
@@ -11,25 +11,26 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | Lot | Implémenté | En cours | Reste à faire ou à vérifier |
 | --- | --- | --- | --- |
 | 0 · Sélection | Trois profils, trois artefacts, aperçu, récapitulatif, retour et nouvelle graine. Neuf combinaisons retestées. | — | — |
-| 1 · Duel | Guerrier contre Guetteur, intention et perte prévue, énergie, pioche, défausse, remélange, blocage, victoire, défaite et revanche. Duel rejoué en fenêtre. | — | — |
+| 1 · Duel | Guerrier ou Mage contre Guetteur, intention et perte prévue, énergie, pioche, défausse, remélange, blocage, victoire, défaite et revanche. Duel rejoué en fenêtre. | — | — |
 | 2a.1 · Profils | Six caractéristiques, total affiché, Pilleur de tombes et aperçu de Coup précis. Sept totaux observés pour chaque classe sur 1 000 graines. | — | Évaluer la lisibilité sur d’autres écrans. |
 | 2a.2 · Historique | Profil JSON v1, statistiques, historique, reprise du duel, abandons confirmés, revanches isolées et événement en attente après cinq morts. | — | Évaluer le défilement avec un historique long et la lisibilité à plusieurs résolutions. |
 | 2a.3 · Races | Dix définitions, cinq disponibles, tirage indépendant, valeurs finales et modificateurs signés, PV, récapitulatif et historique. Compatibilité avec les anciens duels. | — | Vérifier le survol des noms et le parcours complet sur l’écran du joueur. |
-| 2a.4 · Passifs de combinaison | 15 couples vérifiés, cinq effets actifs depuis 2b.2, dix différés, affichage et sauvegarde compatibles avec les anciens duels. | — | Évaluer en jeu les effets avec les [graines de référence](../../README.md#vérifier-les-passifs). |
+| 2a.4 · Passifs de combinaison | 15 couples vérifiés, dix effets actifs depuis 2b.5, cinq différés, affichage et sauvegarde compatibles avec les anciens duels. | — | Évaluer en jeu les effets avec les [graines de référence](../../README.md#vérifier-les-passifs). |
 | 2b.1 · Moteur de cartes | Catalogue, deck, exemplaires, aperçu, résolution, migration v2 et références 2a.4. | — | Vérification manuelle des infobulles et de la reprise sur le poste du joueur. |
 | 2b.2 · Statuts | Quatre statuts, opération apply_status, provenance, Combat déloyal, interface, sauvegarde v2 et scénario isolé. | — | Évaluer les infobulles et le confort de lecture en jeu. |
 | 2b.3 · Critiques, Épuisement et Pactes | Flux indépendant, aperçus, pile consultable, trois pouvoirs, deux modes de cumul, reprise v2 et scénario isolé. | — | Essai manuel des infobulles et du rythme de jeu. |
 | 2b.3 bis · Présentation du combat | Décor animé, cinq variantes du Guerrier, Guetteur, attaque, garde, blocage, blessure, critiques et fins de duel. | — | Deuxième tranche à réaliser après essai de la première. Interface, cartes et lisibilité des nombreux effets. |
 | 2b.4 · Guerrier et peuples | Neuf exemplaires de classe, une carte de peuple, pioche conditionnelle et sauvegarde des copies. | — | Évaluer l’intérêt de Frappe lourde face à deux Coups d’épée. |
-| 2b.5 · Ennemis multiples | — | — | Ajouter un ennemi, des cibles individuelles et leurs intentions. Contrôler les attaques de groupe, les morts et la reprise. |
+| 2b.4 bis · Caractéristiques dynamiques | [Sources, durées, Pactes, vols, échange et PV temporaires](MODIFIERS.md). Scénario isolé et reprise v2. | — | Évaluer les commandes et infobulles en jeu. Préciser les interactions de Vitalité et les échanges multiples. |
+| 2b.5 · Mage jouable | [Dix cartes, trois emplacements, Concentration](MAGE.md), cinq passifs, prévisions, animations, reprise et revanche. | — | Essayer les [graines du Mage](../../README.md#essayer-le-mage). |
 | 2b.6 · Pilleur de tombes | — | — | Deck, contrats, avarice, mises, D20, cadavres et leurres. Vérifier les paiements uniques et la reproductibilité des jets. |
-| 2b.7 · Mage | — | — | Deck, incantations garanties, Surcharge et Concentration. Seule une incantation avec Concentration est interrompue par une perte de PV causée par un ennemi pendant sa préparation. Exclure les sacrifices volontaires. |
+| À replanifier · Ennemis multiples | — | — | Ajouter un ennemi, des cibles individuelles et leurs intentions. Contrôler les attaques de groupe, les morts et la reprise. |
 | 2b.8 · Catalogues restants | — | — | Intégrer les cartes restantes et leurs interactions. Valider les références et les combinaisons d’effets. |
 | 2b.9 · Équilibrage | — | — | Simulations automatiques et essais comparatifs des trois classes. Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
 | 3b · Fragments | — | — | Inventaire et pouvoirs ennemis, fragment garanti de chaque boss. Tester trois activations puis une carte, l’annulation, l’inventaire plein et le double clic. |
 | 3c · Forge et marchand | — | — | Forge sur la carte, améliorations par exemplaire, tarif croissant par visite et une destruction maximum. Vérifier la reprise et réserver les cartes neutres au marchand et aux événements. |
-| 4 · Spécialisation | — | — | Trois voies par classe. Choix facultatif et définitif par événement ou en échange de la récompense de fin de monde. Vérifier le passif au combat suivant et les cinq cartes ajoutées aux offres sans modifier le deck. |
+| 4 · Spécialisation | — | — | Trois voies par classe. Choix facultatif et définitif par événement ou en échange de la récompense de fin de monde. Vérifier le passif au combat suivant et les offres propres à chaque classe selon la roadmap. |
 | 5 · Traversée | — | — | Monde A puis deux choix successifs parmi B, C et D, avec règles et boss locaux. Tester les six parcours sans répétition sur plusieurs graines. Mesurer durée et difficulté. |
 | 6 · Récits | — | — | Flambeur, deux événements courts, chaîne en trois temps et tests de caractéristiques. Vérifier les conséquences sur tous les itinéraires et l’absence de gain répété après reprise. |
 | 6b · Souvenirs | — | — | Programmer la rencontre unique du Fossoyeur à la cinquième mort définitive. Vérifier la reprise avant et après dialogue, l’origine des souvenirs et leur consommation définitive. |
@@ -41,7 +42,7 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 - **Profils.** Les [données](../../data/start.json) définissent les bases, les dominantes et les formules d’aperçu. Le [générateur](../../src/departure.gd) utilise six tirages binaires pour faire varier le budget de 57 à 63, puis quatre transferts bornés à total constant. Écart maximal de deux points par valeur, dominante préservée à égalité près. Une même graine reproduit les nouveaux profils. Les tirages ont changé depuis le lot 1.
 - **Races.** Le [catalogue](../../data/races.json) et le [tirage indépendant](../../src/races.gd) interviennent après la génération de base. La dominante et les contraintes de budget et de variation s’appliquent avant les bonus. Les calculs utilisent les valeurs finales. Les cinq cartes initiales utilisent les références du catalogue. Les peuples verrouillés restent inchangés.
 - **Compatibilité.** Les champs facultatifs `race_id` et `generated_stats` complètent les valeurs finales `stats` en v1. Une reprise conserve la race et les valeurs enregistrées, indépendamment des déblocages actuels. Les anciennes incarnations restent sans race, affichées « Race inconnue ».
-- **Duel.** Le [deck en révision 2](../../data/decks/prototype_v2.json) s’applique aux nouveaux départs. Les anciens duels et leurs revanches conservent la [révision 1](../../data/decks/prototype_v1.json). L’interface affiche « blocage » pour l’armure.
+- **Duel.** Le [deck en révision 2](../../data/decks/prototype_v2.json) s’applique au Guerrier. Le Mage utilise la [révision 3](../../data/decks/prototype_v3.json). Les anciens duels et leurs revanches conservent la [révision 1](../../data/decks/prototype_v1.json). L’interface affiche « blocage » pour l’armure.
 - **Progression.** [La chronique](../../src/chronicle.gd) ouvre une incarnation à l’entrée en combat et distingue victoire du duel, victoire finale, défaite définitive et abandon. Les revanches de test laissent le bilan et la partie normale intacts. La cinquième mort marque la rencontre du Fossoyeur en attente. Le dialogue et les souvenirs restent au lot 6b.
 - **Sauvegarde.** [Le stockage](../../src/profile_store.gd) rassemble profil, historique et duel actif dans un document versionné sous `user://`. Chaque action valide du duel normal enregistre les compteurs et la position complète. La v2 introduit les exemplaires et archive le profil v1 avant réécriture. Une version incompatible est préservée. Voir le [README](../../README.md) pour la récupération et les tests isolés.
 
@@ -53,9 +54,9 @@ Le [catalogue validé pour les essais](PASSIFS.md) distingue les effets suivants
 | --- | --- | --- |
 | Guerrier | Vétéran, Discipline martiale, Forteresse vivante, Soif de bataille, Combat déloyal | — |
 | Pilleur de tombes | Aucun | Négociateur attend le marchand, Œil du prédateur et Brutalité inattendue le combat du Pilleur, Chercheur d’or les contrats et Opportuniste l’économie. |
-| Mage | Aucun | Érudit, Maîtrise arcanique, Gravure runique, Magie brutale et Magie instable attendent le combat du Mage. |
+| Mage | Érudit, Maîtrise arcanique, Gravure runique, Magie brutale et Magie instable | Le départ elfe ne déclenche pas sa remise. Test avec une carte isolée à 2 énergies. |
 
-Une combinaison verrouillée simulée sans définition reste consultable. Les anciens duels sans identifiant gardent leurs règles. Les nouvelles incarnations enregistrent le passif et la position active conserve la remise consommée ou la série en cours. Aucun changement du générateur, des decks ni des conditions de déblocage.
+Une combinaison verrouillée simulée sans définition reste consultable. Les anciens duels sans identifiant gardent leurs règles. Les nouvelles incarnations enregistrent le passif et la position active conserve la remise consommée ou la série en cours. Aucun changement du générateur ni des conditions de déblocage.
 
 Le barème des critiques est intégré. Fouiller et les prix de forge restent des propositions.
 
@@ -122,5 +123,22 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 ### Présentation du duel · Mage C2 et Guetteur
 
 - [Mage C2](../../veille_visuals/mage/mage.gd) intégré à la vue du duel pour les cinq peuples. La classe est transmise à l’entrée, à la reprise et en revanche. Le livre reste devant le col et disparaît avec la main pendant la chute. La main droite du Guetteur et sa crosse passent derrière la robe.
-- Le premier duel reste réservé au Guerrier. Aucun changement de règles, de cartes ou de sauvegardes. Le [test de présentation du Mage](../../tests/test_mage.gd) sélectionne directement la classe dans la vue.
+- À cette étape graphique, le duel était réservé au Guerrier. Aucun changement de règles, de cartes ou de sauvegardes. Le [test de présentation du Mage](../../tests/test_mage.gd) sélectionne directement la classe dans la vue.
 - Godot 4.8, profil isolé. Démarrage et tests/check.gd réussis avant et après intégration. Tests du Mage réussis. Parcours tests/duel_visuals.gd du Guerrier réussi sans fenêtre et avec rendu à 1280 × 720, 1600 × 900 et 1920 × 1080.
+
+
+## 19 décembre 2026 · Lot 2b.4 bis
+
+- [Spécification v3](Veille-2b4-bis-v3.md) appliquée. Les révisions 1 et 2 et les traces de référence sont intactes. La sauvegarde v2 conserve les sources, les prélèvements réels et les réserves restantes sans rejouer l’acquisition.
+- **Référence** — Godot 4.8 standard sur profils isolés. Démarrage et suite de tests réussis avant et après modification. Les 1 000 duels, 30 traces détaillées, 3 000 profils et 100 départs restent conformes.
+- **Simulations** — [Vérifications des modificateurs](../../tests/modifier_checks.gd). Deux voleurs du même modèle dans les deux ordres de restitution avec sauvegarde intermédiaire. VIT, trois cas de plafonnement et restitution sans soin. Armure, reliquats, sacrifice mortel, cumul des six Pactes, double progression, échange, refus de carte et expiration des quatre durées. Deux Faveurs du destin font passer le critique de 34 % à 48 % puis 62 %. Les aperçus conservent le flux aléatoire et Trait de lune utilise un seul jet.
+- **Fenêtres automatisées** — Parcours à 1280 × 720, 1600 × 900 et 1920 × 1080. Nouvel essai, reprise en cours d’échange, intentions visibles, survols et clics, réserve et revanche. Duel historique et cartes de peuple aux graines 3, 5, 10, 11, 16 et 90. Lancements directs de `--statuses`, `--powers` et `--modifiers` sous `--test-profile`, code 0.
+- **À vérifier manuellement** — [Parcours de la graine 5](../../README.md#essayer-les-caractéristiques-dynamiques), lisibilité et confort de la rangée de commandes. Vol et bonus temporaire de VIT à essayer séparément. L’échange de VIT et les permutations simultanées restent hors périmètre. Le jeu conserve un seul ennemi. Aucun contenu des annexes ni combat du Mage.
+
+## Lot 2b.5 · 19 décembre 2026
+
+- **Combat** — [Incantations](../../src/incantations.gd) payées au lancement et résolues dans l’ordre avant la pioche, ou immédiatement par accélération. Les prévisions utilisent les caractéristiques courantes. Parole interdite observe la file et Magie brutale le blocage à l’impact.
+- **Reprise** — Le profil reste en v2. La position conserve les exemplaires hors piles, délais, cibles, choix et remise du Gobelin. Les anciennes révisions restent disponibles en revanche.
+- **Godot 4.8** — Import, démarrage, douze groupes de tests, Mage C2 et export du pack Windows réussis sur profil isolé. Les [tests du Mage](../../tests/mage_checks.gd) couvrent 100 départs, les cinq passifs, les coûts de 2, les cibles simulées, la saturation, les changements de caractéristiques et la reprise.
+- **Fenêtre** — [Parcours du Mage](../../tests/mage_visuals.gd) et du Guerrier réussis à 1280 × 720, 1600 × 900 et 1920 × 1080. Onze captures du Mage par taille, dont défausse, trois exemplaires distincts, accélération, victoire et défaite. Sélection des 15 couples contrôlée. Lancements séparés des scénarios `--statuses`, `--powers` et `--modifiers` réussis.
+- **Limites** — Un seul Guetteur et une Explosion dans le départ normal. Les copies supplémentaires et les cibles multiples sont des simulations de test. Aucun développement des spécialisations ni des systèmes futurs de la fiche Mage.

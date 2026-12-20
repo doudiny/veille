@@ -1,0 +1,86 @@
+{
+  "catalog": {
+    "schema_version": 1,
+    "catalog_version": 1,
+    "cards": [
+      {
+        "id": "test.growth",
+        "name": "Élan croissant",
+        "type": "power",
+        "cost": 1,
+        "target": "self",
+        "keywords": [
+          "pact"
+        ],
+        "effects": [],
+        "pact": {
+          "trigger": "stat_per_turn",
+          "stat": "strength",
+          "amount": 1
+        }
+      }
+    ]
+  },
+  "imports": [
+    "warrior.sword",
+    "warrior.guard",
+    "warrior.taunt",
+    "race.ancestral_grace"
+  ],
+  "deck": {
+    "schema_version": 1,
+    "catalog_version": 1,
+    "id": "test.modifiers",
+    "preview_id": "warrior.sword",
+    "cards": [
+      {
+        "card_id": "warrior.sword",
+        "count": 1
+      },
+      {
+        "card_id": "race.ancestral_grace",
+        "count": 1
+      },
+      {
+        "card_id": "warrior.taunt",
+        "count": 1
+      },
+      {
+        "card_id": "neutral.intelligence",
+        "count": 1
+      },
+      {
+        "card_id": "neutral.vitality",
+        "count": 1
+      },
+      {
+        "card_id": "neutral.luck",
+        "count": 1
+      },
+      {
+        "card_id": "neutral.strength",
+        "count": 1
+      },
+      {
+        "card_id": "neutral.luck",
+        "count": 1
+      },
+      {
+        "card_id": "neutral.charisma",
+        "count": 1
+      },
+      {
+        "card_id": "neutral.dexterity",
+        "count": 1
+      },
+      {
+        "card_id": "test.growth",
+        "count": 1
+      },
+      {
+        "card_id": "warrior.guard",
+        "count": 1
+      }
+    ]
+  }
+}

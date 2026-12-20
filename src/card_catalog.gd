@@ -3,7 +3,12 @@ extends RefCounted
 const Statuses = preload("res://src/statuses.gd")
 const Rules = preload("res://src/departure.gd")
 const DECK_ID = "prototype.warrior"
+const MAGE_VERSION = 3
+const MAGE_DECK = "prototype.mage"
 static var _cache := {}
+
+static func starting(class_id: String) -> Dictionary:
+	return revision(MAGE_VERSION) if class_id == "mage" else current()
 
 static func current() -> Dictionary:
 	if not _cache.has("current"):
@@ -27,7 +32,15 @@ static func revision(version: int) -> Dictionary:
 			push_error("%s ligne %d — %s" % [path, parser.get_error_line(), parser.get_error_message()])
 			return {}
 		documents.append(parser.data)
-	var result := parse(documents[0], documents[1], version)
+	var deck_id := DECK_ID
+	if version == MAGE_VERSION:
+		deck_id = MAGE_DECK
+		var shared := revision(2)
+		if shared.is_empty():
+			return {}
+		for id in shared.race_cards.values():
+			documents[0].cards.append(shared.models[id])
+	var result := parse(documents[0], documents[1], version, deck_id)
 	if result.has("error"):
 		push_error("prototype_v%d.json — %s" % [version, result.error])
 		return {}
@@ -77,7 +90,7 @@ static func _formula(v: Variant) -> bool:
 	return (v.source == "stat" and v.key in Rules.STAT_KEYS) or (v.source == "state" and v.key == "block")
 
 static func _card_error(card: Dictionary) -> String:
-	if not _fields(card, ["id", "name", "type", "cost", "target", "effects"], ["class_id", "hint", "icon", "critical", "keywords", "pact"]):
+	if not _fields(card, ["id", "name", "type", "cost", "target", "effects"], ["class_id", "hint", "icon", "critical", "keywords", "pact", "delay"]):
 		return "champs manquants ou inconnus"
 	if not card.name is String or card.name.strip_edges().is_empty() or not card.get("hint", "") is String:
 		return "name/hint"
@@ -85,6 +98,8 @@ static func _card_error(card: Dictionary) -> String:
 		return "class_id"
 	if card.get("icon", "strike") not in ["strike", "shield", "cross"]:
 		return "icon"
+	if card.has("delay") and (not _number(card, "delay", 1) or card.type == "power"):
+		return "delay"
 	if not _number(card, "cost"):
 		return "cost"
 	var keywords = card.get("keywords", [])
@@ -108,6 +123,12 @@ static func _card_error(card: Dictionary) -> String:
 		if card.type != "power" or card.target != "self" or card.effects != []:
 			return "pact.type/target/effects"
 		var pact = card.pact
+		if pact is Dictionary and pact.get("trigger") in ["stat", "stat_per_turn"]:
+			if not _fields(pact, ["trigger","stat","amount"], ["forge_amount"]) or pact.stat not in Rules.STAT_KEYS:
+				return "pact.stat"
+			if not _number(pact, "amount", 1) or (pact.has("forge_amount") and not _number(pact, "forge_amount", 1)):
+				return "pact.amount"
+			return ""
 		if not _fields(pact, ["trigger", "amount"], ["mode"]) or not _number(pact, "amount", 1):
 			return "pact.amount"
 		if pact.get("mode", "stack") not in ["stack", "unique"] or pact.trigger not in ["turn_started", "critical_hit", "attack_bonus"]:
@@ -136,7 +157,11 @@ static func _card_error(card: Dictionary) -> String:
 				return "effects[%d].damage" % i
 			if effect.has("unarmored_bonus") and not _number(effect, "unarmored_bonus", 1):
 				return "effects[%d].unarmored_bonus" % i
-		elif not _fields(effect, ["op", "value"]) or effect.op != "gain_block":
+		elif effect is Dictionary and effect.get("op") == "focus":
+			if not _fields(effect, ["op","value"]) or card.effects.size() != 1 or card.type != "skill" or card.target != "self" or card.has("delay") or not _fields(effect.value, ["base"]) or effect.value.base != 1:
+				return "focus"
+			has_support = true
+		elif not _fields(effect, ["op", "value"], ["when"]) or effect.op != "gain_block" or effect.get("when", "casting") != "casting":
 			return "effects[%d].op" % i
 		if not _formula(effect.value):
 			return "effects[%d].value" % i
@@ -181,7 +206,8 @@ static func parse(cards: Variant, deck: Variant, version := 1, deck_id := DECK_I
 		return {"error": "deck trop court pour la Cloche"}
 	var race_cards := {}
 	if deck.has("add_race_card"):
-		if deck.add_race_card != true or order.size() != 9 or order.any(func(id): return models[id].get("class_id") != "warrior"):
+		var class_id := "mage" if deck_id == MAGE_DECK else "warrior"
+		if deck.add_race_card != true or order.size() != 9 or order.any(func(id): return models[id].get("class_id") != class_id):
 			return {"error": "deck.add_race_card"}
 		var races := Rules.Races.catalog(Rules.STAT_KEYS)
 		for race in Rules.Races.available(races, []):

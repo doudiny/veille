@@ -145,6 +145,8 @@ func _read(file: String) -> Dictionary:
 				return {}
 		if not Instance.valid(deck, catalog) or not _valid_powers(combat, deck, catalog):
 			return {}
+		if not preload("res://src/incantations.gd").valid(combat, deck, catalog):
+			return {}
 	if data.get("history") is Array:
 		var choices := Rules.generate_base(1)
 		var classes: Array = choices.classes.map(func(h): return h.id)
@@ -234,10 +236,17 @@ static func _valid(data: Dictionary) -> bool:
 		return false
 	var last: Dictionary = data.history.back()
 	var state: Dictionary = data.active.combat
+	var classes := {Catalog.MAGE_DECK:"mage", Catalog.DECK_ID:"warrior"}
+	var deck_id: String = data.active.deck.deck_id
+	if classes.has(deck_id) and classes[deck_id] != last.class_id:
+		return false
 	if not last.has("passive_id"):
 		return not state.has("passive_state")
 	var effects := Passives.Effects.new(Passives.catalog()[last.passive_id])
-	return effects.valid_state(state.get("passive_state"))
+	if not effects.valid_state(state.get("passive_state")):
+		return false
+	var discount = state.passive_state.get("discounted")
+	return discount == null or discount in state.hand
 
 static func _integer_string(value: Variant) -> bool:
 	return value is String and value.is_valid_int() and str(value.to_int()) == value
@@ -266,7 +275,9 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 			expected.append(source)
 		elif "exhaust" not in model.get("keywords", []):
 			return false
-	return expected == state.get("pacts", [])
+	if expected != state.get("pacts", []) or not state.get("turn") is int:
+		return false
+	return preload("res://src/stat_modifiers.gd").valid(state.get("modifiers", {}), expected, state.turn)
 
 static func _valid_combat(state: Variant, instances: Array) -> bool:
 	if not state is Dictionary or not _integer_string(state.get("rng_state")):
@@ -277,6 +288,8 @@ static func _valid_combat(state: Variant, instances: Array) -> bool:
 	if state.hp < 1 or state.enemy_hp < 1 or state.turn < 1 or state.energy > 3:
 		return false
 	var cards: Array = state.get("exhausted", []).duplicate()
+	for spell in state.get("casting", {}).get("entries", []):
+		cards.append(spell.instance_id)
 	for pile in ["hand", "draw_pile", "discard"]:
 		if not state.get(pile) is Array:
 			return false

@@ -1,0 +1,106 @@
+{
+  "cards": [
+    {
+      "id": "neutral.strength",
+      "name": "Force du colosse",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "keywords": [
+        "pact"
+      ],
+      "effects": [],
+      "pact": {
+        "trigger": "stat",
+        "stat": "strength",
+        "amount": 3,
+        "forge_amount": 4
+      }
+    },
+    {
+      "id": "neutral.dexterity",
+      "name": "Grâce spectrale",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "keywords": [
+        "pact"
+      ],
+      "effects": [],
+      "pact": {
+        "trigger": "stat",
+        "stat": "dexterity",
+        "amount": 3,
+        "forge_amount": 4
+      }
+    },
+    {
+      "id": "neutral.vitality",
+      "name": "Cœur de pierre",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "keywords": [
+        "pact"
+      ],
+      "effects": [],
+      "pact": {
+        "trigger": "stat",
+        "stat": "vitality",
+        "amount": 3,
+        "forge_amount": 4
+      }
+    },
+    {
+      "id": "neutral.intelligence",
+      "name": "Esprit éveillé",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "keywords": [
+        "pact"
+      ],
+      "effects": [],
+      "pact": {
+        "trigger": "stat",
+        "stat": "intelligence",
+        "amount": 2,
+        "forge_amount": 3
+      }
+    },
+    {
+      "id": "neutral.luck",
+      "name": "Faveur du destin",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "keywords": [
+        "pact"
+      ],
+      "effects": [],
+      "pact": {
+        "trigger": "stat",
+        "stat": "luck",
+        "amount": 2,
+        "forge_amount": 3
+      }
+    },
+    {
+      "id": "neutral.charisma",
+      "name": "Voix souveraine",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "keywords": [
+        "pact"
+      ],
+      "effects": [],
+      "pact": {
+        "trigger": "stat",
+        "stat": "charisma",
+        "amount": 3,
+        "forge_amount": 4
+      }
+    }
+  ]
+}

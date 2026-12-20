@@ -1,5 +1,7 @@
 extends Control
 
+const Lab = preload("res://tests/fixtures/modifier_actions.gd")
+const Modifiers = preload("res://src/stat_modifiers.gd")
 const Rules = preload("res://src/departure.gd")
 const Combat = preload("res://src/combat.gd")
 const CardButton = preload("res://src/card_button.gd")
@@ -27,7 +29,14 @@ func _ready() -> void:
 		sandbox = "--test-profile" in OS.get_cmdline_user_args()
 		var directory := "user://sandbox" if sandbox else "user://"
 		var args := OS.get_cmdline_user_args()
-		if sandbox and ("--statuses" in args or "--powers" in args):
+		if sandbox and "--modifiers" in args:
+			directory = "user://sandbox/modifiers"
+			scenario = Lab.scenario()
+			if scenario.has("error"):
+				push_error(scenario.error)
+				return
+			run_seed = 5
+		elif sandbox and ("--statuses" in args or "--powers" in args):
 			var mode := "powers" if "--powers" in args else "statuses"
 			directory = "user://sandbox/" + mode
 			var path := "res://tests/fixtures/%s_scenario.json" % ("status" if mode == "statuses" else mode)
@@ -46,7 +55,7 @@ func _ready() -> void:
 	page.position = Vector2(80, 45)
 	page.size = Vector2(1120, 630)
 	page.add_theme_constant_override("separation", 10)
-	if Combat.Catalog.current().is_empty() or Combat.Statuses.catalog().is_empty():
+	if Combat.Catalog.starting("mage").is_empty() or Combat.Catalog.current().is_empty() or Combat.Statuses.catalog().is_empty():
 		header("Catalogue de cartes indisponible", "Vérifier les données du prototype")
 		return
 	show_classes()
@@ -84,7 +93,9 @@ func clear_page() -> void:
 
 func banner_text() -> String:
 	var banner := "V E I L L E     /     GRAINE   %06d" % run_seed
-	if scenario.get("deck_id", "").begins_with("test."):
+	if scenario.get("deck_id") == "test.modifiers":
+		banner += "     /     MODIFICATEURS"
+	elif scenario.get("deck_id", "").begins_with("test."):
 		banner += "     /     POUVOIRS" if scenario.deck_id == "test.powers" else "     /     STATUTS"
 	return banner + ("     /     PROFIL DE TEST" if sandbox else "")
 
@@ -170,22 +181,23 @@ func show_classes() -> void:
 		box.add_child(HSeparator.new())
 		var card_name: String = candidate.card
 		var damage: int
-		if candidate.id == "warrior":
-			var catalog := Combat.Catalog.current() if scenario.is_empty() else scenario
+		var playable: bool = candidate.id == "warrior" or (candidate.id == "mage" and scenario.is_empty())
+		if playable:
+			var catalog := Combat.Catalog.starting(candidate.id) if scenario.is_empty() else scenario
 			var model: Dictionary = catalog.models[catalog.preview_id]
 			card_name = model.name
 			damage = Combat.Resolver.plan(model, candidate.stats, 0, Combat.Effects.new({})).damage
 		else:
 			damage = Rules.damage(candidate)
 		var preview := label_at(box, "%s  ·  %d dégâts" % [card_name, damage], 16, PALE)
-		if candidate.id == "warrior" and scenario.is_empty():
-			var current := Combat.Catalog.current()
+		if playable and scenario.is_empty():
+			var current := Combat.Catalog.starting(candidate.id)
 			if current.race_cards.has(candidate.race_id):
 				var counts := {}
 				for id in current.order:
 					counts[id] = counts.get(id, 0) + 1
 				preview.mouse_filter = Control.MOUSE_FILTER_STOP
-				preview.tooltip_text = "Deck du Guerrier"
+				preview.tooltip_text = "Deck du " + candidate.name
 				for id in counts:
 					preview.tooltip_text += "\n%d × %s" % [counts[id], current.models[id].name]
 				preview.tooltip_text += "\n1 × " + current.models[current.race_cards[candidate.race_id]].name
@@ -215,8 +227,8 @@ func show_artifacts(candidate: Dictionary) -> void:
 
 func confirm(artifact: Dictionary) -> void:
 	run = Rules.start(run_seed, hero, artifact)
-	var warrior: bool = hero.id == "warrior"
-	var hint := "Le Guetteur t’attend." if warrior else "Pour ce premier duel, seul le guerrier peut combattre."
+	var playable: bool = hero.id == "warrior" or (hero.id == "mage" and scenario.is_empty() and options.races[hero.race_id].initial)
+	var hint := "Le Guetteur t’attend." if playable else "Ce profil n’est pas disponible pour ce duel."
 	var row := header("Au seuil du premier monde", hint)
 	var box := panel(row, hero.name)
 	box.add_theme_constant_override("separation", 6)
@@ -225,9 +237,9 @@ func confirm(artifact: Dictionary) -> void:
 	box.add_child(HSeparator.new())
 	label_at(box, artifact.name, 20, GOLD)
 	label_at(box, "%d PV maximum" % run.max_hp, 20, PALE)
-	label_at(box, "%d cartes au premier tour" % run.first_hand, 18, PALE)
+	label_at(box, "%d cartes au premier tour" % (run.first_hand + Combat.Effects.new(Passives.for_hero(hero)).opening_draw()), 18, PALE)
 	label_at(box, "Dialogue   +%d" % run.dialogue_bonus, 18, PALE)
-	if warrior:
+	if playable:
 		if store and store.locked:
 			label_at(box, "Profil indisponible", 18, MUTED)
 		elif book.active.is_empty():
@@ -321,6 +333,57 @@ func show_exhausted() -> void:
 			dialog.queue_free())
 	dialog.popup_centered(Vector2i(360, 160))
 
+func show_modifiers(parent: Control) -> void:
+	var row := centered_row(parent)
+	var values := combat.stats()
+	var ledger := combat.modifiers
+	for key in Rules.STAT_KEYS:
+		var summary := "%s %d" % [Modifiers.SHORT[key], values[key]]
+		var badge := label_at(row, summary, 15, GOLD if values[key] != hero.stats[key] else PALE)
+		badge.mouse_filter = Control.MOUSE_FILTER_STOP
+		var generated: int = hero.get("generated_stats", {}).get(key, hero.stats[key])
+		var lines := PackedStringArray(["%s · base %d · peuple %+d" % [Rules.STAT_LABELS[key], generated, hero.stats[key] - generated]])
+		for s in ledger.sources:
+			if s.stat != key:
+				continue
+			var origin: String = s.source
+			if s.has("instance_id"):
+				origin += " n° %d" % s.instance_id
+			if s.has("owner"):
+				origin += " · " + s.owner
+			var duration: String = Modifiers.DURATIONS[s.duration]
+			if s.has("owner"):
+				duration = "jusqu’à restitution ou mort du voleur"
+			var line := "%+d · %s · %s" % [Modifiers.delta(s), origin, duration]
+			if s.has("reserve"):
+				line += " · %d PV temp." % s.reserve
+			lines.append(line)
+		if key in ledger.swap.values():
+			var pair := ledger.swap
+			var shift: int = pair.gain_a - pair.loss_a if key == pair.a else pair.gain_b - pair.loss_b
+			lines.append("%+d · Échange %s ↔ %s · jusqu’au prochain tour" % [shift, Modifiers.SHORT[pair.a], Modifiers.SHORT[pair.b]])
+		badge.tooltip_text = "\n".join(lines)
+	var reserve := label_at(row, "PV temporaires  %d" % ledger.temporary_hp(), 15, Color("84dfd0"))
+	reserve.tooltip_text = "Après l’armure, avant les PV réels. Survole VIT pour voir chaque réserve."
+	reserve.mouse_filter = Control.MOUSE_FILTER_STOP
+
+func lab_action(index: int) -> void:
+	if not sandbox or scenario.get("deck_id") != "test.modifiers" or combat.outcome != Combat.Outcome.ACTIVE:
+		return
+	Lab.apply(combat, index)
+	after_action()
+	stage.sync(combat, hero.race_id, hero.id)
+
+func lab_controls(row: Control) -> void:
+	row.add_theme_constant_override("separation", 6)
+	for i in Lab.LABELS.size():
+		var button := Button.new()
+		button.text = Lab.LABELS[i]
+		button.tooltip_text = Lab.HELP[i]
+		button.add_theme_font_size_override("font_size", 14)
+		button.pressed.connect(lab_action.bind(i))
+		row.add_child(button)
+
 func show_pacts(parent: Control) -> void:
 	var groups := {}
 	for pact in combat.effects.pacts:
@@ -353,6 +416,52 @@ func duel_band(frame: Control, y: int, height: int, tint: Color) -> VBoxContaine
 	frame.add_child(stack)
 	return stack
 
+func show_casts(top: Control) -> void:
+	var row := centered_row(top)
+	var spells := combat.casting
+	label_at(row, "Incantations  %d / %d" % [spells.entries.size(), spells.CAPACITY], 14, GOLD)
+	for spell in spells.entries:
+		var plan := combat.spell_preview(spell.instance_id)
+		var target: String = Combat.Data.WATCHER.name if spell.target == Combat.Data.WATCHER.id else spell.target
+		var value := "%d dégâts" % plan.damage if plan.attack else "+%d armure" % plan.block
+		var text := "%s n°%d · %d t · %s · %s" % [plan.name, spell.instance_id, spell.remaining, target, value]
+		label_at(row, text, 12 if spells.full() else 14, PALE)
+	if spells.entries.is_empty():
+		label_at(row, "Aucun sort en attente", 14, MUTED)
+
+func choice_controls(row: Control, kind: String) -> void:
+	if kind == "discard":
+		label_at(row, "Concentration   ·   Choisis une carte à défausser", 19, GOLD)
+		return
+	if kind == "accelerate":
+		label_at(row, "Avancer de 1 tour", 17, GOLD)
+		for spell in combat.casting.entries:
+			var button := Button.new()
+			button.text = "%s n°%d" % [combat.model_for(spell.instance_id).name, spell.instance_id]
+			button.add_theme_font_size_override("font_size", 15)
+			button.pressed.connect(choose_card.bind(spell.instance_id))
+			row.add_child(button)
+		return
+	label_at(row, "Choisis une nouvelle cible", 17, GOLD)
+	for target in combat.living_targets():
+		button_at(row, target, choose_target.bind(target))
+
+func choose_card(id: int) -> void:
+	var before := combat.block
+	if combat.choose_card(id):
+		after_action()
+		stage.present(combat, before, false)
+
+func choose_target(id: String) -> void:
+	var before := combat.block
+	if combat.choose_target(id):
+		after_action()
+		stage.present(combat, before, false)
+
+func cancel_choice() -> void:
+	if combat.cancel_choice():
+		after_action()
+
 func show_combat() -> void:
 	if not stage.visible:
 		stage.sync(combat, hero.get("race_id", ""), hero.get("id", ""))
@@ -366,6 +475,7 @@ func show_combat() -> void:
 	var gauges := duel_band(frame, 48, 63, Color("0b1420df"))
 	var bottom := duel_band(frame, 437, 283, Color("0b1420e6"))
 	bottom.add_theme_constant_override("separation", 4)
+	var choice: String = combat.casting.choice.get("kind", "")
 	var active := combat.outcome == Combat.Outcome.ACTIVE
 	var title := "Duel   ·   Tour %d" % combat.turn
 	var hint := "%s   ·   Le blocage expire au début de ton prochain tour." % run.artifact.name
@@ -383,16 +493,19 @@ func show_combat() -> void:
 	if not crits.is_empty():
 		var amounts := crits.map(func(hit): return str(hit.amount))
 		hint += "   ·   Critique ! %s dégâts" % " + ".join(amounts)
-	if active and not combat.effects.pacts.is_empty() and combat.effects.effect == "debuff_damage":
+	if active and not combat.effects.pacts.is_empty() and combat.effects.effect == "debuff_damage" and not scenario.has("theft_attack"):
 		hint += "   ·   +%d actif" % combat.effects.amount if Combat.Statuses.negative(combat.enemy_statuses) else "   ·   Cible sans malus"
 	var headline := centered_row(top)
 	var compact_banner := banner_text().replace("     /     ", " · ").replace("V E I L L E", "VEILLE")
 	label_at(headline, compact_banner, 13, GOLD)
 	label_at(headline, title, 18, PALE)
-	label_at(headline, hint.replace("    ·    ", " · "), 14, MUTED)
+	var summary := label_at(headline, hint.replace("    ·    ", " · "), 14, MUTED)
+	if hero.id == "mage" and not definition.is_empty():
+		summary.mouse_filter = Control.MOUSE_FILTER_STOP
+		summary.tooltip_text = Passives.description(definition)
 	var row := centered_row(gauges)
 	var race_name: String = options.races.get(hero.race_id, {}).get("name", "Race inconnue")
-	health_at(row, hero.name + " · " + race_name, combat.hp, run.max_hp, Color("73cebb"), combat.player_statuses)
+	health_at(row, hero.name + " · " + race_name, combat.hp, combat.max_hp(), Color("73cebb"), combat.player_statuses)
 	var middle := VBoxContainer.new()
 	middle.custom_minimum_size.x = 300
 	row.add_child(middle)
@@ -405,7 +518,11 @@ func show_combat() -> void:
 	var enemy := Combat.Data.WATCHER
 	health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"), combat.enemy_statuses)
 	if active:
-		if not combat.effects.pacts.is_empty():
+		if hero.id == "mage" or not combat.casting.entries.is_empty():
+			show_casts(top)
+		elif not combat.modifiers.sources.is_empty() or not combat.modifiers.swap.is_empty():
+			show_modifiers(top)
+		elif not combat.effects.pacts.is_empty():
 			show_pacts(top)
 		elif not definition.is_empty():
 			var description := Passives.description(definition)
@@ -413,23 +530,35 @@ func show_combat() -> void:
 				description += "   ·   " + ("Bonus actif" if Combat.Statuses.negative(combat.enemy_statuses) else "Cible sans malus")
 			label_at(top, description, 14, PALE)
 		var status := centered_row(bottom)
-		label_at(status, "Pioche   %d" % combat.draw_pile.size(), 18, MUTED)
-		label_at(status, "Énergie   %d / 3" % combat.energy, 22, GOLD)
-		label_at(status, "Défausse   %d" % combat.discard.size(), 18, MUTED)
-		var pile := Button.new()
-		pile.text = "Épuisées · %d" % combat.exhausted.size()
-		pile.tooltip_text = "Consulter les cartes retirées pour ce combat"
-		pile.pressed.connect(show_exhausted)
-		status.add_child(pile)
+		if not choice.is_empty():
+			choice_controls(status, choice)
+		else:
+			label_at(status, "Pioche   %d" % combat.draw_pile.size(), 18, MUTED)
+			label_at(status, "Énergie   %d / 3" % combat.energy, 22, GOLD)
+			label_at(status, "Défausse   %d" % combat.discard.size(), 18, MUTED)
+			var pile := Button.new()
+			pile.text = "Épuisées · %d" % combat.exhausted.size()
+			pile.tooltip_text = "Consulter les cartes retirées pour ce combat"
+			pile.pressed.connect(show_exhausted)
+			status.add_child(pile)
+			if sandbox and scenario.get("deck_id") == "test.modifiers":
+				lab_controls(status)
 		var cards := centered_row(bottom)
-		cards.add_theme_constant_override("separation", 10)
+		var compact := combat.hand.size() > 6
+		cards.add_theme_constant_override("separation", 6 if compact else 10)
 		for card in combat.hand:
-			var button := CardButton.new(combat.preview(card))
-			button.pressed.connect(play_card.bind(card))
+			var plan := combat.preview(card)
+			if choice == "discard":
+				plan.reason = ""
+				plan.discard_choice = true
+			var button := CardButton.new(plan, compact)
+			button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
 			cards.add_child(button)
 	var actions := centered_row(bottom)
-	if active:
+	if active and choice.is_empty():
 		button_at(actions, "Terminer le tour", end_turn)
+	elif choice == "accelerate":
+		button_at(actions, "Annuler le choix", cancel_choice)
 	button_at(actions, "Rejouer · même graine", replay)
 	button_at(actions, "Retour aux profils", show_classes)
 	if active and not book.test_mode:
@@ -445,7 +574,8 @@ func play_card(card: int) -> void:
 	var before := combat.block
 	if combat.play(card):
 		after_action()
-		stage.present(combat, before, false)
+		if combat.casting.choice.is_empty():
+			stage.present(combat, before, false)
 
 func end_turn() -> void:
 	var before := combat.block
@@ -498,6 +628,8 @@ func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 		result += " · Guetteur"
 	elif entry.death_cause == "poison":
 		result += " · Poison"
+	elif entry.death_cause == "sacrifice":
+		result += " · Sacrifice"
 	list.add_child(HSeparator.new())
 	label_at(list, "N° %d    ·    %s    ·    %s" % [entry.id, names[entry.class_id], result], 19, GOLD)
 	var race := Rules.Races.display_name(options.races, entry.get("race_id", ""))

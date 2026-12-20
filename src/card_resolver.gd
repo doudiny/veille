@@ -14,17 +14,19 @@ static func amount(formula: Dictionary, stats: Dictionary, block: int) -> int:
 
 # Projection locale. Le bonus de série ne porte que sur le premier coup de la carte.
 static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effects,
-		player := {}, enemy := {}) -> Dictionary:
+		player := {}, enemy := {}, casting := false, card := -1, resolving := false) -> Dictionary:
 	var own := player.duplicate(true)
 	var target := enemy.duplicate(true)
 	var attack: bool = model.type == "attack"
-	var bonus := effects.preview(attack, model.cost, 0)
+	var bonus := effects.preview(attack, model.cost, 0, card)
 	var result := {
 		"id": model.id, "name": model.name, "cost": bonus.cost, "attack": attack,
 		"damage": 0, "block": 0, "reason": "", "steps": [],
 		"bonus_damage": bonus.damage, "discount": model.cost - bonus.cost,
 		"hint": model.get("hint", ""), "icon": model.get("icon", "strike" if attack else "shield")
 	}
+	if model.has("delay"):
+		result.delay = model.delay
 	result.keywords = model.get("keywords", [])
 	if model.has("pact"):
 		result.pact = model.pact
@@ -37,10 +39,16 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 	for effect in model.effects:
 		var value := amount(effect.value, stats, block)
 		match effect.op:
+			"focus":
+				result.focus = true
+				result.hint = "Avance un sort de 1" if casting else "Pioche et défausse"
+				continue
 			"draw":
 				result.steps.append({"op": "draw", "amount": value, "on_critical": effect.has("when")})
 				continue
 			"gain_block":
+				if effect.get("when") == "casting" and not casting:
+					continue
 				block += value
 				result.block += value
 			"apply_status":
@@ -66,7 +74,8 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 				result.steps.append(hit)
 				continue
 		result.steps.append({"op": effect.op, "amount": value})
-	var extra := effects.after_card_block(result.cost)
+	var extra := 0 if resolving else effects.after_card_block(result.cost)
+	result.on_play_block = extra
 	if extra > 0:
 		result.block += extra
 		result.steps.append({"op": "gain_block", "amount": extra})

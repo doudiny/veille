@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "catalog_version": 3,
+  "cards": [
+    {
+      "id": "mage.projectile",
+      "name": "Projectile arcanique",
+      "class_id": "mage",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Selon l’Intelligence",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 4,
+            "source": "stat",
+            "key": "intelligence",
+            "factor": 30,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.barrier",
+      "name": "Barrière magique",
+      "class_id": "mage",
+      "type": "defense",
+      "cost": 1,
+      "target": "self",
+      "hint": "Selon l’Intelligence",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 3,
+            "source": "stat",
+            "key": "intelligence",
+            "factor": 25,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.word",
+      "name": "Parole interdite",
+      "class_id": "mage",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "+3 si sort en attente",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 3,
+            "source": "stat",
+            "key": "intelligence",
+            "factor": 30,
+            "divisor": 100
+          }
+        },
+        {
+          "op": "gain_block",
+          "when": "casting",
+          "value": {
+            "base": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.explosion",
+      "name": "Explosion arcanique",
+      "class_id": "mage",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Incantation 1",
+      "delay": 1,
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 10,
+            "source": "stat",
+            "key": "intelligence",
+            "factor": 40,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.focus",
+      "name": "Concentration",
+      "class_id": "mage",
+      "type": "skill",
+      "cost": 0,
+      "target": "self",
+      "hint": "Pioche et défausse",
+      "effects": [
+        {
+          "op": "focus",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    }
+  ]
+}
