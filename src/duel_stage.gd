@@ -24,7 +24,7 @@ func sync(fight: Combat, race_id: String, class_id: String = "warrior") -> void:
 	show()
 	view.set_process(true)
 	var race := race_id if race_id in view.RACES else "human"
-	view.lineup = fight.formation.units
+	view.restore_lineup(fight.formation.units)
 	view.impacts = []
 	view.actor_id = ""
 	view.set_hero_class(class_id)
@@ -45,6 +45,7 @@ func present(fight: Combat, before: int, enemy_turn: bool) -> void:
 	set_process(false)
 	view.impacts = fight.resolved_hits.duplicate(true)
 	view.actor_id = fight.last_enemy_hit.get("actor","") if enemy_turn else ""
+	view.resolved_lineup(fight.formation.units)
 	var action := ""
 	var caption := ""
 	var loss := 0

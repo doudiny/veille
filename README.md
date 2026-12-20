@@ -55,7 +55,7 @@ godot -- --test-profile --encounters --encounter=les_fideles
 godot -- --test-profile --encounters --encounter=cortege_silencieux
 ~~~
 
-Sans identifiant, la rencontre est `derniere_procession`. Ces essais choisissent directement la composition. Le [filtre de progression](docs/veille/COMBAT.md#rencontres--2b8) est testé séparément. Les acteurs réutilisent provisoirement le Guetteur. Les noms et couleurs au-dessus de leurs têtes identifient les rôles. Survoler les panneaux pour lire les détails.
+Sans identifiant, la rencontre est `derniere_procession`. Ces essais choisissent directement la composition. Le [filtre de progression](docs/veille/COMBAT.md#rencontres--2b8) est testé séparément. Le Sonneur sans langue, la Sœur des cendres et le Porte-cercueil ont leurs propres animations. Le Sonneur noyé apparaît dans sa rencontre de quête. Pour vérifier le raccord des quatre acteurs, lancer `godot --headless --script tests/art_enemies/integration.gd`. Les noms et couleurs au-dessus de leurs têtes identifient les rôles. Survoler les panneaux pour lire les détails.
 
 - **Le dernier office** · Guerrier, graine 5, Cloche fendue. Passer six tours. Le Sonneur gagne 5 armure, frappe à 12, se repose et recommence.
 - **Le fardeau** · Guerrier humain, graine 2, Cloche fendue. Jouer exactement trois Coups d’épée. À 24 PV, « ??? » remplace Marche funèbre. Fermer et reprendre avec `--known` pour simuler la connaissance d’Enfin libre. Terminer le tour. Le porteur passe en phase II sans toucher au joueur. Vérifier Rage 2 et Acharnement à 3 × 4. Fermer et reprendre encore. Sans défense, passer donne une perte de 12 PV.

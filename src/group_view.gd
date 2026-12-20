@@ -1,13 +1,102 @@
 extends "res://veille_visuals/battle_view.gd"
 
-# Conserver le dessin, les poses et les acteurs du relais. La formation ne
-# transforme que les appels de dessin du Guetteur, autour de ses pieds.
+# Les adversaires historiques gardent le dessin du Guetteur.
 var lineup := []
 var actor_id := ""
 var impacts := []
 var drawing_enemy := false
 var origin := Vector2.ZERO
 var zoom := 1.0
+
+const ENEMIES = {
+	"bell_ringer": preload("res://veille_visuals/enemies/bell_ringer.tscn"),
+	"ash_sister": preload("res://veille_visuals/enemies/ash_sister.tscn"),
+	"bearer": preload("res://veille_visuals/enemies/bearer.tscn"),
+	"drowned_ringer": preload("res://veille_visuals/enemies/drowned_ringer.tscn"),
+}
+var figures := {}
+var played := {}
+var delayed := {}
+var captions := Node2D.new()
+
+func _ready() -> void:
+	add_child(captions)
+	captions.z_index = 1
+	captions.draw.connect(_draw_impacts)
+
+# Une reprise efface toute action en attente, même si les identifiants sont réutilisés.
+func restore_lineup(units: Array) -> void:
+	for figure in figures.values():
+		figure.free()
+	figures.clear()
+	played.clear()
+	delayed.clear()
+	lineup = units
+	_refresh_slots()
+
+func _refresh_slots() -> void:
+	var current := {}
+	for unit in lineup:
+		if not ENEMIES.has(unit.model):
+			continue
+		current[unit.id] = true
+		if not figures.has(unit.id):
+			var figure = ENEMIES[unit.model].instantiate()
+			add_child(figure)
+			figure.set_process(false)
+			figures[unit.id] = figure
+			played[unit.id] = unit.action
+			figure.sync_state(unit)
+		figures[unit.id].place(unit.slot,lineup.size())
+	for id in figures.keys():
+		if not current.has(id):
+			figures[id].free()
+			figures.erase(id)
+			played.erase(id)
+
+# Le compteur avance aussi pour les soins et les changements de posture.
+# L’intention exécutée reste sur l’unité jusqu’à l’annonce du tour suivant.
+func resolved_lineup(units: Array) -> void:
+	lineup = units
+	_refresh_slots()
+	for unit in lineup:
+		var id: String = unit.id
+		if not figures.has(id):
+			continue
+		var figure = figures[id]
+		if delayed.has(id):
+			figure.sync_state(unit)
+		if impacts.any(func(h): return h.get("target_id") == id):
+			delayed[id] = "death" if unit.hp <= 0 else "hurt"
+		else:
+			delayed.erase(id)
+			if unit.hp <= 0 and figure.visible and figure.clip != "death":
+				figure.play_action("death",Vector2.ZERO,0.46)
+		if unit.action > played[id] and unit.hp > 0:
+			var key: String = unit.ai.intent
+			var aim := Vector2(325,336)
+			if key in ["rescue","mend","purify"]:
+				var allies := lineup.filter(func(a): return a.id == unit.ai.target and a.hp > 0)
+				if allies.is_empty():
+					played[id] = unit.action
+					continue
+				aim = Vector2(center(allies[0].slot,lineup.size()),335)
+			var duration := 1.08 if actor_id == id else 0.46
+			figure.play_action(key,aim,duration)
+		played[id] = unit.action
+	captions.queue_redraw()
+
+func _process(delta):
+	super._process(delta)
+	if phase == "strike" and hit and not delayed.is_empty():
+		for id in delayed:
+			if figures.has(id):
+				figures[id].play_action(delayed[id],Vector2.ZERO,0.4)
+		delayed.clear()
+	for figure in figures.values():
+		figure.motion = motion
+		figure._process(minf(delta,0.1)*speed)
+	captions.queue_redraw()
 
 static func center(slot: int, count: int) -> float:
 	return 928.0 if count == 1 else 436.0 + (slot + 0.5) * 828.0 / count
@@ -32,6 +121,8 @@ func watcher():
 	var now := time
 	zoom = minf(0.68,2.65/lineup.size())
 	for unit in lineup:
+		if figures.has(unit.id):
+			continue
 		var struck := impacts.any(func(h): return h.get("target_id") == unit.id)
 		if unit.hp <= 0 and not (struck and current == "strike" and age < 0.41):
 			continue
@@ -79,17 +170,25 @@ func actors():
 	super.actors()
 	if separate:
 		popage = elapsed
-		if elapsed < 0.83:
-			for unit in lineup:
-				var hits := impacts.filter(func(h): return h.get("target_id") == unit.id)
-				if hits.is_empty():
-					continue
-				var amount := 0
-				for impact in hits:
-					amount += impact.hp_lost
-				var crit := hits.any(func(h): return h.critical)
-				var caption := "−%d" % amount + (" !" if crit else "")
-				var x := center(unit.slot,lineup.size())
-				var y := 294-elapsed*64
-				txt(caption,x+2,y+2,29,ink)
-				txt(caption,x,y,29,"#ffcf52" if crit else white)
+
+# Le texte de dégâts doit passer devant les scènes enfants.
+func _draw_impacts() -> void:
+	var elapsed := popage
+	if phase == "strike" and not lineup.is_empty() and elapsed < 0.83:
+		for unit in lineup:
+			var hits := impacts.filter(func(h): return h.get("target_id") == unit.id)
+			if hits.is_empty():
+				continue
+			var amount := 0
+			for impact in hits:
+				amount += impact.hp_lost
+			var crit := hits.any(func(h): return h.critical)
+			var caption := "−%d" % amount + (" !" if crit else "")
+			var x := center(unit.slot,lineup.size())
+			var y := 294-elapsed*64
+			_label(caption,x+2,y+2,29,ink)
+			_label(caption,x,y,29,"#ffcf52" if crit else white)
+
+func _label(s,x,y,fs,col):
+	var w = face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
+	captions.draw_string(face,Vector2(round(x-w/2),round(y)),s,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,Color(col))

@@ -4,6 +4,12 @@
 
 **Lot 2b.8 validé. Lot 2c.1 bis implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
+## 20 décembre 2026 · Acteurs de l’abbaye
+
+Les quatre scènes V2 de `veille_visuals/enemies/` sont raccordées dans `src/group_view.gd` et `src/duel_stage.gd`. Le Guetteur et les groupes historiques gardent leur dessin. Le compteur d’actions résolues pilote aussi les gestes sans dégâts. La reprise restaure le battant et la phase du porteur sans rejouer le geste. Aucun changement de règles ou de sauvegarde.
+
+Tests sur copie isolée avec Godot 4.8 · `tests/art_enemies/integration.gd` et `tests/encounter_visuals.gd` (trois classes, ciblage, seuil et seconde forme aux trois résolutions). Le parcours de quête complet du Noyé reste à essayer en partie.
+
 ## Avancement
 
 Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque intervention, dater le bilan, déplacer les fonctionnalités entre les colonnes et noter les contrôles effectués. Un tiret indique qu’aucun travail n’est recensé dans la colonne. Une fiche de conception seule ne vaut pas implémentation.
