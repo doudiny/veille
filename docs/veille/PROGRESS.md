@@ -1,6 +1,6 @@
 # Veille · Suivi des lots
 
-État local au 19 décembre 2026 · Godot 4.8 stable
+État local au 20 décembre 2026 · Godot 4.8 stable
 
 **Lot 2b.4 bis validé. Lot 2b.5 implémenté, à essayer en jeu.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
@@ -142,3 +142,7 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 - **Godot 4.8** — Import, démarrage, douze groupes de tests, Mage C2 et export du pack Windows réussis sur profil isolé. Les [tests du Mage](../../tests/mage_checks.gd) couvrent 100 départs, les cinq passifs, les coûts de 2, les cibles simulées, la saturation, les changements de caractéristiques et la reprise.
 - **Fenêtre** — [Parcours du Mage](../../tests/mage_visuals.gd) et du Guerrier réussis à 1280 × 720, 1600 × 900 et 1920 × 1080. Onze captures du Mage par taille, dont défausse, trois exemplaires distincts, accélération, victoire et défaite. Sélection des 15 couples contrôlée. Lancements séparés des scénarios `--statuses`, `--powers` et `--modifiers` réussis.
 - **Limites** — Un seul Guetteur et une Explosion dans le départ normal. Les copies supplémentaires et les cibles multiples sont des simulations de test. Aucun développement des spécialisations ni des systèmes futurs de la fiche Mage.
+
+## Maintenance avant le lot 2b.6 · 20 décembre 2026
+
+Les [exclusions Git](../../.gitignore) protègent les caches, exports, copies de profil et fichiers privés. Les [attributs](../../.gitattributes) précisent les fins de ligne et les ressources binaires sans renormalisation du dépôt. Les [conventions Codex](../../AGENTS.md) précisent le travail simultané et les contrôles sur profils isolés. L’indépendance des six générateurs et les règles des graines personnalisées sont documentées pour les futurs lots. Aucun changement de gameplay.

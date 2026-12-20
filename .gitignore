@@ -1,1 +1,37 @@
+# Cache de Godot 4, imports compilés et tests isolés
 .godot/
+
+# Sorties locales de compilation et d’export
+/build/
+/builds/
+/export/
+/exports/
+*.pck
+*.exe
+
+# Configuration privée et certificats de signature
+.env
+.env.*
+!.env.example
+export_credentials.cfg
+*.p12
+*.pfx
+*.keystore
+*.pem
+*.key
+
+# Copies accidentelles du profil joueur
+profile.json
+profile.json.bak
+profile.json.tmp
+profile.json.v1
+
+# Fichiers temporaires et réglages locaux
+*.tmp
+*.bak
+*.log
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/

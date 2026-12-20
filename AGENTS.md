@@ -6,6 +6,13 @@
 - `docs/veille/` fait référence pour la conception. Consulter `UNIVERS.md`, `COMBAT.md`, `GUERRIER.md` et `PILLEUR.md` selon le sujet. La section « Règles de progression · Version 9 » remplace les règles de progression antérieures. Les anciennes versions numérotées, `ROADMAP.md` à la racine et les exemples de `docs/DESIGN.md` sont historiques.
 - Traiter un seul lot par demande. `docs/veille/DEMARRAGE.md` détaille le lot 2a.1. Sa demande à copier ne lance aucun travail automatiquement. Distinguer décisions validées, réglages à tester et questions ouvertes. Ne présenter aucune proposition comme une décision du joueur.
 - Vérifier les changements locaux avant intervention. Préserver les fichiers modifiés et non suivis, y compris le duel du Guerrier. Ne pas réinitialiser Godot ni régénérer le duel. Ne pas versionner `.godot/`. Aucun commit ni push sans demande explicite.
+- Respecter les décisions de game design documentées pour le lot demandé. Ne jamais commencer le lot suivant sans demande explicite.
+
+## Travail simultané et ressources
+
+- Pour plusieurs sessions Codex, privilégier une branche `codex/<sujet>` et un worktree distinct par session. Vérifier `git worktree list` et `git status --short --branch` avant de choisir la base commune. Garder un dossier de projet et un cache Godot propres à chaque worktree.
+- Répartir les fichiers partagés, en particulier `src/main.gd`, `src/duel_stage.gd`, `veille_visuals/battle_view.gd` et le suivi du projet. Relire les différences avant toute intégration. Préserver les modifications des autres sessions, y compris les fichiers non suivis. En cas de chevauchement, coordonner les changements et retester le résultat intégré.
+- Ne jamais écraser une ressource graphique existante sans justification documentée. Conserver les sources, licences, fichiers `.uid` et métadonnées `.import` nécessaires. Vérifier leurs références après déplacement. Ne pas renormaliser tout le dépôt à l’occasion d’un changement local.
 
 ## Conception à respecter dans les lots concernés
 
@@ -19,10 +26,19 @@
 - Godot 4, GDScript, interface et documentation en français. Identifiants techniques en anglais. Éviter les dépendances pour les fonctions simples.
 - Placer les règles dans des scripts `RefCounted` indépendants de l’interface. Les scènes affichent l’état et émettent des actions. Partager les calculs entre aperçus, résolution et tests. Vérifier les résultats sur des cas de référence. Les aperçus ne consomment aucun tirage.
 - Utiliser des identifiants stables dans `data/`. Pour les nouveaux modèles de classe, reprendre les identifiants qualifiés des catalogues (`warrior.c01`, `rogue.c01`). Conserver `bash`, `guard` et `counter` pour le duel existant. Séparer modèle de carte et exemplaire dans un deck. Valider les données avant de généraliser les tirages à des classes personnalisées.
-- Utiliser une graine reproductible et des générateurs distincts pour combat, carte du monde, récompenses et événements. Les animations ne doivent jamais modifier les résultats. À la sauvegarde, conserver la version, la graine et les états des générateurs.
+- Préserver la compatibilité des sauvegardes, les révisions des catalogues et les identifiants historiques. Vérifier migrations, reprises et revanches avec les anciennes références. Conserver la version, la graine et les états des générateurs lors de la sauvegarde.
 - Conserver des personnages, décors, cartes et sons originaux. Préférer des formes simples pendant les essais.
 
+## Reproductibilité des graines · exigences pour les futurs lots
+
+- À graine, version des règles, état initial et décisions identiques, reproduire les mêmes résultats, y compris après sauvegarde et reprise. Les animations et les aperçus ne doivent jamais influencer les tirages de jeu.
+- Prévoir six flux aléatoires indépendants pour les personnages, les combats, les récompenses, les mondes, les marchands et les événements. Dériver chaque flux de la graine initiale et d’un identifiant stable, sans consommer les tirages des autres flux.
+- Le nombre de tours d’un combat ne doit jamais modifier les récompenses futures. À terme, comparer deux victoires de durées différentes à graine et conditions de récompense identiques, y compris après reprise. Les offres et leur ordre doivent rester identiques.
+- Les parties à graine personnalisée auront des statistiques séparées et ne provoqueront aucun déblocage permanent. Ces exigences sont à appliquer dans les lots concernés. Leur documentation ne vaut pas implémentation.
+
 ## Vérification et suivi
+
+Utiliser exclusivement des profils isolés pour les tests. Réserver `user://tests/` aux suites automatisées et lancer les essais manuels avec `godot -- --test-profile` sur `user://sandbox/`. Ne jamais tester sur le profil personnel. Ne jamais régénérer les références historiques de `tests/fixtures/` pour masquer une régression.
 
 Avant et après les changements, exécuter depuis la racine les commandes du README avec Godot 4 standard et assertions actives. Sous Windows, utiliser au besoin le chemin de l’exécutable console.
 
@@ -31,4 +47,6 @@ godot --headless --quit
 godot --headless --script tests/check.gd
 ```
 
-Ajouter les tests du lot. Vérifier les codes de sortie, l’absence d’erreurs Godot et de script et le marqueur `OK` attendu dans le README. Actualiser `docs/veille/PROGRESS.md`. Indiquer les fichiers modifiés, les résultats observés et les vérifications manuelles restantes. Ne jamais annoncer un test non exécuté.
+Ajouter les tests du lot. Vérifier les codes de sortie, l’absence d’erreurs Godot et de script et le marqueur `OK` attendu dans le README. Après toute modification de l’interface, contrôler en fenêtre le rendu et les interactions à 1280 × 720, 1600 × 900 et 1920 × 1080.
+
+Après chaque lot, actualiser `docs/veille/PROGRESS.md` et les documents concernés, dont la roadmap et le README si nécessaire. Signaler les décisions de gameplay restant ouvertes, les fichiers modifiés, les résultats observés et les vérifications manuelles restantes. Ne jamais annoncer un test non exécuté.
