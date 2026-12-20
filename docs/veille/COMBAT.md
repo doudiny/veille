@@ -85,6 +85,10 @@ Après validation de la cible et de l’énergie, payer les coûts et ramener le
 - Avec 4 PV et une résurrection disponible, vérifier que la résurrection se déclenche une fois et que les dégâts de Dîme du bourreau sont appliqués une seule fois.
 - Jouer l’une de deux Dîmes du bourreau. Mélanger la défausse, puis vérifier que le second exemplaire est toujours accessible et que les deux reviennent au prochain combat.
 
+## Aventure · 2c.1
+
+Le [parcours de test](EXPLORATION.md) utilise le catalogue de groupes et les trois classes. Le Sonneur noyé est réservé au beffroi après réponse au puits. Son cycle remplace le glas par deux coups de 5. Chaque salle de combat repart du deck de l’incarnation avec ses exemplaires, sa vie et son or. Les statuts, armures, Pactes, crédits et incantations du combat précédent ne sont pas transférés. Le journal n’avance aucune phase.
+
 ## Rencontres · 2b.8
 
 Les [modèles](../../data/enemies.json) portent les PV et les actions. Les [compositions](../../data/encounters.json) portent l’ordre, la catégorie, le poids, les faits requis et les zones. [Encounters](../../src/encounters.gd) valide les données et filtre par intersection des restrictions de la composition et de chaque membre, sans historique implicite. Au monde 1, le début autorise Le dernier office, le milieu les quatre premières compositions et la fin Les fidèles, Cortège silencieux et La dernière procession. Poids provisoires égaux. Le tirage de lieu est isolé de celui des acteurs.

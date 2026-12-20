@@ -1,17 +1,50 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2b.8 — comportements et rencontres sur profil isolé. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2c.1 bis — carte élargie et aventure de 15 étapes sur profil isolé. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
 1. Extraire toute l’archive dans un dossier de travail.
 2. Dans le gestionnaire de projets Godot, importer project.godot et lancer avec F5.
-3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. La graine initiale est fixée à 1 pour reproduire les essais.
-4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer en combat ».
+3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
+4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
+
+## Essayer l’abbaye
+
+Depuis la racine, avec Godot 4.8 dans le PATH ou en utilisant son chemin complet sous Windows.
+
+~~~powershell
+godot -- --test-profile --map --seed=2
+~~~
+
+F5 sans arguments utilisateur suffit dans Godot. Pour imposer une autre graine, utiliser par exemple `--test-profile --map --seed=5`. Vérifier « ABBAYE » et « PROFIL DE TEST ». Choisir une classe, la Cloche fendue puis « Entrer dans l’abbaye ». Le jeu exporté garde son duel. Pour retrouver le Guetteur dans l’éditeur sur profil isolé, utiliser `--test-profile` seul. Une seule aventure est active dans `user://sandbox/map/`. Reprendre avec le même mode, même si la graine de lancement a changé.
+
+Une nouvelle aventure propose quatre départs. Une sauvegarde antérieure conserve son ancien tracé à deux départs. La carte montre toute la géographie ordinaire et la finale de test. Les icônes révèlent les catégories des trois prochains déplacements accessibles. Survoler un sceau pour lire son nom. « Agrandir » centre la vue sur le trajet et « Vue complète » rétablit le cadrage initial. Ajouter `--fallback-map` pour tester le rendu de secours. Choisir une destination éclairée, puis confirmer. La confirmation rappelle uniquement la destination et le caractère définitif du déplacement. Le journal garde la trace des découvertes du personnage. Après un combat, prendre une carte ou passer. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
+
+| Graine | Finale provisoire | Essai |
+| --- | --- | --- |
+| 2 | Les fidèles | Les trois classes. Prendre le sanctuaire puis le puits. Couper la corde, rester à gauche au rang 3 puis choisir la seconde destination en partant de la gauche au rang 4 pour rejoindre la sacristie à l’étape 5 ou répondre pour affronter le Sonneur noyé au beffroi à l’étape 8. |
+| 1 | La dernière procession | Guerrier, corde coupée, sacristie et beffroi. Conserver des PV pour les trois adversaires. |
+| 5 | Cortège silencieux | Guerrier, répondre au puits et rejoindre le beffroi. Vérifier le groupe final à deux adversaires. |
+
+[Guide de l’exploration, règles et limites](docs/veille/EXPLORATION.md). Pour rejouer les tests du lot, depuis PowerShell avec Godot console et les assertions actives.
+
+~~~powershell
+godot --headless --script tests/map_checks.gd
+godot --headless --script tests/route_stats.gd
+godot --fixed-fps 60 --script tests/map_visuals.gd -- --test-profile
+godot --fixed-fps 60 --script tests/map_visuals.gd -- --test-profile --fallback-map
+$idTest = [DateTime]::UtcNow.Ticks
+foreach ($phase in 0..5) {
+    godot --headless --script tests/map_checks.gd -- "$idTest" "$phase"
+}
+~~~
+
+Vérifier « OK / Carte et reprise », neuf lignes « OK / Abbaye » et trois lignes « OK / Détour » en fenêtre et six lignes « OK / Processus » pour la reprise après fermeture. Les tests utilisent `user://tests/`.
 
 ## Essayer les rencontres
 
-Avec Godot 4.8 depuis la racine, utiliser un profil de test. F5 et `--multi` conservent leurs combats. Chaque identifiant ci-dessous possède son dossier `user://sandbox/encounters/<id>/`. Pour reprendre, relancer avec la même rencontre et choisir « Reprendre le duel ».
+Avec Godot 4.8 depuis la racine, utiliser un profil de test. Le mode `--multi` conserve ses combats. Chaque identifiant ci-dessous possède son dossier `user://sandbox/encounters/<id>/`. Pour reprendre, relancer avec la même rencontre et choisir « Reprendre le duel ».
 
 ~~~sh
 godot -- --test-profile --encounters
@@ -44,7 +77,7 @@ foreach ($phase in "--before", "--after", "--resume") {
 
 ## Essayer les combats multiples
 
-Le lancement classique (F5) conserve le duel du Guetteur. Pour les groupes, lancer depuis la racine avec les arguments utilisateur après le séparateur `--`.
+Le lancement avec `--test-profile` seul conserve le duel du Guetteur. Pour les groupes, lancer depuis la racine avec les arguments utilisateur après le séparateur `--`.
 
 ```sh
 godot -- --test-profile --multi
@@ -208,7 +241,7 @@ Depuis la racine du projet dans PowerShell avec Godot 4.8 installé dans Téléc
 & "$HOME\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64.exe" -- --test-profile --modifiers
 ~~~
 
-Avec Godot dans le PATH, utiliser `godot -- --test-profile --modifiers`. Vérifier « MODIFICATEURS » et « PROFIL DE TEST ». Les fichiers de cet essai sont dans `user://sandbox/modifiers/`. Le scénario exige le profil de test. F5 conserve le duel normal.
+Avec Godot dans le PATH, utiliser `godot -- --test-profile --modifiers`. Vérifier « MODIFICATEURS » et « PROFIL DE TEST ». Les fichiers de cet essai sont dans `user://sandbox/modifiers/`. Le scénario exige le profil de test.
 
 Choisir **graine 5, Guerrier gobelin, Cloche fendue**. Le scénario ajoute 2 en Chance pour cette incarnation aux 10 points du profil. Survoler les six valeurs en haut pour lire les sources, leurs durées et les numéros d’exemplaire. CHC signifie Chance et CHA Charisme. Les boutons d’essai à droite d’Épuisées ne dépensent pas d’énergie. Chaque action acceptée en partie normale de ce scénario est sauvegardée. Une revanche reste en mémoire uniquement.
 

@@ -1,0 +1,80 @@
+# Veille · Exploration du monde 1
+
+[Itinéraires 2c.1 bis](Veille-2c1-bis.md) · [Spécification v2](Veille-2c1-v2.md) · [Lancement](../../README.md#essayer-labbaye) · [Paramètres et événements](../../data/abbey.json)
+
+## Monde et visibilité
+
+[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la version 2. Le graphe sauvegardé reste la référence à la reprise.
+
+[AbbeyRoutes](../../src/abbey_routes.gd) maintient quatre voies continues sur les colonnes 0, 2, 4 et 6 des rangs 1 à 14. Des passages latéraux ajoutent des carrefours et des convergences locales. Le rang 15 est la seule salle commune obligatoire. Les rangs pairs sont généralement les plus larges. La construction vérifie les accès, la progression, l’ordre des liens, les carrefours dans chaque segment et les séquences sans choix. Un échec déclenche une seule construction de secours à topologie fixe, également validée. Une erreur de catalogue reste explicite.
+
+[AbbeyProjection](../../src/abbey_projection.gd) construit un instantané en lecture seule. Les lieux ordinaires lointains et fermés ont une icône neutre et un nom vide. La finale de test reste publique. Les catégories accessibles sont visibles à trois déplacements, le premier seul est sélectionnable. Un secret non découvert est entièrement absent, liens compris. Le décalage horizontal est calculé par lieu indépendamment du contenu. La scène [Design](../../veille_visuals/cartography/abbey_map.tscn) et le [rendu de secours](../../src/route_map.gd) reçoivent le même modèle via `present_map`. Les signaux `node_hovered` et `node_requested` remontent au raccord. La sélection puis le déplacement sont vérifiés par le jeu. Les écrans de journal, de scène et de récompense restent distincts.
+
+Le flux des routes porte un identifiant de version distinct. Les clés locales de contenu gardent le préfixe historique et dépendent de la graine, du monde et de la fonction, puis du lieu lorsque nécessaire. Les diagonales, positions, scènes, finale, groupes, tests, récompenses et combats disposent de tirages séparés. Le choix de groupe réutilise [Encounters](../../src/encounters.gd). La pioche et les critiques conservent les flux du moteur de combat. Les survols et le journal ne tirent rien.
+
+## Rencontres et réglages de test
+
+Les étapes 1–5 utilisent le début, 6–10 le milieu, 11–14 la fin. La finale de test à 15 choisit parmi trois compositions ordinaires admissibles en fin de monde. Les catégories de carte élite et mini-boss désignent aussi des groupes existants. Aucun modèle ne gagne de PV ou de dégâts en fonction du rang. Le filtre du catalogue vérifie d’abord le monde, le segment, les membres et les faits. Le budget de la salle restreint ensuite la somme des dangers et de la synergie. Une carte ne peut pas assouplir ces restrictions.
+
+| Segment | Combat | Élite | Mini-boss | Finale |
+| --- | --- | --- | --- | --- |
+| Début | 3 | — | — | — |
+| Milieu | 3–7 | 7–8 | — | — |
+| Fin | 7–8 | 8 | 14 | 7–14 |
+
+Le Guetteur vaut 4, les deux Sonneurs et la Sœur 3 chacun, le Porte-cercueil 5. La dernière procession ajoute 3 de synergie. Ces valeurs, les haltes à 26 PV, le baume de 32 PV pour 6 PO, les gains et la géographie sont provisoires. Le type forge est réservé, sans destination inactive. Le marchand ne vend que ce baume.
+
+## La corde des absents
+
+Le puits est facultatif au rang 2. Répondre inscrit `appel_repondu`. Le beffroi 8A affiche alors une trace de corde dans l’horizon. Son combat devient `office_noye`, réservé à la quête en milieu de monde, avec un glas à deux impacts de 5. Couper inscrit `corde_coupee`. La corde nouée ouvre 5S depuis 4B en version 2 ou depuis les deux voies du rang 4 en version 1 et permet de lire le nom au beffroi ordinaire. La sacristie remplace le rang 5 et rejoint le rang 6. Écouter ou éviter le puits laisse le combat ordinaire. La victoire au beffroi apporte une révélation au journal. Si le dernier accès disparaît, seul l’état interne de la piste passe à `abandoned`. La confirmation standard reste identique sur tous les chemins. Le journal et le rappel sur la carte montrent uniquement les faits découverts par le personnage. Une annonce d’échec nécessiterait une découverte dans le récit. À la reprise des premières sauvegardes 2c.1, les anciennes indications de destination et d’échec sont retirées sans changer les choix. Aucune Malédiction automatique.
+
+Les cinq autres scènes courtes sont la veillée, le repas, la stèle, le colporteur et la barque. Leur placement par paires de rangs empêche les répétitions. Garder le pain ajoute 12 PV à la prochaine halte puis consomme la ration. Le passeur utilise le Charisme, le bonus de dialogue et un D6 local fixé à l’entrée. Le journal conserve les conséquences connues. Le Fossoyeur tient le sanctuaire et présente les corps. L’origine du cycle reste ouverte.
+
+## Persistance
+
+[Journey](../../src/journey.gd) orchestre les passages entre carte, scène, combat et récompense. [AbbeyView](../../src/abbey_view.gd) présente la carte et le journal. Le profil de test possède une seule entrée d’historique par traversée. Le champ facultatif `active.journey` du format v2 conserve le monde versionné, le parcours, les visites, les options, les jets, les faits, la piste, le journal, les PV et la bourse. Le deck de l’incarnation reste dans `active.deck`. Le champ `active.combat` existe pendant le combat. La restauration valide la version et vérifie le monde enregistré contre la génération de référence. Une incompatibilité de version protège les fichiers.
+
+Un nouveau combat utilise la vie, la bourse, les primes et les métriques cumulées du parcours, avec des piles et effets de combat neufs. Les 40 PO du Gobelin pilleur sont accordées une fois. Une victoire intermédiaire ouvre une offre stable de trois modèles distincts parmi les neuf cartes de classe du départ. L’ajout crée un nouvel exemplaire. Le choix ou le passage crédite 5 PO une seule fois. La finale clôt l’entrée avec `world_test`, sans victoire complète, déblocage, Registre ni progression du Fossoyeur.
+
+## Contrôles
+
+[Tests de génération et de continuité](../../tests/map_checks.gd) et [parcours en fenêtre](../../tests/map_visuals.gd). Le chiffre historique de 4,947 événements en v1 pondère chaque graine également, puis chaque chemin complet également, y compris les chemins secrets passant par le puits.
+
+Les parcours en fenêtre utilisent de vrais clics pour les déplacements, le journal et les choix. Les actions de combat passent par le moteur avec une stratégie de test. Les résultats mesurent la continuité de la boucle, sans valider l’équilibrage ni le confort de lecture.
+
+## Mesures comparées
+
+[Script reproductible](../../tests/route_stats.gd), Godot 4.8, graines 1 à 1 000 générées deux fois par version. Le réseau ordinaire est comparé à conditions égales, sans supposer que le joueur obtient la corde. Le chemin secret fait l’objet de tests séparés. Les décomptes de chemins complets et de suites sont exacts. Les mesures de parcours simulent 100 traversées par graine et par version, en choisissant uniformément une sortie à chaque pas, sans simuler la survie. Chaque graine pèse autant.
+
+| Sur 15 déplacements, départ et finale inclus | v1 | v2 |
+| --- | ---: | ---: |
+| Décisions avec au moins deux sorties | 8,48 | 10,60 |
+| Dont décisions avec au moins deux catégories différentes | 6,48 | 7,23 |
+| Sorties proposées par déplacement | 1,57 | 1,99 |
+| Carrefours à trois sorties rencontrés, moyenne | 0 | 2,30 |
+| Médiane des carrefours à trois sorties | 0 | 2 |
+| Parcours avec au moins deux de ces carrefours | 0 % | 68,56 % |
+| Plus longue série sans choix avant la finale, moyenne | 2,67 | 1,08 |
+| Plus longue série possible avant la finale, maximum exact | 7 | 2 |
+| Événements rencontrés | 4,50 | 4,27 |
+
+Si tous les itinéraires complets d’une même graine pèsent autant, 87,77 % en moyenne contiennent au moins deux carrefours à trois sorties en v2. Cette pondération favorise les branches qui se ramifient beaucoup après le premier choix.
+
+| Géographie ordinaire | v1 | v2 |
+| --- | ---: | ---: |
+| Signatures de connexions distinctes | 793 | 1 000 |
+| Voies sans lieu commun entre départ et finale | 2 | 4 |
+| Lieux intermédiaires par carte | 28 | 83,51 |
+| Parmi eux, sorties simples / doubles / triples par carte | 13 / 15 / 0 | 40,04 / 34,88 / 8,60 |
+| Lieux à entrées multiples par carte | 15 | 37,18 |
+| Part des lieux intermédiaires à entrées multiples | 53,57 % | 44,52 % |
+| Bifurcations permettant une jonction dès le pas suivant | 100 % | 76,87 % |
+| Bifurcations imposant une telle jonction | 0 | 0 |
+| Itinéraires complets par carte, moyenne | 683,29 | 14 767,25 |
+| Minimum et maximum | 108 à 1 430 | 4 481 à 46 824 |
+| Suites distinctes de trois catégories par fenêtre | 3,45 | 5,71 |
+| Replis observés | 0 | 0 |
+
+Les jonctions locales sont comptées du départ au rang 12 inclus. Une jonction est possible quand deux sorties ont au moins un successeur commun, imposée si tous les successeurs se réduisent au même lieu. Le nombre brut de jonctions augmente sur la carte plus vaste. Leur densité baisse. Les suites de catégories sont comptées sur les douze fenêtres de trois rangs entre 1 et 14, puis moyennées sur les fenêtres et les graines.
+
+Largeurs moyennes des rangs 1 à 14, hors secret. La v1 présente deux lieux à chaque rang. En v2, on observe successivement 4 · 7 · 5,252 · 7 · 5 · 7 · 5,246 · 7 · 5,247 · 6,652 · 5,172 · 7 · 5,257 · 6,683.

@@ -2,7 +2,7 @@
 
 État local au 20 décembre 2026 · Godot 4.8 stable
 
-**Lot 2b.7 validé. Lot 2b.8 implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+**Lot 2b.8 validé. Lot 2c.1 bis implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
 ## Avancement
 
@@ -26,7 +26,8 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2b.6 · Pilleur de tombes | [Deck, critiques, Feinte, Contrat, bourse et quatre passifs](PILLEUR.md), reprise, historique et revanche. | — | Essayer les [graines du Pilleur](../../README.md#essayer-le-pilleur-de-tombes). Déterreur B intégré. Négociateur en attente du marchand. |
 | 2b.7 · Combats multiples | [Un à cinq ennemis](Veille-2b7.md), intentions, visée, reprise par acteur, primes et redirection. | — | Évaluer le [confort du ciblage](../../README.md#essayer-les-combats-multiples) et confirmer Feinte sur une zone. |
 | 2b.8 · Comportements et rencontres | [Trois prototypes, cinq compositions](Veille-2b8.md), intentions engagées, soins, Rage, transformation et reprise. | — | [Essais en jeu](../../README.md#essayer-les-rencontres), illustration des trois acteurs, réglages et limites d’apparition. |
-| 2c.1 · Exploration | — | — | [Carte et première quête](Veille-2c1.md). Référence prospective uniquement. |
+| 2c.1 · Exploration | [Première aventure](EXPLORATION.md), carte, 15 étapes, quête, récompenses de test, continuité et reprise. | — | Essai joueur des [graines 1, 2 et 5](../../README.md#essayer-labbaye). Évaluer rythme, difficulté, lisibilité et choix. |
+| 2c.1 bis · Carte étendue | [Quatre voies, brume et icônes](EXPLORATION.md#mesures-comparées), zoom, reprise v1 et v2. | — | Évaluer les convergences locales, la visibilité et les décisions sur une nouvelle aventure. |
 | 2b.9 · Équilibrage | — | — | Simulations automatiques et essais comparatifs des trois classes. Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | Catalogues de récompenses | — | — | Avant les offres du premier monde. Préparer les cartes générales et de classe. Numéro à confirmer. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
@@ -186,3 +187,22 @@ Sous Godot 4.8, [test du pivot](../../tests/test_bell.gd), démarrage et suite g
 - **Vérifications** — Les 15 groupes de `tests/check.gd` passent. Sur 1 000 graines, 375 Marches, 361 couvertures et 264 Heurts au premier tirage, puis 437 Griffes, 291 Acharnements et 272 Hurlements dans l’essai de phase II. Contrôle des cycles, replis, soins, Poison, cibles perdues, primes, réactions, seuils et reprises. Références historiques intactes.
 - **Fenêtre** — Guerrier 5, Mage 4 et Pilleur 9 avec la Cloche fendue dans La dernière procession, clic et glissement à 1280 × 720, 1600 × 900 et 1920 × 1080. Guerrier 2 dans Le fardeau, reprise à 24 PV puis après Enfin libre, 12 PV perdus après le second passage sans défense. Vérification du paquet Windows et des scénarios antérieurs.
 - **À confirmer** — PV du Sonneur et de la Sœur, limites de progression et poids des compositions. Le commutateur `--known` simule la connaissance sans registre. Les corps ne sont pas utilisables. Carte, événements, cartes de récompense, autres passifs et boss restent à développer ultérieurement.
+
+## Lot 2c.1 · 20 décembre 2026
+
+- **Référence** — [Veille-2c1-v2.md](Veille-2c1-v2.md) remplace la première fiche. [Générateur](../../src/abbey.gd), [incarnation](../../src/journey.gd), [interface](../../src/abbey_view.gd), [données du monde](../../data/abbey.json). Profil de test séparé. Aucun progrès permanent.
+- **Vérifications** — 16 groupes dans la suite principale, dont les 15 historiques. 1 000 graines générées deux fois, 793 tracés, 3 à 7 événements par trajet, moyenne 4,95 selon la pondération du [guide](EXPLORATION.md). Comparaison des offres après variation de durée, de critiques et de chemin. Trois réponses, puits évité, détour, sacristie et cinq morts sans événement permanent.
+- **Reprise** — Six processus successifs sur la même aventure, avec fermeture sur la carte, en phase ennemie, à la récompense et au puits. Une incarnation, 11 exemplaires et 5 PO après le choix puis la corde. Les sauvegardes des anciens scénarios restent compatibles.
+- **Parcours** — Les trois classes terminent les 15 étapes sur la graine 2 aux trois résolutions. Les graines 1 et 5 ont aussi été terminées par le Guerrier en test sans fenêtre. Les trois finales réutilisent des groupes existants. Les essais en fenêtre pilotent les décisions de combat par le moteur et les déplacements par l’interface.
+- **Limites** — Valeurs et scènes provisoires. Forge réservée, marchand limité au baume, aucune spécialisation, aucun monde supplémentaire, aucune fin narrative ou progression du Registre. La DA de la carte et les vrais boss restent à concevoir.
+
+### Correction du lot 2c.1 · Découverte des conséquences
+
+Confirmation de déplacement uniforme. La perte du dernier accès au beffroi change uniquement l’état interne. Journal et rappel sur la carte se limitent aux découvertes, y compris lors de la reprise d’une ancienne partie. Les tests couvrent le détour par 8B, les anciens textes et le maintien du chemin secret.
+
+## Lot 2c.1 bis · 20 décembre 2026
+
+- **Génération** — Quatre départs et quatre voies indépendantes, sept colonnes, bifurcations locales et secret conditionnel. Graphe v1 conservé à la reprise. Sur 1 000 graines, aucun repli et 10,60 décisions en moyenne. Voir les [mesures et leurs limites](EXPLORATION.md#mesures-comparées).
+- **Présentation** — Instantané filtré commun à la scène de cartographie fournie par Design et au secours autonome. Géographie complète, catégories à trois pas, finale publique, survol, zoom et confirmation neutre. Le journal se limite aux découvertes.
+- **Régression** — Suite principale, reprise v1 en six processus, graines 1, 2 et 5, trois classes sur la graine 2, trois choix au puits, évitement et détour. Contrôles de la sacristie, de la reprise et du brouillard. La pertinence des choix et le rythme restent à apprécier en jouant.
+- **Fenêtres** — Pour chacun des deux rendus, neuf traversées complètes et trois détours sans révélation à 1280 × 720, 1600 × 900 et 1920 × 1080. Vérification du zoom, du retour à la vue complète, des zones de clic et de la reprise en combat et à la récompense.

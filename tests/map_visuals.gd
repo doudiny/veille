@@ -1,0 +1,119 @@
+extends "res://tests/duel_visuals.gd"
+
+const Tests = preload("res://tests/map_checks.gd")
+const Map = Tests.M
+const Board = preload("res://src/abbey_view.gd")
+
+func layout() -> void:
+	for i in 3: await process_frame
+	for item in scene.page.find_children("*","Control",true,false):
+		if item.is_visible_in_tree() and (item is Label or item is Button):
+			assert(Rect2(-1,-1,1282,722).encloses(item.get_global_rect()),str(item.text,item.get_global_rect()))
+
+func click(label: String) -> void:
+	await layout()
+	assert(button(label) and point(button(label),true),label)
+
+func open_map(hero: int, resume := false) -> void:
+	if is_instance_valid(scene): scene.free()
+	scene = load("res://main.tscn").instantiate()
+	scene.store = Store.new(folder.path_join("%s_%s" % [hero,root.size.x]))
+	scene.map_mode = true
+	scene.sandbox = true
+	scene.run_seed = 2
+	root.add_child(scene)
+	assert(not scene.store.locked)
+	if resume:
+		await click("Reprendre l’aventure")
+	else:
+		scene.show_artifacts(scene.options.classes[hero])
+		scene.confirm(scene.options.artifacts[1])
+		await click("Entrer dans l’abbaye")
+	await layout()
+
+func route(hero: int, bypass := false) -> void:
+	await open_map(hero)
+	for depth in range(1,16):
+		var j: Tests.J = scene.journey
+		var board: Board = scene.page.get_child(0)
+		assert(j.state.mode == "map")
+		assert(Tests.projection(j))
+		if hero == 1 and depth == 8:
+			var zoom_button: Button = button("Zoom") if button("Zoom") else button("Agrandir")
+			assert(point(zoom_button,true))
+			await layout()
+			assert(board.chart.zoom)
+			await capture("zoom")
+			assert(point(zoom_button,true))
+			await layout()
+			assert(not board.chart.zoom and board.selected == "")
+		var hits := []
+		for node in board.snapshot.nodes:
+			var hit: Button = board.chart.targets.get(node.id)
+			if node.icon == "unknown": assert(not hit)
+			if node.state != "available":
+				assert(not hit or hit.focus_mode == Control.FOCUS_NONE)
+				continue
+			assert(hit and hit.focus_mode != Control.FOCUS_NONE)
+			var area := hit.get_global_rect()
+			assert(area.size.x >= 32 and area.size.y >= 32)
+			for other in hits: assert(not area.intersects(other))
+			hits.append(area)
+		if hero == 1 and depth in [1,2,3,8,13,15]: await capture("carte%d" % depth)
+		var dest := Tests.target(j,3 if bypass else hero)
+		var known: Array = j.state.journal.duplicate()
+		var route_button: Button = board.chart.targets[dest]
+		assert(point(route_button,true))
+		assert(board.selected == dest and not board.confirm.disabled)
+		assert(board.confirmation.text == board.caption(dest)+"    ·    Aucun retour possible")
+		await click("Confirmer le déplacement")
+		assert(j.state.path.back() == dest)
+		if j.state.mode == "scene":
+			if hero == 1 and depth == 2: await capture("puits")
+			await click(j.visit.options[hero if depth == 2 and not bypass else 0].label)
+		else:
+			assert(j.state.mode == "combat")
+			if depth == 8:
+				await click("Journal")
+				if bypass:
+					assert(j.state.quest == "abandoned" and j.state.journal == known)
+					await layout()
+					var log: RichTextLabel = scene.page.find_children("*","RichTextLabel",true,false).front()
+					assert(log.text == "\n\n".join(known) and "beffroi" not in log.text)
+					assert(scene.page.find_children("*","Label",true,false).all(func(l): return "abandonnée" not in l.text))
+					print("OK / Détour sans avertissement ni révélation ",root.size)
+					return
+				if hero == 1: await capture("journal")
+				await click("Retour")
+				assert(scene.stage.visible)
+				await open_map(hero,true)
+				j = scene.journey
+				if hero == 0: await capture("noye")
+			for i in 200:
+				if j.state.mode != "combat": break
+				assert(Tests.turn(j.fight))
+				scene.after_action()
+			if depth == 15:
+				assert(j.state.mode == "complete")
+				await capture("fin%d" % hero)
+				break
+			assert(j.state.mode == "reward")
+			if depth == 8:
+				await open_map(hero,true)
+				j = scene.journey
+				if hero == 1: await capture("butin")
+			await layout()
+			assert(point(scene.page.get_child(0).get_node("Offer0"),true))
+		await layout()
+	print("OK / Abbaye ",root.size," classe ",hero," · 15 étapes, journal, reprise et finale")
+
+func check() -> void:
+	folder = "user://tests/map_window_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
+	print(ProjectSettings.globalize_path(folder))
+	for size in SIZES:
+		if windowed: root.size = size
+		for hero in 3:
+			await route(hero)
+		await route(2,true)
+		if not windowed: break
+	quit()

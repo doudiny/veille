@@ -1,0 +1,189 @@
+extends Control
+
+const J = preload("res://src/journey.gd")
+const M = J.Map
+const Card = preload("res://src/card_button.gd")
+const INK = Color("0e1b26")
+const GREEN = Color("91d8c5")
+const GOLD = Color("f1cc8b")
+const PALE = Color("e3eeea")
+const MUTED = Color("9eb6b7")
+const FONT = preload("res://veille_visuals/Lora_700Bold.ttf")
+const MapProjection = preload("res://src/abbey_projection.gd")
+const Preview = preload("res://src/route_map.gd")
+const DESIGN = "res://veille_visuals/cartography/abbey_map.tscn"
+var ui
+var j: J
+var chart: Control
+var snapshot := {}
+var hover_label: Label
+var legend: Control
+var selected := ""
+var confirmation: Label
+var confirm: Button
+
+func caption(id: String) -> String:
+	for node in snapshot.nodes:
+		if node.id == id: return node.label
+	return ""
+
+func text_at(value: String, x: float, y: float, width: float, size_px: int, tint: Color, serif := false) -> Label:
+	var item: Label = ui.label_at(self,value,size_px,tint)
+	item.position = Vector2(x,y)
+	item.size.x = width
+	if serif: item.add_theme_font_override("font",FONT)
+	return item
+
+func action(value: String, x: float, y: float, width: float, call: Callable) -> Button:
+	var b := Button.new()
+	b.text = value
+	b.position = Vector2(x,y)
+	b.size = Vector2(width,40)
+	b.pressed.connect(call)
+	b.add_theme_color_override("font_color",PALE)
+	add_child(b)
+	return b
+
+func build(owner_ui, journal := false) -> void:
+	ui = owner_ui
+	j = ui.journey
+	ui.stage.suspend()
+	ui.clear_page()
+	ui.page.add_child(self)
+	custom_minimum_size = Vector2(1120,630)
+	var s := j.state
+	if not journal and s.mode == "map":
+		show_routes()
+		return
+	var depth: int = s.path.size()-1
+	text_at("V E I L L E    /    MONDE  I     •     GRAINE  %s     •     PROFIL DE TEST" % s.world.seed,0,0,1120,14,GOLD)
+	text_at("L’abbaye des absents",0,29,400,30,PALE,true)
+	text_at("Étape %d / 15    ·    %s" % [depth,j.run.hero.name],0,76,400,17,MUTED)
+	text_at("%d / %d PV    ·    %d PO" % [s.hp,s.max_hp,s.gold],410,39,275,19,GREEN)
+	var count: int = ui.book.active.deck.instances.size() if not ui.book.active.is_empty() else j.fight.deck.instances.size()
+	text_at("%s    ·    %d cartes" % [j.run.artifact.name,count],400,75,300,15,MUTED)
+	text_at("BOSS  /  RENCONTRE TEST",780,35,340,14,GOLD)
+	text_at(M.E.catalog.groups[s.world.boss].name,780,64,340,21,PALE,true)
+	if journal:
+		show_log()
+		return
+	match s.mode:
+		"scene": show_scene()
+		"reward": show_reward()
+		"death","complete":
+			text_at("L’abbaye traversée" if s.mode == "complete" else "La veille s’achève",0,235,1120,35,GOLD,true)
+			text_at("Fin du monde de test   ·   %d étapes   ·   %d ennemis éliminés" % [depth,j.fight.metrics.kills],0,310,1120,20,PALE)
+			action("Retour aux profils",430,407,260,ui.show_classes)
+	action("Journal",0,575,170,ui.map_journal)
+	if not ui.book.active.is_empty():
+		action("Retour aux profils",750,575,190,ui.show_classes)
+		action("Abandonner",960,575,160,ui.confirm_abandon)
+
+func show_routes() -> void:
+	snapshot = MapProjection.snapshot(j.state)
+	var use_design := ResourceLoader.exists(DESIGN) and "--fallback-map" not in OS.get_cmdline_user_args()
+	chart = load(DESIGN).instantiate() if use_design else Preview.new()
+	add_child(chart)
+	chart.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	chart.size = Vector2(1280 if use_design else 1000,625)
+	chart.position = -ui.page.position
+	chart.clip_contents = true
+	chart.connect("node_requested",select)
+	chart.connect("node_hovered",inspect)
+	chart.call("present_map",snapshot)
+	if not use_design:
+		text_at("L’Abbaye",920,-32,280,26,GOLD,true)
+		text_at("Étape %d / 15" % snapshot.step,920,10,280,17,PALE)
+		text_at(snapshot.boss_label,920,45,280,18,PALE,true)
+		action("Zoom",936,94,114,func(): chart.toggle_zoom())
+		action("Légende",1060,94,124,func(): legend.visible = not legend.visible)
+		legend = Control.new()
+		legend.position = Vector2(975,160)
+		legend.size = Vector2(200,380)
+		add_child(legend)
+		legend.draw.connect(draw_legend)
+	var s := j.state
+	text_at("TEST  ·  Graine %s   /   %s    ·    %d/%d PV    ·    %d PO    ·    %d cartes" % [
+		s.world.seed,j.run.hero.name,s.hp,s.max_hp,s.gold,ui.book.active.deck.instances.size()],-68,588,570,15,GREEN)
+	hover_label = text_at("",515,588,655,15,GOLD)
+	confirmation = text_at("Sélectionne un sceau doré.",-64,630,385,16,PALE)
+	confirm = action("Confirmer le déplacement",326,620,263,ui.map_action.bind("travel",self))
+	confirm.disabled = true
+	action("Journal",612,620,145,ui.map_journal)
+	action("Retour aux profils",769,620,205,ui.show_classes)
+	action("Abandonner",986,620,190,ui.confirm_abandon)
+
+func draw_legend() -> void:
+	var y := 12
+	for key in MapProjection.LEGEND:
+		Preview.glyph(legend,key,Vector2(12,y),GOLD)
+		legend.draw_string(FONT,Vector2(45,y+6),MapProjection.LEGEND[key],HORIZONTAL_ALIGNMENT_LEFT,150,16,PALE)
+		y += 36
+
+func inspect(id: String) -> void:
+	if not is_instance_valid(hover_label): return
+	hover_label.text = ""
+	for node in snapshot.nodes:
+		if node.id == id and node.label != "":
+			hover_label.text = node.label + ("   ·   "+node.hint if node.has("hint") else "")
+			break
+
+func select(id: String) -> void:
+	if id not in j.exits(): return
+	selected = id
+	confirm.disabled = false
+	confirmation.text = caption(id)+"    ·    Aucun retour possible"
+
+func show_scene() -> void:
+	var title: String = M.TYPES[j.room.kind]
+	var story := {"merchant":"Un baume contre quelques pièces. Les autres étals sont fermés.",
+		"rest":"Un feu couve encore sous les cendres.",
+		"sanctuary":"Le Fossoyeur veille sur le sanctuaire. Une lumière filtre sous la porte."}
+	var body: String = story.get(j.room.kind,"")
+	if j.room.has("scene"):
+		var event: Dictionary = M.data.events[j.room.scene]
+		title = event.name
+		body = event.text
+	text_at(title,0,156,1120,29,GOLD,true)
+	text_at(body,0,222,1120,19,PALE)
+	for i in j.visit.options.size():
+		action(j.visit.options[i].label,270,310+i*62,580,ui.map_action.bind("choice",i))
+
+func show_reward() -> void:
+	text_at("Le passage est libre",0,128,1120,27,GOLD,true)
+	text_at(j.visit.get("revelation","Choisis une carte ou passe. Les valeurs incluent tes caractéristiques de départ."),0,173,1120,18,PALE)
+	var catalog := J.C.Catalog.revision(ui.book.active.deck.catalog_version)
+	for i in j.visit.offers.size():
+		var key: String = j.visit.offers[i]
+		var model: Dictionary = catalog.models[key]
+		var plan := J.C.Resolver.plan(model,j.run.hero.stats,0,J.C.Effects.new({}))
+		var b := Card.new(plan,false,"Cible")
+		b.name = "Offer"+str(i)
+		add_child(b)
+		b.position = Vector2(225+235*i,222)
+		b.size = Vector2(202,208)
+		b.pressed.connect(ui.map_action.bind("reward",key))
+	action("Passer",430,449,260,ui.map_action.bind("reward",""))
+	text_at("Gain dans les deux cas   ·   5 PO",0,512,1120,16,GOLD)
+
+func show_log() -> void:
+	text_at("Journal de l’incarnation",0,150,1120,23,GOLD,true)
+	var log := RichTextLabel.new()
+	log.position = Vector2(110,215)
+	log.size = Vector2(900,310)
+	log.add_theme_font_size_override("normal_font_size",18)
+	log.text = "Les pages sont encore vierges." if j.state.journal.is_empty() else "\n\n".join(j.state.journal)
+	if "corde_coupee" in j.state.facts: log.text += "\n\nObjet de quête   ·   Corde nouée"
+	add_child(log)
+	action("Retour",435,565,250,ui.show_journey)
+
+func _draw() -> void:
+	if chart != null: return
+	draw_line(Vector2(0,117),Vector2(1120,117),Color("486065"),1)
+	draw_line(Vector2(0,555),Vector2(1120,555),Color("486065"),1)
+	var seal := Vector2(748,65)
+	draw_circle(seal,29,INK)
+	draw_arc(seal,29,0,TAU,48,GOLD,2,true)
+	draw_arc(seal,23,0,TAU,48,Color("796751"),1,true)
+	var roman: String = ["I","II","III"][M.data.bosses.find(j.state.world.boss)]
+	draw_string(FONT,seal+Vector2(-21,7),roman,HORIZONTAL_ALIGNMENT_CENTER,42,20,GOLD)

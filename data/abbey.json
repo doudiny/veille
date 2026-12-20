@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "danger": {
+    "watcher": 4,
+    "bell_ringer": 3,
+    "drowned_ringer": 3,
+    "ash_sister": 3,
+    "bearer": 5
+  },
+  "synergy": {
+    "derniere_procession": 3
+  },
+  "budget": {
+    "early": {
+      "combat": [
+        3,
+        3
+      ]
+    },
+    "middle": {
+      "combat": [
+        3,
+        7
+      ],
+      "elite": [
+        7,
+        8
+      ]
+    },
+    "late": {
+      "combat": [
+        7,
+        8
+      ],
+      "elite": [
+        8,
+        8
+      ],
+      "mini": [
+        14,
+        14
+      ],
+      "boss": [
+        7,
+        14
+      ]
+    }
+  },
+  "bosses": [
+    "les_fideles",
+    "cortege_silencieux",
+    "derniere_procession"
+  ],
+  "events": {
+    "well": {
+      "version": 1,
+      "name": "La corde des absents",
+      "text": "Une corde pend au-dessus du puits. Trois coups montent du fond.\nUne fillette en habit de chœur te retient. « Surtout, ne réponds pas. »",
+      "segments": [
+        "early"
+      ],
+      "places": [
+        "event"
+      ],
+      "requires": [],
+      "excludes": [],
+      "unique": true,
+      "choices": [
+        {
+          "label": "Répondre par trois coups",
+          "fact": "appel_repondu",
+          "note": "Une cloche sonne sous terre."
+        },
+        {
+          "label": "Couper la corde",
+          "fact": "corde_coupee",
+          "note": "La cloche se tait. Tu gardes la corde nouée."
+        },
+        {
+          "label": "Écouter puis repartir",
+          "fact": "appel_ignore",
+          "note": "La fillette murmure ton nom."
+        }
+      ],
+      "followup": "belfry",
+      "deadline": 8
+    },
+    "vigil": {
+      "version": 1,
+      "name": "Une veillée sans défunt",
+      "text": "Le lit est vide. Une femme te tend une veilleuse.\n« Il reviendra peut-être si quelqu’un tient la lumière. »",
+      "segments": [
+        "early",
+        "middle"
+      ],
+      "places": [
+        "event"
+      ],
+      "requires": [],
+      "excludes": [],
+      "unique": true,
+      "choices": [
+        {
+          "label": "Tenir la veille · +8 PV",
+          "fact": "veille",
+          "note": "Au matin, une empreinte creuse le drap.",
+          "heal": 8
+        },
+        {
+          "label": "Ramasser les offrandes · +7 PO",
+          "fact": "offrande",
+          "note": "Tu emportes les pièces du chevet.",
+          "gold": 7
+        }
+      ]
+    },
+    "meal": {
+      "version": 1,
+      "name": "Le repas du sonneur",
+      "text": "Une soupe brûlante attend sur les marches. Deux cuillères,\nun seul bol. Une main tremble derrière la grille.",
+      "segments": [
+        "early",
+        "middle"
+      ],
+      "places": [
+        "event"
+      ],
+      "requires": [],
+      "excludes": [],
+      "unique": true,
+      "choices": [
+        {
+          "label": "Partager le repas · +12 PV",
+          "fact": "repas",
+          "note": "La main disparaît en laissant une miette de pain.",
+          "heal": 12
+        },
+        {
+          "label": "Garder le pain pour la halte",
+          "fact": "pain",
+          "note": "Tu gardes une ration de pain."
+        }
+      ]
+    },
+    "stone": {
+      "version": 1,
+      "name": "Le nom effacé",
+      "text": "Le gel a fendu une stèle. Dans la cassure, une lettre d’or\nretient encore un peu de lumière.",
+      "segments": [
+        "middle",
+        "late"
+      ],
+      "places": [
+        "event"
+      ],
+      "requires": [],
+      "excludes": [],
+      "unique": true,
+      "choices": [
+        {
+          "label": "Recopier la lettre · +10 PV",
+          "fact": "lettre",
+          "note": "La lettre demeure sur ta paume.",
+          "heal": 10
+        },
+        {
+          "label": "Détacher la dorure · +10 PO",
+          "fact": "dorure",
+          "note": "L’or s’effrite dans ta bourse.",
+          "gold": 10
+        }
+      ]
+    },
+    "candles": {
+      "version": 1,
+      "name": "Le colporteur de cierges",
+      "text": "Un homme en manteau de suif compte ses mèches.\n« Combien de nuits te reste-t-il ? »",
+      "segments": [
+        "middle",
+        "late"
+      ],
+      "places": [
+        "event"
+      ],
+      "requires": [],
+      "excludes": [],
+      "unique": true,
+      "choices": [
+        {
+          "label": "Aider à compter · +8 PO",
+          "fact": "suif",
+          "note": "Le colporteur paie ton aide.",
+          "gold": 8
+        },
+        {
+          "label": "Veiller près du feu · +15 PV",
+          "fact": "feu",
+          "note": "Le feu chauffe encore tes mains.",
+          "heal": 15
+        }
+      ]
+    },
+    "ferry": {
+      "version": 1,
+      "name": "La barque immobile",
+      "text": "Une barque est amarrée à la nef. Le passeur réclame un mot\nque les morts n’ont jamais entendu.",
+      "segments": [
+        "late"
+      ],
+      "places": [
+        "event"
+      ],
+      "requires": [],
+      "excludes": [],
+      "unique": true,
+      "choices": [
+        {
+          "label": "Négocier · Charisme + D6 ≥ 13",
+          "fact": "passeur",
+          "note": "Le passeur écoute ta réponse.",
+          "test": 13
+        },
+        {
+          "label": "Tirer la barque · +6 PO",
+          "fact": "barque",
+          "note": "Sous la coque repose une poignée de pièces.",
+          "gold": 6
+        }
+      ]
+    },
+    "chapel": {
+      "version": 1,
+      "name": "La sacristie inondée",
+      "text": "La corde te porte jusqu’à une porte sous les marches.\nDans l’eau noire flottent une bourse et un flacon.",
+      "segments": [
+        "early"
+      ],
+      "places": [
+        "event"
+      ],
+      "requires": [
+        "corde_coupee"
+      ],
+      "excludes": [],
+      "unique": true,
+      "choices": [
+        {
+          "label": "Prendre la bourse · +18 PO",
+          "fact": "bourse",
+          "note": "Des pièces anciennes tintent dans ta poche.",
+          "gold": 18
+        },
+        {
+          "label": "Boire · +24 PV",
+          "fact": "flacon",
+          "note": "L’eau du flacon a le goût de la neige.",
+          "heal": 24
+        }
+      ]
+    }
+  }
+}

@@ -57,7 +57,7 @@ static func display(ui, frame: Control) -> void:
 		var caption := "%d · %s" % [unit.slot+1,model.name]
 		var tint := ui.PALE as Color
 		if unit.has("ai"):
-			tint = {"bell_ringer":Color("edc07b"),"ash_sister":Color("88e4d6"),"bearer":Color("daa9ec")}.get(unit.model,ui.PALE)
+			tint = {"drowned_ringer":Color("90befe"),"bell_ringer":Color("edc07b"),"ash_sister":Color("88e4d6"),"bearer":Color("daa9ec")}.get(unit.model,ui.PALE)
 			skin.border_color = tint
 			if unit.ai.phase > 1:
 				caption += " · II"

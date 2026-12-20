@@ -70,6 +70,10 @@ func resume(scenario := {}) -> Dictionary:
 	var run := Rules.start(seed_value, hero, artifact)
 	# L’absence d’identifiant dans une ancienne incarnation vaut absence de passif.
 	run.passive_id = entry.get("passive_id", "")
+	if active.has("journey"):
+		if active.journey.mode != "combat":
+			return {"run":run,"combat":null}
+		seed_value = active.journey.visits[active.journey.path.back()].seed
 	_fight = Combat.new(run, seed_value, active.deck, scenario)
 	_fight.restore(active.combat, entry.metrics)
 	test_mode = false
@@ -95,6 +99,8 @@ func record(fight: Combat) -> bool:
 	entry.metrics = fight.metrics.duplicate()
 	match fight.outcome:
 		Combat.Outcome.VICTORY:
+			if active.has("journey"):
+				return true
 			return _finish("duel_win")
 		Combat.Outcome.DEFEAT:
 			# Seule une défaite résolue après les éventuelles résurrections compte.
@@ -119,8 +125,9 @@ func _finish(result: String, cause := "") -> bool:
 	var entry: Dictionary = history.back()
 	entry.result = result
 	entry.death_cause = cause
-	profile[RESULTS[result]] += 1
-	if result == "death" and profile.deaths == 5 and not profile.events.has("gravedigger"):
+	if result != "world_test":
+		profile[RESULTS[result]] += 1
+	if not active.has("journey") and result == "death" and profile.deaths == 5 and not profile.events.has("gravedigger"):
 		profile.events.gravedigger = "pending"
 	active = {}
 	_fight = null

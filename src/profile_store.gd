@@ -126,6 +126,11 @@ func _read(file: String) -> Dictionary:
 			if historical.is_empty():
 				return _unavailable("prototype v1")
 			data.active.deck = Instance.initial(historical)
+		var journey = data.active.get("journey")
+		if journey is Dictionary and journey.get("world") is Dictionary:
+			var abbey := preload("res://src/abbey.gd")
+			if journey.world.get("version") not in [1,abbey.VERSION] or journey.world.get("catalog") != abbey.data.version:
+				return _unavailable("version de l’abbaye")
 		var deck = data.active.get("deck")
 		if not deck is Dictionary or not deck.get("catalog_version") is int:
 			return {}
@@ -143,9 +148,11 @@ func _read(file: String) -> Dictionary:
 					return _unavailable("statuts invalides")
 			if not combat.get("enemy_block", 0) is int:
 				return {}
-		if not Instance.valid(deck, catalog) or not _valid_powers(combat, deck, catalog):
+		if not Instance.valid(deck, catalog):
 			return {}
-		if not preload("res://src/incantations.gd").valid(combat, deck, catalog):
+		if data.active.has("combat") and not _valid_powers(combat, deck, catalog):
+			return {}
+		if data.active.has("combat") and not preload("res://src/incantations.gd").valid(combat, deck, catalog):
 			return {}
 	if data.get("history") is Array:
 		var choices := Rules.generate_base(1)
@@ -202,7 +209,7 @@ static func _valid(data: Dictionary) -> bool:
 		if not entry.get("stats") is Dictionary or not entry.get("metrics") is Dictionary or not entry.get("death_cause") is String:
 			return false
 		if entry.has("gold") or entry.has("bounty_gold"):
-			if not entry.get("gold") is int or not entry.get("bounty_gold") is int or entry.gold < entry.bounty_gold or entry.bounty_gold < 0:
+			if not entry.get("gold") is int or not entry.get("bounty_gold") is int or entry.gold < (0 if entry.get("adventure") == true else entry.bounty_gold) or entry.bounty_gold < 0:
 				return false
 		if entry.has("passive_id"):
 			if not entry.get("race_id") is String or entry.passive_id != entry.class_id + "." + entry.race_id:
@@ -226,6 +233,8 @@ static func _valid(data: Dictionary) -> bool:
 				expected[field] += entry.metrics[field]
 		if entry.get("result") == "active":
 			running = true
+		elif entry.get("result") == "world_test" and entry.get("adventure") == true and entry.get("depth") == 15:
+			continue
 		elif Chronicle.RESULTS.has(entry.get("result")):
 			expected[Chronicle.RESULTS[entry.result]] += 1
 		else:
@@ -235,14 +244,23 @@ static func _valid(data: Dictionary) -> bool:
 			return false
 	if not running:
 		return data.active.is_empty()
-	if data.active.get("id") != profile.started or not _valid_combat(data.active.get("combat"), data.active.deck.instances):
+	if data.active.get("id") != profile.started:
 		return false
 	var last: Dictionary = data.history.back()
-	var state: Dictionary = data.active.combat
 	var classes := Catalog.DECK_CLASSES
 	var deck_id: String = data.active.deck.deck_id
 	if classes.has(deck_id) and classes[deck_id] != last.class_id:
 		return false
+	if last.get("adventure") == true:
+		if not preload("res://src/journey.gd").valid(data.active.get("journey"),last,data.active):
+			return false
+		if not data.active.has("combat"):
+			return true
+	elif data.active.has("journey"):
+		return false
+	if not _valid_combat(data.active.get("combat"),data.active.deck.instances):
+		return false
+	var state: Dictionary = data.active.combat
 	if deck_id == Catalog.ROGUE_DECK:
 		for key in ["gold", "bounty_gold", "next_attack", "energy_credit"]:
 			if not state.get(key) is int or state[key] < 0:

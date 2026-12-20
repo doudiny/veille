@@ -50,5 +50,14 @@
         {"action":"howl","weight":25}
       ],"fallback":"claws"}
     ]
+  },
+  "drowned_ringer": {
+    "name":"Sonneur noyé", "max_hp":28,
+    "actions":{
+      "lift":{"name":"Lever le battant","target":"self","block":5},
+      "knell":{"name":"Glas englouti","target":"player","damage":5,"hits":2},
+      "rest":{"name":"Reprendre son souffle","target":"self","pass":true}
+    },
+    "phases":[{"cycle":["lift","knell","rest"]}]
   }
 }

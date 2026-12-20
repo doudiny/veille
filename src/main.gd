@@ -12,6 +12,10 @@ var store: Store
 var book: Chronicle
 var sandbox := false
 var scenario := {}
+const Journey = preload("res://src/journey.gd")
+const AbbeyView = preload("res://src/abbey_view.gd")
+var map_mode := false
+var journey: Journey
 var group_size := 0
 const Encounters = Combat.Formation.Encounters
 var encounter := ""
@@ -32,15 +36,25 @@ var page := VBoxContainer.new()
 func _ready() -> void:
 	# Les tests injectent un répertoire privé avant l’entrée dans l’arbre.
 	if store == null and DisplayServer.get_name() != "headless":
-		sandbox = "--test-profile" in OS.get_cmdline_user_args()
-		var directory := "user://sandbox" if sandbox else "user://"
 		var args := OS.get_cmdline_user_args()
-		if sandbox and "--encounters" in args:
+		# F5 ouvre l’abbaye sur un profil isolé. Les exports et scénarios explicites gardent leur lancement.
+		if OS.has_feature("editor") and args.is_empty():
+			args = PackedStringArray(["--test-profile", "--map", "--seed=2"])
+		sandbox = "--test-profile" in args
+		var directory := "user://sandbox" if sandbox else "user://"
+		if sandbox and "--map" in args:
+			map_mode = true
+			directory = "user://sandbox/map"
+			for option in args:
+				var value := option.trim_prefix("--seed=")
+				if option.begins_with("--seed=") and value.is_valid_int() and value.to_int() > 0:
+					run_seed = value.to_int()
+		elif sandbox and "--encounters" in args:
 			encounter = "derniere_procession"
 			for option in args:
 				if option.begins_with("--encounter="):
 					encounter = option.trim_prefix("--encounter=")
-			if not Encounters.valid(Encounters.catalog) or not Encounters.catalog.groups.has(encounter):
+			if not Encounters.valid(Encounters.catalog) or not Encounters.catalog.groups.has(encounter) or Encounters.catalog.groups[encounter].category != "ordinary":
 				header("Rencontre indisponible", "Vérifier le catalogue et le paramètre --encounter.")
 				return
 			known_transformation = "--known" in args
@@ -123,7 +137,9 @@ func banner_text() -> String:
 		banner += "     /     MODIFICATEURS"
 	elif scenario.get("deck_id", "").begins_with("test."):
 		banner += "     /     POUVOIRS" if scenario.deck_id == "test.powers" else "     /     STATUTS"
-	if not encounter.is_empty():
+	if map_mode:
+		banner += " · ABBAYE"
+	elif not encounter.is_empty():
 		banner += " · " + Encounters.catalog.groups[encounter].name
 	elif group_size > 0:
 		banner += " · GROUPE %d" % group_size
@@ -175,6 +191,7 @@ func passive_at(box: Control, definition: Dictionary) -> void:
 	text.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 func show_classes() -> void:
+	journey = null
 	combat = null
 	run = {}
 	hero = {}
@@ -183,7 +200,7 @@ func show_classes() -> void:
 	if store and not store.notice.is_empty():
 		title = store.notice
 	elif not book.active.is_empty():
-		title = "Un duel est en pause"
+		title = "Une aventure est en pause" if map_mode else "Un duel est en pause"
 	var row := header(title, "")
 	for candidate in options.classes:
 		var box := panel(row, candidate.name)
@@ -240,7 +257,10 @@ func show_classes() -> void:
 		return
 	button_at(actions, "Statistiques", show_statistics)
 	if not book.active.is_empty():
-		button_at(actions, "Reprendre le duel", resume_combat)
+		if map_mode:
+			button_at(actions, "Reprendre l’aventure", resume_map)
+		else:
+			button_at(actions, "Reprendre le duel", resume_combat)
 
 func new_seed() -> void:
 	run_seed += 1
@@ -264,7 +284,9 @@ func confirm(artifact: Dictionary) -> void:
 		run.formation = Combat.Formation.scenario(group_size)
 	var playable: bool = hero.id == "warrior" or (hero.id in ["mage", "rogue"] and scenario.is_empty() and options.races[hero.race_id].initial)
 	var hint := "Le Guetteur t’attend." if playable else "Ce profil n’est pas disponible pour ce duel."
-	if playable and not encounter.is_empty():
+	if playable and map_mode:
+		hint = "L’abbaye des absents    ·    15 étapes"
+	elif playable and not encounter.is_empty():
 		hint = Encounters.catalog.groups[encounter].name
 	var row := header("Au seuil du premier monde", hint)
 	var box := panel(row, hero.name)
@@ -280,15 +302,49 @@ func confirm(artifact: Dictionary) -> void:
 		if store and store.locked:
 			label_at(box, "Profil indisponible", 18, MUTED)
 		elif book.active.is_empty():
-			button_at(box, "Entrer en combat", enter_combat)
+			button_at(box, "Entrer dans l’abbaye" if map_mode else "Entrer en combat", enter_combat)
 		else:
-			label_at(box, "Un duel est déjà en pause.", 18, GOLD)
+			label_at(box, "Une aventure est en pause." if map_mode else "Un duel est déjà en pause.", 18, GOLD)
 	button_at(box, "Changer d’objet", show_artifacts.bind(hero))
 	var actions := centered_row()
 	button_at(actions, "Retour aux profils", show_classes)
 	button_at(actions, "Nouvelle partie", new_seed)
 
+func resume_map() -> void:
+	journey = Journey.new(book)
+	journey.resume()
+	run = journey.run
+	hero = run.hero
+	run_seed = run.seed
+	show_journey()
+
+func show_journey() -> void:
+	if journey.state.mode == "combat":
+		combat = journey.fight
+		show_combat()
+	else:
+		AbbeyView.new().build(self)
+
+func map_journal() -> void:
+	AbbeyView.new().build(self,true)
+
+func map_action(kind: String, arg: Variant) -> void:
+	var changed := false
+	match kind:
+		"travel": changed = journey.travel(arg.selected)
+		"choice": changed = journey.choose(arg)
+		"reward": changed = journey.reward(arg)
+	if changed:
+		save_progress()
+
 func enter_combat() -> void:
+	if map_mode:
+		journey = Journey.new(book)
+		if journey.start(run):
+			save_progress()
+		else:
+			header("Aventure indisponible","Vérifier le catalogue de rencontres.")
+		return
 	var fight := Combat.new(run, run.seed, {}, scenario)
 	if not book.begin(run, fight):
 		return
@@ -307,18 +363,21 @@ func save_progress() -> void:
 	if store != null and not store.save(book):
 		header("Sauvegarde interrompue", store.notice)
 		button_at(page, "Réessayer", save_progress)
+	elif journey != null:
+		show_journey()
 	elif combat == null:
 		show_classes()
 	else:
 		show_combat()
 
 func confirm_abandon() -> void:
-	header("Abandonner ce duel ?", "Cette incarnation sera comptée comme un abandon.")
-	button_at(page, "Continuer le duel", show_combat)
+	header("Abandonner cette aventure ?" if map_mode else "Abandonner ce duel ?", "Cette incarnation sera comptée comme un abandon.")
+	button_at(page, "Continuer l’aventure" if map_mode else "Continuer le duel", show_journey if map_mode else show_combat)
 	button_at(page, "Confirmer l’abandon", abandon)
 
 func abandon() -> void:
 	if book.abandon():
+		journey = null
 		combat = null
 		save_progress()
 
@@ -617,7 +676,7 @@ func show_combat() -> void:
 			if choice == "discard":
 				plan.reason = ""
 				plan.discard_choice = true
-			var button := CardButton.new(plan, compact, "Cible" if not encounter.is_empty() else Combat.Data.WATCHER.name)
+			var button := CardButton.new(plan, compact, "Cible" if map_mode or not encounter.is_empty() else Combat.Data.WATCHER.name)
 			button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
 			cards.add_child(button)
 			if choice.is_empty():
@@ -627,13 +686,19 @@ func show_combat() -> void:
 		button_at(actions, "Terminer le tour", end_turn)
 	elif choice == "accelerate":
 		button_at(actions, "Annuler le choix", cancel_choice)
-	button_at(actions, "Rejouer · même graine", replay)
+	if map_mode:
+		button_at(actions, "Journal", map_journal)
+	else:
+		button_at(actions, "Rejouer · même graine", replay)
 	button_at(actions, "Retour aux profils", show_classes)
 	if active and not book.test_mode:
 		button_at(actions, "Abandonner", confirm_abandon)
 
 func after_action() -> void:
-	if book.record(combat):
+	if journey != null:
+		if journey.record():
+			save_progress()
+	elif book.record(combat):
 		save_progress()
 	else:
 		show_combat()
@@ -671,7 +736,7 @@ func replay() -> void:
 func show_statistics() -> void:
 	var p := book.profile
 	var row := header("Statistiques", "Les revanches de test sont exclues des statistiques et de l’historique.")
-	var summary := panel(row, "Bilan permanent")
+	var summary := panel(row, "Essais de carte" if map_mode else "Bilan permanent")
 	for pair in [
 		["Parties commencées", p.started], ["Morts définitives", p.deaths],
 		["Duels gagnés", p.duel_wins], ["Victoires complètes", p.victories],
@@ -701,7 +766,7 @@ func show_statistics() -> void:
 	button_at(page, "Retour aux profils", show_classes)
 
 func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
-	var results := {"active": "En pause", "death": "Mort définitive", "abandoned": "Abandon",
+	var results := {"world_test":"Abbaye traversée", "active": "En pause", "death": "Mort définitive", "abandoned": "Abandon",
 		"duel_win": "Duel gagné", "final_win": "Victoire complète"}
 	var result: String = results[entry.result]
 	if entry.death_cause == Combat.Data.WATCHER.id:

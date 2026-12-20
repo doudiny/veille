@@ -1,0 +1,238 @@
+extends RefCounted
+
+const Map = preload("res://src/abbey.gd")
+const C = preload("res://src/combat.gd")
+var book
+var run: Dictionary
+var state: Dictionary
+var fight: C
+var room: Dictionary:
+	get: return state.world.rooms[state.path.back()]
+var visit: Dictionary:
+	get: return state.visits[state.path.back()]
+
+func _init(chronicle) -> void:
+	book = chronicle
+
+func start(departure: Dictionary, version := Map.VERSION) -> bool:
+	var world := Map.generate(departure.seed,version)
+	if world.has("error"):
+		push_error(world.error)
+		return false
+	var initial := C.new(departure,departure.seed)
+	if not book.begin(departure,initial):
+		return false
+	run = departure
+	state = {"world":world,"path":[Map.START],"mode":"map","hp":initial.hp,"max_hp":initial.max_hp(),
+		"gold":initial.gold,"bounty":0,"facts":[],"journal":[],"quest":"","visits":{}}
+	book.active.journey = state
+	book.active.erase("combat")
+	book.history.back().adventure = true
+	sync_wallet()
+	return true
+
+# Les sauvegardes initiales de 2c.1 contiennent les textes des options et du journal.
+const OLD_NOTES = {
+	"Une cloche sonne sous terre. Chercher le beffroi.": "Une cloche sonne sous terre.",
+	"La cloche se tait. Tu gardes la corde nouée. Chercher le beffroi.": "La cloche se tait. Tu gardes la corde nouée.",
+	"Une ration pour la prochaine halte. Elle rendra 12 PV de plus.": "Tu gardes une ration de pain."
+}
+
+static func current_options(options: Array) -> Array:
+	var result := options.duplicate(true)
+	for option in result:
+		if OLD_NOTES.has(option.get("note")):
+			option.note = OLD_NOTES[option.note]
+	return result
+
+func resume() -> void:
+	state = book.active.journey
+	state.journal = state.journal.filter(func(line): return line != "Le sentier du beffroi est désormais hors d’atteinte.")
+	state.journal = state.journal.map(func(line): return OLD_NOTES.get(line,line))
+	for saved in state.visits.values():
+		if saved.has("options"):
+			saved.options = current_options(saved.options)
+	var session: Dictionary = book.resume()
+	run = session.run
+	fight = session.combat
+	if fight:
+		fight.gold = state.gold
+
+func sync_wallet() -> void:
+	var entry: Dictionary = book.history.back()
+	entry.gold = state.gold
+	entry.bounty_gold = state.bounty
+	entry.depth = state.path.size()-1
+
+func exits() -> Array:
+	return Map.exits(state.world,state.path.back(),state.facts)
+
+func abandoned_by(id: String) -> bool:
+	return state.quest == "open" and not Map.reaches_bell(state.world,id,state.facts)
+
+func travel(id: String) -> bool:
+	if state.mode != "map" or id not in exits():
+		return false
+	var destination: Dictionary = state.world.rooms[id]
+	if destination.has("scene") and not Map.allows_event(destination.scene,destination.depth,state.facts):
+		return false
+	if abandoned_by(id):
+		state.quest = "abandoned"
+	state.path.append(id)
+	state.visits[id] = {}
+	sync_wallet()
+	if room.has("base"):
+		visit.encounter = Map.encounter(room,state.facts)
+		visit.seed = Map.local_seed(run.seed,"combat",id)
+		var departure := run.duplicate(true)
+		departure.encounter = visit.encounter
+		departure.formation = Map.E.catalog.groups[visit.encounter].positions
+		fight = C.new(departure,visit.seed,book.active.deck)
+		fight.hp = state.hp
+		fight.gold = state.gold
+		fight.bounty_gold = state.bounty
+		fight.metrics = book.history.back().metrics.duplicate()
+		book._fight = fight
+		state.mode = "combat"
+		return book.record(fight)
+	state.mode = "scene"
+	if room.has("scene"):
+		var event: Dictionary = Map.data.events[room.scene]
+		visit.options = event.choices.duplicate(true)
+		visit.version = event.version
+		if event.choices.any(func(o): return o.has("test")):
+			visit.roll = Map.local_seed(run.seed,"event",id)%6+1
+	else:
+		match room.kind:
+			"rest":
+				var amount := 38 if "pain" in state.facts else 26
+				visit.options = [{"label":"Se reposer · +%d PV" % amount,"heal":amount,"remove":"pain","note":"Une nuit au calme."}]
+			"merchant":
+				visit.options = [{"label":"Continuer sans achat","note":"Le marchand replie son étal."}]
+				if state.gold >= 6:
+					visit.options.push_front({"label":"Acheter un baume · 6 PO pour 32 PV","price":6,"heal":32,"note":"Le baume apaise tes blessures."})
+			"sanctuary":
+				visit.options = [{"label":"Se recueillir · +15 PV","heal":15,"note":"La lumière revient."},
+					{"label":"Prendre l’aumône · +10 PO","gold":10,"note":"Tu emportes dix pièces."}]
+	return true
+
+func choose(index: int) -> bool:
+	if state.mode != "scene" or index < 0 or index >= visit.options.size():
+		return false
+	var choice: Dictionary = visit.options[index]
+	if choice.get("price",0) > state.gold:
+		return false
+	var note: String = choice.note
+	visit.choice = index
+	if choice.has("fact"):
+		state.facts.append(choice.fact)
+	if choice.has("remove"):
+		state.facts.erase(choice.remove)
+	if room.get("scene") == "well" and choice.fact != "appel_ignore":
+		state.quest = "open"
+	if choice.has("test"):
+		var score: int = run.hero.stats.charisma+run.dialogue_bonus+visit.roll
+		visit.success = score >= choice.test
+		note += " Jet %d, total %d. " % [visit.roll,score]
+		if visit.success:
+			state.gold += 14
+			note += "Il te confie 14 PO."
+		else:
+			note += "Il reste silencieux."
+	state.hp = mini(state.max_hp,state.hp+choice.get("heal",0))
+	state.gold += choice.get("gold",0)-choice.get("price",0)
+	state.journal.append(note)
+	state.mode = "map"
+	sync_wallet()
+	return true
+
+func record() -> bool:
+	if state.mode != "combat" or fight == null:
+		return false
+	state.hp = fight.hp
+	state.gold = fight.gold
+	state.bounty = fight.bounty_gold
+	sync_wallet()
+	if not book.record(fight):
+		return false
+	if fight.outcome == C.Outcome.ACTIVE:
+		return true
+	if fight.outcome == C.Outcome.DEFEAT:
+		state.mode = "death"
+		return true
+	book.active.erase("combat")
+	book._fight = null
+	if room.kind == "boss":
+		state.mode = "complete"
+		return book._finish("world_test")
+	if state.path.back() == Map.BELL and state.quest == "open":
+		state.quest = "resolved"
+		visit.revelation = "Le registre du noyé porte le nom de la fillette, rayé aujourd’hui." if "appel_repondu" in state.facts else "La corde nouée révèle le nom brodé au poignet du Sonneur, « Agathe »."
+		state.journal.append(visit.revelation)
+	visit.offers = Map.offers(run.seed,state.path.back(),fight.catalog.order)
+	state.mode = "reward"
+	return true
+
+func reward(card: String) -> bool:
+	if state.mode != "reward" or visit.has("reward") or (card != "" and card not in visit.offers):
+		return false
+	visit.reward = card
+	if card != "":
+		C.Instance.create(book.active.deck,card)
+	state.gold += 5
+	sync_wallet()
+	state.mode = "map"
+	fight = null
+	return true
+
+static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
+	if not s is Dictionary or not s.get("world") is Dictionary or s.world.get("seed") != entry.seed:
+		return false
+	if s.world.get("version") not in [1,Map.VERSION] or s.world.get("catalog") != Map.data.version:
+		return false
+	if s.world != Map.generate(entry.seed.to_int(),s.world.version) or not s.get("path") is Array or s.path.is_empty() or s.path[0] != Map.START:
+		return false
+	if not s.get("facts") is Array or not s.get("journal") is Array or not s.get("visits") is Dictionary:
+		return false
+	if s.get("mode") not in ["map","scene","reward","combat"] or s.get("quest") not in ["","open","abandoned","resolved"]:
+		return false
+	if not Map.E.positive(s.get("hp")) or not Map.E.positive(s.get("max_hp")) or s.hp > s.max_hp or s.get("gold") != entry.get("gold") or s.get("bounty") != entry.get("bounty_gold"):
+		return false
+	if not s.journal.all(func(line): return line is String) or not s.facts.all(func(key): return key is String):
+		return false
+	if s.path.size() == 1 and s.mode != "map":
+		return false
+	var catalog := C.Catalog.revision(active.deck.catalog_version)
+	if (s.mode == "combat") != active.has("combat") or s.visits.size() != s.path.size()-1:
+		return false
+	for i in range(1,s.path.size()):
+		var id = s.path[i]
+		if id not in Map.exits(s.world,s.path[i-1],s.facts) or not s.visits.get(id) is Dictionary:
+			return false
+		var r: Dictionary = s.world.rooms[id]
+		var v: Dictionary = s.visits[id]
+		var mode: String = s.mode if id == s.path.back() else "map"
+		if r.has("base"):
+			if mode == "scene" or v.get("encounter") != Map.encounter(r,s.facts) or v.get("seed") != Map.local_seed(entry.seed.to_int(),"combat",id):
+				return false
+			if mode == "combat":
+				if not active.combat is Dictionary or active.combat.get("hp") != s.hp or not active.combat.get("formation") is Dictionary or active.combat.formation.get("encounter") != v.encounter:
+					return false
+			elif r.kind == "boss" or v.get("offers") != Map.offers(entry.seed.to_int(),id,catalog.order) or (mode == "map") != v.has("reward"):
+				return false
+			elif v.has("reward") and v.reward != "" and v.reward not in v.offers:
+				return false
+		else:
+			if mode not in ["map","scene"] or not v.get("options") is Array or (mode == "map") != v.has("choice"):
+				return false
+			if v.options.is_empty() or not v.options.all(func(o): return o is Dictionary and o.get("label") is String):
+				return false
+			if v.has("choice") and v.choice not in range(v.options.size()):
+				return false
+			if r.has("scene"):
+				var event: Dictionary = Map.data.events[r.scene]
+				if event.version != v.get("version") or event.choices != current_options(v.options):
+					return false
+				if event.choices.any(func(o): return o.has("test")) and v.get("roll") != Map.local_seed(entry.seed.to_int(),"event",id)%6+1:
+					return false
+	return true

@@ -1,11 +1,13 @@
 {
   "limits":{
+    "drowned_ringer":{"worlds":[1],"segments":["middle"]},
     "watcher":{"worlds":[1],"segments":["early","middle","late"]},
     "bell_ringer":{"worlds":[1],"segments":["early","middle","late"]},
     "ash_sister":{"worlds":[1],"segments":["middle","late"]},
     "bearer":{"worlds":[1],"segments":["middle","late"]}
   },
   "groups":{
+    "office_noye":{"name":"L’office noyé","positions":["drowned_ringer"],"worlds":[1],"segments":["middle"],"category":"quest","weight":1,"facts":["appel_repondu"]},
     "dernier_office":{"name":"Le dernier office","positions":["bell_ringer"],"worlds":[1],"segments":["early","middle"],"category":"ordinary","weight":1,"facts":[]},
     "le_fardeau":{"name":"Le fardeau","positions":["bearer"],"worlds":[1],"segments":["middle"],"category":"ordinary","weight":1,"facts":[]},
     "les_fideles":{"name":"Les fidèles","positions":["watcher","ash_sister"],"worlds":[1],"segments":["middle","late"],"category":"ordinary","weight":1,"facts":[]},
