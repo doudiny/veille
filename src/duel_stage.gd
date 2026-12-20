@@ -3,6 +3,8 @@ extends Node2D
 const Combat = preload("res://src/combat.gd")
 const BattleView = preload("res://veille_visuals/battle_view.tscn")
 var view = BattleView.instantiate()
+# Repère provisoire sur la silhouette animée du Guerrier, hors des sources du relais.
+var rogue_tag := Label.new()
 var pending := ""
 var spell_pop := ""
 var spell_critical := false
@@ -10,6 +12,16 @@ var guard_before := 0
 
 func _ready() -> void:
 	add_child(view)
+	rogue_tag.text = "  PILLEUR  ·  visuel provisoire  "
+	rogue_tag.position = Vector2(168, 406)
+	rogue_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rogue_tag.add_theme_font_size_override("font_size", 14)
+	rogue_tag.add_theme_color_override("font_color", Color("90eed2"))
+	var backing := StyleBoxFlat.new()
+	backing.bg_color = Color("0c2027ed")
+	backing.set_corner_radius_all(5)
+	rogue_tag.add_theme_stylebox_override("normal", backing)
+	add_child(rogue_tag)
 	suspend()
 
 func suspend() -> void:
@@ -24,6 +36,7 @@ func sync(fight: Combat, race_id: String, class_id: String = "warrior") -> void:
 	show()
 	view.set_process(true)
 	var race := race_id if race_id in view.RACES else "human"
+	rogue_tag.visible = class_id == "rogue"
 	view.set_hero_class(class_id)
 	view.sync_state(race, fight.block, _result(fight))
 

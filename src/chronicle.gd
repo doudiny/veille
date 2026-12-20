@@ -36,6 +36,7 @@ func begin(run: Dictionary, fight: Combat) -> bool:
 		"stats": run.hero.stats.duplicate(), "artifact_id": run.artifact.id,
 		"result": "active", "death_cause": "", "metrics": fight.metrics.duplicate(),
 	})
+	_record_gold(history.back(), fight)
 	if not run.hero.race_id.is_empty():
 		var entry: Dictionary = history.back()
 		entry.race_id = run.hero.race_id
@@ -44,6 +45,11 @@ func begin(run: Dictionary, fight: Combat) -> bool:
 			entry.passive_id = fight.passive_id
 	active = {"id": profile.started, "combat": fight.snapshot(), "deck": fight.deck.duplicate(true)}
 	return true
+
+func _record_gold(entry: Dictionary, fight: Combat) -> void:
+	if fight.deck.deck_id == Combat.Catalog.ROGUE_DECK:
+		entry.gold = fight.gold
+		entry.bounty_gold = fight.bounty_gold
 
 func resume(scenario := {}) -> Dictionary:
 	if active.is_empty():
@@ -85,6 +91,7 @@ func record(fight: Combat) -> bool:
 			profile[field] = maxi(profile[field], fight.metrics[field])
 		else:
 			profile[field] += fight.metrics[field] - entry.metrics[field]
+	_record_gold(entry, fight)
 	entry.metrics = fight.metrics.duplicate()
 	match fight.outcome:
 		Combat.Outcome.VICTORY:

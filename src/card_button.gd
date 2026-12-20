@@ -57,6 +57,10 @@ func _init(effect: Dictionary, compact := false) -> void:
 	if effect.has("focus"):
 		value = "Choix"
 	var hint: String = effect.hint
+	if effect.has("next_attack"):
+		value = "Pioche %d" % effect.draw if effect.has("draw") else "Prochaine attaque"
+		hint = "Attaque +%d ce tour" % effect.next_attack
+		tooltip_text = "La prochaine attaque de ce tour gagne %d dégâts avant critique. Cumulable." % effect.next_attack
 	if effect.has("pact"):
 		value = pact_text(effect.pact)
 		hint = "Pacte unique" if effect.pact.get("mode", "stack") == "unique" else "Pacte cumulable"

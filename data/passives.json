@@ -27,26 +27,26 @@
   {
     "id": "rogue.human", "name": "Négociateur",
     "effect": "shop_discount", "amount": 15, "requires": "Marchand",
-    "text": "Les marchandises coûtent {amount} % moins cher."
+    "text": "Les marchandises coûtent {amount} % moins cher, hors forge."
   },
   {
     "id": "rogue.elf", "name": "Œil du prédateur",
-    "effect": "critical_chance", "amount": 10, "requires": "Critiques",
+    "effect": "critical_chance", "amount": 10,
     "text": "+{amount} points de chance de critique sur les cartes éligibles."
   },
   {
     "id": "rogue.dwarf", "name": "Chercheur d’or",
-    "effect": "contract_gold", "amount": 5, "requires": "Contrats",
+    "effect": "contract_gold", "amount": 5,
     "text": "Chaque contrat honoré rapporte {amount} PO de plus."
   },
   {
     "id": "rogue.orc", "name": "Brutalité inattendue",
-    "effect": "critical_percent", "amount": 250, "requires": "Critiques",
+    "effect": "critical_percent", "amount": 250,
     "text": "Les critiques infligent {amount} % des dégâts de base."
   },
   {
     "id": "rogue.goblin", "name": "Opportuniste",
-    "effect": "starting_gold", "amount": 40, "requires": "Économie",
+    "effect": "starting_gold", "amount": 40,
     "text": "Commence la partie avec {amount} PO de plus."
   },
   {

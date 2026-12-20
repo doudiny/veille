@@ -5,9 +5,14 @@ const Rules = preload("res://src/departure.gd")
 const DECK_ID = "prototype.warrior"
 const MAGE_VERSION = 3
 const MAGE_DECK = "prototype.mage"
+const ROGUE_VERSION = 4
+const ROGUE_DECK = "prototype.rogue"
+const DECK_CLASSES = {DECK_ID:"warrior", MAGE_DECK:"mage", ROGUE_DECK:"rogue"}
 static var _cache := {}
 
 static func starting(class_id: String) -> Dictionary:
+	if class_id == "rogue":
+		return revision(ROGUE_VERSION)
 	return revision(MAGE_VERSION) if class_id == "mage" else current()
 
 static func current() -> Dictionary:
@@ -33,8 +38,8 @@ static func revision(version: int) -> Dictionary:
 			return {}
 		documents.append(parser.data)
 	var deck_id := DECK_ID
-	if version == MAGE_VERSION:
-		deck_id = MAGE_DECK
+	if version in [MAGE_VERSION, ROGUE_VERSION]:
+		deck_id = MAGE_DECK if version == MAGE_VERSION else ROGUE_DECK
 		var shared := revision(2)
 		if shared.is_empty():
 			return {}
@@ -157,6 +162,10 @@ static func _card_error(card: Dictionary) -> String:
 				return "effects[%d].damage" % i
 			if effect.has("unarmored_bonus") and not _number(effect, "unarmored_bonus", 1):
 				return "effects[%d].unarmored_bonus" % i
+		elif effect is Dictionary and effect.get("op") == "next_attack":
+			if not _fields(effect, ["op","value"]) or card.type != "skill" or card.target != "self":
+				return "next_attack"
+			has_support = true
 		elif effect is Dictionary and effect.get("op") == "focus":
 			if not _fields(effect, ["op","value"]) or card.effects.size() != 1 or card.type != "skill" or card.target != "self" or card.has("delay") or not _fields(effect.value, ["base"]) or effect.value.base != 1:
 				return "focus"
@@ -206,7 +215,7 @@ static func parse(cards: Variant, deck: Variant, version := 1, deck_id := DECK_I
 		return {"error": "deck trop court pour la Cloche"}
 	var race_cards := {}
 	if deck.has("add_race_card"):
-		var class_id := "mage" if deck_id == MAGE_DECK else "warrior"
+		var class_id: String = DECK_CLASSES.get(deck_id, "warrior")
 		if deck.add_race_card != true or order.size() != 9 or order.any(func(id): return models[id].get("class_id") != class_id):
 			return {"error": "deck.add_race_card"}
 		var races := Rules.Races.catalog(Rules.STAT_KEYS)

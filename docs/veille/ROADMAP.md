@@ -24,11 +24,11 @@ Chaque classe de base définit neuf exemplaires fixes, doublons compris. Chaque 
 | Pilleur de tombes | Chasseur de primes | Profanateur | Flambeur |
 | Mage | Élémentaliste | Nécromancien | Illusionniste |
 
-Pour le Guerrier et le Pilleur, une spécialisation donne un passif et ouvre cinq cartes exclusives aux récompenses futures. La [v3 du Mage](MAGE.md#spécialisations) prévoit dix cartes par voie et trois offres communes facultatives à son acquisition. Ces spécialisations restent à développer.
+Pour le Guerrier, une spécialisation donne un passif et ouvre cinq cartes exclusives aux récompenses futures. La [v3 du Mage](MAGE.md#spécialisations) prévoit dix cartes par voie et trois offres communes facultatives à son acquisition. La [v2 du Pilleur](PILLEUR.md#spécialisations-futures) prévoit trois choix initiaux indépendants, dix cartes du Chasseur, quinze du Profanateur et un catalogue du Flambeur à définir. Ces spécialisations restent à développer.
 
 ## Pilleur de tombes
 
-Voir PILLEUR.md pour les contrats de deux tours, les mises, le D20 et les cadavres partagés avec le Nécromancien. Neuf cartes fixes — quatre Coups précis, trois Dérobades, Mort ou vif et Feinte. Ajouter la carte du peuple. Préserver les anciennes sauvegardes en conservant l’identifiant interne existant ou en prévoyant une migration. Revoir les passifs de combinaison devenus incompatibles.
+Le [Pilleur de tombes](PILLEUR.md) conserve `rogue`. Quatre Coups précis, trois Dérobades, Mort ou vif, Feinte et la carte de peuple forment le départ. Le Contrat et la bourse sont disponibles en duel. Avarice, mises, D20, Fouiller et cadavres restent à planifier.
 
 ## Guerrier · Deck de départ
 
@@ -126,7 +126,7 @@ Les récompenses, la Dualité, la Surcharge, les sorts interdits et les voies re
 | 2a.1 · Profils | Ajouter la Dextérité et remplacer le Voleur par le Pilleur. Voir DEMARRAGE.md. | Duel existant et sélection jouables avec six caractéristiques. |
 | 2a.2 · Historique | Enregistrer chaque incarnation dès le départ. | Restaurer le profil sans doubler un décès. Vérifier les anciennes sauvegardes. |
 | 2a.3 · Races | Dix races dont cinq disponibles au départ. Tirages indépendants par classe, caractéristiques finales, sélection et historique. | Couvrir les 15 couples initiaux, préserver les 3 000 profils avant bonus et reprendre les anciennes sauvegardes sans effet rétroactif. |
-| 2a.4 · Passifs de combinaison | [15 passifs](PASSIFS.md) définis, dont dix actifs depuis le lot 2b.5. Les autres affichent leur dépendance. | Contrôler les 15 couples, les [effets du duel](LOT-2a-4.md) et la reprise sans attribution rétroactive. |
+| 2a.4 · Passifs de combinaison | [15 passifs](PASSIFS.md) définis, dont quatorze actifs au lot 2b.6. Négociateur attend le marchand. | Contrôler les 15 couples, les [effets du duel](LOT-2a-4.md) et la reprise sans attribution rétroactive. |
 | 2b.1 · Moteur de cartes | [Catalogue et deck JSON, exemplaires et résolution ordonnée](CARD_ENGINE.md). Migrer les trois cartes du duel et les profils v1. | Comparer 1 000 duels à 2a.4, vérifier les aperçus purs et la reprise v2. |
 | 2b.2 · Statuts | [Résistance, Faiblesse, Vulnérabilité et Poison](STATUSES.md). Conserver la provenance des dégâts et activer Combat déloyal. | Tester les durées, renouvellements, charges et interactions avec l’armure. |
 | 2b.3 · Critiques, Épuisement et Pactes | [Critiques explicites, épuisement et pouvoirs persistants](POWERS.md). | Contrôler la Chance, le hasard indépendant, le cumul et la reprise. |
@@ -135,7 +135,7 @@ Les récompenses, la Dualité, la Surcharge, les sorts interdits et les voies re
 | 2b.4 · Guerrier et peuples | [Départ du Guerrier et cinq cartes partagées](Veille-2b4.md) intégrés. | Neuf exemplaires de classe, un de peuple, quinze profils de calcul et compatibilité des reprises et revanches. |
 | 2b.4 bis · Caractéristiques dynamiques | [Sources signées et durées](MODIFIERS.md), Pactes fixes, progression d’essai, vols par instance, échange et PV temporaires. | Vérifier la reprise entre deux effets, les intentions visibles, le plafonnement des PV sans soin, la restitution et les revanches. |
 | 2b.5 · Mage jouable | [Deck initial, cinq passifs et trois emplacements](MAGE.md). | Lancer, accélérer, défausser au choix, reprendre et rejouer sans second paiement. |
-| 2b.6 · Pilleur de tombes | Deck, contrats, avarice, mises, D20, cadavres et leurres. | Vérifier les paiements uniques et la reproductibilité des jets. |
+| 2b.6 · Pilleur de tombes | [Deck, critiques, Feinte, Contrat, bourse et quatre passifs actifs](Veille-2b6.md). | Vérifier durée, primes, reprises, historique et revanches sans transfert d’or. |
 | À replanifier · Ennemis multiples | Ajouter un ennemi, des cibles individuelles et leurs intentions. | Contrôler les attaques de groupe, la réorientation des sorts, les morts et la reprise. |
 | 2b.8 · Catalogues restants | Intégrer les cartes restantes et leurs interactions. | Valider les références et les combinaisons d’effets. |
 | 2b.9 · Équilibrage | Simulations automatiques et essais comparatifs des trois classes. | Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |

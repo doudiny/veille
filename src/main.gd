@@ -55,7 +55,7 @@ func _ready() -> void:
 	page.position = Vector2(80, 45)
 	page.size = Vector2(1120, 630)
 	page.add_theme_constant_override("separation", 10)
-	if Combat.Catalog.starting("mage").is_empty() or Combat.Catalog.current().is_empty() or Combat.Statuses.catalog().is_empty():
+	if Combat.Catalog.starting("rogue").is_empty() or Combat.Catalog.starting("mage").is_empty() or Combat.Catalog.current().is_empty() or Combat.Statuses.catalog().is_empty():
 		header("Catalogue de cartes indisponible", "Vérifier les données du prototype")
 		return
 	show_classes()
@@ -181,7 +181,7 @@ func show_classes() -> void:
 		box.add_child(HSeparator.new())
 		var card_name: String = candidate.card
 		var damage: int
-		var playable: bool = candidate.id == "warrior" or (candidate.id == "mage" and scenario.is_empty())
+		var playable: bool = candidate.id == "warrior" or (candidate.id in ["mage", "rogue"] and scenario.is_empty())
 		if playable:
 			var catalog := Combat.Catalog.starting(candidate.id) if scenario.is_empty() else scenario
 			var model: Dictionary = catalog.models[catalog.preview_id]
@@ -227,7 +227,7 @@ func show_artifacts(candidate: Dictionary) -> void:
 
 func confirm(artifact: Dictionary) -> void:
 	run = Rules.start(run_seed, hero, artifact)
-	var playable: bool = hero.id == "warrior" or (hero.id == "mage" and scenario.is_empty() and options.races[hero.race_id].initial)
+	var playable: bool = hero.id == "warrior" or (hero.id in ["mage", "rogue"] and scenario.is_empty() and options.races[hero.race_id].initial)
 	var hint := "Le Guetteur t’attend." if playable else "Ce profil n’est pas disponible pour ce duel."
 	var row := header("Au seuil du premier monde", hint)
 	var box := panel(row, hero.name)
@@ -462,6 +462,17 @@ func cancel_choice() -> void:
 	if combat.cancel_choice():
 		after_action()
 
+func show_purse(top: Control, active: bool) -> void:
+	var row := centered_row(top)
+	label_at(row, "Bourse · %d PO" % combat.gold, 15, GOLD)
+	if active:
+		var prize := "Prime · %d PO et 1 énergie" % combat.effects.contract_gold()
+		label_at(row, prize, 14, PALE)
+		if combat.effects.next_attack > 0:
+			label_at(row, "Feinte · +%d à la prochaine attaque ce tour" % combat.effects.next_attack, 14, Color("84dfd0"))
+	else:
+		label_at(row, "Primes reçues · +%d PO" % combat.bounty_gold, 15, PALE)
+
 func show_combat() -> void:
 	if not stage.visible:
 		stage.sync(combat, hero.get("race_id", ""), hero.get("id", ""))
@@ -500,9 +511,11 @@ func show_combat() -> void:
 	label_at(headline, compact_banner, 13, GOLD)
 	label_at(headline, title, 18, PALE)
 	var summary := label_at(headline, hint.replace("    ·    ", " · "), 14, MUTED)
-	if hero.id == "mage" and not definition.is_empty():
+	if hero.id in ["mage", "rogue"] and not definition.is_empty():
 		summary.mouse_filter = Control.MOUSE_FILTER_STOP
 		summary.tooltip_text = Passives.description(definition)
+	if hero.id == "rogue" and not active:
+		show_purse(top, false)
 	var row := centered_row(gauges)
 	var race_name: String = options.races.get(hero.race_id, {}).get("name", "Race inconnue")
 	health_at(row, hero.name + " · " + race_name, combat.hp, combat.max_hp(), Color("73cebb"), combat.player_statuses)
@@ -518,7 +531,9 @@ func show_combat() -> void:
 	var enemy := Combat.Data.WATCHER
 	health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"), combat.enemy_statuses)
 	if active:
-		if hero.id == "mage" or not combat.casting.entries.is_empty():
+		if hero.id == "rogue":
+			show_purse(top, true)
+		elif hero.id == "mage" or not combat.casting.entries.is_empty():
 			show_casts(top)
 		elif not combat.modifiers.sources.is_empty() or not combat.modifiers.swap.is_empty():
 			show_modifiers(top)
@@ -643,6 +658,8 @@ func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 	for key in Rules.STAT_KEYS:
 		values.append("%s %d" % [Rules.STAT_LABELS[key], entry.stats[key]])
 	label_at(list, "   ".join(values), 15, MUTED)
+	if entry.has("gold"):
+		label_at(list, "Bourse · %d PO    ·    Primes reçues +%d PO" % [entry.gold, entry.bounty_gold], 16, GOLD)
 	var m: Dictionary = entry.metrics
 	label_at(list, "Dégâts infligés %d   ·   Reçus %d   ·   Record %d   ·   Éliminations %d" % [
 		m.damage_dealt, m.damage_taken, m.largest_hit, m.kills], 16, PALE)

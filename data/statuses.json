@@ -18,5 +18,10 @@
     "id":"resistance", "name":"Résistance", "short":"Rés", "kind":"positive",
     "description":"Le porteur reçoit 25 % de dégâts en moins. Expire après le poison au début de son tour.",
     "stack":"max", "trigger":"received", "expiry":"after_poison", "factor":3, "divisor":4
+  },
+  {
+    "id":"contract", "name":"Contrat", "short":"Ctt", "kind":"negative",
+    "description":"Une mort avant expiration verse la prime et 1 énergie, sauf invocation. Renouveler remplace la durée.",
+    "stack":"replace", "trigger":"death", "expiry":"enemy_end", "factor":1, "divisor":1
   }
 ]

@@ -201,6 +201,9 @@ static func _valid(data: Dictionary) -> bool:
 			return false
 		if not entry.get("stats") is Dictionary or not entry.get("metrics") is Dictionary or not entry.get("death_cause") is String:
 			return false
+		if entry.has("gold") or entry.has("bounty_gold"):
+			if not entry.get("gold") is int or not entry.get("bounty_gold") is int or entry.gold < entry.bounty_gold or entry.bounty_gold < 0:
+				return false
 		if entry.has("passive_id"):
 			if not entry.get("race_id") is String or entry.passive_id != entry.class_id + "." + entry.race_id:
 				return false
@@ -236,9 +239,19 @@ static func _valid(data: Dictionary) -> bool:
 		return false
 	var last: Dictionary = data.history.back()
 	var state: Dictionary = data.active.combat
-	var classes := {Catalog.MAGE_DECK:"mage", Catalog.DECK_ID:"warrior"}
+	var classes := Catalog.DECK_CLASSES
 	var deck_id: String = data.active.deck.deck_id
 	if classes.has(deck_id) and classes[deck_id] != last.class_id:
+		return false
+	if deck_id == Catalog.ROGUE_DECK:
+		for key in ["gold", "bounty_gold", "next_attack", "energy_credit"]:
+			if not state.get(key) is int or state[key] < 0:
+				return false
+		if state.gold != last.get("gold") or state.bounty_gold != last.get("bounty_gold"):
+			return false
+		if state.get("enemy_statuses", {}).get("contract", {}).get("value", 0) > 2:
+			return false
+	elif state.has("bounty_gold") or state.has("gold") or state.has("next_attack") or state.has("energy_credit"):
 		return false
 	if not last.has("passive_id"):
 		return not state.has("passive_state")
@@ -285,7 +298,9 @@ static func _valid_combat(state: Variant, instances: Array) -> bool:
 	for field in ["hp", "enemy_hp", "turn", "energy", "block"]:
 		if not state.get(field) is int:
 			return false
-	if state.hp < 1 or state.enemy_hp < 1 or state.turn < 1 or state.energy > 3:
+	if state.hp < 1 or state.enemy_hp < 1 or state.turn < 1 or state.energy < 0:
+		return false
+	if state.energy > 3 and (not state.get("bounty_gold") is int or state.bounty_gold < (state.energy - 3) * 10):
 		return false
 	var cards: Array = state.get("exhausted", []).duplicate()
 	for spell in state.get("casting", {}).get("entries", []):

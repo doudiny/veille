@@ -81,10 +81,7 @@ static func _profiles() -> bool:
 			var id: String = hero.id + "." + race
 			if id in ["mage.orc", "mage.dwarf", "rogue.elf"]:
 				var def: Dictionary = Combat.Passives.catalog()[id].duplicate()
-				if id == "rogue.elf":
-					assert(def.erase("requires"))
-				else:
-					assert(not def.has("requires"))
+				assert(not def.has("requires"))
 				var active := Combat.Resolver.plan(model, stats, 0, Effects.new(def))
 				match id:
 					"mage.orc": assert(active.damage == 13)

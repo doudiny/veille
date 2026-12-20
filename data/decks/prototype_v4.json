@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_version": 4,
+  "id": "prototype.rogue",
+  "preview_id": "rogue.precise",
+  "add_race_card": true,
+  "cards": [
+    { "card_id": "rogue.precise", "count": 4 },
+    { "card_id": "rogue.dodge", "count": 3 },
+    { "card_id": "rogue.bounty", "count": 1 },
+    { "card_id": "rogue.feint", "count": 1 }
+  ]
+}

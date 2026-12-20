@@ -1,4 +1,4 @@
-# Veille · Moteur de cartes · lots 2b.1 à 2b.5
+# Veille · Moteur de cartes · lots 2b.1 à 2b.6
 
 ## Du catalogue au duel
 
@@ -10,7 +10,7 @@
 | [CombatEffects](../../src/combat_effects.gd) | Ajuste le coût et les dégâts en lecture seule. Enregistre les cartes jouées et les transitions de tour. |
 | [Combat](../../src/combat.gd) | Possède le deck, les piles, les compteurs, l’état du Guetteur et le générateur dédié. Valide les actions, applique les opérations et décide de l’issue. |
 | [Chronicle](../../src/chronicle.gd) et [ProfileStore](../../src/profile_store.gd) | Séparent le deck actif des statistiques permanentes, migrent les anciens profils et protègent les écritures. |
-| [Main](../../src/main.gd) et [CardButton](../../src/card_button.gd) | Présentent les résultats. La sélection du Guerrier et du Mage calcule la carte indiquée par le deck avec zéro blocage et sans passif. Les autres profils gardent leur aperçu historique. |
+| [Main](../../src/main.gd) et [CardButton](../../src/card_button.gd) | Présentent les résultats. La sélection des trois classes calcule la carte indiquée par le deck avec zéro blocage et sans passif. Les autres profils gardent leur aperçu historique. |
 
 La génération des personnages reste indépendante. Les considérations de classe servent à l’origine des cartes. Les opérations lisent les caractéristiques par nom, quelle que soit la classe.
 
@@ -18,9 +18,15 @@ La génération des personnages reste indépendante. Les considérations de clas
 
 - Le champ `version` du profil vaut 2.
 - Le champ `schema_version` des fichiers de données vaut 1 et décrit la structure JSON.
-- Le champ `catalog_version` désigne une révision explicite des règles du duel. [current.json](../../data/decks/current.json) choisit la révision des nouveaux duels du Guerrier. Le Mage emploie la révision 3.
+- Le champ `catalog_version` désigne une révision explicite des règles du duel. [current.json](../../data/decks/current.json) choisit la révision des nouveaux duels du Guerrier. Le Mage emploie la révision 3 et le Pilleur la révision 4.
 
 Le prototype historique porte le numéro 1. Pour un changement de gameplay approuvé, préparer les deux fichiers `prototype_vN.json` de même numéro dans `data/cards/` et `data/decks/`, renseigner leur `catalog_version` et changer ce numéro dans `current.json`. Conserver les anciens fichiers. Corriger une illustration, un nom ou une aide dans la révision concernée ne demande aucune copie. Redémarrer le jeu pour recharger les données mises en cache.
+
+## Feinte et Contrat · 2b.6
+
+La [révision 4](../../data/cards/prototype_v4.json) du [deck du Pilleur](../../data/decks/prototype_v4.json) réutilise les modèles de peuple de révision 2. L’opération `next_attack` ajoute un bonus pour le tour après la pioche. Seule une attaque validée le consomme. `apply_status` puis `damage` projettent et exécutent la pose avant le coup.
+
+Le format du profil reste en v2. La position du Pilleur enregistre `next_attack`, `energy_credit`, `gold` et `bounty_gold`. L’état `enemy_statuses.contract` contient la durée et la source. Les deux montants sont aussi conservés dans l’historique, sans compléter les anciennes entrées. La revanche réinitialise la bourse depuis le passif.
 
 ## Incantation et Concentration · 2b.5
 
@@ -81,7 +87,7 @@ Les trois champs racine sont obligatoires. La liste `cards` doit être non vide.
 | `type`, `target` | Obligatoires. Une carte contenant des dégâts est une `attack` sur `single_enemy`. Une défense emploie `defense` et `self`. Une carte de statut sans dégâts peut aussi utiliser `skill` et viser `self` ou `single_enemy`. Les gains de blocage bénéficient toujours au joueur. |
 | `cost` | Entier obligatoire, positif ou nul, en énergie. |
 | `effects` | Liste ordonnée non vide sauf pour un Pacte, qui exige une liste vide. Chaque ligne contient `op` et `value`. L’application de statut exige aussi `status_id` et accepte `target`. |
-| `class_id` | Facultatif parmi `warrior`, `rogue`, `mage`. Le Guerrier et le Mage sont jouables. |
+| `class_id` | Facultatif parmi `warrior`, `rogue`, `mage`. Les trois classes sont jouables. |
 | `hint` | Aide facultative, vide par défaut. |
 | `icon` | Facultatif parmi `strike`, `shield`, `cross`. Par défaut, frappe pour une attaque et bouclier pour une défense. |
 

@@ -1,4 +1,4 @@
-# Veille · Statuts du lot 2b.2
+# Veille · Statuts des lots 2b.2 et 2b.6
 
 ## Essai isolé
 
@@ -39,8 +39,9 @@ Les champs sont obligatoires. L’identifiant technique est unique. `name`, `sho
 | `weakness` | Négatif | `max` | `attack` | `action_end` | 3/4 |
 | `vulnerable` | Négatif | `max` | `received` | `after_poison` | 3/2 |
 | `resistance` | Positif | `max` | `received` | `after_poison` | 3/4 |
+| `contract` | Négatif | `replace` | `death` | `enemy_end` | Prime unique |
 
-Chaque combattant possède un dictionnaire indépendant. Une entrée associe l’identifiant à `{"value":3,"source":"player"}`. Les sources du duel sont `player` et `watcher`. Une valeur calculée nulle ne pose aucun statut. Le poison additionne les charges et mémorise la dernière source. Une durée conserve la plus grande valeur et sa source, avec priorité à l’ancienne en cas d’égalité. La réapplication ne multiplie jamais l’intensité. À zéro, l’entrée disparaît.
+Chaque combattant possède un dictionnaire indépendant. Une entrée associe l’identifiant à `{"value":3,"source":"player"}`. Les sources du duel sont `player` et `watcher`. Une valeur calculée nulle ne pose aucun statut. Le poison additionne les charges et mémorise la dernière source. Contrat remplace la durée, même en cas d’égalité, sans paiement ni expiration. Une durée `max` conserve la plus grande valeur et sa source, avec priorité à l’ancienne en cas d’égalité. La réapplication ne multiplie jamais l’intensité. À zéro, l’entrée disparaît.
 
 ## Ordre exact d’un tour
 
@@ -49,7 +50,7 @@ Le porteur est le combattant affecté. Les déclenchements suivent sa propre pha
 1. Pendant la main du joueur, les effets de carte s’appliquent immédiatement dans l’ordre du tableau. Le résolveur projette les deux dictionnaires sur des copies locales. Une Vulnérabilité posée avant un coup s’applique à ce coup. Posée après, elle profite seulement aux coups suivants.
 2. À la fin de l’action du joueur, défausser la main et diminuer sa Faiblesse. Une Faiblesse appliquée au Guetteur conserve sa durée.
 3. Début du tour du Guetteur. Résoudre son poison avec les protections, la Vulnérabilité et l’armure encore présentes. Retirer une charge même si tout a été absorbé. À zéro PV, conclure immédiatement le duel.
-4. Diminuer la Vulnérabilité et la Résistance du Guetteur, puis effacer son reliquat d’armure. Il attaque avec sa Faiblesse et les modificateurs reçus par le joueur. Une mort interrompt la transition. Après la phase d’attaque complète, diminuer la Faiblesse du Guetteur.
+4. Diminuer la Vulnérabilité et la Résistance du Guetteur, puis effacer son reliquat d’armure. Il attaque avec sa Faiblesse et les modificateurs reçus par le joueur. Une mort interrompt la transition. Après la phase d’attaque complète, diminuer la Faiblesse du Guetteur puis son Contrat. La mort sous Contrat, même par Poison pendant cette phase, verse la prime avant clôture. Une invocation ne paie rien. Un crédit d’énergie de phase ennemie s’applique une fois après renouvellement si le combat continue.
 5. Début du tour du joueur. Même ordre pour son poison, la perte d’une charge, la vérification de survie et les durées défensives. La Résistance a donc couvert la phase ennemie et le poison du joueur. Résoudre la conservation éventuelle du blocage restant, renouveler l’énergie et piocher. Une perte de PV pendant la transition empêche le bonus de pioche elfe.
 
 Les durées décrivent le nombre de passages restants au point d’expiration du porteur. Une durée de Vulnérabilité ennemie couvre le reste de la main actuelle et le poison du Guetteur, puis prend fin avant son action. Une durée de Faiblesse ennemie couvre son action entière. Aucun compteur ne diminue simplement parce qu’une carte est jouée.

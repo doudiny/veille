@@ -33,17 +33,20 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 		if not effects.can_activate(model):
 			result.reason = "Pacte déjà actif"
 	if model.has("critical"):
-		result.critical = Effects.critical(model.critical, stats.luck, effects.critical_bonus())
+		result.critical = Effects.critical(model.critical, stats.luck, effects.critical_bonus(), effects.critical_ratio())
 		result.critical_damage = 0
 	var first := true
 	for effect in model.effects:
 		var value := amount(effect.value, stats, block)
 		match effect.op:
+			"next_attack":
+				result.next_attack = value
 			"focus":
 				result.focus = true
 				result.hint = "Avance un sort de 1" if casting else "Pioche et défausse"
 				continue
 			"draw":
+				result.draw = value
 				result.steps.append({"op": "draw", "amount": value, "on_critical": effect.has("when")})
 				continue
 			"gain_block":

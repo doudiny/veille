@@ -85,6 +85,12 @@ Après validation de la cible et de l’énergie, payer les coûts et ramener le
 - Avec 4 PV et une résurrection disponible, vérifier que la résurrection se déclenche une fois et que les dégâts de Dîme du bourreau sont appliqués une seule fois.
 - Jouer l’une de deux Dîmes du bourreau. Mélanger la défausse, puis vérifier que le second exemplaire est toujours accessible et que les deux reviennent au prochain combat.
 
+## Pilleur de tombes · 2b.6
+
+[Feinte](PILLEUR.md) fait piocher avant de rejoindre la défausse et cumule son bonus sur la prochaine attaque effectivement jouée ce tour. Ajouter les dégâts avant le multiplicateur critique. La technique et les aperçus ne consomment pas ce bonus. Une attaque de peuple le consomme. L’application aux futurs coups multiples reste ouverte.
+
+Mort ou vif pose [Contrat](STATUSES.md) avant ses dégâts. Une mort éligible sous Contrat verse 10 PO (15 pour le Nain) et 1 énergie. La marque est retirée au paiement. L’or figure au bilan de l’incarnation, sans monnaie permanente.
+
 ## Incantations du Mage
 
 Trois places indépendantes de l’Intelligence. Le lancement paie une seule fois et sort l’exemplaire des piles. Les coups reçus ne l’interrompent pas. Au début du tour, après renouvellement de l’armure et de l’énergie, résoudre les sorts arrivés à zéro dans l’ordre de lancement avant de piocher. Recalculer les valeurs au moment de chaque résolution. Une victoire met immédiatement fin à cette phase. [Concentration](MAGE.md) avance un sort choisi ou, sans sort, fait piocher puis défausser manuellement une carte.

@@ -32,6 +32,9 @@ var last_damage := {}
 # Impact de l'attaque seule, même si le poison produit ensuite un autre impact.
 var last_enemy_hit := {}
 var energy: int
+var gold := 0
+var bounty_gold := 0
+var energy_credit := 0
 var turn: int
 var outcome: Outcome
 var metrics: Dictionary
@@ -58,6 +61,8 @@ func steal(stat: String, amount: int, owner: String, ability: String) -> int:
 	return taken
 
 func finish_effects() -> void:
+	energy_credit = 0
+	effects.next_attack = 0
 	effects.pacts.clear()
 	modifiers.finish()
 
@@ -89,6 +94,9 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 func restart() -> void:
 	casting.restore({})
 	effects = Effects.new(Passives.catalog().get(passive_id, {}))
+	gold = effects.starting_gold()
+	bounty_gold = 0
+	energy_credit = 0
 	metrics = {"damage_dealt": 0, "damage_taken": 0, "largest_hit": 0,
 		"kills": 0, "cards_played": 0, "blocked": 0}
 	_rng.seed = _seed
@@ -127,7 +135,8 @@ func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 			modifiers.grow(pact.instance_id, pact.amount)
 	var bonus := effects.on_turn_start(remaining_block, unhurt)
 	block = bonus.block
-	energy = 3
+	energy = 3 + energy_credit
+	energy_credit = 0
 	effects.discounted = null
 	var count: int = _start.first_hand + effects.opening_draw() if turn == 1 else 5
 	casting.draw_due = count + bonus.draw
@@ -230,7 +239,8 @@ func _commit(card: int, effect: Dictionary) -> void:
 		discard.append(card)
 		return
 	var exhaust: bool = "exhaust" in effect.keywords or effect.has("pact")
-	if not exhaust:
+	# Feinte ne peut pas se repiocher pendant son propre remélange.
+	if not exhaust and not effect.has("next_attack"):
 		discard.append(card)
 	if effect.has("pact"):
 		effects.pacts.append(Effects.pact_source(model_for(card), card))
@@ -239,6 +249,8 @@ func _commit(card: int, effect: Dictionary) -> void:
 	_apply_steps(card, effect)
 	if exhaust:
 		exhausted.append(card)
+	elif effect.has("next_attack"):
+		discard.append(card)
 
 func _apply_steps(card: int, effect: Dictionary, target_id := "") -> void:
 	for step in effect.steps:
@@ -246,6 +258,8 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "") -> void:
 			"draw":
 				if not step.on_critical or resolved_hits.back().critical:
 					_draw(step.amount)
+			"next_attack":
+				effects.next_attack += step.amount
 			"gain_block":
 				block += step.amount
 			"apply_status":
@@ -334,7 +348,9 @@ func _resolve_ready() -> void:
 			discard.append(card)
 
 # Le montant inclut déjà les multiplicateurs. Les compteurs mesurent les PV perdus.
-func _hit(target: String, amount: int, kind: String, source: String, card := -1) -> void:
+func _hit(target: String, amount: int, kind: String, source: String, card := -1, enemy_phase := false) -> void:
+	if outcome != Outcome.ACTIVE:
+		return
 	var self_hit := target == Statuses.PLAYER
 	var absorbed := mini(amount, block if self_hit else enemy_block)
 	var reserve := 0
@@ -362,16 +378,36 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1)
 		enemy_hp -= loss
 		metrics.damage_dealt += loss
 		metrics.largest_hit = maxi(metrics.largest_hit, loss)
-		if enemy_hp == 0:
+		if enemy_hp == 0 and loss > 0:
 			metrics.kills += 1
-			outcome = Outcome.VICTORY
+			settle_contract(enemy_statuses, is_summoned(), enemy_phase)
+			if living_targets().is_empty():
+				outcome = Outcome.VICTORY
 	if outcome != Outcome.ACTIVE:
 		finish_effects()
+
+func is_summoned() -> bool:
+	return Data.WATCHER.get("summoned", false)
+
+# Retirer la marque de cette instance avant le paiement rend le règlement unique.
+func settle_contract(states: Dictionary, summoned: bool, enemy_phase: bool) -> void:
+	if outcome != Outcome.ACTIVE or not states.has("contract"):
+		return
+	states.erase("contract")
+	if summoned:
+		return
+	var prize := effects.contract_gold()
+	gold += prize
+	bounty_gold += prize
+	if enemy_phase:
+		energy_credit += 1
+	else:
+		energy += 1
 
 func _start_phase(target: String, states: Dictionary) -> bool:
 	var tick := Statuses.tick(states)
 	if not tick.is_empty():
-		_hit(target, tick.amount, Statuses.POISON, tick.source)
+		_hit(target, tick.amount, Statuses.POISON, tick.source, -1, target == Statuses.ENEMY)
 		Statuses.expire(states, "after_tick")
 		if outcome != Outcome.ACTIVE:
 			return false
@@ -383,6 +419,7 @@ func end_turn() -> bool:
 		return false
 	resolved_hits.clear()
 	last_enemy_hit = {}
+	effects.next_attack = 0
 	discard.append_array(hand)
 	hand.clear()
 	Statuses.expire(player_statuses, "action_end")
@@ -395,6 +432,7 @@ func end_turn() -> bool:
 	if outcome != Outcome.ACTIVE:
 		return true
 	Statuses.expire(enemy_statuses, "action_end")
+	Statuses.expire(enemy_statuses, "enemy_end")
 	if _start_phase(Statuses.PLAYER, player_statuses):
 		modifiers.next_turn()
 		_begin_turn(block, hp == previous_hp)
@@ -405,6 +443,11 @@ func snapshot() -> Dictionary:
 	var state := {"turn": turn, "hp": hp, "enemy_hp": enemy_hp, "energy": energy,
 		"block": block, "hand": hand.duplicate(), "draw_pile": draw_pile.duplicate(),
 		"discard": discard.duplicate(), "rng_state": str(_rng.state)}
+	if deck.deck_id == Catalog.ROGUE_DECK:
+		state.gold = gold
+		state.bounty_gold = bounty_gold
+		state.energy_credit = energy_credit
+		state.next_attack = effects.next_attack
 	casting.save_into(state)
 	var active_modifiers := modifiers.snapshot()
 	if not active_modifiers.is_empty():
@@ -426,6 +469,10 @@ func snapshot() -> Dictionary:
 	return state
 
 func restore(state: Dictionary, counters: Dictionary) -> void:
+	gold = state.get("gold", 0)
+	bounty_gold = state.get("bounty_gold", 0)
+	energy_credit = state.get("energy_credit", 0)
+	effects.next_attack = state.get("next_attack", 0)
 	casting.restore(state)
 	modifiers.restore(state.get("modifiers", {}))
 	exhausted.assign(state.get("exhausted", []))

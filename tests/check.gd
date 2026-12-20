@@ -44,6 +44,7 @@ func check() -> void:
 	assert(preload("res://tests/warrior_checks.gd").check(directory))
 	assert(preload("res://tests/modifier_checks.gd").check(directory))
 	assert(preload("res://tests/mage_checks.gd").check(directory))
+	assert(preload("res://tests/rogue_checks.gd").check(directory))
 	assert(SaveChecks.run_checks(directory))
 	assert(preload("res://tests/race_checks.gd").run_checks(directory))
 	assert(preload("res://tests/passive_checks.gd").run_checks(directory))

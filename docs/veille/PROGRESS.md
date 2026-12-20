@@ -2,7 +2,7 @@
 
 État local au 20 décembre 2026 · Godot 4.8 stable
 
-**Lot 2b.4 bis validé. Lot 2b.5 implémenté, à essayer en jeu.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+**Maintenance validée. Lot 2b.6 implémenté, à essayer en jeu.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
 ## Avancement
 
@@ -11,11 +11,11 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | Lot | Implémenté | En cours | Reste à faire ou à vérifier |
 | --- | --- | --- | --- |
 | 0 · Sélection | Trois profils, trois artefacts, aperçu, récapitulatif, retour et nouvelle graine. Neuf combinaisons retestées. | — | — |
-| 1 · Duel | Guerrier ou Mage contre Guetteur, intention et perte prévue, énergie, pioche, défausse, remélange, blocage, victoire, défaite et revanche. Duel rejoué en fenêtre. | — | — |
+| 1 · Duel | Guerrier, Mage ou Pilleur contre Guetteur, intention et perte prévue, énergie, pioche, défausse, remélange, blocage, victoire, défaite et revanche. Duel rejoué en fenêtre. | — | — |
 | 2a.1 · Profils | Six caractéristiques, total affiché, Pilleur de tombes et aperçu de Coup précis. Sept totaux observés pour chaque classe sur 1 000 graines. | — | Évaluer la lisibilité sur d’autres écrans. |
 | 2a.2 · Historique | Profil JSON v1, statistiques, historique, reprise du duel, abandons confirmés, revanches isolées et événement en attente après cinq morts. | — | Évaluer le défilement avec un historique long et la lisibilité à plusieurs résolutions. |
 | 2a.3 · Races | Dix définitions, cinq disponibles, tirage indépendant, valeurs finales et modificateurs signés, PV, récapitulatif et historique. Compatibilité avec les anciens duels. | — | Vérifier le survol des noms et le parcours complet sur l’écran du joueur. |
-| 2a.4 · Passifs de combinaison | 15 couples vérifiés, dix effets actifs depuis 2b.5, cinq différés, affichage et sauvegarde compatibles avec les anciens duels. | — | Évaluer en jeu les effets avec les [graines de référence](../../README.md#vérifier-les-passifs). |
+| 2a.4 · Passifs de combinaison | 15 couples vérifiés, quatorze effets actifs depuis 2b.6, un différé, affichage et sauvegarde compatibles avec les anciens duels. | — | Évaluer en jeu les effets avec les [graines de référence](../../README.md#vérifier-les-passifs). |
 | 2b.1 · Moteur de cartes | Catalogue, deck, exemplaires, aperçu, résolution, migration v2 et références 2a.4. | — | Vérification manuelle des infobulles et de la reprise sur le poste du joueur. |
 | 2b.2 · Statuts | Quatre statuts, opération apply_status, provenance, Combat déloyal, interface, sauvegarde v2 et scénario isolé. | — | Évaluer les infobulles et le confort de lecture en jeu. |
 | 2b.3 · Critiques, Épuisement et Pactes | Flux indépendant, aperçus, pile consultable, trois pouvoirs, deux modes de cumul, reprise v2 et scénario isolé. | — | Essai manuel des infobulles et du rythme de jeu. |
@@ -23,7 +23,7 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2b.4 · Guerrier et peuples | Neuf exemplaires de classe, une carte de peuple, pioche conditionnelle et sauvegarde des copies. | — | Évaluer l’intérêt de Frappe lourde face à deux Coups d’épée. |
 | 2b.4 bis · Caractéristiques dynamiques | [Sources, durées, Pactes, vols, échange et PV temporaires](MODIFIERS.md). Scénario isolé et reprise v2. | — | Évaluer les commandes et infobulles en jeu. Préciser les interactions de Vitalité et les échanges multiples. |
 | 2b.5 · Mage jouable | [Dix cartes, trois emplacements, Concentration](MAGE.md), cinq passifs, prévisions, animations, reprise et revanche. | — | Essayer les [graines du Mage](../../README.md#essayer-le-mage). |
-| 2b.6 · Pilleur de tombes | — | — | Deck, contrats, avarice, mises, D20, cadavres et leurres. Vérifier les paiements uniques et la reproductibilité des jets. |
+| 2b.6 · Pilleur de tombes | [Deck, critiques, Feinte, Contrat, bourse et quatre passifs](PILLEUR.md), reprise, historique et revanche. | — | Essayer les [graines du Pilleur](../../README.md#essayer-le-pilleur-de-tombes). Visuel provisoire et Négociateur en attente du marchand. |
 | À replanifier · Ennemis multiples | — | — | Ajouter un ennemi, des cibles individuelles et leurs intentions. Contrôler les attaques de groupe, les morts et la reprise. |
 | 2b.8 · Catalogues restants | — | — | Intégrer les cartes restantes et leurs interactions. Valider les références et les combinaisons d’effets. |
 | 2b.9 · Équilibrage | — | — | Simulations automatiques et essais comparatifs des trois classes. Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
@@ -42,7 +42,7 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 - **Profils.** Les [données](../../data/start.json) définissent les bases, les dominantes et les formules d’aperçu. Le [générateur](../../src/departure.gd) utilise six tirages binaires pour faire varier le budget de 57 à 63, puis quatre transferts bornés à total constant. Écart maximal de deux points par valeur, dominante préservée à égalité près. Une même graine reproduit les nouveaux profils. Les tirages ont changé depuis le lot 1.
 - **Races.** Le [catalogue](../../data/races.json) et le [tirage indépendant](../../src/races.gd) interviennent après la génération de base. La dominante et les contraintes de budget et de variation s’appliquent avant les bonus. Les calculs utilisent les valeurs finales. Les cinq cartes initiales utilisent les références du catalogue. Les peuples verrouillés restent inchangés.
 - **Compatibilité.** Les champs facultatifs `race_id` et `generated_stats` complètent les valeurs finales `stats` en v1. Une reprise conserve la race et les valeurs enregistrées, indépendamment des déblocages actuels. Les anciennes incarnations restent sans race, affichées « Race inconnue ».
-- **Duel.** Le [deck en révision 2](../../data/decks/prototype_v2.json) s’applique au Guerrier. Le Mage utilise la [révision 3](../../data/decks/prototype_v3.json). Les anciens duels et leurs revanches conservent la [révision 1](../../data/decks/prototype_v1.json). L’interface affiche « blocage » pour l’armure.
+- **Duel.** Le [deck en révision 2](../../data/decks/prototype_v2.json) s’applique au Guerrier. Le Mage utilise la [révision 3](../../data/decks/prototype_v3.json) et le Pilleur la [révision 4](../../data/decks/prototype_v4.json). Les anciens duels et leurs revanches conservent la [révision 1](../../data/decks/prototype_v1.json). L’interface affiche « blocage » pour l’armure.
 - **Progression.** [La chronique](../../src/chronicle.gd) ouvre une incarnation à l’entrée en combat et distingue victoire du duel, victoire finale, défaite définitive et abandon. Les revanches de test laissent le bilan et la partie normale intacts. La cinquième mort marque la rencontre du Fossoyeur en attente. Le dialogue et les souvenirs restent au lot 6b.
 - **Sauvegarde.** [Le stockage](../../src/profile_store.gd) rassemble profil, historique et duel actif dans un document versionné sous `user://`. Chaque action valide du duel normal enregistre les compteurs et la position complète. La v2 introduit les exemplaires et archive le profil v1 avant réécriture. Une version incompatible est préservée. Voir le [README](../../README.md) pour la récupération et les tests isolés.
 
@@ -53,7 +53,7 @@ Le [catalogue validé pour les essais](PASSIFS.md) distingue les effets suivants
 | Classe | Actifs | Différés et dépendances |
 | --- | --- | --- |
 | Guerrier | Vétéran, Discipline martiale, Forteresse vivante, Soif de bataille, Combat déloyal | — |
-| Pilleur de tombes | Aucun | Négociateur attend le marchand, Œil du prédateur et Brutalité inattendue le combat du Pilleur, Chercheur d’or les contrats et Opportuniste l’économie. |
+| Pilleur de tombes | Œil du prédateur, Chercheur d’or, Brutalité inattendue, Opportuniste | Négociateur attend le marchand. |
 | Mage | Érudit, Maîtrise arcanique, Gravure runique, Magie brutale et Magie instable | Le départ elfe ne déclenche pas sa remise. Test avec une carte isolée à 2 énergies. |
 
 Une combinaison verrouillée simulée sans définition reste consultable. Les anciens duels sans identifiant gardent leurs règles. Les nouvelles incarnations enregistrent le passif et la position active conserve la remise consommée ou la série en cours. Aucun changement du générateur ni des conditions de déblocage.
@@ -146,3 +146,11 @@ OK / 1 000 graines, 9 combinaisons, duel, victoire, défaite et revanche
 ## Maintenance avant le lot 2b.6 · 20 décembre 2026
 
 Les [exclusions Git](../../.gitignore) protègent les caches, exports, copies de profil et fichiers privés. Les [attributs](../../.gitattributes) précisent les fins de ligne et les ressources binaires sans renormalisation du dépôt. Les [conventions Codex](../../AGENTS.md) précisent le travail simultané et les contrôles sur profils isolés. L’indépendance des six générateurs et les règles des graines personnalisées sont documentées pour les futurs lots. Aucun changement de gameplay.
+
+## Lot 2b.6 · 20 décembre 2026
+
+- **Duel** — Le Pilleur de tombes (`rogue`) utilise la révision 4 avec dix exemplaires, les cinq cartes de peuple partagées et les trois artefacts. Feinte se cumule avant le critique et expire en fin de tour. Mort ou vif applique Contrat avant les dégâts. La marque couvre deux phases ennemies et rapporte une seule prime. Voir [la conception fusionnée](PILLEUR.md) et [le périmètre](Veille-2b6.md).
+- **Bourse** — 0 PO avant passif à titre provisoire. La sauvegarde v2 conserve les choix historiques et ajoute au Pilleur solde, primes, Feinte et énergie différée. La graine 9 avec Cloche fendue passe de 40 à 50 PO au tour 2, puis revient à 40 en revanche. Le bilan reste à 50. À la graine 3, le Nain termine à 15 PO.
+- **Tests isolés** — Godot 4.8, import et lancement réussis, treize groupes de tests dont [300 départs du Pilleur](../../tests/rogue_checks.gd), 1 000 duels historiques, 30 traces et 3 000 profils. Critique orc à 22 après Feinte, renouvellement, expiration, arrêt sur Poison létal, reprise, abandon et revanche contrôlés. La seconde cible et l’invocation sont simulées. Aucun Poison ajouté au deck.
+- **Fenêtre** — Guerrier, Mage et [Pilleur](../../tests/rogue_visuals.gd) contrôlés à 1280 × 720, 1600 × 900 et 1920 × 1080. Douze captures du Pilleur par taille. Fermeture et relance de Godot à la graine 9 avec Contrat actif, 30 PV adverses, 2 énergies et 40 PO. Le coup suivant ramène le Guetteur à 24 PV. Scénarios `--statuses`, `--powers` et `--modifiers` relancés. Pack Windows vérifié.
+- **À revoir** — Remplacer la silhouette provisoire dès que la direction artistique fournit le personnage. Négociateur attend le marchand. Définir la portée de Feinte sur les attaques multiples avant leur introduction et confirmer la bourse de base avant l’économie complète.

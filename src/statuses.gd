@@ -11,7 +11,7 @@ const RETALIATION = "retaliation"
 const RELIC = "relic"
 const SACRIFICE = "sacrifice"
 const ENVIRONMENT = "environment"
-const PHASES = {"turn_start":["add","after_tick"], "attack":["max","action_end"], "received":["max","after_poison"]}
+const PHASES = {"death":["replace","enemy_end"], "turn_start":["add","after_tick"], "attack":["max","action_end"], "received":["max","after_poison"]}
 static var _definitions := {}
 
 static func index(rows: Variant) -> Dictionary:
@@ -42,7 +42,7 @@ static func index(rows: Variant) -> Dictionary:
 static func catalog() -> Dictionary:
 	if _definitions.is_empty():
 		_definitions = index(JSON.parse_string(FileAccess.get_file_as_string("res://data/statuses.json")))
-		if not _definitions.has_all(["poison", "weakness", "vulnerable", "resistance"]):
+		if not _definitions.has_all(["poison", "weakness", "vulnerable", "resistance", "contract"]):
 			push_error("Catalogue de statuts incomplet ou invalide.")
 			return {}
 	return _definitions
@@ -64,7 +64,7 @@ static func apply(states: Dictionary, id: String, value: int, source: String) ->
 	if states.has(id):
 		if catalog()[id].stack == "add":
 			value += states[id].value
-		elif states[id].value >= value:
+		elif catalog()[id].stack == "max" and states[id].value >= value:
 			return
 	states[id] = {"value": value, "source": source}
 

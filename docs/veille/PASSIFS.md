@@ -1,6 +1,6 @@
 # Veille · Lot 2a.4 — Passifs de combinaison
 
-Les cinq passifs du Guerrier et les cinq du Mage sont actifs au lot 2b.5. Les effets du Pilleur restent différés. Chaque couple classe et peuple initial possède exactement un passif fixe. Les modificateurs de caractéristiques du peuple restent applicables. Aucun passif racial ou de classe séparé, aucun trait de personnalité. Les sous-classes et reliques restent indépendantes.
+Au lot 2b.6, quatorze passifs sont actifs. Seul Négociateur attend le marchand. Chaque couple classe et peuple initial possède exactement un passif fixe. Les modificateurs de caractéristiques du peuple restent applicables. Aucun passif racial ou de classe séparé, aucun trait de personnalité. Les sous-classes et reliques restent indépendantes.
 
 ## Catalogue
 
@@ -13,10 +13,10 @@ Les identifiants proposés utilisent les clés de classe et de peuple. Vérifier
 | warrior.dwarf | Forteresse vivante | Conserve jusqu’à 4 points d’armure entre les tours. |
 | warrior.orc | Soif de bataille | Chaque attaque consécutive pendant le même tour inflige 2 dégâts supplémentaires cumulatifs. |
 | warrior.goblin | Combat déloyal | Depuis le lot 2b.2, ajoute 3 au premier coup de la carte d’attaque si la cible a au moins un statut négatif. Bonus unique avant multiplicateurs, sans effet sur le poison périodique. |
-| rogue.human | Négociateur | Les marchandises coûtent 15 % moins cher. |
+| rogue.human | Négociateur | Les marchandises coûtent 15 % moins cher, hors forge. |
 | rogue.elf | Œil du prédateur | Ajoute 10 points de pourcentage au taux des cartes pouvant réaliser un critique. |
 | rogue.dwarf | Chercheur d’or | Chaque contrat honoré rapporte 5 PO supplémentaires. |
-| rogue.orc | Brutalité inattendue | Les critiques infligent 250 % des dégâts de base. |
+| rogue.orc | Brutalité inattendue | Les critiques infligent 250 % des dégâts après bonus fixes, dont Feinte, avant arrondi final. |
 | rogue.goblin | Opportuniste | Commence chaque partie avec 40 PO supplémentaires. |
 | mage.human | Érudit | Commence chaque combat avec 2 cartes supplémentaires. |
 | mage.elf | Maîtrise arcanique | La première carte du combat coûtant au moins 2 énergies coûte 1 énergie de moins. |

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "catalog_version": 4,
+  "cards": [
+    {
+      "id": "rogue.precise", "class_id": "rogue", "name": "Coup précis",
+      "type": "attack", "cost": 1, "target": "single_enemy",
+      "critical": { "base_chance": 20, "use_luck": true },
+      "effects": [
+        { "op": "damage", "value": { "base": 2, "source": "stat", "key": "dexterity", "factor": 30, "divisor": 100 } }
+      ]
+    },
+    {
+      "id": "rogue.dodge", "class_id": "rogue", "name": "Dérobade",
+      "type": "defense", "cost": 1, "target": "self", "hint": "Selon la Dextérité",
+      "effects": [
+        { "op": "gain_block", "value": { "base": 2, "source": "stat", "key": "dexterity", "factor": 30, "divisor": 100 } }
+      ]
+    },
+    {
+      "id": "rogue.bounty", "class_id": "rogue", "name": "Mort ou vif",
+      "type": "attack", "cost": 1, "target": "single_enemy", "hint": "Contrat · 2 tours",
+      "effects": [
+        { "op": "apply_status", "status_id": "contract", "value": { "base": 2 } },
+        { "op": "damage", "value": { "base": 5 } }
+      ]
+    },
+    {
+      "id": "rogue.feint", "class_id": "rogue", "name": "Feinte",
+      "type": "skill", "cost": 0, "target": "self", "icon": "cross",
+      "effects": [
+        { "op": "draw", "value": { "base": 1 } },
+        { "op": "next_attack", "value": { "base": 3 } }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 extends RefCounted
 
-const SUPPORTED = ["opening_draw", "first_heavy_discount", "heavy_card_block", "unarmored_damage", "random_turn_discount", "first_attack_discount", "attack_streak", "retain_block", "unhurt_draw", "debuff_damage"]
+const SUPPORTED = ["critical_percent", "critical_chance", "starting_gold", "contract_gold", "opening_draw", "first_heavy_discount", "heavy_card_block", "unarmored_damage", "random_turn_discount", "first_attack_discount", "attack_streak", "retain_block", "unhurt_draw", "debuff_damage"]
 
 var pacts := []
 var effect := ""
@@ -9,6 +9,7 @@ var threshold := 0
 var discount_used := false
 var discounted: Variant = null
 var streak := 0
+var next_attack := 0
 
 func _init(definition: Dictionary) -> void:
 	if not definition.has("requires"):
@@ -21,6 +22,7 @@ func preview(attack: bool, cost: int, damage: int, card := -1) -> Dictionary:
 	if (effect == "first_heavy_discount" and not discount_used and cost >= threshold) or (effect == "random_turn_discount" and discounted == card):
 		cost = maxi(0, cost - amount)
 	if attack:
+		damage += next_attack
 		match effect:
 			"first_attack_discount":
 				if not discount_used:
@@ -58,6 +60,15 @@ static func critical(rule: Dictionary, luck: int, extra := 0, override_ratio := 
 	return {"chance": 100 if guaranteed else clampi(chance, 0, 100),
 		"factor": ratio.get("factor", 2), "divisor": ratio.get("divisor", 1)}
 
+func critical_ratio() -> Dictionary:
+	return {"factor":amount, "divisor":100} if effect == "critical_percent" else {}
+
+func starting_gold() -> int:
+	return amount if effect == "starting_gold" else 0
+
+func contract_gold() -> int:
+	return 10 + (amount if effect == "contract_gold" else 0)
+
 func critical_bonus() -> int:
 	return amount if effect == "critical_chance" else 0
 
@@ -71,6 +82,8 @@ func target_bonus(negative: bool) -> int:
 	return total("attack_bonus") + (amount if effect == "debuff_damage" and negative else 0)
 
 func on_card_played(attack: bool, cost := 0, card := -1) -> void:
+	if attack:
+		next_attack = 0
 	match effect:
 		"random_turn_discount":
 			if discounted == card:

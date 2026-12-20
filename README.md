@@ -1,13 +1,13 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2b.5 — Mage jouable, incantations, caractéristiques dynamiques, nouveau deck du Guerrier, cinq cartes de peuple, décor et acteurs animés, critiques, Épuisement, Pactes, statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2b.6 — Pilleur de tombes, Contrat, bourse, Mage jouable, incantations, caractéristiques dynamiques, nouveau deck du Guerrier, cinq cartes de peuple, décor et acteurs animés, critiques, Épuisement, Pactes, statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
 1. Extraire toute l’archive dans un dossier de travail.
 2. Dans le gestionnaire de projets Godot, importer project.godot et lancer avec F5.
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. La graine initiale est fixée à 1 pour reproduire les essais.
-4. Choisir le Guerrier ou le Mage, emporter un artefact puis cliquer sur « Entrer en combat ». Le Pilleur de tombes reste consultable jusqu’au récapitulatif.
+4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer en combat ».
 
 ## Décor et personnages du duel
 
@@ -27,9 +27,39 @@ Le [tirage des races](src/races.gd) utilise un générateur distinct. Les identi
 
 ## Passifs de combinaison
 
-Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Les cinq passifs du Pilleur attendent le combat du Pilleur, le marchand, les contrats ou l’économie. Les dix passifs du Mage et du Guerrier sont actifs. Combat déloyal du Gobelin exige une cible avec un statut négatif, notamment après Provocation ou dès le coup de Poussière aux yeux.
+Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Quatorze passifs sont actifs. Seul Négociateur du Pilleur humain attend le marchand. Combat déloyal du Gobelin exige une cible avec un statut négatif, notamment après Provocation ou dès le coup de Poussière aux yeux.
 
 Le [catalogue](data/passives.json) associe un identifiant `classe.race` à un effet, à ses valeurs et à un texte paramétré. [Passives](src/passives.gd) vérifie les références et les couples. [CombatEffects](src/combat_effects.gd) ajuste les aperçus, enregistre les cartes réellement jouées et applique les transitions de tour. Garde et Provocation interrompent une série d’attaques.
+
+## Essayer le Pilleur de tombes
+
+Depuis la racine, lancer `godot -- --test-profile`. Vérifier la mention « PROFIL DE TEST ». Utiliser « Nouvelle graine » avec les cinq peuples initiaux, choisir le Pilleur puis la **Cloche fendue**. Les scénarios spéciaux restent réservés au Guerrier. L’acteur du Guerrier avec l’étiquette « PILLEUR » est provisoire.
+
+| Graine | Peuple | Parcours vérifié |
+|---|---|---|
+| 3 | Nain | Feinte puis trois Coups précis. Le Guetteur garde 17 PV. Au tour 2, Mort ou vif puis deux Coups précis donnent la victoire et 15 PO. |
+| 8 | Elfe | Coup précis et Trait de lune affichent 37 % de critique. Mort ou vif n’en propose aucun. |
+| 9 | Gobelin | Départ à 40 PO. Feinte porte Mort ou vif à 8 et Coup précis à 9 ou 18 (55 %). Jouer Mort ou vif, fermer, relancer avec le même argument puis reprendre. Le Guetteur a 30 PV et Contrat 2 tours. Deux Coups précis le laissent à 18 PV. Passer puis jouer deux Coups précis pour gagner à 50 PO. Rejouer redonne 40 PO et le bilan initial reste à 50 PO. |
+| 10 | Orc | Coup précis affiche 5 ou 12 dégâts à 27 %. Le multiplicateur critique vaut 2,5. |
+| 15 | Humain | Négociateur indique « Prévu · Marchand ». Jouer Mort ou vif puis passer deux fois. Le Contrat disparaît sans paiement. |
+| 19 | Humain | Feinte, Mort ou vif, deux Coups précis. Au tour 2, renouveler Mort ou vif puis jouer les deux Coups précis. Une seule prime de 10 PO. |
+
+Les règles et les limites sont décrites dans [PILLEUR.md](docs/veille/PILLEUR.md). La prime est suivie par incarnation. Elle ne devient pas une monnaie du profil.
+
+```sh
+godot --headless --script tests/check.gd
+godot --fixed-fps 60 --script tests/rogue_visuals.gd -- --test-profile
+```
+
+Pour vérifier la reprise entre deux processus sous PowerShell, utiliser une clé de test neuve et identique pour les deux lancements.
+
+```powershell
+$idTest = [DateTime]::UtcNow.Ticks
+godot --fixed-fps 60 --script tests/rogue_visuals.gd -- --test-profile "--restart-id=$idTest" --pause-rogue
+godot --fixed-fps 60 --script tests/rogue_visuals.gd -- --test-profile "--restart-id=$idTest" --resume-rogue
+```
+
+Les captures et profils de ces scripts restent dans le dossier `user://tests/` annoncé par Godot. Vérifier « OK / Pilleur, 300 départs », une ligne de rendu par taille puis « OK / Relance Godot ».
 
 ## Essayer le Mage
 
@@ -166,9 +196,9 @@ Vérifier également « OK / profil isolé, redémarrage, reprise, secours, seui
 
 Le marqueur « OK / 10 races, 15 couples, 3 000 profils de base inchangés et reprise » couvre le catalogue, les modificateurs, la sélection et la reprise avec une race débloquée artificiellement. Les essais antérieurs aux peuples conservent leurs profils sans race. Les duels de référence du lot 2a.4 conservent leurs peuples et passifs.
 
-Vérifier « OK / 15 passifs, 10 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
+Vérifier « OK / 15 passifs, 14 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
 
-Le marqueur « OK / 4 statuts » couvre le [scénario de test](tests/fixtures/status_scenario.json), les phases, l’armure, les morts, l’ordre des opérations et la reprise sans double déclenchement. Le script de rendu contrôle également les deux porteurs et les valeurs après une reprise.
+Le marqueur « OK / 5 statuts » couvre le [scénario de test](tests/fixtures/status_scenario.json), les phases, l’armure, les morts, l’ordre des opérations et la reprise sans double déclenchement. Le script de rendu contrôle également les deux porteurs et les valeurs après une reprise.
 
 Les deux contrôles du [moteur de cartes](docs/veille/CARD_ENGINE.md) commencent par « OK / 1 000 duels » et « OK / catalogue ». La suite lit les références du lot 2a.4 sans les régénérer. Elle compare les actions, les aperçus et les piles, contrôle les effets successifs et migre trois profils v1 isolés.
 
@@ -193,4 +223,4 @@ Le [préréglage Windows](export_presets.cfg) inclut les JSON lus directement, d
 
 Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Le [catalogue](data/cards/prototype_v2.json) définit les modèles et le [deck](data/decks/prototype_v2.json) définit leur ordre initial. Chaque exemplaire garde son identifiant en changeant de pile. Le [guide technique](docs/veille/CARD_ENGINE.md) décrit l’ajout de cartes en JSON et le versionnement. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
 
-La partie s’arrête au duel, sans récompense ni déblocage. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).
+La partie s’arrête au duel. Les primes de Contrat sont comptabilisées. Les récompenses ordinaires et les déblocages futurs restent à développer. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).
