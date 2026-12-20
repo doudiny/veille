@@ -1,0 +1,54 @@
+{
+  "bell_ringer": {
+    "name":"Sonneur sans langue", "max_hp":28,
+    "actions":{
+      "lift":{"name":"Lever le battant","target":"self","block":5},
+      "knell":{"name":"Glas funèbre","target":"player","damage":12},
+      "rest":{"name":"Reprendre son souffle","target":"self","pass":true}
+    },
+    "phases":[{"cycle":["lift","knell","rest"]}]
+  },
+  "ash_sister": {
+    "name":"Sœur des cendres", "max_hp":22,
+    "actions":{
+      "rescue":{"name":"Secours","target":"ally","heal":10,"cooldown":2},
+      "purify":{"name":"Purification","target":"ally","remove":"poison"},
+      "mend":{"name":"Soin","target":"ally","heal":5},
+      "weaken":{"name":"Cendres","target":"player","status":"weakness","duration":1},
+      "strike":{"name":"Frappe","target":"player","damage":5}
+    },
+    "phases":[{"priority":[
+      {"action":"rescue","below":30},
+      {"action":"purify","requires":"poison"},
+      {"action":"mend","below":60},
+      {"action":"weaken","condition":"has_ally"}
+    ],"fallback":"strike"}]
+  },
+  "bearer": {
+    "name":"Porte-cercueil", "max_hp":48,
+    "actions":{
+      "march":{"name":"Marche funèbre","target":"player","damage":6},
+      "cover":{"name":"Se couvrir","target":"self","block":8},
+      "bash":{"name":"Heurt du cercueil","target":"player","damage":9},
+      "free":{"name":"Enfin libre","target":"self","effects":[
+        {"release":1},{"status":"rage","amount":2},{"phase":2}
+      ]},
+      "claws":{"name":"Griffes","target":"player","hits":2,"damage":3},
+      "frenzy":{"name":"Acharnement","target":"player","hits":3,"damage":2},
+      "howl":{"name":"Hurlement","target":"player","status":"vulnerable","duration":1}
+    },
+    "transition":{"hp":24,"action":"free"},
+    "phases":[
+      {"opening":"march","weighted":[
+        {"action":"march","weight":40},
+        {"action":"cover","weight":35,"no_repeat":true},
+        {"action":"bash","weight":25,"no_opening":true}
+      ],"fallback":"march"},
+      {"weighted":[
+        {"action":"claws","weight":45},
+        {"action":"frenzy","weight":30},
+        {"action":"howl","weight":25}
+      ],"fallback":"claws"}
+    ]
+  }
+}

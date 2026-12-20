@@ -21,7 +21,7 @@ static func _fight() -> Combat:
 
 static func _catalog() -> bool:
 	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/statuses.json"))
-	assert(S.catalog().size() == 5 and S.index(rows + [rows[0]]).is_empty())
+	assert(S.catalog().size() == 6 and S.index(rows + [rows[0]]).is_empty())
 	for change in [{"factor":0.5}, {"divisor":0}, {"trigger":"unknown"}, {"expiry":"unknown"}, {"kind":"neutral"}]:
 		var copy := rows.duplicate(true)
 		copy[0].merge(change, true)
@@ -177,5 +177,5 @@ static func _save(directory: String) -> bool:
 
 static func check(directory: String) -> bool:
 	assert(_catalog() and _phases() and _damage() and _order() and _save(directory))
-	print("OK / 5 statuts, phases, dégâts, Gobelin, ordre, aperçus et reprise v2")
+	print("OK / 6 statuts, phases, dégâts, Gobelin, ordre, aperçus et reprise v2")
 	return true

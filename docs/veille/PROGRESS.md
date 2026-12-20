@@ -2,7 +2,7 @@
 
 État local au 20 décembre 2026 · Godot 4.8 stable
 
-**Lot 2b.6 validé. Lot 2b.7 implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+**Lot 2b.7 validé. Lot 2b.8 implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
 ## Avancement
 
@@ -25,8 +25,10 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2b.5 · Mage jouable | [Dix cartes, trois emplacements, Concentration](MAGE.md), cinq passifs, prévisions, animations, reprise et revanche. | — | Essayer les [graines du Mage](../../README.md#essayer-le-mage). |
 | 2b.6 · Pilleur de tombes | [Deck, critiques, Feinte, Contrat, bourse et quatre passifs](PILLEUR.md), reprise, historique et revanche. | — | Essayer les [graines du Pilleur](../../README.md#essayer-le-pilleur-de-tombes). Déterreur B intégré. Négociateur en attente du marchand. |
 | 2b.7 · Combats multiples | [Un à cinq ennemis](Veille-2b7.md), intentions, visée, reprise par acteur, primes et redirection. | — | Évaluer le [confort du ciblage](../../README.md#essayer-les-combats-multiples) et confirmer Feinte sur une zone. |
-| 2b.8 · Périmètre à confirmer | — | — | Arbitrer la place des catalogues restants et des comportements ennemis proposés dans l’annexe. |
+| 2b.8 · Comportements et rencontres | [Trois prototypes, cinq compositions](Veille-2b8.md), intentions engagées, soins, Rage, transformation et reprise. | — | [Essais en jeu](../../README.md#essayer-les-rencontres), illustration des trois acteurs, réglages et limites d’apparition. |
+| 2c.1 · Exploration | — | — | [Carte et première quête](Veille-2c1.md). Référence prospective uniquement. |
 | 2b.9 · Équilibrage | — | — | Simulations automatiques et essais comparatifs des trois classes. Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
+| Catalogues de récompenses | — | — | Avant les offres du premier monde. Préparer les cartes générales et de classe. Numéro à confirmer. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
 | 3b · Fragments | — | — | Inventaire et pouvoirs ennemis, fragment garanti de chaque boss. Tester trois activations puis une carte, l’annulation, l’inventaire plein et le double clic. |
 | 3c · Forge et marchand | — | — | Forge sur la carte, améliorations par exemplaire, tarif croissant par visite et une destruction maximum. Vérifier la reprise et réserver les cartes neutres au marchand et aux événements. |
@@ -167,7 +169,7 @@ Godot 4.8, profils isolés. Démarrage et treize groupes de tests réussis avant
 - **Présentation** — Le [calque de visée](../../src/targeting.gd) gère clic, glissement et annulation. Les intentions sont individuelles. Le [rendu du groupe](../../src/group_view.gd) conserve le décor et les acteurs de la session Design, dont le Déterreur B des cinq peuples. Les silhouettes ennemies réutilisent le Guetteur.
 - **Vérifications** — Godot 4.8, profils isolés. Import, démarrage, 14 groupes de tests, sélection, Mage C2, Déterreur B et export du pack Windows réussis. Les [tests métier](../../tests/multi_checks.gd) couvrent les emplacements réutilisés, vols, Contrats, Poison, éliminations simultanées, invocations, vagues, séries, tirages et sorts interrompus au choix. Les 13 groupes historiques et les trois scénarios du Guerrier sont conservés.
 - **Fenêtres** — Guerrier, Mage, Pilleur et [groupes](../../tests/multi_visuals.gd) vérifiés à 1280 × 720, 1600 × 900 et 1920 × 1080. Neuf captures par taille pour les groupes. Deux processus distincts ont vérifié la reprise au troisième acteur après fermeture au deuxième. À la graine 9, 19 PV perdus, même position et mêmes compteurs que sans interruption. À la graine 4, le Mage redirige Explosion sur le Guetteur à 22 PV après impact.
-- **Limites** — Les variantes du Guetteur sont des modèles de laboratoire. Les séries de cartes, zones, attaques aléatoires, vols et invocations sont exercés par les tests sans ajout de carte ni de rencontre de production. Confirmer Feinte sur la première vague par cible avant d’introduire des zones dans les decks. L’annexe 2b.8 reste à discuter.
+- **Limites** — Les variantes du Guetteur sont des modèles de laboratoire. Les séries de cartes, zones, attaques aléatoires, vols et invocations sont exercés par les tests sans ajout de carte ni de rencontre de production. Confirmer Feinte sur la première vague par cible avant d’introduire des zones dans les decks. Les choix de comportement retenus figurent dans le lot suivant.
 
 ### 20 décembre 2026 · Cloche fendue
 
@@ -176,3 +178,11 @@ Le [rendu de la cloche](../../veille_visuals/bell_motion.gd) sépare le fond, le
 Sous Godot 4.8, [test du pivot](../../tests/test_bell.gd), démarrage et suite générale réussis sur profil isolé. Parcours du duel et des groupes vérifiés en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080.
 
 **Raccord du battant** — Tige allongée de 34 pixels source, soit 8,6 pixels en 1280 × 720. La découpe de la face avant laisse voir la tige derrière la fêlure. Contrôle de continuité ajouté à tests/test_bell.gd. Boucle de 143 images capturée à la résolution logique, démarrage et suite générale réussis.
+
+## Lot 2b.8 · 20 décembre 2026
+
+- **Périmètre** — Le [laboratoire de rencontres](../../README.md#essayer-les-rencontres) propose les cinq groupes du monde 1. Aucun changement de deck, de génération de héros ou de dessin. Les silhouettes du Guetteur, provisoires, sont identifiées par nom, numéro et couleur. La phase II est indiquée sur le panneau.
+- **Moteur** — [Catalogue et filtrage](../../src/encounters.gd), [décision et résolution](../../src/enemy_behavior.gd), projection copiée, sauvegarde par acteur, Rage sur les deux camps et signal de corps libérés. Le filtre teste les restrictions des membres et du groupe, y compris une condition narrative fictive. Les réactions à trois attaques et à une mort alliée utilisent des données de test.
+- **Vérifications** — Les 15 groupes de `tests/check.gd` passent. Sur 1 000 graines, 375 Marches, 361 couvertures et 264 Heurts au premier tirage, puis 437 Griffes, 291 Acharnements et 272 Hurlements dans l’essai de phase II. Contrôle des cycles, replis, soins, Poison, cibles perdues, primes, réactions, seuils et reprises. Références historiques intactes.
+- **Fenêtre** — Guerrier 5, Mage 4 et Pilleur 9 avec la Cloche fendue dans La dernière procession, clic et glissement à 1280 × 720, 1600 × 900 et 1920 × 1080. Guerrier 2 dans Le fardeau, reprise à 24 PV puis après Enfin libre, 12 PV perdus après le second passage sans défense. Vérification du paquet Windows et des scénarios antérieurs.
+- **À confirmer** — PV du Sonneur et de la Sœur, limites de progression et poids des compositions. Le commutateur `--known` simule la connaissance sans registre. Les corps ne sont pas utilisables. Carte, événements, cartes de récompense, autres passifs et boss restent à développer ultérieurement.

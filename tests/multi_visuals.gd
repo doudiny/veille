@@ -1,12 +1,13 @@
 extends "res://tests/duel_visuals.gd"
 
-func open_group(key: String, n: int, hero: int, count: int, resume := false) -> void:
+func open_group(key: String, n: int, hero: int, count: int, resume := false, encounter := "") -> void:
 	if is_instance_valid(scene):
 		scene.free()
 	scene = load("res://main.tscn").instantiate()
 	scene.store = Store.new(folder.path_join("%s_%d" % [key,root.size.x]))
 	scene.run_seed = n
-	scene.group_size = count
+	scene.encounter = encounter
+	scene.group_size = count if encounter.is_empty() else 0
 	scene.sandbox = true
 	root.add_child(scene)
 	assert(not scene.store.locked)

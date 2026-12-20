@@ -103,6 +103,7 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 		passive_id = departure.passive_id
 	else:
 		passive_id = Passives.for_hero(departure.hero).get("id", "")
+	formation.encounter = departure.get("encounter","")
 	formation.initial = departure.get("formation", []).duplicate()
 	_seed = combat_seed
 	restart()
@@ -269,6 +270,8 @@ func _commit(card: int, effect: Dictionary, target := "") -> void:
 	resolved_hits.clear()
 	metrics.cards_played += 1
 	effects.on_card_played(effect.attack, model.cost, card)
+	if group and effect.attack:
+		formation.remember("attack")
 	if effect.has("delay"):
 		var destination: String = target if group else Data.WATCHER.id
 		casting.launch(card, effect.delay, destination if model.target == "single_enemy" else Statuses.PLAYER)
@@ -455,6 +458,8 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 	else:
 		enemy_block -= absorbed
 		enemy_hp -= loss
+		if group and loss > 0:
+			formation.damaged(focus)
 		metrics.damage_dealt += loss
 		metrics.largest_hit = maxi(metrics.largest_hit, loss)
 		if enemy_hp == 0 and loss > 0:
@@ -541,6 +546,7 @@ func advance_enemy() -> bool:
 				Statuses.expire(unit.statuses,"enemy_end")
 		if _start_phase(Statuses.PLAYER,player_statuses):
 			modifiers.next_turn()
+			formation.announce()
 			_begin_turn(block,hp == formation.start_hp)
 		return true
 	var id: String = formation.pending.pop_front()
@@ -551,7 +557,7 @@ func advance_enemy() -> bool:
 	if not _start_phase(Statuses.ENEMY,enemy_statuses) or enemy_hp == 0:
 		return true
 	enemy_block = 0
-	var plan := Formation.action(focus,player_statuses)
+	var plan := formation.resolve(focus,player_statuses,formation.units)
 	focus.action += 1
 	if plan.has("block"):
 		enemy_block += plan.block

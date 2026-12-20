@@ -1,4 +1,4 @@
-# Veille · Statuts des lots 2b.2 et 2b.6
+# Veille · Statuts des lots 2b.2, 2b.6 et 2b.8
 
 ## Essai isolé
 
@@ -40,6 +40,9 @@ Les champs sont obligatoires. L’identifiant technique est unique. `name`, `sho
 | `vulnerable` | Négatif | `max` | `received` | `after_poison` | 3/2 |
 | `resistance` | Positif | `max` | `received` | `after_poison` | 3/4 |
 | `contract` | Négatif | `replace` | `death` | `enemy_end` | Prime unique |
+| `rage` | Positif | `add` | `impact` | `combat_end` | +X par impact |
+
+Rage s’ajoute au montant de chaque impact d’attaque avant les multiplicateurs, y compris critiques. Elle persiste jusqu’à la fin du combat, sans compteur de tours. Aucun effet sur Poison ou sacrifice. Le Porte-cercueil reçoit 2 à la chute. Le joueur est couvert par une carte de test isolée. Les decks existants restent identiques.
 
 Chaque combattant possède un dictionnaire indépendant. Une entrée associe l’identifiant à `{"value":3,"source":"player"}`. Les sources du duel sont `player` et `watcher`. Une valeur calculée nulle ne pose aucun statut. Le poison additionne les charges et mémorise la dernière source. Contrat remplace la durée, même en cas d’égalité, sans paiement ni expiration. Une durée `max` conserve la plus grande valeur et sa source, avec priorité à l’ancienne en cas d’égalité. La réapplication ne multiplie jamais l’intensité. À zéro, l’entrée disparaît.
 
@@ -75,4 +78,4 @@ Les sauvegardes se font entre les actions complètes, jamais à mi-transition. L
 
 1. Ajouter une définition unique et ses textes à la liste. Pour un autre multiplicateur, réutiliser un triplet de phases existant. Un comportement inédit exige un déclencheur explicite dans `Statuses` et son appel dans `Combat`. Le seul traitement périodique pris en charge aujourd’hui est celui du poison.
 2. Employer `apply_status` dans un catalogue de test avec un identifiant connu, une formule et éventuellement `target`. Vérifier la classification, la durée, le survol et les valeurs calculées avant et après l’action.
-3. Étendre [status_checks.gd](../../tests/status_checks.gd) avec les cas d’ordre, de renouvellement, de mort et de reprise. Lancer `godot --headless --script tests/check.gd`, puis `godot --script tests/render_passives.gd`. Vérifier le marqueur « OK / 4 statuts » ainsi que les 1 000 duels historiques. Les fichiers de référence de 2b.1 restent en lecture seule.
+3. Étendre [status_checks.gd](../../tests/status_checks.gd) avec les cas d’ordre, de renouvellement, de mort et de reprise. Lancer `godot --headless --script tests/check.gd`, puis `godot --script tests/render_passives.gd`. Vérifier le marqueur « OK / 6 statuts » ainsi que les 1 000 duels historiques. Les fichiers de référence de 2b.1 restent en lecture seule.

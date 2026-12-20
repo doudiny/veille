@@ -14,7 +14,7 @@ static func display(ui, frame: Control) -> void:
 		var zone := View.zone(unit.slot,field.units.size())
 		var panel := PanelContainer.new()
 		frame.add_child(panel)
-		var width := minf(zone.size.x-6,186)
+		var width := minf(zone.size.x-6,222 if unit.has("ai") else 186)
 		panel.position = Vector2(zone.get_center().x-width/2,116)-ui.page.position
 		panel.size = Vector2(width,90)
 		var skin := StyleBoxFlat.new()
@@ -43,8 +43,26 @@ static func display(ui, frame: Control) -> void:
 			detail = "\n" + Combat.Statuses.catalog()[plan.status].description
 		elif plan.has("block"):
 			intent = "Armure +%d" % plan.block
+		elif plan.has("effects"):
+			intent = plan.name if ui.known_transformation else "???"
+			detail = "\nTransformation · remplace cette action sans attaquer."
+			if ui.known_transformation:
+				detail += "\nLibère un corps, gagne 2 Rage et passe en phase 2."
+		elif plan.has("failed"):
+			intent = "Cible perdue" if plan.failed else ("Soin +%d" % plan.heal if plan.has("heal") else "Retire Poison") + " → n°" + str(field.find(plan.target).slot+1)
+		elif plan.has("pass"):
+			intent = "Passe son action"
+		if plan.has("name") and not plan.has("effects"):
+			detail = "\n" + plan.name + detail
 		var caption := "%d · %s" % [unit.slot+1,model.name]
-		ui.label_at(lines,caption,14,ui.PALE)
+		var tint := ui.PALE as Color
+		if unit.has("ai"):
+			tint = {"bell_ringer":Color("edc07b"),"ash_sister":Color("88e4d6"),"bearer":Color("daa9ec")}.get(unit.model,ui.PALE)
+			skin.border_color = tint
+			if unit.ai.phase > 1:
+				caption += " · II"
+				tint = Color("ff997b")
+		ui.label_at(lines,caption,14,tint)
 		ui.label_at(lines,intent,16,ui.GOLD)
 		var life := "%d / %d PV" % [unit.hp,model.max_hp]
 		if unit.block:

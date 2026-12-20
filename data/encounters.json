@@ -1,0 +1,15 @@
+{
+  "limits":{
+    "watcher":{"worlds":[1],"segments":["early","middle","late"]},
+    "bell_ringer":{"worlds":[1],"segments":["early","middle","late"]},
+    "ash_sister":{"worlds":[1],"segments":["middle","late"]},
+    "bearer":{"worlds":[1],"segments":["middle","late"]}
+  },
+  "groups":{
+    "dernier_office":{"name":"Le dernier office","positions":["bell_ringer"],"worlds":[1],"segments":["early","middle"],"category":"ordinary","weight":1,"facts":[]},
+    "le_fardeau":{"name":"Le fardeau","positions":["bearer"],"worlds":[1],"segments":["middle"],"category":"ordinary","weight":1,"facts":[]},
+    "les_fideles":{"name":"Les fidèles","positions":["watcher","ash_sister"],"worlds":[1],"segments":["middle","late"],"category":"ordinary","weight":1,"facts":[]},
+    "cortege_silencieux":{"name":"Cortège silencieux","positions":["bell_ringer","bearer"],"worlds":[1],"segments":["middle","late"],"category":"ordinary","weight":1,"facts":[]},
+    "derniere_procession":{"name":"La dernière procession","positions":["bell_ringer","ash_sister","bearer"],"worlds":[1],"segments":["late"],"category":"ordinary","weight":1,"facts":[]}
+  }
+}

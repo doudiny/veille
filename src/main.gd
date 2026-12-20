@@ -13,6 +13,9 @@ var book: Chronicle
 var sandbox := false
 var scenario := {}
 var group_size := 0
+const Encounters = Combat.Formation.Encounters
+var encounter := ""
+var known_transformation := false
 var aim := preload("res://src/targeting.gd").new()
 var actor_wait := 0.0
 const GOLD = Color("e7bd80")
@@ -32,7 +35,17 @@ func _ready() -> void:
 		sandbox = "--test-profile" in OS.get_cmdline_user_args()
 		var directory := "user://sandbox" if sandbox else "user://"
 		var args := OS.get_cmdline_user_args()
-		if sandbox and "--multi" in args:
+		if sandbox and "--encounters" in args:
+			encounter = "derniere_procession"
+			for option in args:
+				if option.begins_with("--encounter="):
+					encounter = option.trim_prefix("--encounter=")
+			if not Encounters.valid(Encounters.catalog) or not Encounters.catalog.groups.has(encounter):
+				header("Rencontre indisponible", "Vérifier le catalogue et le paramètre --encounter.")
+				return
+			known_transformation = "--known" in args
+			directory = "user://sandbox/encounters/" + encounter
+		elif sandbox and "--multi" in args:
 			group_size = 3
 			for option in args:
 				if option.begins_with("--enemies=") and option.trim_prefix("--enemies=").to_int() in range(1,6):
@@ -110,7 +123,9 @@ func banner_text() -> String:
 		banner += "     /     MODIFICATEURS"
 	elif scenario.get("deck_id", "").begins_with("test."):
 		banner += "     /     POUVOIRS" if scenario.deck_id == "test.powers" else "     /     STATUTS"
-	if group_size > 0:
+	if not encounter.is_empty():
+		banner += " · " + Encounters.catalog.groups[encounter].name
+	elif group_size > 0:
 		banner += " · GROUPE %d" % group_size
 	return banner + ("     /     PROFIL DE TEST" if sandbox else "")
 
@@ -242,10 +257,15 @@ func show_artifacts(candidate: Dictionary) -> void:
 
 func confirm(artifact: Dictionary) -> void:
 	run = Rules.start(run_seed, hero, artifact)
-	if group_size > 0:
+	if not encounter.is_empty():
+		run.encounter = encounter
+		run.formation = Encounters.catalog.groups[encounter].positions.duplicate()
+	elif group_size > 0:
 		run.formation = Combat.Formation.scenario(group_size)
 	var playable: bool = hero.id == "warrior" or (hero.id in ["mage", "rogue"] and scenario.is_empty() and options.races[hero.race_id].initial)
 	var hint := "Le Guetteur t’attend." if playable else "Ce profil n’est pas disponible pour ce duel."
+	if playable and not encounter.is_empty():
+		hint = Encounters.catalog.groups[encounter].name
 	var row := header("Au seuil du premier monde", hint)
 	var box := panel(row, hero.name)
 	box.add_theme_constant_override("separation", 6)
@@ -597,7 +617,7 @@ func show_combat() -> void:
 			if choice == "discard":
 				plan.reason = ""
 				plan.discard_choice = true
-			var button := CardButton.new(plan, compact)
+			var button := CardButton.new(plan, compact, "Cible" if not encounter.is_empty() else Combat.Data.WATCHER.name)
 			button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
 			cards.add_child(button)
 			if choice.is_empty():
@@ -686,6 +706,8 @@ func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 	var result: String = results[entry.result]
 	if entry.death_cause == Combat.Data.WATCHER.id:
 		result += " · Guetteur"
+	elif Encounters.models.has(entry.death_cause):
+		result += " · " + Encounters.models[entry.death_cause].name
 	elif entry.death_cause == "poison":
 		result += " · Poison"
 	elif entry.death_cause == "sacrifice":

@@ -23,5 +23,10 @@
     "id":"contract", "name":"Contrat", "short":"Ctt", "kind":"negative",
     "description":"Une mort avant expiration verse la prime et 1 énergie, sauf invocation. Renouveler remplace la durée.",
     "stack":"replace", "trigger":"death", "expiry":"enemy_end", "factor":1, "divisor":1
+  },
+  {
+    "id":"rage", "name":"Rage", "short":"Rag", "kind":"positive",
+    "description":"Chaque impact d’attaque gagne autant de dégâts avant les multiplicateurs. Cumulable jusqu’à la fin du combat.",
+    "stack":"add", "trigger":"impact", "expiry":"combat_end", "factor":1, "divisor":1
   }
 ]

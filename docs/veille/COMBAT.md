@@ -85,6 +85,16 @@ Après validation de la cible et de l’énergie, payer les coûts et ramener le
 - Avec 4 PV et une résurrection disponible, vérifier que la résurrection se déclenche une fois et que les dégâts de Dîme du bourreau sont appliqués une seule fois.
 - Jouer l’une de deux Dîmes du bourreau. Mélanger la défausse, puis vérifier que le second exemplaire est toujours accessible et que les deux reviennent au prochain combat.
 
+## Rencontres · 2b.8
+
+Les [modèles](../../data/enemies.json) portent les PV et les actions. Les [compositions](../../data/encounters.json) portent l’ordre, la catégorie, le poids, les faits requis et les zones. [Encounters](../../src/encounters.gd) valide les données et filtre par intersection des restrictions de la composition et de chaque membre, sans historique implicite. Au monde 1, le début autorise Le dernier office, le milieu les quatre premières compositions et la fin Les fidèles, Cortège silencieux et La dernière procession. Poids provisoires égaux. Le tirage de lieu est isolé de celui des acteurs.
+
+[EnemyBehavior](../../src/enemy_behavior.gd) engage une action et une cible à l’ouverture puis après la dernière action ennemie, avant les incantations du nouveau tour. L’ouverture imposée précède les priorités, puis vient le cycle ou un unique tirage parmi les actions légales avec repli. Les réactions de test modifient seulement la prochaine annonce. Pour la Sœur, le plus faible rapport PV/max parmi les alliés admissibles l’emporte, avec priorité à gauche en cas d’égalité. Un soin engagé échoue si la cible meurt. La projection joue les mêmes effets sur des copies, notamment les soins et la purification avant le Poison de la cible.
+
+La sauvegarde conserve `formation.encounter` et les états `ai` des nouveaux acteurs, dont la cible, la phase, le seuil en attente, les corps libérés, le curseur, les délais, les réactions et le tirage 64 bits en texte. La graine par apparition dérive de la graine du combat, de la rencontre et de l’identifiant d’instance. Les anciens groupes et le duel conservent leur format.
+
+Le Porte-cercueil vivant à 24 PV ou moins engage sa transformation, même après Poison. Elle occupe son prochain créneau et ne frappe pas. Un soin n’annule ni le seuil franchi ni la phase II. L’intention inconnue affiche « ??? » uniquement sur son panneau. La connaissance est [simulée](../../README.md#essayer-les-rencontres). Le signal `Formation.bodies_released(actor, count)` distingue le corps contenu de l’élimination du porteur. Deux corps à la mort si la chute n’a pas eu lieu, sinon un à la chute puis un à la mort. Seul le porteur est une cible et peut rapporter une prime. Aucun registre permanent ni utilisation des corps.
+
 ## Groupes · 2b.7
 
 Le [scénario de test](../../README.md#essayer-les-combats-multiples) utilise [Formation](../../src/formation.gd). Un modèle fixe le maximum de PV et le cycle. L’instance conserve un identifiant croissant, un emplacement, ses PV, son armure, ses statuts, sa provenance et l’indice de la prochaine action. Aucun attribut de personnage. Cinq emplacements au maximum, invocations incluses. Une arrivée remplace une place libre avec un nouvel identifiant.
@@ -93,7 +103,7 @@ Le [scénario de test](../../README.md#essayer-les-combats-multiples) utilise [F
 - Terminer le tour fige les identifiants de gauche à droite. Une arrivée ultérieure attend le tour suivant. Chaque appel à `advance_enemy` termine une action ou la transition de tour. Le jeu enregistre le résultat avant de présenter l’animation. La phase bloque les commandes. Une défaite l’arrête immédiatement.
 - Le Poison, l’armure et les durées propres à un ennemi suivent sa phase. Tous les Contrats expirent ensemble après le dernier acteur. Les effets du joueur, le renouvellement de l’énergie avec les primes différées, les incantations puis la pioche se produisent une fois par tour.
 - Une mort libère les prélèvements de cette instance. La prime est versée une fois par cible admissible. Chaque vague traite toutes ses victimes avant le bilan. Dès la disparition du dernier ennemi naturel, les invocations restantes disparaissent sans élimination ni prime. La mort d’un invocateur seul ne suffit pas.
-- Les modèles de laboratoire illustrent attaque, coups multiples, armure et Vulnérabilité. Les nouvelles rencontres, les comportements de l’annexe et les cartes de zone de production restent hors périmètre.
+- Les modèles de laboratoire illustrent attaque, coups multiples, armure et Vulnérabilité. Les rencontres 2b.8 ont leur propre scénario. Les cartes de zone de production restent hors périmètre.
 
 ## Pilleur de tombes · 2b.6
 

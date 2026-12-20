@@ -13,7 +13,7 @@ static func pact_text(pact: Dictionary) -> String:
 		"attack_bonus": return "+%d dégâts / attaque" % pact.amount
 	return ""
 
-func _init(effect: Dictionary, compact := false) -> void:
+func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur") -> void:
 	_icon = effect.icon
 	disabled = not effect.reason.is_empty()
 	_ink = Color("84dfd0") if _icon == "shield" else Color("f2bf79")
@@ -49,7 +49,7 @@ func _init(effect: Dictionary, compact := false) -> void:
 		if step.op == "apply_status":
 			var rule: Dictionary = preload("res://src/statuses.gd").catalog()[step.status_id]
 			var summary := "%s %d" % [rule.name, step.amount]
-			tooltip_text += "%s · %s\n%s\n" % [summary, "Vous" if step.target == "self" else "Guetteur", rule.description]
+			tooltip_text += "%s · %s\n%s\n" % [summary, "Vous" if step.target == "self" else enemy_label, rule.description]
 			if not effect.attack and not effect.block:
 				value = summary
 	if effect.block and effect.damage:

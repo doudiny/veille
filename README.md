@@ -1,6 +1,6 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2b.7 — combats multiples sur profil isolé. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2b.8 — comportements et rencontres sur profil isolé. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -8,6 +8,39 @@ Prototype de roguelike de cartes, nom provisoire. Lot 2b.7 — combats multiples
 2. Dans le gestionnaire de projets Godot, importer project.godot et lancer avec F5.
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. La graine initiale est fixée à 1 pour reproduire les essais.
 4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer en combat ».
+
+## Essayer les rencontres
+
+Avec Godot 4.8 depuis la racine, utiliser un profil de test. F5 et `--multi` conservent leurs combats. Chaque identifiant ci-dessous possède son dossier `user://sandbox/encounters/<id>/`. Pour reprendre, relancer avec la même rencontre et choisir « Reprendre le duel ».
+
+~~~sh
+godot -- --test-profile --encounters
+godot -- --test-profile --encounters --encounter=dernier_office
+godot -- --test-profile --encounters --encounter=le_fardeau
+godot -- --test-profile --encounters --encounter=le_fardeau --known
+godot -- --test-profile --encounters --encounter=les_fideles
+godot -- --test-profile --encounters --encounter=cortege_silencieux
+~~~
+
+Sans identifiant, la rencontre est `derniere_procession`. Ces essais choisissent directement la composition. Le [filtre de progression](docs/veille/COMBAT.md#rencontres--2b8) est testé séparément. Les acteurs réutilisent provisoirement le Guetteur. Les noms et couleurs au-dessus de leurs têtes identifient les rôles. Survoler les panneaux pour lire les détails.
+
+- **Le dernier office** · Guerrier, graine 5, Cloche fendue. Passer six tours. Le Sonneur gagne 5 armure, frappe à 12, se repose et recommence.
+- **Le fardeau** · Guerrier humain, graine 2, Cloche fendue. Jouer exactement trois Coups d’épée. À 24 PV, « ??? » remplace Marche funèbre. Fermer et reprendre avec `--known` pour simuler la connaissance d’Enfin libre. Terminer le tour. Le porteur passe en phase II sans toucher au joueur. Vérifier Rage 2 et Acharnement à 3 × 4. Fermer et reprendre encore. Sans défense, passer donne une perte de 12 PV.
+- **La dernière procession** · Cloche fendue. Au premier tour, lire Armure +5, Faiblesse 1 et Attaque 6. Viser le troisième ennemi avec Projectile arcanique (Mage 4), Mort ou vif (Pilleur 9) ou Coup d’épée (Guerrier 5). Tester au clic puis par glissement après une revanche.
+
+~~~sh
+godot --headless --script tests/encounter_checks.gd
+godot --fixed-fps 60 --script tests/encounter_visuals.gd -- --test-profile
+~~~
+
+La suite `tests/check.gd` inclut « OK / Rencontres, 1 000 graines ». Le parcours en fenêtre enregistre quatre captures par résolution dans le dossier `user://tests/` affiché. Pour contrôler deux interruptions réelles, exécuter dans PowerShell avec une clé neuve.
+
+~~~powershell
+$idTest = [DateTime]::UtcNow.Ticks
+foreach ($phase in "--before", "--after", "--resume") {
+    godot --fixed-fps 60 --script tests/encounter_visuals.gd -- --test-profile "--restart-id=$idTest" $phase
+}
+~~~
 
 ## Essayer les combats multiples
 
@@ -248,7 +281,7 @@ Le marqueur « OK / 10 races, 15 couples, 3 000 profils de base inchangés et re
 
 Vérifier « OK / 15 passifs, 14 effets actifs, reprise et anciens duels ». Pour régénérer les captures en fenêtre, exécuter `godot --script tests/render_passives.gd`. Le script affiche le dossier de test utilisé et les graines de référence.
 
-Le marqueur « OK / 5 statuts » couvre le [scénario de test](tests/fixtures/status_scenario.json), les phases, l’armure, les morts, l’ordre des opérations et la reprise sans double déclenchement. Le script de rendu contrôle également les deux porteurs et les valeurs après une reprise.
+Le marqueur « OK / 6 statuts » couvre le [scénario de test](tests/fixtures/status_scenario.json), les phases, l’armure, les morts, l’ordre des opérations et la reprise sans double déclenchement. Le script de rendu contrôle également les deux porteurs et les valeurs après une reprise.
 
 Les deux contrôles du [moteur de cartes](docs/veille/CARD_ENGINE.md) commencent par « OK / 1 000 duels » et « OK / catalogue ». La suite lit les références du lot 2a.4 sans les régénérer. Elle compare les actions, les aperçus et les piles, contrôle les effets successifs et migre trois profils v1 isolés.
 

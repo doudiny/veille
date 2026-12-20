@@ -11,7 +11,7 @@ const RETALIATION = "retaliation"
 const RELIC = "relic"
 const SACRIFICE = "sacrifice"
 const ENVIRONMENT = "environment"
-const PHASES = {"death":["replace","enemy_end"], "turn_start":["add","after_tick"], "attack":["max","action_end"], "received":["max","after_poison"]}
+const PHASES = {"impact":["add","combat_end"], "death":["replace","enemy_end"], "turn_start":["add","after_tick"], "attack":["max","action_end"], "received":["max","after_poison"]}
 static var _definitions := {}
 
 static func index(rows: Variant) -> Dictionary:
@@ -42,7 +42,7 @@ static func index(rows: Variant) -> Dictionary:
 static func catalog() -> Dictionary:
 	if _definitions.is_empty():
 		_definitions = index(JSON.parse_string(FileAccess.get_file_as_string("res://data/statuses.json")))
-		if not _definitions.has_all(["poison", "weakness", "vulnerable", "resistance", "contract"]):
+		if not _definitions.has_all(["poison", "weakness", "vulnerable", "resistance", "contract", "rage"]):
 			push_error("Catalogue de statuts incomplet ou invalide.")
 			return {}
 	return _definitions
@@ -85,6 +85,8 @@ static func expire(states: Dictionary, phase: String) -> void:
 static func damage(base: int, kind: String, attacker: Dictionary, target: Dictionary, factor := 1, divisor := 1) -> int:
 	if kind == SACRIFICE or (factor == divisor and attacker.is_empty() and target.is_empty()):
 		return base
+	if kind in [CARD, ATTACK]:
+		base += attacker.get("rage",{}).get("value",0)
 	var numerator := base * factor
 	var definitions := catalog()
 	for id in definitions:

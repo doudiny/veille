@@ -4,13 +4,18 @@ const S = preload("res://src/statuses.gd")
 const Data = preload("res://data/duel.gd")
 const LIMIT := 5
 # Les variantes sont réservées au laboratoire. Le Guetteur conserve son cycle.
-const MODELS = {
+const Behavior = preload("res://src/enemy_behavior.gd")
+const Encounters = Behavior.E
+signal bodies_released(actor: String, count: int)
+var encounter := ""
+var combat_seed := 0
+static var MODELS := Encounters.models.merged({
 	"watcher": Data.WATCHER,
 	"weakened": {"name":"Affaibli", "max_hp":18, "attacks":[4]},
 	"helper": {"name":"Auxiliaire", "max_hp":15, "attacks":[3]},
 	"mark": {"name":"Marqueur", "max_hp":12, "attacks":[{"status":"vulnerable", "duration":1}]},
 	"guard": {"name":"Sentinelle", "max_hp":14, "attacks":[{"block":5},{"damage":4,"hits":3}]}
-}
+})
 var initial := []
 var units := []
 var serial := 0
@@ -29,6 +34,7 @@ static func scenario(count: int) -> Array:
 	return []
 
 func reset(models: Array, seed_value: int) -> void:
+	combat_seed = seed_value
 	initial = models.duplicate()
 	units.clear()
 	pending.clear()
@@ -38,6 +44,34 @@ func reset(models: Array, seed_value: int) -> void:
 	random.seed = seed_value ^ 0x544152474554
 	for model in initial:
 		spawn(model)
+	announce()
+
+func announce() -> void:
+	for unit in units:
+		if unit.hp > 0 and unit.has("ai"):
+			Behavior.announce(unit,units,MODELS)
+
+func remember(event: String, actor := "") -> void:
+	for unit in units:
+		if unit.has("ai") and unit.hp > 0 and unit.id != actor:
+			if event == "attack":
+				unit.ai.attacks += 1
+			elif event == "death":
+				unit.ai.ally_dead = true
+
+func damaged(unit: Dictionary) -> void:
+	if unit.hp == 0:
+		remember("death",unit.id)
+		var bodies := 1
+		if unit.has("ai") and MODELS[unit.model].has("transition"):
+			var carried := Behavior.carried(MODELS[unit.model])
+			bodies += carried-unit.ai.released
+			unit.ai.released = carried
+			unit.ai.pending = false
+		if not encounter.is_empty():
+			bodies_released.emit(unit.id,bodies)
+	elif unit.has("ai"):
+		Behavior.threshold(unit)
 
 func spawn(model: String, summoned_by := "") -> Dictionary:
 	if not MODELS.has(model):
@@ -50,6 +84,8 @@ func spawn(model: String, summoned_by := "") -> Dictionary:
 	serial += 1
 	var unit := {"id":"foe_%d" % serial, "slot":slot, "model":model,
 		"hp":MODELS[model].max_hp, "block":0, "statuses":{}, "action":0, "summoned_by":summoned_by}
+	if Encounters.models.has(model):
+		Behavior.initialize(unit,combat_seed,encounter)
 	if slot == units.size():
 		units.append(unit)
 	else:
@@ -72,10 +108,17 @@ func living() -> Array:
 func has_natural() -> bool:
 	return units.any(func(u): return u.hp > 0 and u.summoned_by.is_empty())
 
-static func action(unit: Dictionary, player: Dictionary) -> Dictionary:
-	var cycle: Array = MODELS[unit.model].attacks
-	var raw = cycle[unit.action % cycle.size()]
-	var plan: Dictionary = {"damage":raw} if raw is int else raw.duplicate()
+func resolve(unit: Dictionary, player: Dictionary, actors: Array, projecting := false) -> Dictionary:
+	var plan: Dictionary
+	if unit.has("ai"):
+		var before: int = unit.ai.released
+		plan = Behavior.resolve(unit,actors,MODELS)
+		if not projecting and unit.ai.released > before:
+			bodies_released.emit(unit.id,unit.ai.released-before)
+	else:
+		var cycle: Array = MODELS[unit.model].attacks
+		var raw = cycle[unit.action % cycle.size()]
+		plan = {"damage":raw} if raw is int else raw.duplicate()
 	if plan.has("damage"):
 		plan.damage = S.damage(plan.damage, S.ATTACK, unit.statuses, player)
 		plan.hits = plan.get("hits",1)
@@ -85,13 +128,20 @@ static func action(unit: Dictionary, player: Dictionary) -> Dictionary:
 func intentions(player: Dictionary, armor: int, reserve: int) -> Dictionary:
 	var projected := player.duplicate(true)
 	var plans := {}
-	for unit in units:
+	var actors := units.duplicate(true)
+	for unit in actors:
 		if unit.hp <= 0 or (phase and unit.id not in pending):
 			continue
-		if S.tick(unit.statuses).get("amount",0) >= unit.hp + unit.block:
+		var poison: int = S.tick(unit.statuses).get("amount",0)
+		unit.hp = maxi(0,unit.hp-maxi(0,poison-unit.block))
+		if unit.hp == 0:
 			plans[unit.id] = {"fatal":true}
 			continue
-		var plan := action(unit,projected)
+		if unit.has("ai"):
+			Behavior.threshold(unit)
+		S.expire(unit.statuses,"after_tick")
+		S.expire(unit.statuses,"after_poison")
+		var plan := resolve(unit,projected,actors,true)
 		if plan.has("status"):
 			S.apply(projected,plan.status,plan.duration,S.ENEMY)
 		if plan.has("damage"):
@@ -105,10 +155,14 @@ func intentions(player: Dictionary, armor: int, reserve: int) -> Dictionary:
 	return plans
 
 func snapshot() -> Dictionary:
-	return {"initial":initial.duplicate(),"units":units.duplicate(true),"serial":serial,
+	var state := {"initial":initial.duplicate(),"units":units.duplicate(true),"serial":serial,
 		"phase":phase,"pending":pending.duplicate(),"start_hp":start_hp,"target_rng":str(random.state)}
+	if not encounter.is_empty():
+		state.encounter = encounter
+	return state
 
 func restore(state: Dictionary) -> void:
+	encounter = state.get("encounter","")
 	initial = state.initial.duplicate()
 	units = state.units.duplicate(true)
 	serial = state.serial
@@ -150,6 +204,17 @@ static func valid(state: Variant) -> bool:
 			return false
 		ids.append(unit.id)
 		natural = natural or (unit.hp > 0 and unit.summoned_by.is_empty())
+	if state.has("encounter"):
+		if not Encounters.catalog.groups.has(state.encounter) or state.initial != Encounters.catalog.groups[state.encounter].positions:
+			return false
+		if state.units.map(func(u): return u.model) != state.initial:
+			return false
+	for unit in state.units:
+		if Encounters.models.has(unit.model):
+			if not state.has("encounter") or not Behavior.valid(unit,ids):
+				return false
+		elif unit.has("ai"):
+			return false
 	var previous := -1
 	for id in state.pending:
 		var slot := ids.find(id)

@@ -100,7 +100,7 @@ func record(fight: Combat) -> bool:
 			# Seule une défaite résolue après les éventuelles résurrections compte.
 			var cause: String = fight.last_damage.get("kind", "")
 			if cause not in [Combat.Statuses.POISON, Combat.Statuses.SACRIFICE]:
-				cause = Combat.Data.WATCHER.id
+				cause = Combat.Data.WATCHER.id if fight.formation.encounter.is_empty() else fight.focus.model
 			return _finish("death", cause)
 	active.combat = fight.snapshot()
 	active.deck = fight.deck.duplicate(true)
