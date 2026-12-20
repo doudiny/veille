@@ -18,7 +18,7 @@ func open_rogue(n: int, resume := false) -> void:
 		button("Entrer en combat").pressed.emit()
 	view = scene.stage.view
 	view.set_process(false)
-	assert(scene.hero.id == "rogue" and scene.stage.rogue_tag.visible and not view.show_mage)
+	assert(scene.hero.id == "rogue" and view.rogue_actor.visible and view.rogue_actor.race == view.race and not view.show_mage)
 	assert(scene.book.profile.started == 1 and scene.combat.deck.catalog_version == 4)
 
 func label_with(part: String) -> Label:

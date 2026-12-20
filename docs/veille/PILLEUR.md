@@ -38,7 +38,7 @@ Le [deck de révision 4](../../data/decks/prototype_v4.json) porte la clé `prot
 
 Le solde initial provisoire est de 0 PO avant passif. La sauvegarde de profil reste en v2. Le combat conserve la bourse, les primes reçues, le crédit d’énergie et le bonus de Feinte. La chronique conserve les montants du bilan par incarnation. Les anciens duels gardent leurs données historiques. Une revanche repart du montant initial.
 
-Le [test métier](../../tests/rogue_checks.gd) couvre notamment les invocations et le relais entre cibles en simulation. Le [parcours en fenêtre](../../tests/rogue_visuals.gd) conserve le Guetteur seul. Voir les [graines d’essai](../../README.md#essayer-le-pilleur-de-tombes). La silhouette du Guerrier porte provisoirement un repère dans `src/duel_stage.gd`.
+En [combat multiple](COMBAT.md), les Contrats restent indépendants et couvrent toute la seconde phase ennemie. Les primes d’une vague se cumulent avant la victoire. Le [test métier](../../tests/rogue_checks.gd) couvre notamment les invocations et le relais entre cibles en simulation. Le [parcours en fenêtre](../../tests/rogue_visuals.gd) conserve le Guetteur seul. Voir les [graines d’essai](../../README.md#essayer-le-pilleur-de-tombes). Le [Déterreur B](../../veille_visuals/rogue/rogue.gd) représente les cinq peuples. Les huit animations suivent les événements déjà résolus par le moteur.
 
 ## Après 2b.6 · Règles transversales
 
@@ -232,4 +232,4 @@ Ces clés de conception restent réservées à leur modèle d’origine, même l
 - Une copie de carte ne débloque pas l’accès aux cadavres. Un cadavre ne porte aucun Contrat et n’occupe aucun emplacement de fragment. À zéro, bloquer uniquement les consommations obligatoires.
 - Vérifier une seule application du modificateur de Chance. Sur D20 ≥ 11 sans relance, attendre 45 %, 50 % et 55 % à 5, 10 et 12 CHC. Les anciennes probabilités de relance sont obsolètes.
 - À 1 200 PO, vérifier 70 dégâts pour Lame dorée. Pour Pari sanglant, tester le refus à 9 PO et la prime unique avec mise de 10 PO et élimination sous Contrat. Surveiller les doubles paiements après résurrection.
-- Décider de l’application de Feinte aux attaques à plusieurs coups avant leur développement.
+- Au lot 2b.7, Feinte renforce le premier impact. Pour une zone, confirmer la convention de la première vague par cible avant de créer les cartes de production.

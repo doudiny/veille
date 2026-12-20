@@ -1,6 +1,6 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2b.6 — Pilleur de tombes, Contrat, bourse, Mage jouable, incantations, caractéristiques dynamiques, nouveau deck du Guerrier, cinq cartes de peuple, décor et acteurs animés, critiques, Épuisement, Pactes, statuts, moteur de cartes, passifs de combinaison, sélection, duel du Guerrier, profil permanent et historique des incarnations. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2b.7 — combats multiples sur profil isolé. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -9,11 +9,60 @@ Prototype de roguelike de cartes, nom provisoire. Lot 2b.6 — Pilleur de tombes
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. La graine initiale est fixée à 1 pour reproduire les essais.
 4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer en combat ».
 
+## Essayer les combats multiples
+
+Le lancement classique (F5) conserve le duel du Guetteur. Pour les groupes, lancer depuis la racine avec les arguments utilisateur après le séparateur `--`.
+
+```sh
+godot -- --test-profile --multi
+godot -- --test-profile --multi --enemies=5
+```
+
+Dans Godot, ces mêmes arguments peuvent être renseignés dans les paramètres d’exécution du projet. Vérifier la mention « GROUPE » et « PROFIL DE TEST ». Chaque taille de 1 à 5 utilise son propre dossier `user://sandbox/multi_N/`. Sans `--test-profile`, le scénario est inactif. Relancer avec la même taille pour reprendre.
+
+| Taille | Adversaires de gauche à droite |
+|---|---|
+| 1 | Guetteur historique dans le mode groupe |
+| 2 | Affaibli, Guetteur |
+| 3 par défaut | Affaibli (18 PV, attaque 4), Guetteur (38 PV, cycle 6/10/4), Auxiliaire (15 PV, attaque 3) |
+| 4 | Marqueur, Guetteur, Sentinelle, Auxiliaire |
+| 5 | Affaibli, Marqueur, Guetteur, Sentinelle, Affaibli |
+
+Les silhouettes partagent le dessin du Guetteur. Le numéro au-dessus de chaque acteur identifie sa place. Survoler le panneau pour lire l’effet et, pour une attaque, la perte prévue après les protections déjà sollicitées par les acteurs précédents.
+
+- Cliquer sur une carte puis sur sa cible ou maintenir le bouton gauche et glisser vers elle. La pointe et le cadre changent au survol d’une cible valide. Un clic suffit s’il ne reste qu’une cible.
+- Cliquer sur une carte personnelle ou la déposer sur le héros. Concentration conserve son choix d’incantation ou de défausse.
+- Annuler la visée par Échap, clic droit, sortie de la fenêtre ou dépôt dans le vide. Un choix de remplacement de sort déjà engagé reste obligatoire.
+- Terminer le tour laisse agir les ennemis de gauche à droite. Les commandes reviennent après la transition. Une fermeture conserve les actions déjà résolues.
+
+### Parcours à cinq adversaires avec la Cloche fendue
+
+1. **Pilleur gobelin, graine 9.** Jouer Feinte. Viser le cinquième avec Mort ou vif et annuler. Le bonus et les trois énergies restent disponibles. Confirmer le geste. Le cinquième passe à 10 PV avec Contrat 2 tours, le premier garde 18 PV. Terminer le tour sans autre carte. Le Marqueur applique Vulnérabilité au joueur. L’attaque du Guetteur passe de 6 à 9. La perte du tour est de 19 PV. La Sentinelle gagne 5 armure puis annonce trois coups de 4.
+2. **Mage nain, graine 4.** Cibler le Marqueur n°2 avec Explosion arcanique, Parole interdite puis Projectile arcanique. Sa disparition ramène l’attaque prévue du Guetteur à 6. Terminer le tour et fermer au choix de remplacement. Reprendre, choisir le Guetteur n°3. Il reste à 22 PV et la main est renouvelée sans second paiement.
+3. **Mage humain, graine 16.** Vérifier les huit cartes et la lisibilité des cinq intentions. Pour le Guerrier, essayer la graine 5 à trois adversaires et viser le Guetteur central avec Coup d’épée.
+
+### Tests du lot 2b.7
+
+```sh
+godot --headless --script tests/check.gd
+godot --fixed-fps 60 --script tests/multi_visuals.gd -- --test-profile
+```
+
+Vérifier « OK / Groupes 1–5 » et une ligne « OK / Groupe » par taille de fenêtre. Les captures sont enregistrées sous `user://tests/`. Pour interrompre après deux acteurs et comparer la reprise à une partie continue, utiliser deux processus avec une même clé neuve.
+
+```powershell
+$idTest = [DateTime]::UtcNow.Ticks
+godot --fixed-fps 60 --script tests/multi_visuals.gd -- --test-profile "--restart-id=$idTest" --pause-multi
+godot --fixed-fps 60 --script tests/multi_visuals.gd -- --test-profile "--restart-id=$idTest" --resume-multi
+```
+
+Les attaques de zone et aléatoires, les invocations et les arrivées en cours de phase sont des cas de tests métier. Les decks jouables restent inchangés. Voir [COMBAT.md](docs/veille/COMBAT.md) et [le cahier du lot](docs/veille/Veille-2b7.md).
+
 ## Décor et personnages du duel
 
 À la première ouverture, laisser Godot terminer l’import des textures et de la police. En ligne de commande sur une copie neuve, exécuter `godot --headless --import` avant les tests.
 
-Le duel utilise [la scène animée](veille_visuals/battle_view.tscn) du relais artistique à l’échelle logique 1280 × 720. [DuelStage](src/duel_stage.gd) affiche la race et le blocage enregistrés, puis les résultats calculés par le moteur. Les coups critiques portent un nombre doré plus grand et un point d’exclamation. Les dégâts flottants indiquent les PV réellement perdus. Une reprise ne rejoue aucun impact. Les clics rapides interrompent les animations sans attendre leur fin.
+La [vue du groupe](src/group_view.gd) étend [le dessin animé du relais](veille_visuals/battle_view.gd) à l’échelle logique 1280 × 720. [DuelStage](src/duel_stage.gd) affiche la race et le blocage enregistrés, puis les résultats calculés par le moteur. Les coups critiques portent un nombre doré plus grand et un point d’exclamation. Les dégâts flottants indiquent les PV réellement perdus. Une reprise ne rejoue aucun impact. Les clics rapides interrompent les animations sans attendre leur fin.
 
 Avec la Cloche fendue, comparer les graines 2 (Humain), 1 (Elfe), 6 (Nain), 7 (Orc) et 4 (Gobelin). À la graine 6, jouer deux Gardes et terminer le tour. Le Nain reste en garde avec 4 de blocage. Dans le scénario des pouvoirs, vérifier aussi la garde obtenue par les Remparts et le Prédateur. Dans celui des statuts, une élimination par le poison au début du tour du Guetteur annule son attaque.
 
@@ -33,7 +82,7 @@ Le [catalogue](data/passives.json) associe un identifiant `classe.race` à un ef
 
 ## Essayer le Pilleur de tombes
 
-Depuis la racine, lancer `godot -- --test-profile`. Vérifier la mention « PROFIL DE TEST ». Utiliser « Nouvelle graine » avec les cinq peuples initiaux, choisir le Pilleur puis la **Cloche fendue**. Les scénarios spéciaux restent réservés au Guerrier. L’acteur du Guerrier avec l’étiquette « PILLEUR » est provisoire.
+Depuis la racine, lancer `godot -- --test-profile`. Vérifier la mention « PROFIL DE TEST ». Utiliser « Nouvelle graine » avec les cinq peuples initiaux, choisir le Pilleur puis la **Cloche fendue**. Les scénarios de statuts, pouvoirs et modificateurs restent réservés au Guerrier. Le Déterreur porte une pelle sur l’épaule, une dague et une cape vert mousse. La graine 8 permet de vérifier le profil de l’Elfe.
 
 | Graine | Peuple | Parcours vérifié |
 |---|---|---|
@@ -48,6 +97,7 @@ Les règles et les limites sont décrites dans [PILLEUR.md](docs/veille/PILLEUR.
 
 ```sh
 godot --headless --script tests/check.gd
+godot --headless --script tests/test_rogue_actor.gd
 godot --fixed-fps 60 --script tests/rogue_visuals.gd -- --test-profile
 ```
 

@@ -295,10 +295,17 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 static func _valid_combat(state: Variant, instances: Array) -> bool:
 	if not state is Dictionary or not _integer_string(state.get("rng_state")):
 		return false
-	for field in ["hp", "enemy_hp", "turn", "energy", "block"]:
+	if state.has("formation"):
+		if not Chronicle.Combat.Formation.valid(state.formation):
+			return false
+		if state.formation.phase and (state.get("hand") != [] or state.get("casting",{}).get("choice",{}) != {}):
+			return false
+	elif not state.get("enemy_hp") is int or state.enemy_hp < 1:
+		return false
+	for field in ["hp", "turn", "energy", "block"]:
 		if not state.get(field) is int:
 			return false
-	if state.hp < 1 or state.enemy_hp < 1 or state.turn < 1 or state.energy < 0:
+	if state.hp < 1 or state.turn < 1 or state.energy < 0:
 		return false
 	if state.energy > 3 and (not state.get("bounty_gold") is int or state.bounty_gold < (state.energy - 3) * 10):
 		return false

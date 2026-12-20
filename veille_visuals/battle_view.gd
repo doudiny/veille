@@ -14,6 +14,7 @@ const images = {
 }
 @export var motion := true
 @export_range(0.1,4.0) var speed := 1.0
+var bell_motion = preload("res://veille_visuals/bell_motion.gd").new()
 var poses = JSON.parse_string(FileAccess.get_file_as_string("res://veille_visuals/poses.json"))
 var race := 0
 var phase := "ready"
@@ -34,25 +35,40 @@ const white="#fff1d3"
 const gold="#edc886"
 
 const MageActor = preload("res://veille_visuals/mage/mage.gd")
+const RogueActor = preload("res://veille_visuals/rogue/rogue.gd")
 var mage_actor: MageActor
-var show_mage := false
+var rogue_actor: RogueActor
+var active_actor: Node2D
+var show_mage: bool:
+    get: return active_actor != null and active_actor == mage_actor
 
 func set_hero_class(class_id: String) -> void:
-    show_mage = class_id == "mage"
-    if show_mage and not mage_actor:
-        mage_actor = MageActor.new()
-        add_child(mage_actor)
-        mage_actor.position = Vector2(286,431)
-    if mage_actor:
-        mage_actor.visible = show_mage
-    update_mage()
+    if active_actor:
+        active_actor.hide()
+    match class_id:
+        "mage":
+            if not mage_actor:
+                mage_actor = MageActor.new()
+                add_child(mage_actor)
+            active_actor = mage_actor
+        "rogue":
+            if not rogue_actor:
+                rogue_actor = RogueActor.new()
+                add_child(rogue_actor)
+            active_actor = rogue_actor
+        _:
+            active_actor = null
+    if active_actor:
+        active_actor.position = Vector2(286,431)
+        active_actor.show()
+    update_actor()
     queue_redraw()
 
-func update_mage() -> void:
-    if not show_mage:
+func update_actor() -> void:
+    if not active_actor:
         return
-    if mage_actor.race != race:
-        mage_actor.configure(race)
+    if active_actor.race != race:
+        active_actor.configure(race)
     var clip := 1 if shield>0 else 0
     var seconds := fmod(time,4.0)
     match phase:
@@ -71,7 +87,7 @@ func update_mage() -> void:
         "lost":
             clip = 6
             seconds = age
-    mage_actor.pose(clip,seconds)
+    active_actor.pose(clip,seconds)
 
 func sync_state(race_id:String, armor:int, outcome:String="ready") -> void:
     race = maxi(0,RACES.find(race_id))
@@ -82,7 +98,7 @@ func sync_state(race_id:String, armor:int, outcome:String="ready") -> void:
     held = shield>0
     popage = 1.0
     critical_pop = false
-    update_mage()
+    update_actor()
     queue_redraw()
 
 ## Déclencher sur un événement déjà résolu. Une animation plus récente a priorité.
@@ -99,7 +115,7 @@ func present(action:String, armor_before:int, armor_after:int, hp_lost:int=0, ca
     pop = caption
     popx = 968 if action=="strike" else 290
     popage = 1.0
-    update_mage()
+    update_actor()
     queue_redraw()
 
 func _process(delta):
@@ -118,7 +134,7 @@ func _process(delta):
             popage = 0.0
     if not ended() and phase!="ready" and age>=LENGTHS[phase]:
         phase="ready"
-    update_mage()
+    update_actor()
     queue_redraw()
 
 func pick(flag,a,b):
@@ -139,7 +155,7 @@ func stage():
     for i in range(11):
         var u = i*118+sin(t+i)*16
         ln(u,405+i%4*4,u+34+cos(i+t)*14,405+i%4*4,"#bbebf058",1)
-    sprite("bell",602-dx*10,-11-dy*4,276,368,0.5,0.16,0.011*sin(t*1.1))
+    bell_motion.paint(self,images["bell"],Vector2(602-dx*10,-11-dy*4),t,motion)
     pic("quay",0,-28,1280,748)
     for i in range(24):
         var xx = fmod(i*137+t*6,1280)
@@ -228,12 +244,12 @@ func actors():
         f = age/1.3
         alpha = 1-smoothstep(0.6,1.55,age)
     watcher()
-    if not show_mage and alpha>0.001:
+    if not active_actor and alpha>0.001:
         hero(race,286,431,0.304,mode,f,alpha)
     if phase=="strike" and age>=0.4 and age<0.56:
         var q = (age-0.4)/0.16
         ln(940+q*81,231+q*90,1032,333,"#fff5c9",4*(1-q))
-    if ended() and not (show_mage and phase=="lost"):
+    if ended() and not (active_actor and phase=="lost"):
         var x = pick(phase=="lost",285,960)
         var start = pick(phase=="lost",0.55,0.1)
         for i in range(26):

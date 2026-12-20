@@ -85,9 +85,19 @@ Après validation de la cible et de l’énergie, payer les coûts et ramener le
 - Avec 4 PV et une résurrection disponible, vérifier que la résurrection se déclenche une fois et que les dégâts de Dîme du bourreau sont appliqués une seule fois.
 - Jouer l’une de deux Dîmes du bourreau. Mélanger la défausse, puis vérifier que le second exemplaire est toujours accessible et que les deux reviennent au prochain combat.
 
+## Groupes · 2b.7
+
+Le [scénario de test](../../README.md#essayer-les-combats-multiples) utilise [Formation](../../src/formation.gd). Un modèle fixe le maximum de PV et le cycle. L’instance conserve un identifiant croissant, un emplacement, ses PV, son armure, ses statuts, sa provenance et l’indice de la prochaine action. Aucun attribut de personnage. Cinq emplacements au maximum, invocations incluses. Une arrivée remplace une place libre avec un nouvel identifiant.
+
+- Le moteur projette les actions dans l’ordre sur des copies des statuts du joueur. Il tient compte du Poison létal, des effets précédents, de l’armure et des PV temporaires déjà absorbés. L’intention affiche la valeur avant absorption. Le survol détaille la perte prévue pour cet acteur. Aucun total de groupe, aucune intention cachée.
+- Terminer le tour fige les identifiants de gauche à droite. Une arrivée ultérieure attend le tour suivant. Chaque appel à `advance_enemy` termine une action ou la transition de tour. Le jeu enregistre le résultat avant de présenter l’animation. La phase bloque les commandes. Une défaite l’arrête immédiatement.
+- Le Poison, l’armure et les durées propres à un ennemi suivent sa phase. Tous les Contrats expirent ensemble après le dernier acteur. Les effets du joueur, le renouvellement de l’énergie avec les primes différées, les incantations puis la pioche se produisent une fois par tour.
+- Une mort libère les prélèvements de cette instance. La prime est versée une fois par cible admissible. Chaque vague traite toutes ses victimes avant le bilan. Dès la disparition du dernier ennemi naturel, les invocations restantes disparaissent sans élimination ni prime. La mort d’un invocateur seul ne suffit pas.
+- Les modèles de laboratoire illustrent attaque, coups multiples, armure et Vulnérabilité. Les nouvelles rencontres, les comportements de l’annexe et les cartes de zone de production restent hors périmètre.
+
 ## Pilleur de tombes · 2b.6
 
-[Feinte](PILLEUR.md) fait piocher avant de rejoindre la défausse et cumule son bonus sur la prochaine attaque effectivement jouée ce tour. Ajouter les dégâts avant le multiplicateur critique. La technique et les aperçus ne consomment pas ce bonus. Une attaque de peuple le consomme. L’application aux futurs coups multiples reste ouverte.
+[Feinte](PILLEUR.md) fait piocher avant de rejoindre la défausse et cumule son bonus sur la prochaine attaque effectivement jouée ce tour. Ajouter les dégâts avant le multiplicateur critique. La technique et les aperçus ne consomment pas ce bonus. Une attaque de peuple le consomme. Le premier impact reçoit Feinte. Pour une zone, la première vague reçoit provisoirement le bonus sur chaque cible.
 
 Mort ou vif pose [Contrat](STATUSES.md) avant ses dégâts. Une mort éligible sous Contrat verse 10 PO (15 pour le Nain) et 1 énergie. La marque est retirée au paiement. L’or figure au bilan de l’incarnation, sans monnaie permanente.
 

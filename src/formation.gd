@@ -1,0 +1,159 @@
+extends RefCounted
+
+const S = preload("res://src/statuses.gd")
+const Data = preload("res://data/duel.gd")
+const LIMIT := 5
+# Les variantes sont réservées au laboratoire. Le Guetteur conserve son cycle.
+const MODELS = {
+	"watcher": Data.WATCHER,
+	"weakened": {"name":"Affaibli", "max_hp":18, "attacks":[4]},
+	"helper": {"name":"Auxiliaire", "max_hp":15, "attacks":[3]},
+	"mark": {"name":"Marqueur", "max_hp":12, "attacks":[{"status":"vulnerable", "duration":1}]},
+	"guard": {"name":"Sentinelle", "max_hp":14, "attacks":[{"block":5},{"damage":4,"hits":3}]}
+}
+var initial := []
+var units := []
+var serial := 0
+var phase := false
+var pending := []
+var start_hp := 0
+var random := RandomNumberGenerator.new()
+
+static func scenario(count: int) -> Array:
+	match count:
+		1: return ["watcher"]
+		2: return ["weakened","watcher"]
+		3: return ["weakened","watcher","helper"]
+		4: return ["mark","watcher","guard","helper"]
+		5: return ["weakened","mark","watcher","guard","weakened"]
+	return []
+
+func reset(models: Array, seed_value: int) -> void:
+	initial = models.duplicate()
+	units.clear()
+	pending.clear()
+	serial = 0
+	phase = false
+	start_hp = 0
+	random.seed = seed_value ^ 0x544152474554
+	for model in initial:
+		spawn(model)
+
+func spawn(model: String, summoned_by := "") -> Dictionary:
+	if not MODELS.has(model):
+		return {}
+	var slot := 0
+	while slot < units.size() and units[slot].hp > 0:
+		slot += 1
+	if slot == LIMIT:
+		return {}
+	serial += 1
+	var unit := {"id":"foe_%d" % serial, "slot":slot, "model":model,
+		"hp":MODELS[model].max_hp, "block":0, "statuses":{}, "action":0, "summoned_by":summoned_by}
+	if slot == units.size():
+		units.append(unit)
+	else:
+		units[slot] = unit
+	return unit
+
+func find(id: String) -> Dictionary:
+	for unit in units:
+		if unit.id == id:
+			return unit
+	return {}
+
+func living() -> Array:
+	var ids := []
+	for unit in units:
+		if unit.hp > 0:
+			ids.append(unit.id)
+	return ids
+
+func has_natural() -> bool:
+	return units.any(func(u): return u.hp > 0 and u.summoned_by.is_empty())
+
+static func action(unit: Dictionary, player: Dictionary) -> Dictionary:
+	var cycle: Array = MODELS[unit.model].attacks
+	var raw = cycle[unit.action % cycle.size()]
+	var plan: Dictionary = {"damage":raw} if raw is int else raw.duplicate()
+	if plan.has("damage"):
+		plan.damage = S.damage(plan.damage, S.ATTACK, unit.statuses, player)
+		plan.hits = plan.get("hits",1)
+	return plan
+
+# La prévision ne touche ni aux acteurs ni aux tirages du combat.
+func intentions(player: Dictionary, armor: int, reserve: int) -> Dictionary:
+	var projected := player.duplicate(true)
+	var plans := {}
+	for unit in units:
+		if unit.hp <= 0 or (phase and unit.id not in pending):
+			continue
+		if S.tick(unit.statuses).get("amount",0) >= unit.hp + unit.block:
+			plans[unit.id] = {"fatal":true}
+			continue
+		var plan := action(unit,projected)
+		if plan.has("status"):
+			S.apply(projected,plan.status,plan.duration,S.ENEMY)
+		if plan.has("damage"):
+			var total: int = plan.hits * plan.damage
+			var absorbed := mini(total,armor)
+			armor -= absorbed
+			var temporary := mini(total-absorbed,reserve)
+			reserve -= temporary
+			plan.loss = total-absorbed-temporary
+		plans[unit.id] = plan
+	return plans
+
+func snapshot() -> Dictionary:
+	return {"initial":initial.duplicate(),"units":units.duplicate(true),"serial":serial,
+		"phase":phase,"pending":pending.duplicate(),"start_hp":start_hp,"target_rng":str(random.state)}
+
+func restore(state: Dictionary) -> void:
+	initial = state.initial.duplicate()
+	units = state.units.duplicate(true)
+	serial = state.serial
+	phase = state.phase
+	pending = state.pending.duplicate()
+	start_hp = state.start_hp
+	random.state = state.target_rng.to_int()
+
+static func valid(state: Variant) -> bool:
+	if not state is Dictionary or not state.get("initial") is Array or not state.get("units") is Array:
+		return false
+	if state.initial.is_empty() or state.initial.size() > state.units.size() or state.units.size() > LIMIT:
+		return false
+	for model in state.initial:
+		if not model is String or not MODELS.has(model):
+			return false
+	if not state.get("serial") is int or state.serial < state.units.size() or not state.get("phase") is bool:
+		return false
+	if not state.get("start_hp") is int or not state.get("pending") is Array or not state.get("target_rng") is String:
+		return false
+	if state.phase and state.start_hp <= 0:
+		return false
+	if str(state.target_rng.to_int()) != state.target_rng or (not state.phase and not state.pending.is_empty()):
+		return false
+	var ids := []
+	var natural := false
+	for unit in state.units:
+		if not unit is Dictionary or not unit.get("model") is String or not MODELS.has(unit.model):
+			return false
+		if unit.get("slot") != ids.size() or not unit.get("id") is String or unit.id in ids or not unit.get("summoned_by") is String:
+			return false
+		var number: int = unit.id.trim_prefix("foe_").to_int()
+		if number < 1 or number > state.serial or unit.id != "foe_%d" % number:
+			return false
+		for field in ["hp","block","action"]:
+			if not unit.get(field) is int or unit[field] < 0:
+				return false
+		if unit.hp > MODELS[unit.model].max_hp or not S.valid(unit.get("statuses")) or unit.statuses.get("contract",{}).get("value",0) > 2:
+			return false
+		ids.append(unit.id)
+		natural = natural or (unit.hp > 0 and unit.summoned_by.is_empty())
+	var previous := -1
+	for id in state.pending:
+		var slot := ids.find(id)
+		if slot <= previous or state.units[slot].hp <= 0:
+			return false
+		previous = slot
+	return natural

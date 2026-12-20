@@ -23,11 +23,24 @@ var draw_pile: Array[int] = []
 var hand: Array[int] = []
 var discard: Array[int] = []
 var hp: int
-var enemy_hp: int
+const Formation = preload("res://src/formation.gd")
+var formation := Formation.new()
+var focus := {"hp":0, "block":0, "statuses":{}}
+var group: bool:
+	get: return not formation.initial.is_empty()
+
+# Les accès historiques désignent le porteur en cours de résolution.
+var enemy_hp: int:
+	get: return focus.hp
+	set(value): focus.hp = value
 var block: int
-var enemy_block: int
+var enemy_block: int:
+	get: return focus.block
+	set(value): focus.block = value
 var player_statuses := {}
-var enemy_statuses := {}
+var enemy_statuses: Dictionary:
+	get: return focus.statuses
+	set(value): focus.statuses = value
 var last_damage := {}
 # Impact de l'attaque seule, même si le poison produit ensuite un autre impact.
 var last_enemy_hit := {}
@@ -61,6 +74,8 @@ func steal(stat: String, amount: int, owner: String, ability: String) -> int:
 	return taken
 
 func finish_effects() -> void:
+	formation.phase = false
+	formation.pending.clear()
 	energy_credit = 0
 	effects.next_attack = 0
 	effects.pacts.clear()
@@ -88,6 +103,7 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 		passive_id = departure.passive_id
 	else:
 		passive_id = Passives.for_hero(departure.hero).get("id", "")
+	formation.initial = departure.get("formation", []).duplicate()
 	_seed = combat_seed
 	restart()
 
@@ -105,7 +121,10 @@ func restart() -> void:
 	resolved_hits.clear()
 	modifiers.finish()
 	hp = max_hp()
-	enemy_hp = Data.WATCHER.max_hp
+	focus = {"hp":Data.WATCHER.max_hp,"block":0,"statuses":{}}
+	if group:
+		formation.reset(formation.initial,_seed)
+		focus = formation.units.front()
 	turn = 0
 	block = 0
 	enemy_block = 0
@@ -184,18 +203,27 @@ func incoming_damage() -> int:
 func model_for(card: int) -> Dictionary:
 	return catalog.models[Instance.find(deck, card).card_id]
 
-func _plan(card: int, resolving := false) -> Dictionary:
-	return Resolver.plan(model_for(card), stats(), block, effects, player_statuses, enemy_statuses,
+func _plan(card: int, resolving := false, target := "") -> Dictionary:
+	var states := enemy_statuses
+	if group:
+		var unit := formation.find(target)
+		states = unit.statuses if not unit.is_empty() and unit.hp > 0 else {}
+	return Resolver.plan(model_for(card), stats(), block, effects, player_statuses, states,
 		not casting.entries.is_empty(), card, resolving)
 
-func spell_preview(card: int) -> Dictionary:
-	return {} if casting.find(card).is_empty() else _plan(card, true)
+func spell_preview(card: int, candidate := "") -> Dictionary:
+	var spell := casting.find(card)
+	return {} if spell.is_empty() else _plan(card, true, candidate if not candidate.is_empty() else spell.target)
 
-func preview(card: int) -> Dictionary:
+func preview(card: int, target := "") -> Dictionary:
 	if not hand.has(card):
 		return {}
-	var result := _plan(card)
-	if outcome != Outcome.ACTIVE:
+	if group and target.is_empty() and living_targets().size() == 1:
+		target = living_targets()[0]
+	var result := _plan(card,false,target)
+	if formation.phase:
+		result.reason = "Phase ennemie"
+	elif outcome != Outcome.ACTIVE:
 		result.reason = "Combat terminé"
 	elif not casting.choice.is_empty():
 		result.reason = "Choix en attente"
@@ -208,18 +236,33 @@ func preview(card: int) -> Dictionary:
 func _roll(chance: int) -> bool:
 	return chance == 100 or (chance > 0 and _crit_rng.randi_range(1, 100) <= chance)
 
-func play(card: int) -> bool:
-	var effect := preview(card)
+func play(card: int, target := "") -> bool:
+	if not hand.has(card) or formation.phase or outcome != Outcome.ACTIVE:
+		return false
+	var model := model_for(card)
+	if group and model.target == "single_enemy":
+		var alive := living_targets()
+		if target.is_empty() and alive.size() == 1:
+			target = alive.front()
+		if target not in alive:
+			return false
+	elif not target.is_empty() and (model.target != "single_enemy" or target != Data.WATCHER.id):
+		return false
+	var effect := preview(card,target)
 	if effect.is_empty() or not effect.reason.is_empty():
 		return false
 	if effect.has("focus") and not casting.entries.is_empty():
 		casting.choice = {"kind":"accelerate", "card":card}
 		return true
-	_commit(card, effect)
+	_commit(card, effect, target)
 	return true
 
-func _commit(card: int, effect: Dictionary) -> void:
+func _commit(card: int, effect: Dictionary, target := "") -> void:
 	var model := model_for(card)
+	var projections := {}
+	if group and model.target in ["all_enemies","random_enemy"]:
+		for id in living_targets():
+			projections[id] = _plan(card,false,id)
 	modifiers.consume(model)
 	energy -= effect.cost
 	hand.erase(card)
@@ -227,7 +270,8 @@ func _commit(card: int, effect: Dictionary) -> void:
 	metrics.cards_played += 1
 	effects.on_card_played(effect.attack, model.cost, card)
 	if effect.has("delay"):
-		casting.launch(card, effect.delay, Data.WATCHER.id if model.target == "single_enemy" else Statuses.PLAYER)
+		var destination: String = target if group else Data.WATCHER.id
+		casting.launch(card, effect.delay, destination if model.target == "single_enemy" else Statuses.PLAYER)
 		block += effect.on_play_block
 		return
 	if effect.has("focus"):
@@ -246,14 +290,19 @@ func _commit(card: int, effect: Dictionary) -> void:
 		effects.pacts.append(Effects.pact_source(model_for(card), card))
 		if effect.pact.has("stat"):
 			modifiers.pact(model_for(card), card)
-	_apply_steps(card, effect)
+	_apply_steps(card, effect, target, projections)
 	if exhaust:
 		exhausted.append(card)
 	elif effect.has("next_attack"):
 		discard.append(card)
 
-func _apply_steps(card: int, effect: Dictionary, target_id := "") -> void:
-	for step in effect.steps:
+func _apply_steps(card: int, effect: Dictionary, target_id := "", projections := {}) -> void:
+	if group and target_id in living_targets():
+		focus = formation.find(target_id)
+	for index in effect.steps.size():
+		if outcome != Outcome.ACTIVE:
+			break
+		var step: Dictionary = effect.steps[index]
 		match step.op:
 			"draw":
 				if not step.on_critical or resolved_hits.back().critical:
@@ -266,17 +315,45 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "") -> void:
 				var states := player_statuses if step.target == "self" else enemy_statuses
 				Statuses.apply(states, step.status_id, step.amount, Statuses.PLAYER)
 			"damage":
-				var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
-				var value: int = step.critical_damage if critical else step.amount
-				_hit(Statuses.ENEMY, value, Statuses.CARD, Statuses.PLAYER, card)
-				if not target_id.is_empty():
-					last_damage.target_id = target_id
-				last_damage.critical = critical
-				resolved_hits.append(last_damage)
-				if critical:
-					block += effects.total("critical_hit")
-				if enemy_hp == 0:
-					break
+				if not projections.is_empty():
+					_wave(card,index,projections)
+				else:
+					_impact(card,step,effect,target_id)
+					if enemy_hp == 0:
+						break
+
+func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String, wave := false) -> void:
+	var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
+	var value: int = step.critical_damage if critical else step.amount
+	_hit(Statuses.ENEMY,value,Statuses.CARD,Statuses.PLAYER,card,false,wave)
+	if not target_id.is_empty():
+		last_damage.target_id = target_id
+	last_damage.critical = critical
+	resolved_hits.append(last_damage)
+	if critical:
+		block += effects.total("critical_hit")
+
+# Un plan par cible avant paiement. Le premier coup de chaque plan porte Feinte.
+func _wave(card: int, index: int, projections: Dictionary) -> void:
+	var targets := living_targets()
+	if model_for(card).target == "random_enemy":
+		targets = [targets[formation.random.randi_range(0,targets.size()-1)]]
+	for id in targets:
+		focus = formation.find(id)
+		var plan: Dictionary = projections[id]
+		_impact(card,plan.steps[index],plan,id,true)
+	_close_wave()
+
+func _close_wave() -> void:
+	if formation.has_natural():
+		return
+	for unit in formation.units:
+		if unit.hp > 0:
+			unit.hp = 0
+			unit.statuses.clear()
+			modifiers.release(unit.id)
+	outcome = Outcome.VICTORY
+	finish_effects()
 
 func cancel_choice() -> bool:
 	if casting.choice.get("kind") != "accelerate":
@@ -313,6 +390,8 @@ func choose_card(id: int) -> bool:
 	return false
 
 func living_targets() -> Array:
+	if group:
+		return formation.living()
 	return [Data.WATCHER.id] if enemy_hp > 0 else []
 
 func choose_target(target: String) -> bool:
@@ -341,14 +420,14 @@ func _resolve_ready() -> void:
 		if model.target == "single_enemy" and not casting.check_target(spell, living):
 			return
 		casting.entries.erase(spell)
-		_apply_steps(card, _plan(card, true), spell.target)
+		_apply_steps(card, _plan(card, true, spell.target), spell.target)
 		if "exhaust" in model.get("keywords", []):
 			exhausted.append(card)
 		else:
 			discard.append(card)
 
 # Le montant inclut déjà les multiplicateurs. Les compteurs mesurent les PV perdus.
-func _hit(target: String, amount: int, kind: String, source: String, card := -1, enemy_phase := false) -> void:
+func _hit(target: String, amount: int, kind: String, source: String, card := -1, enemy_phase := false, wave := false) -> void:
 	if outcome != Outcome.ACTIVE:
 		return
 	var self_hit := target == Statuses.PLAYER
@@ -381,13 +460,19 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 		if enemy_hp == 0 and loss > 0:
 			metrics.kills += 1
 			settle_contract(enemy_statuses, is_summoned(), enemy_phase)
+			if group:
+				modifiers.release(focus.id)
+				formation.pending.erase(focus.id)
+				if not wave:
+					_close_wave()
+				return
 			if living_targets().is_empty():
 				outcome = Outcome.VICTORY
 	if outcome != Outcome.ACTIVE:
 		finish_effects()
 
 func is_summoned() -> bool:
-	return Data.WATCHER.get("summoned", false)
+	return not focus.summoned_by.is_empty() if group else Data.WATCHER.get("summoned", false)
 
 # Retirer la marque de cette instance avant le paiement rend le règlement unique.
 func settle_contract(states: Dictionary, summoned: bool, enemy_phase: bool) -> void:
@@ -415,7 +500,7 @@ func _start_phase(target: String, states: Dictionary) -> bool:
 	return true
 
 func end_turn() -> bool:
-	if outcome != Outcome.ACTIVE or not casting.choice.is_empty():
+	if formation.phase or outcome != Outcome.ACTIVE or not casting.choice.is_empty():
 		return false
 	resolved_hits.clear()
 	last_enemy_hit = {}
@@ -423,6 +508,11 @@ func end_turn() -> bool:
 	discard.append_array(hand)
 	hand.clear()
 	Statuses.expire(player_statuses, "action_end")
+	if group:
+		formation.pending = living_targets()
+		formation.phase = true
+		formation.start_hp = hp
+		return true
 	if not _start_phase(Statuses.ENEMY, enemy_statuses):
 		return true
 	enemy_block = 0
@@ -438,6 +528,48 @@ func end_turn() -> bool:
 		_begin_turn(block, hp == previous_hp)
 	return true
 
+# Une action atomique par appel. L'interface sauvegarde avant l'acteur suivant.
+func advance_enemy() -> bool:
+	if not formation.phase or outcome != Outcome.ACTIVE:
+		return false
+	last_enemy_hit = {}
+	resolved_hits.clear()
+	if formation.pending.is_empty():
+		formation.phase = false
+		for unit in formation.units:
+			if unit.hp > 0:
+				Statuses.expire(unit.statuses,"enemy_end")
+		if _start_phase(Statuses.PLAYER,player_statuses):
+			modifiers.next_turn()
+			_begin_turn(block,hp == formation.start_hp)
+		return true
+	var id: String = formation.pending.pop_front()
+	var unit := formation.find(id)
+	if unit.is_empty() or unit.hp == 0:
+		return true
+	focus = unit
+	if not _start_phase(Statuses.ENEMY,enemy_statuses) or enemy_hp == 0:
+		return true
+	enemy_block = 0
+	var plan := Formation.action(focus,player_statuses)
+	focus.action += 1
+	if plan.has("block"):
+		enemy_block += plan.block
+	if plan.has("status"):
+		Statuses.apply(player_statuses,plan.status,plan.duration,Statuses.ENEMY)
+	if plan.has("damage"):
+		var previous := hp
+		for i in plan.hits:
+			_hit(Statuses.PLAYER,plan.damage,Statuses.ATTACK,Statuses.ENEMY)
+			if outcome != Outcome.ACTIVE:
+				break
+		last_enemy_hit = last_damage.duplicate()
+		last_enemy_hit.hp_lost = previous - hp
+		last_enemy_hit.actor = id
+	if outcome == Outcome.ACTIVE:
+		Statuses.expire(enemy_statuses,"action_end")
+	return true
+
 func snapshot() -> Dictionary:
 	# Les états 64 bits ne passent pas par les flottants de JSON.
 	var state := {"turn": turn, "hp": hp, "enemy_hp": enemy_hp, "energy": energy,
@@ -448,6 +580,9 @@ func snapshot() -> Dictionary:
 		state.bounty_gold = bounty_gold
 		state.energy_credit = energy_credit
 		state.next_attack = effects.next_attack
+	if group:
+		state.formation = formation.snapshot()
+		state.erase("enemy_hp")
 	casting.save_into(state)
 	var active_modifiers := modifiers.snapshot()
 	if not active_modifiers.is_empty():
@@ -460,9 +595,9 @@ func snapshot() -> Dictionary:
 		state.pacts = effects.pacts.duplicate(true)
 	if not player_statuses.is_empty():
 		state.player_statuses = player_statuses.duplicate(true)
-	if not enemy_statuses.is_empty():
+	if not group and not enemy_statuses.is_empty():
 		state.enemy_statuses = enemy_statuses.duplicate(true)
-	if enemy_block > 0:
+	if not group and enemy_block > 0:
 		state.enemy_block = enemy_block
 	if not passive_id.is_empty():
 		state.passive_state = effects.snapshot()
@@ -482,13 +617,17 @@ func restore(state: Dictionary, counters: Dictionary) -> void:
 	if state.has("crit_rng_state"):
 		_crit_rng.state = state.crit_rng_state.to_int()
 	player_statuses = state.get("player_statuses", {}).duplicate(true)
-	enemy_statuses = state.get("enemy_statuses", {}).duplicate(true)
-	enemy_block = state.get("enemy_block", 0)
+	if state.has("formation"):
+		formation.restore(state.formation)
+		focus = formation.find(formation.living().front())
+	else:
+		enemy_statuses = state.get("enemy_statuses", {}).duplicate(true)
+		enemy_block = state.get("enemy_block", 0)
+		enemy_hp = state.enemy_hp
 	last_damage.clear()
 	last_enemy_hit = {}
 	turn = state.turn
 	hp = state.hp
-	enemy_hp = state.enemy_hp
 	energy = state.energy
 	block = state.block
 	hand.assign(state.hand)

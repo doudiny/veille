@@ -2,7 +2,7 @@
 
 État local au 20 décembre 2026 · Godot 4.8 stable
 
-**Maintenance validée. Lot 2b.6 implémenté, à essayer en jeu.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+**Lot 2b.6 validé. Lot 2b.7 implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
 ## Avancement
 
@@ -23,9 +23,9 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2b.4 · Guerrier et peuples | Neuf exemplaires de classe, une carte de peuple, pioche conditionnelle et sauvegarde des copies. | — | Évaluer l’intérêt de Frappe lourde face à deux Coups d’épée. |
 | 2b.4 bis · Caractéristiques dynamiques | [Sources, durées, Pactes, vols, échange et PV temporaires](MODIFIERS.md). Scénario isolé et reprise v2. | — | Évaluer les commandes et infobulles en jeu. Préciser les interactions de Vitalité et les échanges multiples. |
 | 2b.5 · Mage jouable | [Dix cartes, trois emplacements, Concentration](MAGE.md), cinq passifs, prévisions, animations, reprise et revanche. | — | Essayer les [graines du Mage](../../README.md#essayer-le-mage). |
-| 2b.6 · Pilleur de tombes | [Deck, critiques, Feinte, Contrat, bourse et quatre passifs](PILLEUR.md), reprise, historique et revanche. | — | Essayer les [graines du Pilleur](../../README.md#essayer-le-pilleur-de-tombes). Visuel provisoire et Négociateur en attente du marchand. |
-| À replanifier · Ennemis multiples | — | — | Ajouter un ennemi, des cibles individuelles et leurs intentions. Contrôler les attaques de groupe, les morts et la reprise. |
-| 2b.8 · Catalogues restants | — | — | Intégrer les cartes restantes et leurs interactions. Valider les références et les combinaisons d’effets. |
+| 2b.6 · Pilleur de tombes | [Deck, critiques, Feinte, Contrat, bourse et quatre passifs](PILLEUR.md), reprise, historique et revanche. | — | Essayer les [graines du Pilleur](../../README.md#essayer-le-pilleur-de-tombes). Déterreur B intégré. Négociateur en attente du marchand. |
+| 2b.7 · Combats multiples | [Un à cinq ennemis](Veille-2b7.md), intentions, visée, reprise par acteur, primes et redirection. | — | Évaluer le [confort du ciblage](../../README.md#essayer-les-combats-multiples) et confirmer Feinte sur une zone. |
+| 2b.8 · Périmètre à confirmer | — | — | Arbitrer la place des catalogues restants et des comportements ennemis proposés dans l’annexe. |
 | 2b.9 · Équilibrage | — | — | Simulations automatiques et essais comparatifs des trois classes. Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
 | 3b · Fragments | — | — | Inventaire et pouvoirs ennemis, fragment garanti de chaque boss. Tester trois activations puis une carte, l’annulation, l’inventaire plein et le double clic. |
@@ -153,4 +153,26 @@ Les [exclusions Git](../../.gitignore) protègent les caches, exports, copies de
 - **Bourse** — 0 PO avant passif à titre provisoire. La sauvegarde v2 conserve les choix historiques et ajoute au Pilleur solde, primes, Feinte et énergie différée. La graine 9 avec Cloche fendue passe de 40 à 50 PO au tour 2, puis revient à 40 en revanche. Le bilan reste à 50. À la graine 3, le Nain termine à 15 PO.
 - **Tests isolés** — Godot 4.8, import et lancement réussis, treize groupes de tests dont [300 départs du Pilleur](../../tests/rogue_checks.gd), 1 000 duels historiques, 30 traces et 3 000 profils. Critique orc à 22 après Feinte, renouvellement, expiration, arrêt sur Poison létal, reprise, abandon et revanche contrôlés. La seconde cible et l’invocation sont simulées. Aucun Poison ajouté au deck.
 - **Fenêtre** — Guerrier, Mage et [Pilleur](../../tests/rogue_visuals.gd) contrôlés à 1280 × 720, 1600 × 900 et 1920 × 1080. Douze captures du Pilleur par taille. Fermeture et relance de Godot à la graine 9 avec Contrat actif, 30 PV adverses, 2 énergies et 40 PO. Le coup suivant ramène le Guetteur à 24 PV. Scénarios `--statuses`, `--powers` et `--modifiers` relancés. Pack Windows vérifié.
-- **À revoir** — Remplacer la silhouette provisoire dès que la direction artistique fournit le personnage. Négociateur attend le marchand. Définir la portée de Feinte sur les attaques multiples avant leur introduction et confirmer la bourse de base avant l’économie complète.
+- **À revoir** — Négociateur attend le marchand. Définir la portée de Feinte sur les attaques multiples avant leur introduction et confirmer la bourse de base avant l’économie complète.
+
+### 20 décembre 2026 · Déterreur B
+
+Le [Pilleur animé](../../veille_visuals/rogue/rogue.gd) remplace le Guerrier et son étiquette provisoire pour les cinq peuples. Le portrait elfe conserve la taille corrigée. Les huit gestes suivent les événements du duel sans modifier le jeu ni les sauvegardes.
+
+Godot 4.8, profils isolés. Démarrage et treize groupes de tests réussis avant et après intégration. Le [contrôle du Déterreur](../../tests/test_rogue_actor.gd) vérifie les appuis, la prise du manche, la frappe, la disparition, la reprise et les changements de classe. Test du Mage et parcours en fenêtre des trois classes réussis à 1280 × 720, 1600 × 900 et 1920 × 1080.
+
+## Lot 2b.7 · 20 décembre 2026
+
+- **Scénarios** — Le duel reste accessible comme auparavant. Les [groupes de test](../../README.md#essayer-les-combats-multiples) utilisent les trois classes, les modèles existants et un profil distinct par taille. Chaque instance garde ses états, son intention et une identité indépendante de sa place. La phase ennemie est sauvegardée après chaque acteur.
+- **Présentation** — Le [calque de visée](../../src/targeting.gd) gère clic, glissement et annulation. Les intentions sont individuelles. Le [rendu du groupe](../../src/group_view.gd) conserve le décor et les acteurs de la session Design, dont le Déterreur B des cinq peuples. Les silhouettes ennemies réutilisent le Guetteur.
+- **Vérifications** — Godot 4.8, profils isolés. Import, démarrage, 14 groupes de tests, sélection, Mage C2, Déterreur B et export du pack Windows réussis. Les [tests métier](../../tests/multi_checks.gd) couvrent les emplacements réutilisés, vols, Contrats, Poison, éliminations simultanées, invocations, vagues, séries, tirages et sorts interrompus au choix. Les 13 groupes historiques et les trois scénarios du Guerrier sont conservés.
+- **Fenêtres** — Guerrier, Mage, Pilleur et [groupes](../../tests/multi_visuals.gd) vérifiés à 1280 × 720, 1600 × 900 et 1920 × 1080. Neuf captures par taille pour les groupes. Deux processus distincts ont vérifié la reprise au troisième acteur après fermeture au deuxième. À la graine 9, 19 PV perdus, même position et mêmes compteurs que sans interruption. À la graine 4, le Mage redirige Explosion sur le Guetteur à 22 PV après impact.
+- **Limites** — Les variantes du Guetteur sont des modèles de laboratoire. Les séries de cartes, zones, attaques aléatoires, vols et invocations sont exercés par les tests sans ajout de carte ni de rencontre de production. Confirmer Feinte sur la première vague par cible avant d’introduire des zones dans les decks. L’annexe 2b.8 reste à discuter.
+
+### 20 décembre 2026 · Cloche fendue
+
+Le [rendu de la cloche](../../veille_visuals/bell_motion.gd) sépare le fond, le battant et la face avant dans le décor commun au duel et aux groupes. Texture originale conservée. Le battant agrandi de 27 % pivote près du sommet avec 0,92 s de retard. La désactivation du mouvement le laisse vertical.
+
+Sous Godot 4.8, [test du pivot](../../tests/test_bell.gd), démarrage et suite générale réussis sur profil isolé. Parcours du duel et des groupes vérifiés en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080.
+
+**Raccord du battant** — Tige allongée de 34 pixels source, soit 8,6 pixels en 1280 × 720. La découpe de la face avant laisse voir la tige derrière la fêlure. Contrôle de continuité ajouté à tests/test_bell.gd. Boucle de 143 images capturée à la résolution logique, démarrage et suite générale réussis.

@@ -177,7 +177,7 @@ static func _card_error(card: Dictionary) -> String:
 		offensive = offensive or effect.op == "damage"
 	if not offensive and has_support and card.type == "skill" and card.target in ["self", "single_enemy"]:
 		return ""
-	if card.type != ("attack" if offensive else "defense") or card.target != ("single_enemy" if offensive else "self"):
+	if card.type != ("attack" if offensive else "defense") or card.target not in (["single_enemy","all_enemies","random_enemy"] if offensive else ["self"]):
 		return "type/target"
 	return ""
 

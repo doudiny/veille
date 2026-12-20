@@ -45,6 +45,8 @@ Chaque combattant possède un dictionnaire indépendant. Une entrée associe l�
 
 ## Ordre exact d’un tour
 
+En [groupe](COMBAT.md), chaque acteur possède ses propres états. Répéter seulement la phase de chaque ennemi, de gauche à droite. Décrémenter tous les Contrats après le dernier acteur, puis résoudre une seule transition vers le tour du joueur. Un Poison mortel annule l’action de son porteur. Les primes différées survivent aux sauvegardes entre acteurs.
+
 Le porteur est le combattant affecté. Les déclenchements suivent sa propre phase.
 
 1. Pendant la main du joueur, les effets de carte s’appliquent immédiatement dans l’ordre du tableau. Le résolveur projette les deux dictionnaires sur des copies locales. Une Vulnérabilité posée avant un coup s’applique à ce coup. Posée après, elle profite seulement aux coups suivants.

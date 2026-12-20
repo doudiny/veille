@@ -32,7 +32,7 @@ Ces cartes ne sont ni distribuées au départ normal ni offertes en butin. La di
 
 ## Vol, échange et PV
 
-Un prélèvement enregistre la quantité disponible effectivement soustraite, l’attribut, l’instance du voleur et la capacité. `held` filtre ces trois clés. L’attaque d’essai vaut 5 plus la FOR détenue par Drain pour cette instance. La phase de dégâts applique ensuite les statuts habituels. Les ennemis n’ont aucune caractéristique propre. `release` retire toutes les sources de ce propriétaire. La mort du seul ennemi clôt le duel et libère tous les vols. Les instances A et B sont simulées séparément.
+Un prélèvement enregistre la quantité disponible effectivement soustraite, l’attribut, l’instance du voleur et la capacité. `held` filtre ces trois clés. L’attaque d’essai vaut 5 plus la FOR détenue par Drain pour cette instance. La phase de dégâts applique ensuite les statuts habituels. Les ennemis n’ont aucune caractéristique propre. `release` retire toutes les sources de ce propriétaire. La mort du seul ennemi clôt le duel et libère tous les vols. Dans le scénario 2b.7, le décès d’une instance appelle `release` sur sa seule identité. Les prélèvements sont injectés par les tests.
 
 L’échange FOR ↔ INT fige l’écart à l’activation. Les nouveaux modificateurs continuent de viser leur attribut. Au prochain tour ou à la libération, seuls les écarts de l’échange disparaissent. Un seul échange est admis à la fois, hors VIT.
 
@@ -42,6 +42,6 @@ Une source temporaire positive de VIT fournit 2 PV temporaires par point. Après
 
 Le champ facultatif `active.combat.modifiers` du profil v2 contient les sources et l’échange. Le signe des malus est codé par `negative` avec une quantité positive pour respecter la normalisation historique des entiers. Le lecteur contrôle les références aux Pactes épuisés, les durées, les montants et les réserves. La reprise restaure les reliquats sans activer les Pactes une seconde fois. L’absence du champ dans les anciens duels signifie qu’aucun modificateur n’est actif.
 
-Les interactions entre vol et bonus temporaire de VIT, les permutations simultanées et les échanges de VIT restent à décider. Les essais de référence les séparent. Les intentions dissimulées, les rencontres multiples et les contenus des annexes ne sont pas implémentés.
+Les interactions entre vol et bonus temporaire de VIT, les permutations simultanées et les échanges de VIT restent à décider. Les essais de référence les séparent. Les intentions dissimulées et les contenus des annexes ne sont pas implémentés.
 
 [Tests métier](../../tests/modifier_checks.gd) · [Contrôles en fenêtre](../../tests/duel_visuals.gd)

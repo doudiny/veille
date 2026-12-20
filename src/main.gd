@@ -12,6 +12,9 @@ var store: Store
 var book: Chronicle
 var sandbox := false
 var scenario := {}
+var group_size := 0
+var aim := preload("res://src/targeting.gd").new()
+var actor_wait := 0.0
 const GOLD = Color("e7bd80")
 const PALE = Color("e6f3ee")
 const MUTED = Color("a0bfbe")
@@ -29,7 +32,13 @@ func _ready() -> void:
 		sandbox = "--test-profile" in OS.get_cmdline_user_args()
 		var directory := "user://sandbox" if sandbox else "user://"
 		var args := OS.get_cmdline_user_args()
-		if sandbox and "--modifiers" in args:
+		if sandbox and "--multi" in args:
+			group_size = 3
+			for option in args:
+				if option.begins_with("--enemies=") and option.trim_prefix("--enemies=").to_int() in range(1,6):
+					group_size = option.trim_prefix("--enemies=").to_int()
+			directory = "user://sandbox/multi_%d" % group_size
+		elif sandbox and "--modifiers" in args:
 			directory = "user://sandbox/modifiers"
 			scenario = Lab.scenario()
 			if scenario.has("error"):
@@ -52,6 +61,9 @@ func _ready() -> void:
 	book = store.load_profile() if store else Chronicle.new()
 	add_child(stage)
 	add_child(page)
+	add_child(aim)
+	aim.play_requested.connect(play_card)
+	aim.redirect_requested.connect(choose_target)
 	page.position = Vector2(80, 45)
 	page.size = Vector2(1120, 630)
 	page.add_theme_constant_override("separation", 10)
@@ -87,6 +99,7 @@ func button_at(parent: Control, caption: String, action: Callable) -> void:
 	parent.add_child(item)
 
 func clear_page() -> void:
+	aim.reset()
 	for child in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
@@ -97,6 +110,8 @@ func banner_text() -> String:
 		banner += "     /     MODIFICATEURS"
 	elif scenario.get("deck_id", "").begins_with("test."):
 		banner += "     /     POUVOIRS" if scenario.deck_id == "test.powers" else "     /     STATUTS"
+	if group_size > 0:
+		banner += " · GROUPE %d" % group_size
 	return banner + ("     /     PROFIL DE TEST" if sandbox else "")
 
 func header(title: String, hint: String) -> HBoxContainer:
@@ -227,6 +242,8 @@ func show_artifacts(candidate: Dictionary) -> void:
 
 func confirm(artifact: Dictionary) -> void:
 	run = Rules.start(run_seed, hero, artifact)
+	if group_size > 0:
+		run.formation = Combat.Formation.scenario(group_size)
 	var playable: bool = hero.id == "warrior" or (hero.id in ["mage", "rogue"] and scenario.is_empty() and options.races[hero.race_id].initial)
 	var hint := "Le Guetteur t’attend." if playable else "Ce profil n’est pas disponible pour ce duel."
 	var row := header("Au seuil du premier monde", hint)
@@ -422,7 +439,10 @@ func show_casts(top: Control) -> void:
 	label_at(row, "Incantations  %d / %d" % [spells.entries.size(), spells.CAPACITY], 14, GOLD)
 	for spell in spells.entries:
 		var plan := combat.spell_preview(spell.instance_id)
-		var target: String = Combat.Data.WATCHER.name if spell.target == Combat.Data.WATCHER.id else spell.target
+		var target: String = Combat.Data.WATCHER.name
+		if combat.group:
+			var unit := combat.formation.find(spell.target)
+			target = "À rediriger" if unit.is_empty() or unit.hp <= 0 else "Cible %d" % (unit.slot+1)
 		var value := "%d dégâts" % plan.damage if plan.attack else "+%d armure" % plan.block
 		var text := "%s n°%d · %d t · %s · %s" % [plan.name, spell.instance_id, spell.remaining, target, value]
 		label_at(row, text, 12 if spells.full() else 14, PALE)
@@ -443,8 +463,9 @@ func choice_controls(row: Control, kind: String) -> void:
 			row.add_child(button)
 		return
 	label_at(row, "Choisis une nouvelle cible", 17, GOLD)
-	for target in combat.living_targets():
-		button_at(row, target, choose_target.bind(target))
+	if not combat.group:
+		for target in combat.living_targets():
+			button_at(row, target, choose_target.bind(target))
 
 func choose_card(id: int) -> void:
 	var before := combat.block
@@ -488,7 +509,7 @@ func show_combat() -> void:
 	bottom.add_theme_constant_override("separation", 4)
 	var choice: String = combat.casting.choice.get("kind", "")
 	var active := combat.outcome == Combat.Outcome.ACTIVE
-	var title := "Duel   ·   Tour %d" % combat.turn
+	var title := ("Combat" if combat.group else "Duel") + "   ·   Tour %d" % combat.turn
 	var hint := "%s   ·   Le blocage expire au début de ton prochain tour." % run.artifact.name
 	var definition: Dictionary = Passives.catalog().get(combat.passive_id, {})
 	if not definition.is_empty():
@@ -504,7 +525,7 @@ func show_combat() -> void:
 	if not crits.is_empty():
 		var amounts := crits.map(func(hit): return str(hit.amount))
 		hint += "   ·   Critique ! %s dégâts" % " + ".join(amounts)
-	if active and not combat.effects.pacts.is_empty() and combat.effects.effect == "debuff_damage" and not scenario.has("theft_attack"):
+	if active and not combat.group and not combat.effects.pacts.is_empty() and combat.effects.effect == "debuff_damage" and not scenario.has("theft_attack"):
 		hint += "   ·   +%d actif" % combat.effects.amount if Combat.Statuses.negative(combat.enemy_statuses) else "   ·   Cible sans malus"
 	var headline := centered_row(top)
 	var compact_banner := banner_text().replace("     /     ", " · ").replace("V E I L L E", "VEILLE")
@@ -523,13 +544,23 @@ func show_combat() -> void:
 	middle.custom_minimum_size.x = 300
 	row.add_child(middle)
 	label_at(middle, "Ton blocage   %d" % combat.block, 18, PALE)
-	if active:
+	if combat.group:
+		preload("res://src/intentions.gd").display(self,frame)
+		label_at(row,"Phase ennemie" if combat.formation.phase else "Clic ou glisser-déposer" if active else "Combat terminé",16,GOLD)
+	elif active:
 		if not combat.enemy_survives_start():
 			label_at(middle, "Poison mortel · aucune attaque", 17, GOLD)
 		else:
 			label_at(middle, "Attaque prévue : %d   ·   Perte : %d PV" % [combat.intention(), combat.incoming_damage()], 17, GOLD)
-	var enemy := Combat.Data.WATCHER
-	health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"), combat.enemy_statuses)
+	if not combat.group:
+		var enemy := Combat.Data.WATCHER
+		health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"), combat.enemy_statuses)
+	if combat.formation.phase:
+		label_at(bottom, "Résolution de gauche à droite", 20, GOLD)
+		actor_wait = 1.10 if not combat.last_enemy_hit.is_empty() else 0.48
+		return
+	if active:
+		aim.bind_combat(combat)
 	if active:
 		if hero.id == "rogue":
 			show_purse(top, true)
@@ -541,7 +572,7 @@ func show_combat() -> void:
 			show_pacts(top)
 		elif not definition.is_empty():
 			var description := Passives.description(definition)
-			if combat.effects.effect == "debuff_damage":
+			if not combat.group and combat.effects.effect == "debuff_damage":
 				description += "   ·   " + ("Bonus actif" if Combat.Statuses.negative(combat.enemy_statuses) else "Cible sans malus")
 			label_at(top, description, 14, PALE)
 		var status := centered_row(bottom)
@@ -569,6 +600,8 @@ func show_combat() -> void:
 			var button := CardButton.new(plan, compact)
 			button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
 			cards.add_child(button)
+			if choice.is_empty():
+				aim.buttons[card] = button
 	var actions := centered_row(bottom)
 	if active and choice.is_empty():
 		button_at(actions, "Terminer le tour", end_turn)
@@ -585,9 +618,9 @@ func after_action() -> void:
 	else:
 		show_combat()
 
-func play_card(card: int) -> void:
+func play_card(card: int, target := "") -> void:
 	var before := combat.block
-	if combat.play(card):
+	if combat.play(card,target):
 		after_action()
 		if combat.casting.choice.is_empty():
 			stage.present(combat, before, false)
@@ -596,7 +629,19 @@ func end_turn() -> void:
 	var before := combat.block
 	if combat.end_turn():
 		after_action()
-		stage.present(combat, before, true)
+		if not combat.group:
+			stage.present(combat, before, true)
+
+func _process(delta: float) -> void:
+	if combat == null or not stage.visible or not combat.formation.phase:
+		return
+	actor_wait -= delta
+	if actor_wait > 0:
+		return
+	var before := combat.block
+	if combat.advance_enemy():
+		after_action()
+		stage.present(combat,before,not combat.last_enemy_hit.is_empty())
 
 func replay() -> void:
 	book.replay(combat)

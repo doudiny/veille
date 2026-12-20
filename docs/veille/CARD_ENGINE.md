@@ -1,4 +1,4 @@
-# Veille · Moteur de cartes · lots 2b.1 à 2b.6
+# Veille · Moteur de cartes · lots 2b.1 à 2b.7
 
 ## Du catalogue au duel
 
@@ -22,6 +22,14 @@ La génération des personnages reste indépendante. Les considérations de clas
 
 Le prototype historique porte le numéro 1. Pour un changement de gameplay approuvé, préparer les deux fichiers `prototype_vN.json` de même numéro dans `data/cards/` et `data/decks/`, renseigner leur `catalog_version` et changer ce numéro dans `current.json`. Conserver les anciens fichiers. Corriger une illustration, un nom ou une aide dans la révision concernée ne demande aucune copie. Redémarrer le jeu pour recharger les données mises en cache.
 
+## Ciblage · 2b.7
+
+Les quatre révisions de départ restent inchangées. En groupe, `preview(card, target)` évalue les statuts de l’instance sans modifier la partie. `play(card, target)` vérifie l’exemplaire, le coût et la cible avant paiement. Sans identifiant, une cible unique vivante est implicite. Survols et gestes annulés ne consomment rien.
+
+Les attaques de laboratoire utilisent `single_enemy` pour une série sur la même instance, `random_enemy` pour un tirage par impact parmi les vivants et `all_enemies` pour une vague par impact. Les tests construisent leurs modèles en mémoire. Les plans par cible sont calculés avant consommation de Feinte. Le premier impact seul en bénéficie, provisoirement une fois par cible à la première vague. Les coups ciblés restants se perdent à la mort de leur cible.
+
+Le profil reste en version 2. Le champ facultatif `active.combat.formation` remplace les champs de l’adversaire unique dans le scénario. Il conserve les modèles initiaux pour la revanche, le compteur d’apparitions, les instances, l’état du générateur de ciblage et la file des acteurs restant à jouer. Les choix de sorts restent dans `casting`. Le curseur et les gestes non confirmés restent dans la vue.
+
 ## Feinte et Contrat · 2b.6
 
 La [révision 4](../../data/cards/prototype_v4.json) du [deck du Pilleur](../../data/decks/prototype_v4.json) réutilise les modèles de peuple de révision 2. L’opération `next_attack` ajoute un bonus pour le tour après la pioche. Seule une attaque validée le consomme. `apply_status` puis `damage` projettent et exécutent la pose avant le coup.
@@ -34,7 +42,7 @@ La [révision 3](../../data/cards/prototype_v3.json) contient cinq modèles de c
 
 - `delay` est un entier strictement positif. Une carte différée quitte la main et occupe une place dans [Incantations](../../src/incantations.gd). Les trois emplacements sont indépendants des caractéristiques. Les exemplaires en attente sont exclus de la pioche et du remélange.
 - Le coût, la remise, le passif de carte jouée et les compteurs sont engagés une seule fois, au lancement. Le résolveur recalcule les effets avec les valeurs effectives à la résolution. Le gain de blocage conditionnel de Parole utilise `when = casting`. Gravure runique ne s’applique pas une deuxième fois.
-- Après les phases de statut, l’expiration des effets de tour et le renouvellement de l’armure et de l’énergie, les délais baissent. Les sorts prêts sont traités par ordre de lancement. La cible est vérifiée avant chaque sort. Sans cible vivante le combat s’arrête. Une seule cible restante est choisie automatiquement. Plusieurs remplaçants suspendent la file et la pioche. Cette dernière branche est simulée dans les tests.
+- Après les phases de statut, l’expiration des effets de tour et le renouvellement de l’armure et de l’énergie, les délais baissent. Les sorts prêts sont traités par ordre de lancement. La cible est vérifiée avant chaque sort. Sans cible vivante le combat s’arrête. Une seule cible restante est choisie automatiquement. Plusieurs remplaçants suspendent la file et la pioche. Le [parcours de groupe](../../tests/multi_visuals.gd) vérifie ce choix après reprise.
 - `focus` demande une sélection annulable avant paiement si un sort est présent. Sinon, l’exemplaire de Concentration reste hors de la défausse pendant sa pioche, puis le joueur défausse une carte de sa main, y compris celle reçue. La fin de tour reste bloquée pendant un choix.
 - `active.combat.casting` est facultatif dans le profil v2. Il contient les entrées ordonnées (`instance_id`, `remaining`, `target`), le choix et la pioche en attente. Chaque exemplaire doit apparaître exactement une fois parmi main, pioche, défausse, épuisement et file. Les contrôles de reprise valident les références, les délais et la cohérence du choix.
 - Le Gobelin utilise un tirage distinct dérivé de la graine du combat et du numéro de tour. L’identifiant remisé est sauvegardé dans `passive_state`. Le tirage ne décale ni mélange ni critique. Une carte défaussée perd sa remise.
