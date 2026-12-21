@@ -10,6 +10,47 @@ var discount_used := false
 var discounted: Variant = null
 var streak := 0
 var next_attack := 0
+var attacks := 0
+var sacrificed := 0
+var boosts := []
+var reactions := []
+var extra_draw := 0
+
+func turn_state() -> Dictionary:
+	return {"attacks":attacks,"sacrificed":sacrificed,"boosts":boosts.duplicate(true),
+		"reactions":reactions.duplicate(true),"extra_draw":extra_draw}
+
+func restore_turn(state: Dictionary) -> void:
+	attacks = state.get("attacks",0)
+	sacrificed = state.get("sacrificed",0)
+	boosts = state.get("boosts",[]).duplicate(true)
+	reactions = state.get("reactions",[]).duplicate(true)
+	extra_draw = state.get("extra_draw",0)
+
+# La même file est exécutée sur une copie pour les intentions. Une entrée par pose.
+func respond(total: int, absorbed: int, loss: int, statuses: Dictionary) -> Array:
+	var hits := []
+	var kept := []
+	for item in reactions:
+		var amount: int = item.amount
+		match item.mode:
+			"blocked_draw":
+				if total > 0 and total == absorbed:
+					extra_draw += amount
+				else:
+					kept.append(item)
+				continue
+			"wounded":
+				if loss == 0: continue
+			"each": kept.append(item)
+			"reflect":
+				kept.append(item)
+				amount = absorbed
+		if amount > 0:
+			var rules = preload("res://src/statuses.gd")
+			hits.append({"card":item.card,"amount":rules.damage(amount,rules.RETALIATION,{},statuses)})
+	reactions = kept
+	return hits
 
 func _init(definition: Dictionary) -> void:
 	if not definition.has("requires"):
@@ -23,6 +64,7 @@ func preview(attack: bool, cost: int, damage: int, card := -1) -> Dictionary:
 		cost = maxi(0, cost - amount)
 	if attack:
 		damage += next_attack
+		for boost in boosts: damage += boost.amount
 		match effect:
 			"first_attack_discount":
 				if not discount_used:
@@ -85,6 +127,9 @@ func target_bonus(negative: bool) -> int:
 
 func on_card_played(attack: bool, cost := 0, card := -1) -> void:
 	if attack:
+		attacks += 1
+		for boost in boosts: boost.charges -= 1
+		boosts = boosts.filter(func(item): return item.charges > 0)
 		next_attack = 0
 	match effect:
 		"random_turn_discount":
@@ -101,9 +146,11 @@ func on_card_played(attack: bool, cost := 0, card := -1) -> void:
 
 func on_turn_start(remaining_block: int, unhurt: bool) -> Dictionary:
 	streak = 0
+	var pending := extra_draw
+	restore_turn({})
 	return {
 		"block": (mini(remaining_block, amount) if effect == "retain_block" else 0) + total("turn_started"),
-		"draw": amount if effect == "unhurt_draw" and unhurt else 0,
+		"draw": pending + (amount if effect == "unhurt_draw" and unhurt else 0),
 	}
 
 func opening_draw() -> int:

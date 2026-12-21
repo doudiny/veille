@@ -2,6 +2,12 @@
 
 Complément à ROADMAP.md. Préserver le duel déjà réalisé dans le dépôt local. Les décisions ci-dessous remplacent les anciennes pistes de combat contradictoires.
 
+## Guerrier · 2c.2c
+
+Les attaques jouées et les PV réellement sacrifiés sont comptés jusqu’au prochain début de tour. Le plan précède la consommation des charges. Une vague compte une seule fois et reçoit le bonus des Serments sur le premier coup de chaque cible. Le roi sans voix applique Faiblesse avant le contrôle de Combat déloyal. À 10 CHA, cela donne 15 de base et 18 avec le passif. Les nouvelles cartes ne déclenchent aucun critique implicite.
+
+Conventions d’essai de la [fiche 2c.2c](Veille-2c2c.md) — après tous les coups de l’acteur, si le Guerrier survit, résoudre ses réactions dans l’ordre de pose. Arrêter si l’auteur meurt. Une défense ou le Poison ne consomme rien. À découvert teste uniquement la première attaque, même bloquée, et exige une perte de PV réels. La cloche assiégée additionne uniquement l’armure absorbée pendant cette action. Pied ferme programme deux cartes une fois par exemplaire au premier blocage intégral par armure. Les PV temporaires ne comptent dans aucun de ces deux montants. Les réactions expirent au début du tour suivant. Les statuts sans durée explicite durent un tour.
+
 ## Décisions validées
 
 - Le joueur commence chaque tour avec 3 énergies de base. Le surplus du tour précédent est perdu. Appliquer ensuite les éventuels bonus explicites.
@@ -107,7 +113,7 @@ Le [scénario de test](../../README.md#essayer-les-combats-multiples) utilise [F
 - Terminer le tour fige les identifiants de gauche à droite. Une arrivée ultérieure attend le tour suivant. Chaque appel à `advance_enemy` termine une action ou la transition de tour. Le jeu enregistre le résultat avant de présenter l’animation. La phase bloque les commandes. Une défaite l’arrête immédiatement.
 - Le Poison, l’armure et les durées propres à un ennemi suivent sa phase. Tous les Contrats expirent ensemble après le dernier acteur. Les effets du joueur, le renouvellement de l’énergie avec les primes différées, les incantations puis la pioche se produisent une fois par tour.
 - Une mort libère les prélèvements de cette instance. La prime est versée une fois par cible admissible. Chaque vague traite toutes ses victimes avant le bilan. Dès la disparition du dernier ennemi naturel, les invocations restantes disparaissent sans élimination ni prime. La mort d’un invocateur seul ne suffit pas.
-- Les modèles de laboratoire illustrent attaque, coups multiples, armure et Vulnérabilité. Les rencontres 2b.8 ont leur propre scénario. Les cartes de zone de production restent hors périmètre.
+- Les modèles de laboratoire illustrent attaque, coups multiples, armure et Vulnérabilité. Les rencontres 2b.8 ont leur propre scénario. Les cartes de zone générales du Guerrier sont disponibles depuis le lot 2c.2c.
 
 ## Pilleur de tombes · 2b.6
 

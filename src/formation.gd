@@ -125,12 +125,17 @@ func resolve(unit: Dictionary, player: Dictionary, actors: Array, projecting := 
 	return plan
 
 # La prévision ne touche ni aux acteurs ni aux tirages du combat.
-func intentions(player: Dictionary, armor: int, reserve: int) -> Dictionary:
+func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, hp := 2147483647) -> Dictionary:
+	var effects := preload("res://src/combat_effects.gd").new({})
+	effects.restore_turn(turn_state)
 	var projected := player.duplicate(true)
 	var plans := {}
 	var actors := units.duplicate(true)
 	for unit in actors:
 		if unit.hp <= 0 or (phase and unit.id not in pending):
+			continue
+		if hp <= 0 or not actors.any(func(a): return a.hp > 0 and a.summoned_by.is_empty()):
+			plans[unit.id] = {"cancelled":true}
 			continue
 		var poison: int = S.tick(unit.statuses).get("amount",0)
 		unit.hp = maxi(0,unit.hp-maxi(0,poison-unit.block))
@@ -151,6 +156,18 @@ func intentions(player: Dictionary, armor: int, reserve: int) -> Dictionary:
 			var temporary := mini(total-absorbed,reserve)
 			reserve -= temporary
 			plan.loss = total-absorbed-temporary
+			hp -= plan.loss
+			if hp > 0:
+				unit.block = plan.get("block",0)
+				for hit in effects.respond(total,absorbed,plan.loss,unit.statuses):
+					var blocked := mini(unit.block,hit.amount)
+					unit.block -= blocked
+					var lost := mini(unit.hp,hit.amount-blocked)
+					unit.hp -= lost
+					plan.returned = plan.get("returned",0) + lost
+					if unit.hp == 0:
+						plan.removed = true
+						break
 		plans[unit.id] = plan
 	return plans
 

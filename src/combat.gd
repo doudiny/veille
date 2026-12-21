@@ -214,7 +214,8 @@ func plan_instance(model: Dictionary, card: int, resolving := false, target := "
 		var unit := formation.find(target)
 		states = unit.statuses if not unit.is_empty() and unit.hp > 0 else {}
 	return Resolver.plan(model, stats(), block, effects, player_statuses, states,
-		not casting.entries.is_empty(), card, resolving)
+		not casting.entries.is_empty(), card, resolving,
+		group and formation.units.any(func(u): return u.hp > 0 and u.statuses.has("weakness")))
 
 func spell_preview(card: int, candidate := "") -> Dictionary:
 	var spell := casting.find(card)
@@ -290,8 +291,9 @@ func _commit(card: int, effect: Dictionary, target := "") -> void:
 		discard.append(card)
 		return
 	var exhaust: bool = "exhaust" in effect.keywords or effect.has("pact")
-	# Feinte ne peut pas se repiocher pendant son propre remélange.
-	if not exhaust and not effect.has("next_attack"):
+	# Les pioches avant défausse ne peuvent pas recycler la carte jouée.
+	var deferred: bool = effect.has("next_attack") or effect.get("before_discard",false)
+	if not exhaust and not deferred:
 		discard.append(card)
 	if effect.has("pact"):
 		effects.pacts.append(Effects.pact_source(model_for(card), card))
@@ -300,7 +302,7 @@ func _commit(card: int, effect: Dictionary, target := "") -> void:
 	_apply_steps(card, effect, target, projections)
 	if exhaust:
 		exhausted.append(card)
-	elif effect.has("next_attack"):
+	elif deferred:
 		discard.append(card)
 
 func _apply_steps(card: int, effect: Dictionary, target_id := "", projections := {}) -> void:
@@ -311,6 +313,13 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 			break
 		var step: Dictionary = effect.steps[index]
 		match step.op:
+			"sacrifice": sacrifice(step.amount)
+			"energy": energy += step.amount
+			"reaction":
+				var reaction := {"card":card,"mode":step.mode,"amount":step.amount}
+				if step.mode != "blocked_draw" or reaction not in effects.reactions:
+					effects.reactions.append(reaction)
+			"attack_boost": effects.boosts.append({"card":card,"amount":step.amount,"charges":step.charges})
 			"draw":
 				if not step.on_critical or resolved_hits.back().critical:
 					_draw(step.amount)
@@ -319,20 +328,26 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 			"gain_block":
 				block += step.amount
 			"apply_status":
+				if group and step.target == "all_enemies":
+					for unit in formation.units:
+						if unit.hp > 0: Statuses.apply(unit.statuses,step.status_id,step.amount,Statuses.PLAYER)
+					continue
+				if step.target != "self" and enemy_hp == 0: continue
 				var states := player_statuses if step.target == "self" else enemy_statuses
 				Statuses.apply(states, step.status_id, step.amount, Statuses.PLAYER)
 			"damage":
 				if not projections.is_empty():
 					_wave(card,index,projections)
 				else:
-					_impact(card,step,effect,target_id)
-					if enemy_hp == 0:
-						break
+					if enemy_hp > 0:
+						_impact(card,step,effect,target_id)
+					if enemy_hp == 0 and not effect.get("before_discard",false): break
 
 func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String, wave := false) -> void:
 	var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
 	var value: int = step.critical_damage if critical else step.amount
 	_hit(Statuses.ENEMY,value,Statuses.CARD,Statuses.PLAYER,card,false,wave)
+	if enemy_hp == 0: energy += step.get("kill_energy",0)
 	if not target_id.is_empty():
 		last_damage.target_id = target_id
 	last_damage.critical = critical
@@ -451,6 +466,7 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 	if self_hit:
 		if reserve > 0:
 			last_damage.temporary = reserve
+		if kind == Statuses.SACRIFICE: effects.sacrificed += loss
 		hp -= loss
 		metrics.blocked += absorbed
 		metrics.damage_taken += loss
@@ -508,6 +524,15 @@ func _start_phase(target: String, states: Dictionary) -> bool:
 	Statuses.expire(states, "after_poison")
 	return true
 
+func _respond(total: int, absorbed: int, loss: int) -> void:
+	if outcome != Outcome.ACTIVE or effects.reactions.is_empty(): return
+	for hit in effects.respond(total,absorbed,loss,enemy_statuses):
+		if outcome != Outcome.ACTIVE or enemy_hp <= 0: break
+		_hit(Statuses.ENEMY,hit.amount,Statuses.RETALIATION,Statuses.PLAYER,hit.card,true)
+		last_damage.critical = false
+		if group: last_damage.target_id = focus.id
+		resolved_hits.append(last_damage)
+
 func end_turn() -> bool:
 	if formation.phase or outcome != Outcome.ACTIVE or not casting.choice.is_empty():
 		return false
@@ -528,6 +553,7 @@ func end_turn() -> bool:
 	var previous_hp := hp
 	_hit(Statuses.PLAYER, intention(), Statuses.ATTACK, Statuses.ENEMY)
 	last_enemy_hit = last_damage.duplicate()
+	_respond(last_enemy_hit.amount,last_enemy_hit.absorbed,last_enemy_hit.hp_lost)
 	if outcome != Outcome.ACTIVE:
 		return true
 	Statuses.expire(enemy_statuses, "action_end")
@@ -569,6 +595,7 @@ func advance_enemy() -> bool:
 		Statuses.apply(player_statuses,plan.status,plan.duration,Statuses.ENEMY)
 	if plan.has("damage"):
 		var previous := hp
+		var armor := block
 		for i in plan.hits:
 			_hit(Statuses.PLAYER,plan.damage,Statuses.ATTACK,Statuses.ENEMY)
 			if outcome != Outcome.ACTIVE:
@@ -576,6 +603,7 @@ func advance_enemy() -> bool:
 		last_enemy_hit = last_damage.duplicate()
 		last_enemy_hit.hp_lost = previous - hp
 		last_enemy_hit.actor = id
+		_respond(plan.hits * plan.damage,armor-block,previous-hp)
 	if outcome == Outcome.ACTIVE:
 		Statuses.expire(enemy_statuses,"action_end")
 	return true
@@ -585,6 +613,8 @@ func snapshot() -> Dictionary:
 	var state := {"turn": turn, "hp": hp, "enemy_hp": enemy_hp, "energy": energy,
 		"block": block, "hand": hand.duplicate(), "draw_pile": draw_pile.duplicate(),
 		"discard": discard.duplicate(), "rng_state": str(_rng.state)}
+	if catalog.has("general") and (effects.attacks or effects.sacrificed or effects.extra_draw or not effects.boosts.is_empty() or not effects.reactions.is_empty()):
+		state.turn_effects = effects.turn_state()
 	if deck.deck_id == Catalog.ROGUE_DECK:
 		state.gold = gold
 		state.bounty_gold = bounty_gold
@@ -618,6 +648,7 @@ func restore(state: Dictionary, counters: Dictionary) -> void:
 	bounty_gold = state.get("bounty_gold", 0)
 	energy_credit = state.get("energy_credit", 0)
 	effects.next_attack = state.get("next_attack", 0)
+	effects.restore_turn(state.get("turn_effects",{}))
 	casting.restore(state)
 	modifiers.restore(state.get("modifiers", {}))
 	exhausted.assign(state.get("exhausted", []))

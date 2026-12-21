@@ -1,4 +1,4 @@
-# Récompenses de combat · 2c.2b
+# Récompenses de combat · 2c.2b et 2c.2c
 
 [Décisions](Veille-2c2b.md) · [Données](../../data/rewards.json) · [Tirages](../../src/rewards.gd) · [Aventure](../../src/journey.gd) · [Écran](../../src/abbey_view.gd)
 
@@ -19,7 +19,9 @@ Un test de fragment à 30 % par victoire ordinaire. Faute d’inventaire, le pro
 
 ## Reproductibilité et sauvegarde
 
-Le hasard local utilise graine, version de règle, révision du catalogue, monde, identifiant du lieu et fonction. Or, fragment, source, rareté et modèle de chaque emplacement disposent de tirages séparés. Les trois rangs sont fixés avant la sélection. Les deux premiers emplacements resteront généraux. Une future voie pourra modifier le vivier du troisième par un tirage séparé à 50 %. Aucune spécialisation active ici.
+**Enquête graine 2.** Trois nouvelles aventures, carte v2, Cloche fendue, monde 1, chemin `0a → 1c`, rencontre ordinaire `dernier_office`, troupe initiale `[bell_ringer]`. L’ancien préfixe `reward/1/{catalogue}/2/1/1c/` incluait indirectement la classe. Révision 2 du Guerrier, 12 PO sans fragment. Révision 3 du Mage, 14 PO sans fragment. Révision 4 du Pilleur, 13 PO et un fragment du Sonneur, plus 10 PO de Contrat sur le parcours testé.
+
+Les nouveaux reçus v2 utilisent le préfixe commun `reward/2/2/1/1c/` (version, graine, monde, lieu), puis `gold`, `fragment`, `source` ou `rank/i`. Résultat vérifié pour chaque classe, 14 PO sans fragment. Seul le choix des modèles ajoute `catalog/{révision}/model/i`. La Chance modifie les seuils des rangs. Les anciennes offres v1 restent figées, y compris une offre provisoire du Guerrier déjà payée. Les salles futures utilisent la version 2. Or, fragment, source, rareté et modèle de chaque emplacement disposent de tirages séparés. Les trois rangs sont fixés avant la sélection. Les deux premiers emplacements resteront généraux. Une future voie pourra modifier le vivier du troisième par un tirage séparé à 50 %. Aucune spécialisation active ici.
 
 Le reçu `active.journey.visits[lieu].loot` porte l’identité de l’incarnation et du lieu, les versions, le montant payé, les primes de la salle et, si applicable, la Chance, le résultat du fragment et les emplacements ordonnés avec rang tiré et rang proposé. L’identité de l’incarnation ne sert pas au hasard. Les choix restent dans `offers` et la décision dans `reward` (absente en attente, chaîne vide pour passer). Le versement, le reçu et la sortie du combat sont sauvegardés ensemble par ProfileStore. La décision et la création éventuelle d’un exemplaire forment la seconde écriture atomique. Au chargement, les données du reçu sont contrôlées sans nouveau tirage. Une ancienne offre sans reçu reste vérifiée par le générateur historique et verse encore ses 5 PO à la décision, pour les graphes v1 et v2.
 
@@ -29,18 +31,18 @@ Après le retrait des effets de combat, utiliser la Chance effective restante. S
 
 Un modèle de classe éligible est tiré uniformément dans son rang par identifiant trié, sans doublon. Si besoin, chercher d’abord les rangs inférieurs du plus proche au plus éloigné puis les supérieurs. Épuisement du vivier possible, même avec zéro carte le joueur peut passer. Les candidats sont indépendants des cartes possédées. Les cartes neutres, de peuple, funéraires et les sorts interdits sont exclus.
 
-Les révisions jouables emploient uniquement une liste explicite de cartes de départ, traitées comme communes pour cet essai. Cette convention locale ne change aucune définition du catalogue. La Chance influe déjà sur les rangs tirés. Elle ne peut pas produire de rare ou de légendaire jouable tant que les modèles correspondants manquent.
+Le Guerrier v2 tire exclusivement parmi ses 12 communes, 8 rares et 4 légendaires. Les listes de départ restent réservées au Mage, au Pilleur et au prototype historique v1. Elles utilisent des communes provisoires.
 
 ## Résultats statistiques
 
-[Essai reproductible](../../tests/reward_stats.gd) avec Godot 4.8, graines 1 à 100 000, lieu 1c, Chance 10. Pour chaque monde, comparer 100 000 offres du catalogue isolé de neuf modèles (trois de chaque rang) à 100 000 offres du Pilleur de révision 4 avec les mêmes clés de tirage. Les mondes 2 et 3 sont simulés uniquement. Les fréquences par emplacement portent sur 300 000 cartes par monde.
+[Essai reproductible](../../tests/reward_stats.gd) avec Godot 4.8, graines 1 à 100 000, lieu 1c, Chance 10. Pour chaque monde, comparer 100 000 offres du catalogue isolé de neuf modèles (trois de chaque rang) à 100 000 offres du Guerrier et 100 000 offres du Pilleur de révision 4 avec les mêmes clés de tirage. Les mondes 2 et 3 sont simulés uniquement. Les fréquences par emplacement portent sur 300 000 cartes par monde.
 
-| Monde | Communes | Rares | Légendaires | Offres avec ≥ 1 légendaire observées / attendues | Fragments | Or moyen |
+| Monde | Communes observées / prévues | Rares | Légendaires | Offres avec ≥ 1 légendaire observées / attendues | Fragments | Or moyen |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 75,001 % | 23,025 % | 1,974 % | 5,819 % / 5,8808 % | 29,915 % | 12,489 |
-| 2 | 65,008 % | 30,976 % | 4,016 % | 11,617 % / 11,5264 % | 29,922 % | 17,496 |
-| 3 | 54,843 % | 38,087 % | 7,069 % | 19,775 % / 19,5643 % | 29,888 % | 22,504 |
+| 1 | 75,075 % / 75 % | 22,888 % / 23 % | 2,037 % / 2 % | 5,999 % / 5,8808 % | 30,019 % | 12,502 |
+| 2 | 64,989 % / 65 % | 30,952 % / 31 % | 4,059 % / 4 % | 11,679 % / 11,5264 % | 29,997 % | 17,508 |
+| 3 | 54,940 % / 55 % | 38,053 % / 38 % | 7,007 % / 7 % | 19,574 % / 19,5643 % | 29,902 % | 22,507 |
 
-Le catalogue complet de test n’a nécessité aucune substitution. Avec le catalogue jouable, 100 % des cartes proposées sont communes provisoires, 0 % rares et 0 % légendaires. Respectivement 74 998, 104 975 et 135 470 substitutions sur 300 000 emplacements par monde. Les diagnostics distinguent `rolled` et `rank`.
+Les taux par rareté sont ceux du Guerrier après sélection. Les 24 modèles sont apparus dans chaque monde. Aucune substitution pour le Guerrier et le catalogue de test. Le Pilleur conserve 100 % de communes provisoires, avec 74 775, 105 032 et 135 179 substitutions sur 300 000 emplacements par monde. Les diagnostics distinguent `rolled` et `rank`.
 
 [Tests métier](../../tests/reward_checks.gd) et [contrôles en fenêtre](../../tests/reward_visuals.gd). Voir le [guide de test](../../README.md#tester-les-récompenses).

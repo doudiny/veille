@@ -1,6 +1,6 @@
 # Veille
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2c.2b — récompenses de combat et consultation du deck dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2c.2c — 24 récompenses du Guerrier et consultation du deck dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -48,19 +48,33 @@ Avec F5, commencer une nouvelle aventure sur la graine 2, choisir la Cloche fend
 
 | Classe | Or de salle | Fragment enregistré | Cartes dans l’ordre |
 | --- | ---: | --- | --- |
-| Pilleur de tombes | 13 PO | Sonneur sans langue | Feinte, Dérobade, Mort ou vif |
-| Mage | 14 PO | Aucun | Projectile arcanique, Barrière magique, Concentration |
-| Guerrier | 12 PO | Aucun | Provocation, Garde, Frappe lourde |
+| Pilleur de tombes | 14 PO | Aucun | Mort ou vif, Coup précis, Feinte |
+| Mage | 14 PO | Aucun | Parole interdite, Concentration, Projectile arcanique |
+| Guerrier | 14 PO | Aucun | Mise en joue, Sentence, Pommeau |
 
-Ouvrir le deck, fermer avec Échap, revenir aux profils puis reprendre l’aventure. Comparer les trois propositions et la bourse. Cliquer sur une carte pour passer de 10 à 11 exemplaires, ou sur **Passer** pour rester à 10. L’or et le fragment restent acquis. Les fragments ne sont pas utilisables à ce stade. Les cartes de départ sont provisoirement communes. Voir les [règles et mesures](docs/veille/REWARDS.md).
+Ouvrir le deck, fermer avec Échap, revenir aux profils puis reprendre l’aventure. Comparer les trois propositions et la bourse. Cliquer sur une carte pour passer de 10 à 11 exemplaires, ou sur **Passer** pour rester à 10. L’or et le fragment restent acquis. Les fragments ne sont pas utilisables à ce stade. Le Mage et le Pilleur utilisent encore des communes provisoires. Le Guerrier reçoit exclusivement ses 24 modèles généraux dans les nouvelles offres de son deck v2. Voir les [règles et mesures](docs/veille/REWARDS.md).
 
 ~~~powershell
 godot --headless --script tests/check.gd
 godot --headless --script tests/reward_stats.gd
+godot --headless --script tests/warrior_route.gd
+godot --fixed-fps 60 --script tests/general_visuals.gd -- --test-profile
 godot --fixed-fps 60 --script tests/reward_visuals.gd -- --test-profile
 godot --fixed-fps 60 --script tests/deck_visuals.gd -- --test-profile
 godot --fixed-fps 60 --script tests/map_visuals.gd -- --test-profile
 ~~~
+
+## Essayer le catalogue du Guerrier
+
+Sur la graine 2, choisir le Guerrier et la Cloche fendue. Prendre la deuxième destination initiale (1c), puis toujours la première sortie accessible depuis la gauche et le premier choix des scènes. Prendre **Sentence** en 1c, **Mise en joue** en 2b, **Tenir la porte** en 3a et **Dîme du bourreau** en 4a. Essayer Provocation avant Sentence. Dîme coûte 5 PV réels et frappe tous les ennemis. Vérifier la pile Épuisées. Poursuivre avec Ralliement en 8a et un deuxième exemplaire de Sentence en 11a. Le [parcours automatique](tests/warrior_route.gd) termine les 15 étapes avec 43 PV et 120 PO. Les décisions en combat changent le bilan.
+
+Pour changer de graine, terminer ou abandonner l’aventure de test en cours. Exemple pour les ripostes dans PowerShell.
+
+~~~powershell
+godot -- --test-profile --map --seed=84
+~~~
+
+Avec la Cloche fendue, vaincre le Sonneur en 1c puis prendre **La cloche assiégée**. Entrer en 2b, passer le premier tour et jouer la carte au deuxième. Vérifier les 15 points d’armure et le renvoi annoncé de 12. [Autres graines et synergies](docs/veille/GUERRIER.md#essais-du-lot-2c2c).
 
 ## Consulter ses cartes
 

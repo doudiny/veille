@@ -1,5 +1,13 @@
 # Veille · Moteur de cartes
 
+## Catalogue général · 2c.2c
+
+La révision de départ 2 charge en complément [warrior_general_v1.json](../../data/cards/warrior_general_v1.json). Le chargeur valide et fige les modèles ensemble, conserve l’ordre de départ et expose la liste séparée `general` au tirage. Les révisions historiques du deck et la version du profil restent intactes. La [version du reçu](REWARDS.md) évolue indépendamment.
+
+Les formules acceptent les sources d’état `attacks`, `sacrificed` et `block`. Le plafond `cap` limite le terme ajouté avant les passifs. `double_if` agit sur la base et `kill_energy` suit le coup fatal. Les opérations `sacrifice`, `energy`, `reaction` et `attack_boost` sont ordonnées. Une pioche `before_discard` précède la mise en défausse de l’exemplaire joué. Les conditions portent sur les attaques antérieures ou la présence d’un ennemi vivant faible.
+
+L’état facultatif `turn_effects` conserve compteurs, réactions par exemplaire, charges restantes et nombre de cartes à piocher. Les sources sont vérifiées à la lecture. Les cibles des réactions sont les acteurs de la file ennemie sauvegardée. Aucun effet ne dépend du rendu. Voir les [cas de recette](../../tests/general_checks.gd).
+
 ## Consultation · 2c.2a
 
 [DeckIndex](../../src/deck_index.gd) construit une projection par exemplaire avec le catalogue de la sauvegarde ou celui du scénario actif. Hors combat, le deck appartient à l’incarnation. L’aperçu prend les caractéristiques du personnage, son passif initial et zéro armure. En combat, `Combat.plan_instance` partage le calcul du moteur. Sans cible unique, la projection ordinaire exclut les statuts individuels des adversaires. Les incantations utilisent leur cible et le calcul de résolution. Les Pactes renvoient à leurs exemplaires sources déjà épuisés.

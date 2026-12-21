@@ -99,6 +99,24 @@ La dixième carte dépend du peuple selon les [cinq définitions validées du lo
 | warrior.m04 | Leçon du maître | 1 | Prends une attaque au choix dans la défausse. Elle coûte 1 de moins ce tour. Épuisement. | Coût 0 |
 | warrior.m05 | Pointe finale | 2 | Inflige 15 dégâts. Si ta dernière carte jouée est une autre attaque, inflige 23 à la place. | 19 ou 27 dégâts |
 
+## Essais du lot 2c.2c
+
+Le [catalogue distribué](../../data/cards/warrior_general_v1.json) reprend les 24 modèles généraux de la [fiche 2c.2c](Veille-2c2c.md). Seule la version normale est disponible. Les spécialisations ci-dessus et les propositions de forge restent à étudier.
+
+Lancer une nouvelle aventure avec `godot -- --test-profile --map --seed=2` en remplaçant la graine selon le tableau. Guerrier, Cloche fendue, deuxième destination initiale (1c). Chaque ligne décrit une seule carte à choisir parmi trois. [Itinéraire complet et commandes](../../README.md#essayer-le-catalogue-du-guerrier).
+
+| Graine | Carte disponible en 1c | Essai |
+| --- | --- | --- |
+| 1 | Coup de bouclier | Jouer après Garde et vérifier que le blocage reste disponible. |
+| 2 | Sentence | Provocation puis Sentence double la base de Charisme. |
+| 3 | Cercle de lames | Préparer avant plusieurs attaques ennemies. |
+| 4 | Dîme du bourreau | Sacrifier 5 PV pour une vague de 25 par cible avant bonus. |
+| 5 | Prix du fer | Gagner 1 énergie pour 3 PV et vérifier l’épuisement. |
+| 9 | Danse du fer | Passer de 5 à 9 de base après une attaque. |
+| 60 | Les trois serments | Compter trois attaques, y compris une attaque de peuple. |
+| 65 | Le roi sans voix | Faiblesse sur chaque cible avant les dégâts. |
+| 84 | La cloche assiégée | Observer la riposte en 2b au deuxième tour. |
+
 ## Premier essai conseillé
 
 Commencer avec les six premières cartes de chaque paire de communes, soit warrior.c01, warrior.c03, warrior.c05, warrior.c07, warrior.c09 et warrior.c11. Ajouter warrior.r06 pour éprouver le Charisme. Forcer ces cartes dans les mains de test sans modifier le deck initial de production.

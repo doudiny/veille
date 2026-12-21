@@ -286,11 +286,14 @@ static func _integer_string(value: Variant) -> bool:
 static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary) -> bool:
 	if not state is Dictionary or not state.get("exhausted", []) is Array or not state.get("pacts", []) is Array:
 		return false
+	if state.has("turn_effects") and not _valid_turn(state.turn_effects,deck,catalog):
+		return false
 	if catalog.uses_crit or state.has("crit_rng_state"):
 		if not _integer_string(state.get("crit_rng_state")):
 			return false
 	var expected := []
 	var seen := {}
+	var credits := 0
 	for id in state.get("exhausted", []):
 		if not id is int:
 			return false
@@ -298,6 +301,8 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 		if item.is_empty():
 			return false
 		var model: Dictionary = catalog.models[item.card_id]
+		for effect in model.effects:
+			if effect.op == "energy": credits += effect.value.base
 		if model.has("pact"):
 			var source := Passives.Effects.pact_source(model, id)
 			if source.mode == "unique" and seen.has(model.id):
@@ -306,9 +311,32 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 			expected.append(source)
 		elif "exhaust" not in model.get("keywords", []):
 			return false
+	if not state.get("energy") is int: return false
+	if state.energy > 3 + credits and (not state.get("bounty_gold") is int or state.bounty_gold < (state.energy - 3 - credits) * 10):
+		return false
 	if expected != state.get("pacts", []) or not state.get("turn") is int:
 		return false
 	return preload("res://src/stat_modifiers.gd").valid(state.get("modifiers", {}), expected, state.turn)
+
+static func _valid_turn(turn: Variant, deck: Dictionary, catalog: Dictionary) -> bool:
+	if not catalog.has("general") or not turn is Dictionary: return false
+	for key in ["attacks","sacrificed","extra_draw"]:
+		if not turn.get(key) is int or turn[key] < 0: return false
+	for key in ["reactions","boosts"]:
+		if not turn.get(key) is Array: return false
+		for item in turn[key]:
+			if not item is Dictionary or not item.get("card") is int: return false
+			var instance := Instance.find(deck,item.card)
+			if instance.is_empty(): return false
+			var valid := false
+			for step in catalog.models[instance.card_id].effects:
+				if step.value.base != item.get("amount"): continue
+				if key == "reactions" and step.op == "reaction" and item.get("mode") == step.mode:
+					valid = true
+				if key == "boosts" and step.op == "attack_boost" and item.get("charges") is int and item.charges in range(1,step.charges+1):
+					valid = true
+			if not valid: return false
+	return true
 
 static func _valid_combat(state: Variant, instances: Array) -> bool:
 	if not state is Dictionary or not _integer_string(state.get("rng_state")):
@@ -324,8 +352,6 @@ static func _valid_combat(state: Variant, instances: Array) -> bool:
 		if not state.get(field) is int:
 			return false
 	if state.hp < 1 or state.turn < 1 or state.energy < 0:
-		return false
-	if state.energy > 3 and (not state.get("bounty_gold") is int or state.bounty_gold < (state.energy - 3) * 10):
 		return false
 	var cards: Array = state.get("exhausted", []).duplicate()
 	for spell in state.get("casting", {}).get("entries", []):

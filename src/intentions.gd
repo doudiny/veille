@@ -6,7 +6,7 @@ const View = preload("res://src/group_view.gd")
 static func display(ui, frame: Control) -> void:
 	var combat: Combat = ui.combat
 	var field := combat.formation
-	var plans := field.intentions(combat.player_statuses,combat.block,combat.modifiers.temporary_hp())
+	var plans := field.intentions(combat.player_statuses,combat.block,combat.modifiers.temporary_hp(),combat.effects.turn_state(),combat.hp)
 	for unit in field.units:
 		if unit.hp <= 0:
 			continue
@@ -33,11 +33,16 @@ static func display(ui, frame: Control) -> void:
 		var detail := ""
 		if combat.outcome != Combat.Outcome.ACTIVE:
 			intent = "Combat terminé"
+		elif plan.has("cancelled"):
+			intent = "Action annulée"
 		elif plan.has("fatal"):
 			intent = "Poison mortel"
 		elif plan.has("damage"):
 			intent = "Attaque  " + ("%d × %d" % [plan.hits,plan.damage] if plan.hits > 1 else str(plan.damage))
 			detail = " · Perte prévue après protection : %d PV" % plan.loss
+			if plan.has("returned"):
+				intent += " · riposte KO" if plan.has("removed") else " · ↩ %d" % plan.returned
+				detail += "\nRiposte après l’action · −%d PV" % plan.returned
 		elif plan.has("status"):
 			intent = "%s %d" % [Combat.Statuses.catalog()[plan.status].name,plan.duration]
 			detail = "\n" + Combat.Statuses.catalog()[plan.status].description

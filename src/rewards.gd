@@ -14,7 +14,9 @@ var version: int
 func _init(catalog: Dictionary, class_id: String, candidates: Variant = null) -> void:
 	version = catalog.version
 	var entries: Array = [] if candidates == null else candidates
-	if candidates == null and rules.starter_fallback.has(str(version)):
+	if candidates == null and catalog.has("general"):
+		entries = catalog.general
+	elif candidates == null and rules.starter_fallback.has(str(version)):
 		provisional = true
 		for id in rules.starter_fallback[str(version)]:
 			entries.append({"id":id,"rarity":"common"})
@@ -43,8 +45,8 @@ static func rank_for(weights_by_rank: Array, roll: int) -> int:
 	if roll < weights_by_rank[0]: return 0
 	return 1 if roll < weights_by_rank[0]+weights_by_rank[1] else 2
 
-static func key(seed_value: int, world: int, room: String, catalog_version: int) -> String:
-	return "reward/%d/%d/%d/%d/%s/" % [rules.version,catalog_version,seed_value,world,room]
+static func key(seed_value: int, world: int, room: String) -> String:
+	return "reward/%d/%d/%d/%s/" % [rules.version,seed_value,world,room]
 
 static func draw(prefix: String, purpose: String, low: int, high: int) -> int:
 	var rng := RandomNumberGenerator.new()
@@ -52,7 +54,7 @@ static func draw(prefix: String, purpose: String, low: int, high: int) -> int:
 	return rng.randi_range(low,high)
 
 func generate(seed_value: int, world: int, room: String, category: String, luck: int, initial: Array) -> Dictionary:
-	var prefix := key(seed_value,world,room,version)
+	var prefix := key(seed_value,world,room)
 	var bounds: Array = rules.gold[category][world-1]
 	var result := {"version":rules.version,"catalog":version,"category":category,
 		"gold":draw(prefix,"gold",bounds[0],bounds[1]),"paid":false}
@@ -67,7 +69,7 @@ func generate(seed_value: int, world: int, room: String, category: String, luck:
 	var rolls := []
 	for slot in 3:
 		rolls.append(rank_for(distribution,draw(prefix,"rank/%d" % slot,0,SCALE-1)))
-	result.slots = choose(prefix,rolls)
+	result.slots = choose(prefix+"catalog/%d/" % version,rolls)
 	result.provisional = provisional
 	return result
 
@@ -92,7 +94,7 @@ static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, 
 	var category := "ordinary" if kind == "combat" else kind
 	if category not in ["ordinary","elite","mini"] or not v.loot is Dictionary: return false
 	var receipt: Dictionary = v.loot
-	if receipt.get("version") != rules.version or receipt.get("catalog") != catalog.version: return false
+	if receipt.get("version") not in [1,rules.version] or receipt.get("catalog") != catalog.version: return false
 	if receipt.get("run_id") != entry.id or receipt.get("room") != room or receipt.get("category") != category: return false
 	var bounds: Array = rules.gold[category][world-1]
 	if receipt.get("paid") != true or not receipt.get("gold") is int or receipt.gold < bounds[0] or receipt.gold > bounds[1]: return false
@@ -112,5 +114,7 @@ static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, 
 		if not catalog.models.has(id) or catalog.models[id].get("class_id") != entry.class_id or id in catalog.race_cards.values(): return false
 		if slot.get("rank") not in [0,1,2] or slot.get("rolled") not in [0,1,2]: return false
 		if receipt.provisional and (slot.rank != 0 or id not in rules.starter_fallback.get(str(catalog.version),[])): return false
+		if not receipt.provisional and (slot.rank != slot.rolled or catalog.models[id].get("rarity") != RANKS[slot.rank]): return false
+	if catalog.has("general") and receipt.version == rules.version and (receipt.provisional or v.offers.size()!=3): return false
 	if mode == "reward": return not v.has("reward")
 	return mode == "map" and (v.get("reward") == "" or v.get("reward") in v.offers)

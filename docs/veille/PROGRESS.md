@@ -2,9 +2,16 @@
 
 État local au 20 décembre 2026 · Godot 4.8 stable
 
-**Lot 2c.2b implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+**Lot 2c.2c implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
-## 20 décembre 2026 · Lot 2c.2b
+## 20 décembre 2026 · Lot 2c.2c
+
+- **Guerrier** — [24 modèles généraux](GUERRIER.md), dix cartes au départ. Ripostes après action, armure absorbée, sacrifice réel, compteurs, pioche différée et bonus de zone. Les valeurs de forge restent dans la fiche de conception.
+- **Reproductibilité** — [Enquête graine 2](REWARDS.md). Nouveau reçu v2, 14 PO sans fragment pour les trois classes en 1c. Les offres v1 et celles sans reçu restent lisibles.
+- **Contrôles** — Cinq passifs, reprise entre deux acteurs, 27 combinaisons ordonnées de raretés, 900 000 emplacements du Guerrier sans substitution, 15 étapes avec les trois raretés jouées. Fenêtres 1280 × 720, 1600 × 900 et 1920 × 1080. [Commandes et itinéraire](../../README.md#essayer-le-catalogue-du-guerrier).
+- **À évaluer en jeu** — Prix des sacrifices sur la durée, cumul des ripostes et intérêt du Charisme. Rendu générique conservé. Les deux autres catalogues restent à faire.
+
+## 20 décembre 2026 · Lot 2c.2b (historique des tirages v1)
 
 - **Récompenses** — Or de salle distinct des primes, trois cartes facultatives sans relance ni compensation, un tirage de fragment à 30 %. [Mesures et conventions](REWARDS.md).
 - **Contrôles** — 100 000 offres par monde et par catalogue à 10 de Chance. Trois classes aux trois résolutions, consultation, prise, passage, six processus de reprise, offres anciennes sur les deux graphes. Graines 12 et 17 du Pilleur gobelin, paiement de 62 PO au total après une prime de 10 et un gain de 12. [Essai manuel](../../README.md#tester-les-récompenses).
@@ -49,7 +56,8 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2c.2a · Consultation | [Deck et piles de combat](CARD_ENGINE.md), détails par exemplaire et projections sans tirage. | — | Essai joueur des filtres et de la lisibilité des calculs. |
 | 2c.2b · Récompenses | [Or et offres figées](REWARDS.md), fragments de test et compatibilité des anciennes offres. | — | Confirmer la source du fragment dans les groupes. |
 | 2b.9 · Équilibrage | — | — | Simulations automatiques et essais comparatifs des trois classes. Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
-| 2c.2c à 2c.2e · Catalogues de récompenses | — | — | Préparer les cartes de classe dans les futurs lots. |
+| 2c.2c · Guerrier | [12 communes, 8 rares et 4 légendaires](GUERRIER.md). | — | Valider les conventions de riposte et l’équilibrage en jeu. |
+| 2c.2d à 2c.2e · Catalogues de récompenses | — | — | Mage et Pilleur. |
 | 3 · Premier monde | — | — | Deux combats, repos ou mini-boss, puis boss. Ajouter or et offres persistantes, dont une carte facultative sur trois en combat ordinaire. Reprendre entre salles avec PV et deck conservés, effets temporaires expirés. |
 | 3b · Fragments | — | — | Inventaire et pouvoirs ennemis, fragment garanti de chaque boss. Tester trois activations puis une carte, l’annulation, l’inventaire plein et le double clic. |
 | 3c · Forge et marchand | — | — | Forge sur la carte, améliorations par exemplaire, tarif croissant par visite et une destruction maximum. Vérifier la reprise et réserver les cartes neutres au marchand et aux événements. |

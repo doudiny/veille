@@ -13,6 +13,7 @@ const OPS = {"damage":"Dégâts", "gain_block":"Armure", "draw":"Pioche", "next_
 var piles := {}
 var stats: Dictionary
 var armor := 0
+var turn: C.Effects
 var critical_bonus := 0
 var in_combat := false
 var multi := false
@@ -23,6 +24,7 @@ func _init(deck: Dictionary, hero: Dictionary, fight: C = null) -> void:
 	stats = fight.stats() if fight else hero.stats.duplicate()
 	var catalog := fight.catalog if fight else C.Catalog.revision(deck.catalog_version)
 	var effects := fight.effects if fight else C.Effects.new(C.Passives.for_hero(hero))
+	turn = effects
 	critical_bonus = effects.critical_bonus()
 	var by_id := {}
 	var races := Rules.Races.catalog(Rules.STAT_KEYS)
@@ -57,7 +59,7 @@ func _init(deck: Dictionary, hero: Dictionary, fight: C = null) -> void:
 		if model.has("class_id"): row.origin = CLASSES[model.class_id]
 		for race in catalog.race_cards:
 			if catalog.race_cards[race] == model.id and races.has(race): row.origin = races[race].name
-		if model.has("rarity"): row.rarity = model.rarity
+		if model.has("rarity"): row.rarity = {"common":"Commune","rare":"Rare","legendary":"Légendaire"}.get(model.rarity,model.rarity)
 		if item.get("upgrade_id") != null: row.upgrade = item.upgrade_id
 		if not spell.is_empty():
 			var target: String = C.Data.WATCHER.name
@@ -113,12 +115,14 @@ func details(row: Dictionary) -> String:
 	if m.has("pact"):
 		lines.append("Pacte · actif jusqu’à la fin du combat. " + ("Unique." if m.pact.get("mode")=="unique" else "Cumulable."))
 	if "exhaust" in p.keywords or m.has("pact"): lines.append("Épuisement · ne revient plus en main durant ce combat.")
-	if not p.hint.is_empty() and not m.has("delay") and not p.has("focus"): lines.append(p.hint)
+	if m.has("description"): lines.append(m.description)
+	elif not p.hint.is_empty() and not m.has("delay") and not p.has("focus"): lines.append(p.hint)
 	lines.append("")
 	for effect in m.effects:
 		if effect.op == "focus":
 			lines.append("Accélère une incantation de 1 tour. Sinon, pioche puis défausse une carte au choix.")
 			continue
+		if m.has("description") and not effect.value.has("source"): continue
 		var title: String = OPS.get(effect.op,effect.op)
 		if effect.op == "apply_status":
 			var status: Dictionary = C.Statuses.catalog()[effect.status_id]
@@ -128,9 +132,13 @@ func details(row: Dictionary) -> String:
 		var formula := str(v.base)
 		if v.has("source"):
 			var state: bool = v.source == "state"
-			var label: String = "Armure" if state else Rules.STAT_LABELS[v.key]
-			formula += " + ⌊%d × %d / %d⌋ = %d" % [armor if state else stats[v.key],v.factor,v.divisor,C.Resolver.amount(v,stats,armor)]
-			lines.append("%s   ·   %d" % [label,armor if state else stats[v.key]])
+			var label: String = {"block":"Armure","attacks":"Attaques jouées","sacrificed":"PV sacrifiés"}[v.key] if state else Rules.STAT_LABELS[v.key]
+			var current: int = armor if state else stats[v.key]
+			if state and v.key != "block": current = turn.get(v.key)
+			var bonus := "⌊%d × %d / %d⌋" % [current,v.factor,v.divisor]
+			if v.has("cap"): bonus = "min(%s, %d)" % [bonus,v.cap]
+			formula += " + %s = %d" % [bonus,C.Resolver.amount(v,stats,armor,turn)]
+			lines.append("%s   ·   %d" % [label,current])
 		if effect.get("when") == "critical": title += " sur critique"
 		if effect.get("when") == "casting": title += " si incantation"
 		lines.append(title+"   ·   "+formula)

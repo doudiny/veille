@@ -6,7 +6,7 @@ const Stats = preload("res://tests/reward_stats.gd")
 
 static func check(path: String) -> bool:
 	assert(distributions() and eligibility())
-	for seed_value in [12,17]:
+	for seed_value in [219,17]:
 		for pass_card in [true,false]:
 			assert(payment(path,seed_value,pass_card))
 	for version in [1,2]: assert(legacy(path,version))
@@ -44,10 +44,10 @@ static func distributions() -> bool:
 				assert(receipt.has("fragment")== (category=="ordinary"))
 				assert(receipt.has("slots")== (category=="ordinary"))
 			assert(seen.keys().min()==bounds[0] and seen.keys().max()==bounds[1])
-	for n in [12,17]:
+	for n in [219,17]:
 		var one := service.generate(n,1,"1c","ordinary",5,["watcher"])
 		var five := service.generate(n,1,"1c","ordinary",200,T.C.Formation.scenario(5))
-		assert(one.fragment==(n==12) and one.fragment==five.fragment and one.gold==five.gold)
+		assert(one.fragment==(n==219) and one.fragment==five.fragment and one.gold==five.gold)
 		if one.fragment:
 			assert(one.source=="watcher" and five.source in T.C.Formation.scenario(5))
 		else: assert(not one.has("source") and not five.has("source"))
@@ -71,6 +71,11 @@ static func eligibility() -> bool:
 	for hero in ["warrior","mage","rogue"]:
 		var live := T.C.Catalog.starting(hero)
 		var pool := R.new(live,hero)
+		if hero == "warrior":
+			assert(not pool.provisional and pool.pools.map(func(p): return p.size())==[12,8,4])
+			for group in pool.pools:
+				for id in group: assert(id not in live.order and id not in live.race_cards.values())
+			continue
 		assert(pool.provisional and pool.pools[0].size()>=3)
 		for id in pool.pools[0]:
 			assert(id in live.order and id not in live.race_cards.values() and live.models[id].class_id==hero)
@@ -91,7 +96,7 @@ static func payment(path: String, seed_value: int, pass_card: bool) -> bool:
 	assert(j.state.mode=="reward" and not j.record() and j.state.gold==62)
 	var loot: Dictionary = j.visit.loot.duplicate(true)
 	assert(loot.paid and loot.gold==12 and loot.bounty==10 and loot.luck==base)
-	assert(loot.fragment==(seed_value==12))
+	assert(loot.fragment==(seed_value==219))
 	if loot.fragment: assert(loot.source=="bell_ringer")
 	assert(not j.reward("race.adaptation"))
 	j = T.reload_run(j,path)
