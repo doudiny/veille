@@ -1,6 +1,6 @@
 # Veille · Mage
 
-**Lot 2b.5 jouable** — le duel du Guetteur comprend le deck de départ, les cinq passifs de peuple, l’Incantation et Concentration. Les sections sur les évolutions, les récompenses et les voies décrivent des lots futurs. Cette fiche fusionne [la v3](MAGE-v3.md), [les rares](Veille-Mage-Rares.md) et les références techniques historiques. La v3 prévaut sur les anciennes valeurs.
+**Lot 2b.5 jouable** — le duel du Guetteur comprend le deck de départ, les cinq passifs de peuple, l’Incantation et Concentration. Le parcours distribue encore les modèles de départ. Cette fiche intègre [la v3](MAGE-v3.md), [les rares](Veille-Mage-Rares.md) et les [choix du joueur du 21 décembre 2026](DECISIONS.md#catalogue-du-mage). Ces derniers prévalent pour les récompenses générales, encore à développer.
 
 ## Départ validé
 
@@ -58,19 +58,21 @@ Le principe des sorts interdits est validé. Conserver les exemples suivants à 
 
 ## Suite de la conception
 
-Les identifiants connus sont conservés ci-dessous. Les numéros des rares indiquent l’ordre de lecture. Les cartes sans identifiant attendent leur futur lot. Les identifiants historiques `mage.c01` (Éclat d’obsidienne), `mage.c03` (Geste vif), `mage.c11` (Voix du caveau), `mage.r05` (Présage) et `mage.l03` (ancienne légendaire Le dernier mot) restent réservés. Le sort interdit du même nom a une autre fonction. `mage.r08` désignait Rituel interdit, désormais Rituel du sang.
+**Catalogue retenu le 21 décembre 2026** — [12 communes](#12-communes), [12 rares](#12-rares) et [5 légendaires](#5-légendaires). Les [règles des rares](#règles-des-rares-du-lot-2c2d) sont précisées ci-dessous.
+
+Geste vif et Voix du caveau conservent leurs clés historiques `mage.c03` et `mage.c11`. Réserver `mage.c01` à Éclat d’obsidienne, `mage.r05` à Présage et `mage.l03` à l’ancienne légendaire Le dernier mot. Attribuer une nouvelle clé à Résonance lors de l’intégration. Le sort interdit Le Dernier Mot a une autre fonction. `mage.r08` désignait Rituel interdit, désormais Rituel du sang. Les numéros des rares indiquent seulement l’ordre de lecture.
 
 29 récompenses générales, 30 cartes de spécialisation, 5 modèles de départ et 3 sorts interdits donnent 67 modèles propres au Mage. Les cartes de peuple et les Pactes neutres sont séparés. Ne pas réattribuer un identifiant utilisé dans une sauvegarde. Les valeurs de forge sont des cibles de test. Les intentions cachées restent suspendues.
 
 ### 12 communes
 
-Les trois lignes marquées * sont des substitutions proposées à Éclat d’obsidienne, Geste vif et Voix du caveau. Elles restent à confirmer. Vérifier plus tard si la Dextérité a assez de débouchés.
+Résonance remplace Éclat d’obsidienne. Geste vif et Voix du caveau sont conservées dans leur version d’origine, reproduite d’après la fiche de la révision `0322e16`. Les variantes de Cendres protectrices et Sceau d’anticipation restent hors du catalogue.
 
 | Carte | Coût | Effet | Forge |
 |---|---:|---|---|
-| Résonance * | 1 | 5 dégâts +4 par incantation en attente. | À définir |
+| Résonance | 1 | 5 dégâts +4 par incantation en attente. | À définir |
 | Poing de pierre · `mage.c02` | 2 | 9 + FOR dégâts et 4 armure. | 7 armure |
-| Cendres protectrices * | 1 | 6 armure. Résistance 1 tour si une incantation a été résolue ce tour. | À définir |
+| Geste vif · `mage.c03` | 1 | Gagne 2 + 40 % DEX en armure et avance une incantation de 1 si possible. | Base 5 |
 | Aiguilles de verre · `mage.c04` | 1 | Trois coups de 3 sur une cible. | Trois coups de 4 |
 | Offrande · `mage.c05` | 0 | Sacrifie 3 PV et gagne 1 énergie. Épuisement. | Sacrifie 1 PV |
 | Mur de chair · `mage.c06` | 1 | Sacrifie 2 PV et gagne 3 + VIT armure. | Base 6 |
@@ -78,7 +80,7 @@ Les trois lignes marquées * sont des substitutions proposées à Éclat d’obs
 | Encre vive · `mage.c08` | 1 | Dualité. 6 dégâts maintenant ou 18 avec Incantation 1. | 8 ou 22 |
 | Étincelle errante · `mage.c09` | 1 | 7 dégâts. Critique de base 25 %. | 9 |
 | Orage en bouteille · `mage.c10` | 1 | Incantation 1. 8 + ⌊D20 ÷ 2⌋ dégâts. | Base 11 |
-| Sceau d’anticipation * | 1 | Incantation 1. Gagne 13 armure. | À définir |
+| Voix du caveau · `mage.c11` | 1 | Applique Faiblesse à la cible et gagne 50 % CHA en armure. | 70 % CHA |
 | Chœur funèbre · `mage.c12` | 2 | Dualité. CHA dégâts à une cible maintenant ou 4 + CHA à tous avec Incantation 1. | +3 aux deux modes |
 
 ### 12 rares
@@ -98,15 +100,26 @@ Les trois lignes marquées * sont des substitutions proposées à Éclat d’obs
 | 11 | Distorsion temporelle | 2 | Double les dégâts des incantations actuellement en attente et augmente leur délai de 1. Épuisement. |
 | 12 | Mémoire fragmentée | 1 | Récupère un exemplaire de la défausse. Il coûte 0 ce tour et gagne Épuisement. Mémoire fragmentée s’épuise également. |
 
-#### Arbitrages proposés pour les essais
+#### Règles des rares du lot 2c.2d
 
-- Tirer la rareté avant de tirer la carte. Augmenter le nombre de modèles rares ne doit pas augmenter la fréquence des offres rares.
-- Pour Distorsion temporelle, tester une amplification au maximum par incantation. Sans cette limite, deux exemplaires font passer Météore de 34 à 68 puis 136 dégâts. Une autre option consiste à accepter le cumul avec son coût en temps et en énergie.
-- Pour Mémoire fragmentée, limiter l’Épuisement ajouté à la prochaine utilisation pendant ce tour. Si la carte reste en main à la fin du tour, rétablir ses propriétés normales. Conserver un éventuel Épuisement natif. Aucun changement permanent du deck.
-- Connaissance interdite implique de préciser l’effet d’un malus de VIT volontaire sur les PV actuels avant implémentation. Catalyseur doit réagir aux cartes Malédiction réellement piochées. Les reliques maudites seules ne déclenchent rien.
-- Les valeurs de forge et les règles de cumul des deux Pactes atypiques restent à tester. Conserver les Pactes neutres de caractéristiques dans le catalogue marchand et événements.
+Décisions du joueur du 21 décembre 2026. Ces critères visent le futur catalogue général et sa reprise sur sauvegarde.
+
+| Carte | Règle retenue | Cas de contrôle |
+|---|---|---|
+| Connaissance interdite | −3 VIT abaisse le plafond de PV. Écrêter uniquement le dépassement, sans dégât, sacrifice ni soin au retrait. | À 48/50 PV, passer à 44/44 puis 44/50. À 30/50, rester à 30 PV. |
+| Distorsion temporelle | Une amplification et un allongement au maximum par incantation en attente. | Météore passe de 34 à 68. Une seconde Distorsion ne touche que les sorts encore non amplifiés. |
+| Mémoire fragmentée | **Injouable si la défausse est vide.** Choisir un exemplaire de la défausse avant paiement. Il est gratuit et reçoit Épuisement ce tour. Mémoire s’épuise. | Refus ou annulation sans coût ni déplacement. Si la carte récupérée reste inutilisée, les deux effets ajoutés expirent en fin de tour. Préserver son Épuisement natif et le deck permanent. |
+| Catalyseur de malédictions | Distribuer les 29 modèles. Chaque vraie pioche de Malédiction avance toutes les incantations de 1. | Une consultation, une reprise ou une relique seule ne déclenchent rien. |
+
+À la stèle « Le nom effacé », conserver les deux choix existants et proposer à toutes les classes un troisième marché facultatif. Annoncer avant confirmation le gain de 30 PO et la Malédiction [Souvenir noyé](Veille-2b4-bis-v3.md#premier-catalogue-à-tester), conservée jusqu’à la fin de l’incarnation. Enregistrer le gain et l’exemplaire ensemble, une seule fois. À sa première pioche de chaque combat, main initiale comprise, appliquer −2 INT. La défausse ne dissipe rien et la repioche ne répète pas le malus. Payer 1 énergie pour neutraliser cet exemplaire et l’épuiser pour le combat. Retirer le malus en fin de combat. Chaque pioche réelle de la Malédiction déclenche un Catalyseur actif, même lors d’une repioche. Garder la Malédiction hors du départ, des récompenses et du Grimoire.
+
+Le [moteur des Pactes](POWERS.md#pactes-et-réactions) permet le cumul par exemplaire ou une activation unique par modèle. Pour **Connaissance interdite** et **Catalyseur de malédictions**, comparer les deux modes avec deux copies de chaque Pacte avant de fixer l’équilibrage.
+
+Tirer la rareté avant le modèle selon les [règles de récompense](REWARDS.md). L’ajout d’une rare ne doit pas changer la fréquence des rangs. Conserver les Pactes neutres de caractéristiques chez le marchand et dans les événements.
 
 ### 5 légendaires
+
+Les cinq cartes ci-dessous sont retenues ensemble. Grimoire vivant appartient au catalogue général. Les valeurs de forge restent des pistes d’essai.
 
 | Carte | Coût | Effet | Forge |
 |---|---:|---|---|
@@ -115,6 +128,12 @@ Les trois lignes marquées * sont des substitutions proposées à Éclat d’obs
 | Mains de l’horloger · `mage.l04` | 2 | Pacte. Avance de 1 la première incantation lancée chaque tour. | Coût 1 |
 | Voix du roi mort | 2 | Surcharge. Un coup de 2 × CHA. Faiblesse 1 tour si la cible survit. | +6 dégâts |
 | Grimoire vivant | 2 | Pacte. Au début de chaque tour, ajoute en main une carte générale aléatoire du Mage hors Grimoire. Elle coûte 1 de moins, minimum 0, et gagne Épuisement. Elle disparaît après le combat. | Choisis parmi deux |
+
+### Contrôles du futur catalogue
+
+- Résonance avec zéro à trois incantations en attente doit annoncer 5, 9, 13 puis 17 dégâts avant modificateurs. Au profil de base, Geste vif à 9 DEX donne 5 armure même sans sort en attente. Voix du caveau à 11 CHA donne 5 armure et applique Faiblesse.
+- Tester une reprise pendant un choix d’accélération et après une Distorsion qui allonge le délai au-delà du délai initial. Garder l’aperçu sans tirage et éviter de repayer ou de résoudre deux fois.
+- Contrôler les [offres provisoires](INVENTAIRE.md#sauvegardes-et-graines) en attente, prises, passées et des salles déjà quittées. Conserver les anciens modèles, rangs, gains et exemplaires. Vérifier les trois raretés dans les nouvelles offres, sans toucher au départ.
 
 ## Spécialisations
 

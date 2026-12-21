@@ -21,11 +21,20 @@
 | Sonneur | Le préfixe v1 incluait la révision de classe. En v2 seuls les modèles en dépendent. Conserver les offres historiques pour éviter de rejouer les paiements. | [Enquête et résultats](REWARDS.md) |
 | Voies | La règle uniforme de la v8 reste celle du [Guerrier](GUERRIER.md), cinq cartes éligibles et aucun ajout immédiat. Pour le [Mage](MAGE.md) et le [Pilleur](PILLEUR.md), les fiches locales et la feuille active prévoient trois choix indépendants. Maintenir les différences de classe. | [Lot 4](ROADMAP.md) |
 
+## Catalogue du Mage
+
+**21 décembre 2026 · Préparation des lots 2c.2d à 2c.2e.** Le joueur valide les [cinq légendaires](MAGE.md#5-légendaires) ensemble, Météore, Cathédrale de chair, Mains de l’horloger, Voix du roi mort et Grimoire vivant. Avec les douze communes et les douze rares, le catalogue général comprend **29 modèles**. Le [complément 5.10](Veille-Mage-Rares.md) reste la référence des douze rares. Son ancien décompte de quatre légendaires est dépassé.
+
+Pour les [communes](MAGE.md#12-communes), le joueur choisit **Résonance** à la place d’Éclat d’obsidienne et garde **Geste vif** et **Voix du caveau**. Cendres protectrices, sa variante hybride et Sceau d’anticipation sont écartés de cette sélection. Ces choix donnent une récompense à la préparation de plusieurs sorts et maintiennent des usages défensifs de la Dextérité et du Charisme.
+
+Conserver `mage.c03` et `mage.c11` pour leurs modèles d’origine. Ne pas réutiliser `mage.c01` pour Résonance. Le départ et les anciennes offres restent inchangés. Voir les [contrôles du futur catalogue](MAGE.md#contrôles-du-futur-catalogue). La décision porte sur la liste des cartes. L’équilibrage, la forge et le lancement du développement restent distincts.
+
+**Lot 2c.2d validé le 21 décembre 2026.** Le joueur retient le plafonnement sans soin de Connaissance interdite, une amplification par sort et la restitution des propriétés en fin de tour pour Mémoire fragmentée, injouable à défausse vide. Il valide le marché facultatif de la stèle pour rendre le Catalyseur utilisable dès ce lot. Souvenir noyé dure jusqu’à la fin de l’incarnation, rapporte 30 PO à l’acquisition et retire 2 INT à sa première pioche de chaque combat. Neutralisation pour 1 énergie. Conserver les autres choix et vérifier le paiement unique à la reprise. Voir les [règles des rares](MAGE.md#règles-des-rares-du-lot-2c2d).
+
 ## Arbitrages encore ouverts
 
-- **Communes du Mage.** Confirmer séparément Résonance, Cendres protectrices et Sceau d’anticipation. Les [trois substitutions](MAGE.md#12-communes) sont proposées. Conserver les anciennes clés et vérifier la reprise des [offres provisoires](INVENTAIRE.md#sauvegardes-et-graines) avant toute nouvelle distribution.
+- **Réglages du Mage.** Comparer le cumul des Pactes en essais. La forge et les autres Malédictions restent hors du lot 2c.2d.
 - **Spécialisation.** Confirmer la réapparition des trois cartes proposées à l’acquisition, notamment pour le Pilleur. Définir le catalogue du Flambeur. Toute uniformisation entre classes demanderait une nouvelle décision.
-- **Mage.** Le [complément des rares](Veille-Mage-Rares.md) compte 28 cartes générales. La v3 en décrit 29 avec cinq légendaires. La [synthèse locale](MAGE.md) retient la v3 pour la conception. Le [catalogue jouable](../../data/cards/prototype_v3.json) ne départage pas les deux volumes. Confirmer la cinquième légendaire avant distribution et protéger les identifiants réservés, dont `mage.l03`. Conserver les douze rares et les sorts interdits à part du départ.
 - **Intentions.** Révélation au seuil d’INT inclus dans Combat v3 ou maintien de la suspension actuelle pour les intentions cachées. Garder séparée la découverte d’une transformation.
 - **Vitalité.** Définir l’interaction du vol avec une réserve temporaire simultanée avant de combiner les essais de [modificateurs](MODIFIERS.md).
 - **Fragments.** Source dans un groupe, capacité, coût, effet du fragment final et taux des mini-boss restent à préciser. Ne pas annoncer un pouvoir utilisable si seule la provenance est enregistrée.

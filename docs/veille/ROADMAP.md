@@ -110,7 +110,7 @@ Exemple à tester — Coup d’épée coûte 1 énergie et inflige 3 + 40 % de l
 
 Le Mage affronte le Guetteur avec trois Projectiles arcaniques, trois Barrières magiques, Parole interdite, Explosion arcanique, Concentration et une carte de peuple. Les dégâts subis n’interrompent pas les incantations. Concentration est une carte de choix et d’accélération. Voir [MAGE.md](MAGE.md) pour les coefficients et les effets.
 
-Les récompenses, la Dualité, la Surcharge, les sorts interdits et les voies restent pour plus tard. Pour l’[Illusionniste](MAGE.md#illusionniste), Double de brume interceptera le premier coup entier. Les intentions cachées restent en discussion.
+Le [catalogue général retenu](DECISIONS.md#catalogue-du-mage) comporte 12 communes, 12 rares et 5 légendaires. Résonance remplace Éclat d’obsidienne. Geste vif et Voix du caveau sont conservées. Les récompenses, la Dualité et la Surcharge restent à développer. Voir les [règles des rares](MAGE.md#règles-des-rares-du-lot-2c2d). Les sorts interdits et les voies restent séparés de ce catalogue. Pour l’[Illusionniste](MAGE.md#illusionniste), Double de brume interceptera le premier coup entier. Les intentions cachées restent en discussion.
 
 ### Tests de conception
 
@@ -152,7 +152,8 @@ La [fiche de carte v2](Veille-2c1-v2.md) prévoit à terme 12 ennemis ordinaires
 | 2c.2b · Récompenses | [Or, offres et fragments](REWARDS.md) selon [la fiche validée](Veille-2c2b.md). | Contrôler les distributions, les substitutions et la reprise sans double gain. |
 | 2b.9 · Équilibrage | Simulations automatiques et essais comparatifs des trois classes. | Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 2c.2c · Guerrier | [24 récompenses générales](Veille-2c2c.md), ripostes et compteurs de tour. Tirages communs de salle v2. | Vérifier [les trois raretés en aventure](GUERRIER.md#essais-du-lot-2c2c), les reprises et les offres historiques. |
-| 2c.2d à 2c.2e · Catalogues de cartes | Préparer les catalogues du Mage et du Pilleur dans les futurs lots. | Vérifier les restrictions de distribution, les révisions et les exemplaires avant le tirage. |
+| 2c.2d · Mage | [29 récompenses générales et Souvenir noyé](MAGE.md#règles-des-rares-du-lot-2c2d). | Contrôler les tirages, les reprises, les choix de carte, le paiement unique à la stèle et la neutralisation. |
+| 2c.2e · Pilleur | [Catalogue du Pilleur](PILLEUR.md#récompenses-générales). | Vérifier les restrictions de distribution, les révisions, les exemplaires et la reprise des anciennes offres provisoires. |
 | 3 · Premier monde | Deux combats, un embranchement repos ou mini-boss, un boss. Ajouter le tirage de récompenses décrit ci-dessous. Après un combat ordinaire, prendre une carte parmi trois ou passer. | Les PV et le deck persistent. Les effets temporaires expirent. Reprendre après fermeture entre deux salles. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |

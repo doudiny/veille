@@ -11,7 +11,7 @@
 | [Départ](#départ-et-peuples) | 3 classes, 5 peuples, 15 couples, 14 passifs actifs | Négociateur attend le marchand. Cinq peuples supplémentaires ont des données de profil. |
 | [Combat](#combat-et-effets) et [groupes](#ennemis-et-groupes) | Les trois départs, le duel, les groupes de 1 à 5 et la reprise | Distinguer les effets distribués des scénarios isolés. Compléter les adversaires du monde 1. |
 | [Guerrier](#guerrier) | 24 récompenses générales sur 24, en plus du départ | Conventions de riposte et équilibre à éprouver. |
-| [Mage](#mage) | Départ jouable, aucune carte générale distribuée | 12 communes, 12 rares, 5 légendaires dans la synthèse. Le complément en compte 4. Trois substitutions restent proposées. |
+| [Mage](#mage) | Départ jouable, aucune carte générale distribuée | 29 modèles retenus et [règles du lot 2c.2d](MAGE.md#règles-des-rares-du-lot-2c2d) validées. |
 | [Pilleur](#pilleur-de-tombes) | Départ jouable, aucune carte générale distribuée | 16 communes, 16 rares, 5 légendaires documentées. Plusieurs dépendent de systèmes futurs. |
 | [Voies](#spécialisations) | Aucune voie accessible | 9 voies prévues, 70 modèles décrits pour 8 voies. Catalogue du Flambeur ouvert. |
 | [Abbaye](#exploration-et-récits) et [butin](#récompenses-et-fragments) | 15 étapes de test, or, offre ordinaire, trace des fragments | Boss et destinations réels, activation des fragments, choix de fin de monde. |
@@ -19,12 +19,12 @@
 | [Héritage](#incarnations-et-déblocages) | Historique et mise en attente du Fossoyeur en duel | Conserver les exploits, conclure la rencontre, créer les souvenirs et ouvrir les déblocages. |
 | [Présentation](#présentation-et-recette) | Acteurs, carte, intentions et consultation du deck | Lisibilité, accessibilité, retours de jeu et validation artistique. |
 
-### Premier lot recommandé
+### Lot 2c.2d validé
 
-Je propose de commencer par le **catalogue du Mage** dans la séquence 2c.2d à 2c.2e. Son départ et ses incantations fonctionnent déjà. Les deux sources s’accordent sur les douze rares. Aucun lot n’est lancé par ce classement.
+Le joueur a demandé le lancement du **catalogue du Mage**. Le lot du Pilleur reste distinct.
 
 1. **Travail indépendant des choix de cartes** — couvrir la [reprise des offres provisoires](#sauvegardes-et-graines) pour les deux classes, puis vérifier les identifiants réservés et les délais d’incantation sauvegardés.
-2. **Décisions avant de figer la liste** — choisir entre quatre et cinq légendaires et confirmer séparément les [trois substitutions de communes](#récompenses-du-mage). Pour les rares concernées, arbitrer le malus de Vitalité, le cumul de Distorsion et la durée de l’Épuisement ajouté par Mémoire.
+2. **Règles du Mage** — appliquer les [choix du joueur](MAGE.md#règles-des-rares-du-lot-2c2d), y compris le marché facultatif de la stèle et sa Malédiction.
 3. **Critère de sortie proposé** — obtenir des cartes des trois raretés en aventure, reprendre une offre ancienne et une offre nouvelle sans modifier le paiement, rejouer les trois départs à l’identique. Les voies, les sorts interdits et la forge suivent leurs propres lots.
 
 ### Comment lire une ligne
@@ -134,22 +134,22 @@ Les cellules reprennent les [passifs par identifiant](../../data/passives.json).
 
 ### Récompenses du Mage
 
-**Distribution absente.** Le décompte de travail de la [v3](MAGE-v3.md) donne 29 lignes. Le [complément](Veille-Mage-Rares.md) en annonce 28. Les douze rares sont conservées dans les deux lectures. Les valeurs et les améliorations restent à tester.
+**Distribution à développer.** La [décision du 21 décembre 2026](DECISIONS.md#catalogue-du-mage) fixe le catalogue à 29 modèles. Les valeurs et les améliorations restent à tester.
 
 | Repère | Modèles documentés | Dépendance ou arbitrage |
 |---|---|---|
 | M03 | [Communes](MAGE.md#12-communes) · Poing de pierre, Aiguilles de verre, Offrande, Mur de chair, Onde de choc, Étincelle errante | 🔵 Combiner Force, coups multiples, sacrifice, Vitalité, zone et critique explicite. Tester les six caractéristiques sans attendre une voie. |
 | M04 | Encre vive, Chœur funèbre, Orage en bouteille | 🟢 Dualité sur les deux premières. Choisir effet immédiat ou différé. File pleine, laisser l’immédiat disponible. Pour Orage, vérifier que la reprise conserve le résultat du D20 et que l’aperçu ne lance aucun dé. |
-| M05 | Résonance, Cendres protectrices, Sceau d’anticipation | 🟠 Remplacements proposés pour Éclat d’obsidienne, Geste vif et Voix du caveau. Confirmer séparément et vérifier la place de la Dextérité. |
+| M05 | Résonance, Geste vif, Voix du caveau | 🟢 Résonance remplace Éclat d’obsidienne. Conserver Geste vif pour l’armure liée à la DEX et l’accélération, Voix du caveau pour Faiblesse et l’armure liée au CHA. |
 | M06 | [Rares](MAGE.md#12-rares) · Armure sculptée, Double geste, Lecture interdite, Ordre du silence, Fontaine de mana, Rituel du sang | 🟢 Conserver les six effets documentés. Contrôler accélérations simultanées, sacrifice, Faiblesse et énergie différée. |
 | M07 | Dette vitale, Constellation brisée | 🟢 Surcharge sur carte marquée, après réductions. Dépenser l’énergie disponible puis 3 PV par unité manquante, coût visible et potentiellement mortel. Sur critique de Constellation, avancer une autre incantation éligible. |
-| M08 | Connaissance interdite, Catalyseur de malédictions | 🟠 Effet de −3 VIT sur les PV actuels et cumul des Pactes à préciser. Catalyseur exige une vraie pioche de Malédiction, une relique seule ne suffit pas. |
-| M09 | Distorsion temporelle | 🟠 Choisir entre une amplification par sort ou le cumul, par exemple Météore 34 → 68 → 136. La validation actuelle des délais dans [Incantations](../../src/incantations.gd) exclut un délai supérieur au modèle. Tester la reprise après allongement. |
-| M10 | Mémoire fragmentée | 🔵 Reprendre une copie de la défausse, gratuite ce tour. Définir la fin de l’Épuisement ajouté si elle reste inutilisée. Préserver l’Épuisement natif. |
-| M11 | [Légendaires](MAGE.md#5-légendaires) · Météore, Cathédrale de chair, Mains de l’horloger, Voix du roi mort, Grimoire vivant | 🟠 Confirmer le nombre et la liste. Dualité, premier sacrifice, premier lancement, Surcharge et création temporaire à coût réduit hors Grimoire. Aucune exclusion déduite de l’ordre des lignes. |
+| M08 | Connaissance interdite, Catalyseur de malédictions | 🟢 Écrêter les PV excédentaires sans soin au retrait. Avancer les sorts à chaque vraie pioche de Malédiction. Souvenir noyé accessible contre 30 PO reçues à la stèle. |
+| M09 | Distorsion temporelle | 🟢 Une amplification et un allongement par sort. Tester Météore à 68 dégâts et la reprise au-delà du délai initial. |
+| M10 | Mémoire fragmentée | 🟢 Injouable si la défausse est vide. Récupérer un exemplaire gratuitement jouable ce tour avec Épuisement. Préserver ses propriétés natives si inutilisé. |
+| M11 | [Légendaires](MAGE.md#5-légendaires) · Météore, Cathédrale de chair, Mains de l’horloger, Voix du roi mort, Grimoire vivant | 🟢 Cinq modèles retenus. Tester Dualité, premier sacrifice, premier lancement, Surcharge et création temporaire à coût réduit hors Grimoire. |
 | M12 | Hors catalogue général · Le Soleil noir, Le Dernier Mot, Le Livre sans fin | 🟢 Principe des sorts interdits. 🔵 Trois exemples et accès par événement. Tester la perte de PV maximum, les résolutions immédiates et l’absence de copie récursive. |
 
-**M13 · Continuité.** Dix des 29 lignes de la synthèse sont sans clé explicite. Protéger `mage.c01`, `mage.c03`, `mage.c11`, `mage.r05` (Présage) et `mage.l03` (ancienne légendaire Le dernier mot). Distinguer le sort interdit homonyme. `mage.r08` suit Rituel du sang. Les numéros du tableau des rares ne créent aucune clé.
+**M13 · Continuité.** Huit des 29 lignes de la synthèse sont sans clé explicite. Conserver `mage.c03` pour Geste vif et `mage.c11` pour Voix du caveau. Réserver `mage.c01` à Éclat d’obsidienne, `mage.r05` à Présage et `mage.l03` à l’ancienne légendaire Le dernier mot. Distinguer le sort interdit homonyme. `mage.r08` suit Rituel du sang. Les numéros du tableau des rares ne créent aucune clé.
 
 ## Pilleur de tombes
 
@@ -258,7 +258,7 @@ Les 70 modèles correspondent à 15 + 30 + 25 selon les tableaux des fiches actu
 | L01 | 🟢 Toutes classes. Acquisition explicite à l’événement, contrepartie visible et appliquée une fois. | Aucun ajout retardé ou automatique par Fouiller, consommation de cadavre ou usage normal d’une relique. Enregistrer prix et gain ensemble. |
 | L02 | 🟢 Première pioche par exemplaire et par combat, main initiale comprise. Forme A avec malus, forme C avec neutralisation payante et Épuisement. | La défausse ne dissipe rien. Une seconde pioche ne répète rien. Neutraliser une copie sur deux sans restituer les PV ou dépenses déjà perdus. |
 | L03 | 🟢 Passagère, temporaire, persistante, permanente ou liée | Un combat, deux à cinq, fin du monde, fin d’incarnation ou condition. 🔵 Décompter un combat achevé même sans pioche, jamais deux fois après reprise. |
-| L04 | 🔵 Dix cartes d’essai | Souvenir noyé, Membres engourdis, Force dérobée, Mauvais présage, Voix étouffée, Sang impur, Insomnie, Tremblements, Peur irrationnelle, Cupidité maladive. Vérifier le plafonnement de VIT et les effets différés. |
+| L04 | 🟢 Souvenir noyé retenu pour le lot 2c.2d, [marché de la stèle](MAGE.md#règles-des-rares-du-lot-2c2d). | 🔵 Neuf autres pistes, Membres engourdis, Force dérobée, Mauvais présage, Voix étouffée, Sang impur, Insomnie, Tremblements, Peur irrationnelle, Cupidité maladive. |
 | L05 | 🟢 Retrait marchand et événement rare de l’Exorciste | Afficher coût, durée et condition. 🟠 Tarifs, forge, exception des cartes liées et purification des reliques à décider. |
 | L06 | 🟢 Sept reliques maudites retenues | Soif de sang, Le Prix du savoir, La Pièce maudite, Le Sixième Doigt, Le Cœur pétrifié, La Couronne sans roi, Les Chaînes du bourreau. Tester le jet unique de la Pièce et la carte temporaire par combat de la Couronne. |
 | L07 | 🔵 Cinq pistes de synergie | Chapelet brisé, Encens noir, Évangile interdit, Couronne du damné, Reliquaire des pécheurs. Contrôler le comptage des cartes avant distribution et les boucles de pioche. |
