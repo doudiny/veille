@@ -117,7 +117,7 @@ Le [scénario de test](../../README.md#essayer-les-combats-multiples) utilise [F
 
 ## Pilleur de tombes · 2b.6
 
-[Feinte](PILLEUR.md) fait piocher avant de rejoindre la défausse et cumule son bonus sur la prochaine attaque effectivement jouée ce tour. Ajouter les dégâts avant le multiplicateur critique. La technique et les aperçus ne consomment pas ce bonus. Une attaque de peuple le consomme. Le premier impact reçoit Feinte. Pour une zone, la première vague reçoit provisoirement le bonus sur chaque cible.
+[Feinte](PILLEUR.md#copies-cadavres-et-attaques) coûte 0 énergie, fait piocher 1 avant de rejoindre la défausse et ajoute 3 dégâts à la prochaine attaque effectivement jouée ce tour. Le bonus se cumule avant le multiplicateur critique. La technique et les aperçus ne consomment pas ce bonus. Une attaque de peuple le consomme. Seul le premier impact reçoit le bonus lors de frappes successives, même sur des cibles différentes. Pour une attaque de zone, chaque cible de la première vague reçoit le bonus.
 
 Mort ou vif pose [Contrat](STATUSES.md) avant ses dégâts. Une mort éligible sous Contrat verse 10 PO (15 pour le Nain) et 1 énergie. La marque est retirée au paiement. L’or figure au bilan de l’incarnation, sans monnaie permanente.
 

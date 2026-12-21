@@ -2,6 +2,12 @@
 
 État local au 21 décembre 2026 · Godot 4.8 stable
 
+## 21 décembre 2026 · Conception du Pilleur validée
+
+Le joueur a validé les [arbitrages du lot 2c.2e](PILLEUR.md#arbitrages-du-lot-2c2e), les 37 récompenses générales et [six motifs provisoires](ART_DIRECTION.md#motifs-du-pilleur). La règle de copie reste celle de la v2, sans exclusions supplémentaires. L’équilibrage reste à tester.
+
+Sur la base `48f5ac4`, le développement de ce lot n’a pas commencé. Le départ est jouable et les offres utilisent encore ses modèles. Aucun changement des données, des sauvegardes ou de l’interface.
+
 ## 21 décembre 2026 · Cartes du Reliquaire validées
 
 **Le joueur a validé le lot après essai dans Godot.** Il trouve les illustrations difficiles à distinguer et souhaite les conserver en l’état pour le moment. Les trois rôles ont travaillé à partir du commit Mage `aafb8c7`. À sa demande, les 113 fichiers du lot `reliquaire-cartes` ont été transférés sur `main` après vérification des empreintes de la livraison validée. Les copies de travail sont conservées. La [version jouable](../../README.md#essayer-les-cartes-du-reliquaire) se lance désormais depuis le projet habituel.

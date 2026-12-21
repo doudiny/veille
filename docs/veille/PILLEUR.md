@@ -43,7 +43,7 @@ En [combat multiple](COMBAT.md), les Contrats restent indépendants et couvrent 
 ## Après 2b.6 · Règles transversales
 
 - Avarice utilise l’or disponible à la résolution, par tranches entières, sans plafond. Recalculer après chaque transaction.
-- Mise X prélève X PO à la confirmation. Bloquer avant paiement si le solde est insuffisant. Le versement annoncé inclut la mise. Payer 10 et recevoir 25 donne +15 net. Une relance ne paie ni ne prélève deux fois. Une dépense réellement payée puis remboursée déclenche Bourse percée une fois. Une gratuité ne la déclenche pas.
+- Mise X prélève X PO à la confirmation. Si le solde est insuffisant, bloquer avant paiement sauf [gratuité ou sacrifice accepté](#arbitrages-du-lot-2c2e). Le versement annoncé inclut la mise. Payer 10 et recevoir 25 donne +15 net. Une relance ne paie ni ne prélève deux fois. Une dépense réellement payée puis remboursée déclenche une seule fois le gain de 1 DEX de Bourse percée. Une gratuité ne le déclenche pas.
 - D20 de combat distinct des critiques. Valeurs de travail issues du prototype pour les tranches de CHC 0–5, 6–11, 12–15, 16–19, 20–23, 24 et plus, respectivement −1, 0, +1, +2, +3, +4. Borner le résultat à 1–20. Parité sur face naturelle. Afficher les probabilités sans consommer de tirage.
 - Les cadavres sont réservés au Pilleur et au Nécromancien. Une mort ennemie ordinaire en laisse un. Plusieurs uniquement si la créature le justifie, par exemple un assemblage de corps. Les invocations n’en laissent aucun. Réserve sans plafond, conservée entre les tours et vidée en fin de combat sauf Sac mortuaire. À réserve vide, Fouiller coûte 1 énergie une fois par tour, même face à un boss. Cette action ne joue aucune carte et ne provoque aucune Malédiction. L’afficher au Pilleur lorsqu’il possède une carte de consommation ou le passif du Profanateur.
 - Le Poison reste hors des récompenses de classe. Les Malédictions restent accessibles aux autres classes. Une expertise du Pilleur peut ouvrir une option d’événement pour une serrure, un tombeau ou une estimation. Le jeu normal du Pilleur n’entraîne pas de Malédiction automatique.
@@ -87,11 +87,11 @@ Les coûts sont en énergie. La forge indique uniquement ce qui change. Les Pact
 | Assurance | 1 | Mise 15. Gagne 12 armure. Récupère 15 PO sans perte de PV avant le tour suivant ou la victoire. | 16 armure. |
 | Mercenaire | 1 | Dépense 30 PO. 8 dégâts à tous aux trois prochaines fins de tour du joueur. Épuisement. | 11 dégâts. |
 | Les poches du défunt | 0 | Consomme 1 cadavre. Gagne 10 à 30 PO et pioche 1. Épuisement. | 20 à 40 PO. |
-| Derniers préparatifs | 1 | Consomme jusqu’à 3 cadavres. Par cadavre, 4 armure et pioche 1. | 6 armure. |
+| Derniers préparatifs | 1 | Choisis et consomme de 1 à 3 cadavres disponibles. Par cadavre, 4 armure et pioche 1. Injouable à réserve vide. | 6 armure. |
 | Double ou rien | 1 | D20 de 1 à 10, 5 dégâts. De 11 à 20, 20 dégâts. | 8 ou 25. |
 | Vol à la tire | 1 | 4 + 40 % DEX dégâts. Si la cible survit, gagne 15 PO. Épuisement. | 25 PO. |
 | Mauvais payeur | 1 | Pacte. Chaque expiration de Contrat inflige 12 dégâts à la cible. | 18 dégâts. |
-| Dette de sang | 0 | Pour la prochaine carte ce tour, possibilité de sacrifier 1 PV par tranche entamée de 5 PO manquantes. | Par 10 PO. |
+| Dette de sang | 0 | Pour la prochaine carte ce tour, utilise les PO disponibles et propose de sacrifier 1 PV par tranche entamée de 5 PO manquantes. | Par 10 PO. |
 | Dos au mur | 2 | Pacte. Sous 30 % des PV maximum, +5 DEX et +5 CHC. Retirer les bonus dès que la condition cesse. | Seuil 40 %. |
 | Contrefaçon | 1 | Copie une carte de la main hors Contrefaçon. Copie temporaire à −1 énergie, minimum 0, avec Épuisement. | Copie gratuite. |
 
@@ -104,6 +104,43 @@ Les coûts sont en énergie. La forge indique uniquement ce qui change. Les Pact
 | Danse macabre | 2 | Consomme tous les cadavres, minimum 1. Par cadavre, 5 + 30 % DEX dégâts à un ennemi aléatoire, critique de base 20 %. Épuisement. | Base 8. |
 | Le dé du destin | 2 | Pacte unique. Lance deux D20 de combat et choisis le résultat. La relance payante remplace les deux dés. | Coût 1. |
 | L’héritage du pendu | 0 | Une carte en main coûte 0 pour ce combat. Ajoute une Malédiction temporaire aléatoire à la défausse. Épuisement. | Choix parmi trois Malédictions. |
+
+## Arbitrages du lot 2c.2e
+
+Le joueur a validé la conception des 37 récompenses générales le 21 décembre 2026. Ces précisions complètent la v2. Les valeurs restent à éprouver en jeu.
+
+### Or et sacrifices
+
+**Dette de sang** (0 énergie) permet de compléter le paiement de la prochaine carte du tour avec des PV. Calculer la part en or en premier, puis afficher le sacrifice et demander confirmation avant tout débit. Prévenir du risque mortel sans interdire le choix. Avec 4 PO pour une dépense de 10 PO, le joueur peut payer 4 PO et 2 PV. **Bourse percée** (1 énergie) donne 1 DEX pour le combat par transaction réellement payée en or. Le paiement mixte déclenche le Pacte une fois, un paiement intégral en PV ne le déclenche pas.
+
+**La grande arnaque** (1 énergie, Épuisement) rend les dépenses en PO gratuites ce tour. Une mise gagnante rapporte uniquement son bénéfice net. La gratuité ne déclenche aucun bonus de dépense.
+
+| Carte et effet habituel | Pendant la gratuité |
+|---|---|
+| Pari sanglant · 1 énergie, mise de 10 PO, 10 dégâts, versement de 25 PO si le coup tue un ennemi non invoqué | +15 PO en cas de succès, sinon 0. La prime de Contrat reste indépendante. |
+| Assurance · 1 énergie, mise de 15 PO, 12 armure, remboursement sans perte de PV avant le prochain tour ou la victoire | 12 armure, aucun remboursement. |
+| Mercenaire · 1 énergie, 30 PO, 8 dégâts à tous aux trois prochaines fins de tour du joueur, Épuisement | Même effet sans les 30 PO. |
+| Poudre aveuglante · 0 énergie, 10 PO, 8 armure et pioche 1 | Même effet sans les 10 PO. |
+
+### Copies, cadavres et attaques
+
+- **Contrefaçon** (1 énergie) conserve sa règle actuelle. Copier une carte de la main hors Contrefaçon. La copie temporaire coûte 1 énergie de moins, minimum 0, et s’épuise après utilisation. Ne pas ajouter d’exclusion pour les Malédictions ou les copies temporaires. Si les essais révèlent un problème, rediscuter le remplacement de cette carte avec le joueur.
+- **Derniers préparatifs** (1 énergie) laisse choisir de 1 à 3 cadavres dans la limite de la réserve. Chaque corps donne 4 armure et fait piocher 1. À zéro, bloquer la carte. **Bouclier de fortune** (1 énergie) donne toujours 6 armure et permet de consommer 1 cadavre pour 8 armure supplémentaires.
+- **Feinte** (0 énergie) fait piocher 1 et ajoute 3 dégâts avant critique à la prochaine attaque du tour. Le bonus cumulable touche le premier impact, ou chaque cible de la première vague d’une attaque de zone. **Danse macabre** (2 énergies, Épuisement) consomme tous les cadavres, minimum 1. Chaque corps inflige 5 + 30 % DEX à un ennemi aléatoire avec 20 % de critique de base. Seul le premier impact reçoit le bonus, même si les suivants changent de cible.
+
+### Malédictions de combat
+
+**L’héritage du pendu** (0 énergie, Épuisement) rend une carte en main gratuite pour ce combat. Il ajoute à la défausse une Malédiction tirée au hasard parmi les trois suivantes. Elle disparaît en fin de combat. Conserver le tirage à la reprise.
+
+| Malédiction | Effet à la première pioche | Neutralisation |
+|---|---|---|
+| Membres engourdis | −2 DEX | 1 énergie |
+| Mauvais présage | −2 Chance | 1 énergie |
+| Cupidité maladive | Perte de 5 PO | Injouable |
+
+### Périmètre et vérification
+
+Prévoir [six motifs provisoires](ART_DIRECTION.md#motifs-du-pilleur), les simulations économiques et la recherche de boucles de pioche, de copies ou de gains d’or. Vérifier les coûts avant et après reprise, les anciens exemplaires et les offres provisoires déjà tirées. Les spécialisations, la relance payante du Flambeur, la forge, les reliques, les objets funéraires maudits et le transport de cadavres restent hors du lot.
 
 ## Spécialisations futures
 
@@ -180,7 +217,7 @@ Principe retenu, valeurs à tester. Cartes uniques d’événements rares. Affic
 
 ### Points de vigilance pour les futurs lots
 
-Tester les boucles de pioche, les gains répétables sans élimination et les copies de cartes gratuites. Préciser avant implémentation les interactions des copies, des mises gratuites et du transport de cadavres. Ne pas faire dépendre les offres du profil d’un ami ni de ses anciennes incarnations.
+Tester les boucles de pioche, les gains répétables sans élimination et les copies de cartes gratuites selon les [arbitrages du lot 2c.2e](#arbitrages-du-lot-2c2e). Préciser les interactions du transport de cadavres lors du lot des reliques. Ne pas faire dépendre les offres du profil d’un ami ni de ses anciennes incarnations.
 
 
 ### Continuité des identifiants historiques
@@ -221,7 +258,7 @@ Ces clés de conception restent réservées à leur modèle d’origine, même l
 - rogue.p03 · Profanation
 - rogue.p04 · Explosion cadavérique
 - rogue.p05 · Linceul
-- rogue.f01 · Dé du destin
+- rogue.f01 · Dé du destin, ancienne carte du Flambeur à 0 énergie qui donne 1D20 PO et s’épuise (révision `4cd4b20`). Réserver une autre clé au Pacte légendaire à 2 énergies qui permet de choisir entre deux D20 de combat.
 - rogue.f02 · Table haute
 - rogue.f03 · Pair gagnant
 - rogue.f04 · Dernière mise
@@ -232,4 +269,4 @@ Ces clés de conception restent réservées à leur modèle d’origine, même l
 - Une copie de carte ne débloque pas l’accès aux cadavres. Un cadavre ne porte aucun Contrat et n’occupe aucun emplacement de fragment. À zéro, bloquer uniquement les consommations obligatoires.
 - Vérifier une seule application du modificateur de Chance. Sur D20 ≥ 11 sans relance, attendre 45 %, 50 % et 55 % à 5, 10 et 12 CHC. Les anciennes probabilités de relance sont obsolètes.
 - À 1 200 PO, vérifier 70 dégâts pour Lame dorée. Pour Pari sanglant, tester le refus à 9 PO et la prime unique avec mise de 10 PO et élimination sous Contrat. Surveiller les doubles paiements après résurrection.
-- Au lot 2b.7, Feinte renforce le premier impact. Pour une zone, confirmer la convention de la première vague par cible avant de créer les cartes de production.
+- Vérifier le [bonus de la prochaine attaque](#copies-cadavres-et-attaques) sur les impacts successifs et sur la première vague de zone.

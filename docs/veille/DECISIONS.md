@@ -35,6 +35,12 @@ Conserver `mage.c03` et `mage.c11` pour leurs modèles d’origine. Ne pas réut
 
 Le 21 décembre 2026, après essai dans Godot, le joueur a validé le lot graphique et choisi de [conserver les illustrations actuelles](ART_DIRECTION.md#cartes-du-reliquaire) pour le moment. Leur ressemblance gêne la reconnaissance des cartes. Aucune refonte n’est demandée.
 
+## Catalogue du Pilleur
+
+**21 décembre 2026 · Conception du lot 2c.2e.** Le joueur valide les [37 récompenses et leurs interactions](PILLEUR.md#arbitrages-du-lot-2c2e) et [six motifs provisoires](ART_DIRECTION.md#motifs-du-pilleur) pour mieux différencier les cartes. Il maintient la règle de copie de la main à −1 énergie avec Épuisement et la seule exclusion déjà inscrite dans la v2. Si les essais révèlent un problème, rediscuter le remplacement de cette carte avant de multiplier les exceptions.
+
+Conserver le départ, les clés historiques et les anciennes offres. Vérifier les paiements mixtes, les mises gratuites, les dépenses de cadavres, les impacts multiples et les Malédictions temporaires après reprise. Contrôler les gains d’or répétables et les boucles avant de fixer l’équilibrage. Les voies et la forge suivent leurs propres lots.
+
 ## Arbitrages encore ouverts
 
 - **Réglages du Mage.** Comparer le cumul des Pactes en essais. La forge et les autres Malédictions restent hors du lot 2c.2d.

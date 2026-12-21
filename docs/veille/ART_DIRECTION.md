@@ -44,6 +44,21 @@ Le [bouton](../../src/card_button.gd) transmet le [résumé de la carte](../../s
 
 Le joueur a évoqué « Le Reliquaire » comme nom possible du Mage. La classe conserve son nom et la clé `mage` en attendant une décision distincte.
 
+## Motifs du Pilleur
+
+Pour les [37 récompenses du lot 2c.2e](PILLEUR.md#arbitrages-du-lot-2c2e), le joueur a validé six motifs provisoires le 21 décembre 2026. Choisir le motif selon la mécanique dominante de chaque carte. Conserver les illustrations de départ.
+
+| Mécanique | Motif |
+|---|---|
+| Contrats | Parchemin scellé |
+| Avarice | Coffre |
+| Mises | Pièces d’or |
+| Hasard | Dé à vingt faces |
+| Cadavres | Crâne |
+| Techniques | Dague |
+
+Vérifier en main et dans les offres que les six silhouettes se distinguent à la taille de jeu. Les illustrations définitives restent à définir.
+
 ## Passage de Design au jeu
 
 Design prépare les scènes autonomes, sources et repères de pose dans un espace séparé. L’intégration compare les fichiers en place, préserve les changements des autres sessions et importe uniquement les ressources utiles. Garder les licences de police et contrôler les données de poses à l’export. Le moteur calcule et sauvegarde. La vue synchronise un état chargé ou présente une action déjà résolue. Interrompre une animation ne modifie aucun dégât.

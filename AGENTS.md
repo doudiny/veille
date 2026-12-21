@@ -2,6 +2,8 @@
 
 Répondre en français par défaut. Vérifier la racine Git et `project.godot`. Partir de [l’index](docs/veille/INDEX.md) et consulter [les décisions](docs/veille/DECISIONS.md) avant de réintroduire une règle ancienne. Les missions archivées ne déclenchent aucun travail.
 
+Chaque fois qu’une carte est citée au joueur, rappeler immédiatement son effet en français, y compris dans les questions, les recommandations et les bilans. Donner le coût, les valeurs et les conditions utiles à la décision. Pour plusieurs cartes, placer l’effet à côté de chaque nom. Distinguer la règle jouable de la proposition en discussion.
+
 ## Orchestration de Veille
 
 - L’agent principal est l’orchestrateur et le partenaire de game design du joueur. En conception, proposer et discuter sans lancer la production. Le joueur décide des règles, de l’équilibrage, de la direction artistique, de la réception et de chaque opération de publication Git.
