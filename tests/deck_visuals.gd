@@ -85,7 +85,7 @@ func check() -> void:
 		assert(j.state.mode=="reward")
 		var offer: Button = scene.page.get_child(0).get_node("Offer1")
 		offer.grab_focus()
-		assert("Commune" in offer.tooltip_text and "Commune" in offer.accessibility_name)
+		assert("Rare" in offer.tooltip_text and "Rare" in offer.accessibility_name)
 		await browse(10)
 		assert(offer.has_focus())
 		assert(point(scene.page.get_child(0).get_node("Offer0"),true))

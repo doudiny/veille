@@ -96,6 +96,8 @@ func _input(event: InputEvent) -> void:
 			return
 		for key in buttons:
 			var button: Button = buttons[key]
+			var viewport := button.get_parent().get_parent()
+			if viewport is ScrollContainer and not viewport.get_global_rect().has_point(cursor): continue
 			if not button.disabled and button.get_global_rect().has_point(cursor):
 				selected = key
 				press = cursor

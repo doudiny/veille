@@ -13,13 +13,15 @@ static func pact_text(pact: Dictionary) -> String:
 		"attack_bonus": return "+%d dégâts / attaque" % pact.amount
 	return ""
 
-func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur") -> void:
+func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur", hand_size := 0) -> void:
 	_icon = effect.icon
 	disabled = not effect.reason.is_empty()
 	_ink = Color("84dfd0") if _icon == "shield" else Color("f2bf79")
 	if disabled:
 		_ink = Color("94aaaf")
 	custom_minimum_size = Vector2(134 if compact else 172, 202)
+	if hand_size in [9,10]: custom_minimum_size.x = floorf(1120.0/hand_size)-6
+	if hand_size > 10: custom_minimum_size.y = 184
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color("142935") if state == "normal" else Color("234352")
@@ -72,6 +74,13 @@ func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur") -> v
 	elif "exhaust" in effect.keywords:
 		hint = "Épuisement"
 		tooltip_text += "Retirée du combat après utilisation."
+	if effect.has("description"):
+		if effect.has("energy"): value = "+%d énergie" % effect.energy
+		elif effect.has("draw") and not effect.attack and not effect.block: value = "Pioche %d" % effect.draw
+		elif effect.icon == "shield" and effect.block == 0 and value == "0 dégâts": value = "+0 armure"
+		for step in effect.steps:
+			if step.op == "attack_boost": value = "+%d dégâts" % step.amount
+			if step.op == "reaction" and step.mode == "wounded": value = "Riposte %d" % step.amount
 	_line(box, value, 15 if effect.has("pact") or (effect.block and effect.damage) else 20, _ink)
 	if effect.has("critical"):
 		var chance: int = effect.critical.chance
@@ -92,6 +101,9 @@ func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur") -> v
 	if not effect.hint.is_empty() and effect.hint not in tooltip_text:
 		tooltip_text += "\n" + effect.hint
 	tooltip_text = tooltip_text.strip_edges()
+	if effect.has("description"):
+		hint = effect.hint
+		tooltip_text = effect.description + ("\n" + tooltip_text if not tooltip_text.is_empty() else "")
 	if effect.has("discard_choice"):
 		hint = "Défausser"
 	_line(box, effect.reason if disabled else hint, 14, Color("f0ad9c") if disabled else Color("abc7c7"))
@@ -99,6 +111,7 @@ func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur") -> v
 func _line(box: Control, caption: String, font_size: int, tint: Color) -> void:
 	var item := Label.new()
 	item.text = caption
+	item.clip_text = true
 	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var font := item.get_theme_font("font")
 	while font_size > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > custom_minimum_size.x - 6:

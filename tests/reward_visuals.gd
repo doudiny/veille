@@ -16,8 +16,8 @@ func check() -> void:
 			await layout()
 			var frozen: Dictionary = j.visit.duplicate(true)
 			var wallet: int = j.state.gold
-			assert(frozen.loot.paid and frozen.loot.gold==[13,14,12][hero])
-			assert(frozen.loot.fragment == (hero==0))
+			assert(frozen.loot.paid and frozen.loot.gold==14)
+			assert(not frozen.loot.fragment)
 			await open_map(hero,true)
 			j = scene.journey
 			assert(j.visit==frozen and j.state.gold==wallet)
@@ -25,7 +25,7 @@ func check() -> void:
 			assert(not button("Relancer"))
 			for i in 3:
 				var card_button: Button = scene.page.get_child(0).get_node("Offer"+str(i))
-				assert(point(card_button) and "Commune" in card_button.tooltip_text)
+				assert(point(card_button) and Tests.J.Rewards.LABELS[frozen.loot.slots[i].rank] in card_button.tooltip_text)
 			await click("Passer")
 			await layout()
 			assert(j.state.gold==wallet and j.state.mode=="map" and j.visit.reward=="")

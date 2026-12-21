@@ -14,13 +14,13 @@ func click(label: String) -> void:
 	await layout()
 	assert(button(label) and point(button(label),true),label)
 
-func open_map(hero: int, resume := false) -> void:
+func open_map(hero: int, resume := false, seed_value := 2) -> void:
 	if is_instance_valid(scene): scene.free()
 	scene = load("res://main.tscn").instantiate()
 	scene.store = Store.new(folder.path_join("%s_%s" % [hero,root.size.x]))
 	scene.map_mode = true
 	scene.sandbox = true
-	scene.run_seed = 2
+	scene.run_seed = seed_value
 	root.add_child(scene)
 	assert(not scene.store.locked)
 	if resume:

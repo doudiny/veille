@@ -659,6 +659,11 @@ func show_combat() -> void:
 			var description := Passives.description(definition)
 			if not combat.group and combat.effects.effect == "debuff_damage":
 				description += "   ·   " + ("Bonus actif" if Combat.Statuses.negative(combat.enemy_statuses) else "Cible sans malus")
+			if not combat.effects.reactions.is_empty():
+				description += "   ·   Réactions prêtes %d" % combat.effects.reactions.size()
+			if not combat.effects.boosts.is_empty():
+				var bonus = combat.effects.boosts.reduce(func(sum, b): return sum+b.amount,0)
+				description += "   ·   Serments +%d sur la prochaine attaque" % bonus
 			label_at(top, description, 14, PALE)
 		var status := centered_row(bottom)
 		if not choice.is_empty():
@@ -670,7 +675,15 @@ func show_combat() -> void:
 			DeckView.shortcut(status,"Épuisées · %d" % combat.exhausted.size(),show_exhausted)
 			if sandbox and scenario.get("deck_id") == "test.modifiers":
 				lab_controls(status)
-		var cards := centered_row(bottom)
+		var hand_parent: Control = bottom
+		if combat.hand.size() > 10:
+			var scroll := ScrollContainer.new()
+			scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			scroll.custom_minimum_size.y = 202
+			scroll.follow_focus = true
+			bottom.add_child(scroll)
+			hand_parent = scroll
+		var cards := centered_row(hand_parent)
 		var compact := combat.hand.size() > 6
 		cards.add_theme_constant_override("separation", 6 if compact else 10)
 		for card in combat.hand:
@@ -678,7 +691,7 @@ func show_combat() -> void:
 			if choice == "discard":
 				plan.reason = ""
 				plan.discard_choice = true
-			var button := CardButton.new(plan, compact, "Cible" if map_mode or not encounter.is_empty() else Combat.Data.WATCHER.name)
+			var button := CardButton.new(plan, compact, "Cible" if map_mode or not encounter.is_empty() else Combat.Data.WATCHER.name, combat.hand.size())
 			button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
 			cards.add_child(button)
 			if choice.is_empty():
