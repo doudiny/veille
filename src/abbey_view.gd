@@ -183,7 +183,7 @@ func show_reward() -> void:
 		var key: String = j.visit.offers[i]
 		var model: Dictionary = catalog.models[key]
 		var plan := J.C.Resolver.plan(model,j.run.hero.stats,0,J.C.Effects.new({}))
-		var b := Card.new(plan,false,"Cible")
+		var b := Card.new(plan,false,"Cible",0,model)
 		b.name = "Offer"+str(i)
 		b.focus_entered.connect(func(): focused_offer = b)
 		add_child(b)
@@ -195,7 +195,7 @@ func show_reward() -> void:
 			var rarity: String = J.Rewards.LABELS[rank]
 			text_at(J.Rewards.SYMBOLS[rank]+"  "+rarity,x,226,202,15,[MUTED,Color("88bcff"),GOLD][rank])
 			b.tooltip_text = (rarity+"\n"+b.tooltip_text).strip_edges()
-			b.accessibility_name = model.name+" · "+rarity
+			b.accessibility_name += " · "+rarity
 		b.pressed.connect(ui.map_action.bind("reward",key))
 	action("Passer",430,487,260,ui.map_action.bind("reward",""))
 

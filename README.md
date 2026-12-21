@@ -13,6 +13,16 @@ Prototype de roguelike de cartes, nom provisoire. Lot 2c.2d — 29 récompenses 
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Essayer les cartes du Reliquaire
+
+Dans Godot 4.8, attendre la fin de l’import des textures, puis lancer avec F5. Ouvrir **Deck** pour voir les illustrations de départ et sélectionner une carte pour lire son détail. Les coûts et valeurs en combat tiennent compte des effets actifs.
+
+- **Mage, graine 2, Cloche fendue, salle 1c** — comparer les cinq illustrations de classe aux récompenses proposées après la victoire. Les récompenses du Mage partagent un motif de reliquaire.
+- **Guerrier, graine 84, salle 1c** — examiner les récompenses et choisir la légendaire du milieu. Vérifier son cadre dans le deck.
+- **Souvenir noyé** — suivre le [parcours de la stèle](#essayer-le-catalogue-du-mage). La Malédiction porte un dessin provisoire.
+
+Sur une copie neuve, lancer `godot --headless --import` avant les tests. Le [contrôle en fenêtre](tests/folio_visuals.gd) s’exécute avec `godot --fixed-fps 60 --script tests/folio_visuals.gd -- --test-profile`. Voir aussi la [direction artistique](docs/veille/ART_DIRECTION.md#cartes-du-reliquaire).
+
 ## Essayer l’abbaye
 
 Depuis la racine, avec Godot 4.8 dans le PATH ou en utilisant son chemin complet sous Windows.

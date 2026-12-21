@@ -27,6 +27,23 @@ La carte ressemble à une note du Fossoyeur sur la garde d’un registre funéra
 
 Scène logique de 1280 × 720. Réserver le bas aux cartes et l’espace au-dessus des têtes aux intentions individuelles. Vérifier à un, trois et cinq ennemis. Stabiliser ligne de sol et cadres de ciblage pendant la respiration. Animer les articulations, dessiner les poses qui modifient la silhouette et vérifier la prise des accessoires. Prévoir une présentation immobile.
 
+## Cartes du Reliquaire
+
+**Retour du joueur du 21 décembre 2026.** Le joueur a validé le lot et garde les illustrations actuelles pour le moment. Il trouve les cartes difficiles à distinguer par leur dessin. Si les illustrations sont retravaillées, vérifier en priorité qu’on reconnaît les cartes côte à côte à leur taille de jeu.
+
+Le cadre B du Reliquaire associe une ogive de vitrail, un filet de laiton et un cartouche bleu-noir. Il sert en combat, dans les piles du deck et à la remise des récompenses. Les illustrations ne contiennent ni texte ni valeur de jeu. La police [Lora](../../veille_visuals/OFL.txt) est commune aux cartes et à l’abbaye.
+
+| Famille | Visuel |
+|---|---|
+| Départ et peuple | [18 illustrations](../../veille_visuals/folio/depart/index.gd) pour les quatre modèles du Guerrier, les cinq du Mage, les quatre du Pilleur et les cinq peuples initiaux. |
+| Guerrier | [24 illustrations](../../veille_visuals/folio/guerrier/index.gd) pour les récompenses. Le heaume de secours reste hors du catalogue. |
+| Mage | Les 29 récompenses portent un motif de reliquaire partagé. Les cinq cartes de départ conservent leurs illustrations individuelles. |
+| Souvenir noyé | Motif provisoire, distinct des cartes du Mage. La croix signale une Malédiction. |
+
+Le [bouton](../../src/card_button.gd) transmet le [résumé de la carte](../../src/card_summary.gd) au [cadre](../../veille_visuals/folio/folio.gd). La vue utilise l’identifiant du modèle pour retrouver le dessin et la projection de l’exemplaire pour son coût et ses effets. Les chiffres d’exemple du banc graphique restent hors du jeu. Comparer les mains, les offres et les détails avec le [parcours de contrôle](../../README.md#essayer-les-cartes-du-reliquaire).
+
+Le joueur a évoqué « Le Reliquaire » comme nom possible du Mage. La classe conserve son nom et la clé `mage` en attendant une décision distincte.
+
 ## Passage de Design au jeu
 
 Design prépare les scènes autonomes, sources et repères de pose dans un espace séparé. L’intégration compare les fichiers en place, préserve les changements des autres sessions et importe uniquement les ressources utiles. Garder les licences de police et contrôler les données de poses à l’export. Le moteur calcule et sauvegarde. La vue synchronise un état chargé ou présente une action déjà résolue. Interrompre une animation ne modifie aucun dégât.

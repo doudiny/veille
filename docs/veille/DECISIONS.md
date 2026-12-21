@@ -31,6 +31,10 @@ Conserver `mage.c03` et `mage.c11` pour leurs modèles d’origine. Ne pas réut
 
 **Lot 2c.2d validé le 21 décembre 2026.** Le joueur retient le plafonnement sans soin de Connaissance interdite, une amplification par sort et la restitution des propriétés en fin de tour pour Mémoire fragmentée, injouable à défausse vide. Il valide le marché facultatif de la stèle pour rendre le Catalyseur utilisable dès ce lot. Souvenir noyé dure jusqu’à la fin de l’incarnation, rapporte 30 PO à l’acquisition et retire 2 INT à sa première pioche de chaque combat. Neutralisation pour 1 énergie. Conserver les autres choix et vérifier le paiement unique à la reprise. Voir les [règles des rares](MAGE.md#règles-des-rares-du-lot-2c2d).
 
+## Cartes du Reliquaire
+
+Le 21 décembre 2026, après essai dans Godot, le joueur a validé le lot graphique et choisi de [conserver les illustrations actuelles](ART_DIRECTION.md#cartes-du-reliquaire) pour le moment. Leur ressemblance gêne la reconnaissance des cartes. Aucune refonte n’est demandée.
+
 ## Arbitrages encore ouverts
 
 - **Réglages du Mage.** Comparer le cumul des Pactes en essais. La forge et les autres Malédictions restent hors du lot 2c.2d.

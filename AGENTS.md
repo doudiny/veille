@@ -53,6 +53,8 @@ Consulter [l’architecture](docs/veille/ARCHITECTURE.md) et les fiches métier.
 
 ## Vérification et suivi
 
+Avant chaque essai demandé au joueur, l’orchestrateur prépare Godot 4.8. Vérifier quelle copie contient le lot à tester (`integration` avant transfert sur `main`). Réutiliser l’éditeur s’il pointe déjà sur cette copie, sinon ouvrir son `project.godot` dans une autre fenêtre sans fermer les sessions en cours. Vérifier le chemin de la fenêtre et la fin des imports. Indiquer au joueur comment reconnaître la bonne fenêtre et donner le parcours de test le plus court à partir de **F5** sur profil isolé. Si l’ouverture échoue, le signaler et fournir le chemin exact du projet.
+
 Utiliser exclusivement des profils isolés pour les tests. Réserver `user://tests/` aux suites automatisées et lancer les essais manuels avec `godot -- --test-profile` sur `user://sandbox/`. Ne jamais tester sur le profil personnel. Ne jamais régénérer les références historiques de `tests/fixtures/` pour masquer une régression.
 
 Avant et après les changements, exécuter depuis la racine les commandes du README avec Godot 4 standard et assertions actives. Sous Windows, utiliser au besoin le chemin de l’exécutable console.

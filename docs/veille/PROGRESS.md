@@ -2,6 +2,16 @@
 
 État local au 21 décembre 2026 · Godot 4.8 stable
 
+## 21 décembre 2026 · Cartes du Reliquaire validées
+
+**Le joueur a validé le lot après essai dans Godot.** Il trouve les illustrations difficiles à distinguer et souhaite les conserver en l’état pour le moment. Les trois rôles ont travaillé à partir du commit Mage `aafb8c7`. À sa demande, les 113 fichiers du lot `reliquaire-cartes` ont été transférés sur `main` après vérification des empreintes de la livraison validée. Les copies de travail sont conservées. La [version jouable](../../README.md#essayer-les-cartes-du-reliquaire) se lance désormais depuis le projet habituel.
+
+- **Images** — [42 illustrations](../../veille_visuals/folio/README.md) identifiées dans le relais, 18 cartes de départ et de peuple et 24 récompenses du Guerrier. Les empreintes des images et du heaume de secours concordent avec les sources. Imports Godot avec mipmaps. Les 29 récompenses du Mage partagent une châsse violette, Souvenir noyé porte un médaillon immergé provisoire.
+- **Interface** — Même cadre en main, sur les offres, dans les piles et dans la fiche d’un exemplaire. Les [résumés](../../src/card_summary.gd) lisent les valeurs projetées par le moteur. Les infobulles conservent les précisions. La relecture en fenêtre a conduit à préciser notamment Mémoire fragmentée, les accélérations, la Surcharge et la neutralisation. La classe conserve le nom Mage.
+- **Régression** — Godot 4.8 standard sur profils isolés, lancement sans fenêtre et `tests/check.gd` réussis avant et après intégration, codes 0 et marqueur des 1 000 graines. Le [contrôle de catalogue](../../tests/folio_checks.gd) inclut les 72 modèles actuels et les trois cartes de révision 1.
+- **Fenêtres** — [Reliquaire](../../tests/folio_visuals.gd) aux sept formats et essais des duels, des groupes, du deck, des récompenses du Guerrier et des choix du Mage en 1280 × 720, 1600 × 900 et 1920 × 1080. Contrôles de recherche, clavier, clic, glissement, reprise et revanche. La main de dix cartes vérifie la réduction de coût avant la Surcharge à 3 PV. Les mains composées servent aux essais de lisibilité et de neutralisation.
+- **Périmètre** — Les données de jeu, les règles de combat, les sauvegardes et le relais artistique restent intacts. Le bandeau de combat emploie encore « blocage ». La refonte des jauges et des autres contrôles reste à planifier.
+
 ## 21 décembre 2026 · Lot 2c.2d du Mage validé
 
 **Réception du joueur le 21 décembre 2026.** Après les contrôles des trois rôles sur la base documentaire `ea9c9f0`, le lot `2c2d-mage` a été clôturé. La livraison a été transférée sur `main` et les copies de travail ont été conservées. [Parcours de test](../../README.md#essayer-le-catalogue-du-mage).
@@ -13,7 +23,7 @@
 - **Distribution** — [100 000 offres par monde et par catalogue](REWARDS.md#résultats-statistiques), salle 1c, Chance 10. Les 29 modèles apparaissent dans chaque monde, aucune substitution sur 900 000 emplacements du Mage. Les mondes 2 et 3 sont simulés.
 - **Traversées complémentaires** — Combats joués par les actions de [map_checks](../../tests/map_checks.gd) sur 15 étapes, avec reprises. Graine 1, les trois raretés jouées, 27 PV et 100 PO à la fin. Graine 2 par 1a, marché en 9a, neutralisation en 11a et 15a avec retour de 17 à 19 INT, 29 PV et 123 PO à la fin.
 - **Fenêtres** — `mage_general_visuals`, `mage_visuals`, `reward_visuals`, `deck_visuals` et `map_visuals` en 1280 × 720, 1600 × 900 et 1920 × 1080. Codes 0. Les [choix et annulations](../../tests/mage_general_visuals.gd), les piles, les offres, le journal et les reprises ont été exercés. Le parcours de la carte confirme douze marqueurs sur sa relance.
-- **Équilibrage à suivre** — Évaluer les [deux modes de cumul](MAGE.md#contrôles-du-catalogue), la priorité de Constellation brisée et le prix du marché. Les cartes utilisent encore les pictogrammes de combat. Le cadre et les illustrations du Reliquaire sont conservés dans le relais artistique, hors de ce lot. Certains libellés conservent « blocage » pour l’armure. Les voies, la forge, les sorts interdits et le catalogue du Pilleur restent hors du lot.
+- **Équilibrage à suivre** — Évaluer les [deux modes de cumul](MAGE.md#contrôles-du-catalogue), la priorité de Constellation brisée et le prix du marché. À la réception du Mage, les cartes utilisaient encore les pictogrammes de combat. Le raccord du Reliquaire fait l’objet du lot graphique ci-dessus. Certains libellés conservent « blocage » pour l’armure. Les voies, la forge, les sorts interdits et le catalogue du Pilleur restent hors du lot.
 
 ## 21 décembre 2026 · Lancement du lot 2c.2d
 

@@ -18,7 +18,7 @@
 | Comment résoudre une action ? | [Combat](COMBAT.md), [statuts](STATUSES.md), [critiques, Épuisement et Pactes](POWERS.md), [caractéristiques dynamiques](MODIFIERS.md), [moteur de cartes et piles](CARD_ENGINE.md) |
 | Comment conserver une partie ? | [Architecture](ARCHITECTURE.md), [stockage](../../src/profile_store.gd), [reprise](../../tests/save_checks.gd), [duels historiques](../../tests/duel_regression_checks.gd) |
 | Comment explorer et gagner des cartes ? | [Abbaye](EXPLORATION.md), [récompenses](REWARDS.md), catalogues généraux du [Guerrier](../../data/cards/warrior_general_v1.json) et du [Mage](../../data/cards/mage_general_v1.json). Pour la forge, les reliques, les fragments, les voies et les souvenirs, consulter la [progression v9](ROADMAP.md#règles-de-progression--version-9). |
-| Comment intégrer les illustrations ? | [Direction artistique](ART_DIRECTION.md), [contrat de carte](Veille-2c1-bis.md), [test des acteurs](../../tests/art_enemies/integration.gd) |
+| Comment intégrer les illustrations ? | [Cartes du Reliquaire](ART_DIRECTION.md#cartes-du-reliquaire), [carte de l’abbaye](Veille-2c1-bis.md), [test des acteurs](../../tests/art_enemies/integration.gd) |
 
 ## Transmission du 21 décembre 2026
 

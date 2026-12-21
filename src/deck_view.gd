@@ -194,7 +194,6 @@ func refresh() -> void:
 		var b := make_card(row)
 		b.custom_minimum_size.x = 185
 		b.toggle_mode = true
-		b.add_theme_stylebox_override("pressed",b.get_theme_stylebox("hover"))
 		b.pressed.connect(inspect.bind(row,b))
 		grid.add_child(b)
 		if not selected: inspect(row,b)
@@ -202,7 +201,8 @@ func refresh() -> void:
 func make_card(row: Dictionary) -> Button:
 	var plan: Dictionary = row.plan.duplicate()
 	plan.reason = ""
-	var b := Card.new(plan,false,"Cible")
+	if row.has("upgrade"): plan.upgrade_id = row.upgrade
+	var b := Card.new(plan,false,"Cible",0,row.model)
 	var title := "%s n°%d" % [row.name,row.number]
 	b.accessibility_name = title+" · "+Card.payment(plan)
 	b.tooltip_text = title+"\n"+b.tooltip_text

@@ -724,7 +724,8 @@ func show_combat() -> void:
 			if choice == "discard":
 				plan.reason = ""
 				plan.discard_choice = true
-			var button := CardButton.new(plan, compact, "Cible" if map_mode or not encounter.is_empty() else Combat.Data.WATCHER.name, combat.hand.size())
+			var enemy_label: String = "Cible" if map_mode or not encounter.is_empty() else Combat.Data.WATCHER.name
+			var button := CardButton.new(plan, compact, enemy_label, combat.hand.size(), combat.model_for(card))
 			button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
 			cards.add_child(button)
 			if choice.is_empty():
