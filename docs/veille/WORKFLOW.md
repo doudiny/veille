@@ -34,7 +34,7 @@ Ces commandes servent à l’orchestrateur depuis **la racine principale**. Le j
 5. Consigner chaque attribution, dépendance, réponse, validation, blocage et prochaine action avec `node tools/veille.mjs note <rôle> "<texte>"`. Inclure les identifiants des agents si disponibles. Attendre les retours. Un rapport indique tâche, révision, fichiers modifiés ou créés, hypothèses, commandes, codes, graines, preuves, limites et corrections restantes.
 6. Pour chaque retour, lancer `node tools/veille.mjs submit <rôle> "<bilan>"`. Examiner le diff réel du worktree, le contenu des fichiers non suivis et les métadonnées. Comparer aux critères. Contrôler les droits sur les ressources. Après revue favorable, `node tools/veille.mjs collect <rôle>` copie uniquement les fichiers réservés dans `integration`. Les écritures de raccord de l’orchestrateur restent dans cette copie. Les trois rôles passent par ces étapes, même en lecture seule.
 7. Pour chaque anomalie, exécuter `node tools/veille.mjs revise <rôle> "<reproduction et attendu>"`. Rappeler l’agent concerné ou lui fournir le contexte sauvegardé dans un nouveau fil. Rejouer soumission, revue, collecte et contrôles. Après trois échecs similaires, arrêter les relances identiques, rechercher la cause et présenter les options si une décision du joueur est nécessaire.
-8. Vérifier la version intégrée avec QA. Finaliser les documents réservés, notamment PROGRESS, les décisions motivées et les guides touchés. Relancer les contrôles après modification. Présenter au joueur le chemin jouable, les modifications, mesures, captures, limites et arbitrages. Distinguer tests automatisés, vérifications visuelles et acceptation humaine.
+8. Vérifier la version intégrée avec QA. Finaliser les documents réservés, notamment PROGRESS, les décisions motivées et les guides touchés. Actualiser les lignes concernées de [l’inventaire](INVENTAIRE.md#mise-à-jour) avec les preuves et les limites observées. Relancer les contrôles après modification. Présenter au joueur le chemin jouable, les modifications, mesures, captures, limites et arbitrages. Distinguer tests automatisés, vérifications visuelles et acceptation humaine.
 9. À la réception explicite, `node tools/veille.mjs close "<référence de validation>"` libère le suivi actif et conserve tous les travaux. La fermeture exige une régression réussie sur les empreintes courantes. La livraison reste dans `integration`. Sans ordre Git distinct, aucun commit, fusion, transfert sur `main`, push ou nettoyage. Vérifier la livraison précédente avant de prendre une nouvelle base.
 
 ### Forme du plan
@@ -51,7 +51,7 @@ Exemple de structure uniquement. Les valeurs entre chevrons sont à remplacer. A
     "implementation": {"goal": "<règles et compatibilité>", "files": []},
     "art_director": {"goal": "<visuels ou revue>", "files": []},
     "qa": {"goal": "<tests et dépendances>", "files": []},
-    "integration": {"goal": "<raccords et suivi>", "files": ["docs/veille/PROGRESS.md"]}
+    "integration": {"goal": "<raccords et suivi>", "files": ["docs/veille/PROGRESS.md", "docs/veille/INVENTAIRE.md"]}
   }
 }
 ```

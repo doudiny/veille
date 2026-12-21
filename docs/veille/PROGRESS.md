@@ -2,6 +2,14 @@
 
 État local au 21 décembre 2026 · Godot 4.8 stable
 
+## 21 décembre 2026 · Inventaire de conception
+
+L’[inventaire des décisions et de leur mise en jeu](INVENTAIRE.md) rapproche les fiches métier des données, des scripts et des tests de la révision `ce8cad4`. Le dernier lot de jeu reste 2c.2c. Aucun nouveau lot de développement lancé.
+
+- Les 24 récompenses du Guerrier sont distribuées. Les offres du Mage et du Pilleur utilisent encore les modèles de départ. Avant leur remplacement, couvrir la reprise des [reçus provisoires déjà payés](INVENTAIRE.md#sauvegardes-et-graines).
+- Le tirage du fragment laisse une trace sans pouvoir utilisable. La cinquième mort en duel programme la rencontre du Fossoyeur. La carte d’essai enregistre les décès sans programmer cette rencontre. Les [souvenirs](INVENTAIRE.md#incarnations-et-déblocages) restent à développer.
+- Contrôles sur profils isolés selon le [README](../../README.md#vérifier). Avant et après rédaction, lancement sans fenêtre et suite de régression terminés avec le code 0, marqueurs attendus présents, aucune erreur Godot ou GDScript. Correspondances contrôlées pour les identifiants, noms et coûts des 24 cartes du Guerrier, les noms des 29 lignes du Mage et des 37 du Pilleur, les 15 passifs et les volumes des huit voies documentées. Aucun changement d’interface ni nouvel essai en fenêtre.
+
 ## 21 décembre 2026 · Organisation multi-agents
 
 **Dernier lot de jeu livré — 2c.2c.** La base `49eb4c5` inclut le travail du Guerrier, les ajustements d’interface et la fusion documentaire. Le [workflow](WORKFLOW.md) est installé localement sur cette base. Vérifier le statut Git et `node tools/veille.mjs status` avant de poursuivre. Aucun lot de jeu lancé par cette installation.

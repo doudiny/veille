@@ -2,7 +2,7 @@
 
 « Ah, un collègue. Nous travaillons généralement dans des directions opposées. » — Le Fossoyeur
 
-Cette classe remplace le Voleur. La [conception v2](PILLEUR-v2.md) prévaut sur les anciennes propositions. Seul le [duel 2b.6](Veille-2b6.md) est jouable. Les améliorations de forge et toutes les sections à partir de « Après 2b.6 » sont réservées à la suite.
+Cette classe remplace le Voleur. La [conception v2](PILLEUR-v2.md) prévaut sur les anciennes propositions. Le départ du [duel 2b.6](Veille-2b6.md) est aussi jouable en [groupe](Veille-2b7.md) et dans [l’abbaye de test](EXPLORATION.md). Les offres de cartes utilisent encore les modèles de départ. Le [catalogue général, les voies](INVENTAIRE.md#pilleur-de-tombes) et les améliorations de forge restent à développer.
 
 ## Duel 2b.6
 

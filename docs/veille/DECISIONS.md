@@ -1,6 +1,6 @@
 # Veille · Journal des arbitrages
 
-État reconstitué au 21 décembre 2026. Les versions portent sur des domaines différents. Un numéro de version plus élevé ne suffit pas à départager deux fiches.
+État reconstitué au 21 décembre 2026. Les versions portent sur des domaines différents. Un numéro de version plus élevé ne suffit pas à départager deux fiches. Consulter [l’inventaire](INVENTAIRE.md) pour distinguer les règles jouables, les essais isolés et le travail restant.
 
 ## Décisions à conserver
 
@@ -23,6 +23,7 @@
 
 ## Arbitrages encore ouverts
 
+- **Communes du Mage.** Confirmer séparément Résonance, Cendres protectrices et Sceau d’anticipation. Les [trois substitutions](MAGE.md#12-communes) sont proposées. Conserver les anciennes clés et vérifier la reprise des [offres provisoires](INVENTAIRE.md#sauvegardes-et-graines) avant toute nouvelle distribution.
 - **Spécialisation.** Confirmer la réapparition des trois cartes proposées à l’acquisition, notamment pour le Pilleur. Définir le catalogue du Flambeur. Toute uniformisation entre classes demanderait une nouvelle décision.
 - **Mage.** Le [complément des rares](Veille-Mage-Rares.md) compte 28 cartes générales. La v3 en décrit 29 avec cinq légendaires. La [synthèse locale](MAGE.md) retient la v3 pour la conception. Le [catalogue jouable](../../data/cards/prototype_v3.json) ne départage pas les deux volumes. Confirmer la cinquième légendaire avant distribution et protéger les identifiants réservés, dont `mage.l03`. Conserver les douze rares et les sorts interdits à part du départ.
 - **Intentions.** Révélation au seuil d’INT inclus dans Combat v3 ou maintien de la suspension actuelle pour les intentions cachées. Garder séparée la découverte d’une transformation.

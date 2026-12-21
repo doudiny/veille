@@ -11,6 +11,7 @@
 
 | Question | Référence et contrôle |
 |---|---|
+| Quelles décisions sont déjà jouables et lesquelles restent à développer ? | [Inventaire par domaine](INVENTAIRE.md), avec preuves, limites du prototype et vérifications à prévoir. Voir aussi les [arbitrages ouverts](DECISIONS.md#arbitrages-encore-ouverts). |
 | Pourquoi l’âme change-t-elle de corps ? | [Univers et déblocages](UNIVERS.md), [peuples](../../data/races.json), [passifs](PASSIFS.md), [chronique](../../src/chronicle.gd) |
 | Que contient le départ ? | [Guerrier](GUERRIER.md), [Mage](MAGE.md), [Pilleur](PILLEUR.md). Comparer les decks [v2](../../data/decks/prototype_v2.json), [v3](../../data/decks/prototype_v3.json) et [v4](../../data/decks/prototype_v4.json) aux modèles. Les valeurs de forge restent des cibles de conception. |
 | Comment résoudre une action ? | [Combat](COMBAT.md), [statuts](STATUSES.md), [critiques, Épuisement et Pactes](POWERS.md), [caractéristiques dynamiques](MODIFIERS.md), [moteur de cartes et piles](CARD_ENGINE.md) |

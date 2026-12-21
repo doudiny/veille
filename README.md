@@ -1,6 +1,6 @@
 # Veille
 
-[Index documentaire](docs/veille/INDEX.md) · [État local](docs/veille/PROGRESS.md) · [Décisions et arbitrages](docs/veille/DECISIONS.md)
+[Index documentaire](docs/veille/INDEX.md) · [État local](docs/veille/PROGRESS.md) · [Inventaire des décisions et de leur mise en jeu](docs/veille/INVENTAIRE.md) · [Décisions et arbitrages](docs/veille/DECISIONS.md)
 
 Pour coordonner un lot, consulter le [workflow multi-agents](docs/veille/WORKFLOW.md). Depuis la racine, `node tools/veille.mjs status` affiche le travail actif. Node.js 20.10 ou supérieur sert au pilotage uniquement. Le jeu se lance toujours avec Godot.
 
