@@ -1,5 +1,9 @@
 # Veille · Feuille de route
 
+[Index](INDEX.md) · [Suivi des lots](PROGRESS.md) · [Arbitrages](DECISIONS.md)
+
+Seule feuille de route active. La progression v9 prévaut sur la [v8](archives/ROADMAP-v8.md). L’ordre des lots indique les dépendances. Les étapes de prototype déjà dépassées, dont le parcours court du lot 3, ne justifient aucune réduction de l’abbaye actuelle.
+
 Nom de travail • jeu solo de cartes au tour par tour • prototype PC en français
 
 **Question du premier test** — Un même pilleur de tombes joue-t-il différemment s’il a beaucoup de charisme ou de chance ? Le joueur doit pouvoir expliquer son choix en regardant ses cartes, puis vérifier son intuition au premier combat.
@@ -116,6 +120,10 @@ Les récompenses, la Dualité, la Surcharge, les sorts interdits et les voies re
 4. Améliorer un Coup d’épée et détruire la carte de peuple. Recharger la visite. Les trois autres Coups d’épée restent inchangés, le tarif a augmenté et la destruction reste bloquée. Vérifier la remise à zéro à la forge suivante.
 5. Si l’Illusionniste est testé, vérifier qu’un leurre face à 3 × 4 laisse passer 8 dégâts avant armure. Un leurre sacrifié ne déclenche aucune riposte. Tester Seconde silhouette avec et sans leurre au tour suivant.
 6. Tester une offre passée, une carte déjà améliorée, trois acquisitions éligibles et une quatrième. Seules les trois acquisitions éligibles initiales bénéficient du Marteau.
+
+## Contenu futur de l’abbaye
+
+La [fiche de carte v2](Veille-2c1-v2.md) prévoit à terme 12 ennemis ordinaires, 3 élites, 3 mini-boss, 3 boss possibles et 3 invocations. Sélectionner une finale par graine. Les finales actuelles restent provisoires. Le futur Registre des disparus retiendrait les transformations observées, attaques, relations et éléments d’histoire après victoire. Le distinguer du [journal de l’incarnation](EXPLORATION.md) et de la connaissance simulée en combat.
 
 ## Ordre de réalisation
 

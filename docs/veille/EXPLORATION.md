@@ -2,6 +2,12 @@
 
 [Itinéraires 2c.1 bis](Veille-2c1-bis.md) · [Spécification v2](Veille-2c1-v2.md) · [Lancement](../../README.md#essayer-labbaye) · [Paramètres et événements](../../data/abbey.json)
 
+## Rejouer les conséquences
+
+Sur une nouvelle aventure de test, suivre le [lancement de l’abbaye](../../README.md#essayer-labbaye) avec la graine 2, le Mage et la Cloche fendue. Prendre le sanctuaire de gauche, puis le puits. Couper la corde, rester à gauche à l’étape 3, prendre la deuxième destination depuis la gauche à l’étape 4 puis la sacristie. Comparer avec une autre aventure où le personnage répond par trois coups et rejoint le beffroi. Une reprise conserve son graphe d’origine.
+
+Le [rapport bis](archives/rapport-2c1-bis.md) détaille les parcours en fenêtre et les mesures historiques. Pour apprécier les choix en jeu, relever aussi le moment où les voies convergent et ce qui reste lisible sous la brume.
+
 ## Monde et visibilité
 
 [Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la version 2. Le graphe sauvegardé reste la référence à la reprise.

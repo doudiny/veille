@@ -1,5 +1,7 @@
 # À fusionner dans les consignes du projet
 
+> Modèle historique déjà intégré. Les [consignes à la racine](../../AGENTS.md) font référence.
+
 Ce fichier sert de modèle pour le fichier AGENTS.md à la racine. Conserver les consignes locales compatibles, notamment les commandes de test et les règles Git. Actualiser les anciennes consignes de conception contradictoires à la source.
 
 - Lire docs/veille/ROADMAP.md et la fiche du lot concerné. Les anciennes versions numérotées, la roadmap initiale et les anciens exemples de docs/DESIGN.md sont historiques pour la conception. Conserver le README et les instructions utiles au lancement. Préserver le travail local. Ne pas réinitialiser Godot ni régénérer le duel.

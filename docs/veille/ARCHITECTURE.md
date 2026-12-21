@@ -1,0 +1,52 @@
+# Veille · Architecture et contrôles
+
+[Index](INDEX.md) · [Moteur de cartes](CARD_ENGINE.md) · [Commandes](../../README.md) · [Rapports historiques](archives/rapport-2b1.md)
+
+Les scripts sans chemin se trouvent dans `src/`. La version de référence est Godot 4.8, avec scripts GDScript et catalogues JSON.
+
+## Où chercher
+
+| Besoin | Points d’entrée à contrôler |
+|---|---|
+| Démarrage et modes d’essai | `project.godot`, `src/main.gd`, `src/departure.gd`, README et paramètres utilisateur |
+| Personnages | `data/races.json`, `data/passives.json`, catalogues locaux de classes et cartes |
+| Combat et effets | `src/combat.gd`, `card_resolver.gd`, `combat_effects.gd`, `statuses.gd`, `incantations.gd`, `data/statuses.json` |
+| Rencontres | `data/enemies.json` pour les modèles, `data/encounters.json` pour les compositions |
+| Monde | `abbey.gd` pour le contenu, `abbey_routes.gd` pour les itinéraires, `journey.gd` pour la progression |
+| Visibilité | `abbey_projection.gd` filtre les données avant `abbey_view.gd`. `route_map.gd` assure le rendu de secours. |
+| Profil | `profile_store.gd` pour les versions et la reprise, `chronicle.gd` pour l’historique |
+| Dessin | `veille_visuals/` et scènes de présentation. Voir le [contrat graphique](ART_DIRECTION.md). |
+
+## Identité et sauvegarde
+
+- Un modèle possède une clé qualifiée par classe. Chaque copie possède son identifiant d’instance, ses propres modifications et sa pile. Une orientation de conception ou un titre traduit ne sert jamais de clé. Les repères C01–L04 doivent être rapprochés du catalogue avant attribution.
+- Un ennemi conserve son identité même si son emplacement change. Remplir une place libérée ne transfère ni Contrat ni cible verrouillée au nouvel occupant. Séparer fiche, apparition, état et composition.
+- Distinguer version du fichier de sauvegarde, révision des modèles, version du graphe et versions des tirages. La v2 des sauvegardes de 2b.1, la révision 2 des cartes et la carte V2 ont des responsabilités différentes. Au lot 2c.2c, `profile_store.gd` écrit la version 2. Les départs Guerrier, Mage et Pilleur utilisent les révisions 2, 3 et 4. Le fichier `warrior_general_v1.json` complète la révision 2. La carte V2 et les reçus v2 évoluent indépendamment. Garder les anciennes aventures sur leur graphe, les anciennes offres sur leurs conditions et les revanches sur leurs modèles.
+- Conserver ensemble les coûts, résultats et indicateurs de paiement. Restaurer une décision en attente à son point exact, y compris après fermeture. Vérifier les états intermédiaires et les doubles clics.
+
+## Une transition de tour reproductible
+
+1. Défausser la main et figer l’ordre des ennemis de gauche à droite. Une invocation apparue pendant cette phase attend la suivante.
+2. Résoudre statuts et action de chaque acteur vivant. Un décès par Poison annule son action. Sauvegarder le curseur après chaque acteur. Arrêter dès la fin effective du combat.
+3. Faire expirer les Contrats arrivés à terme, traiter la transition du joueur et renouveler l’énergie avec les crédits différés.
+4. Résoudre les incantations avant de piocher. Restaurer la file, la sélection de remplacement et la pioche restante en cas d’interruption.
+5. Présenter les résultats déjà calculés. Pour les prévisions, simuler sur une copie. Si une première action applique Vulnérabilité, l’attaque suivante à 6 affiche 9. Retirer l’auteur avant son action ramène l’annonce à 6.
+
+## Hasard et offres
+
+Isoler pioche, critiques, décisions de chaque apparition, génération du monde et récompenses. Un aperçu ou une action refusée ne consomme rien. Les critiques certains et impossibles ne tirent pas de dé. Conserver le prochain résultat à la reprise.
+
+Depuis la correction 2c.2c, distinguer deux usages de l’identité. L’incarnation et la salle identifient un versement unique. La graine commune, les versions, le monde, le lieu stable et la fonction du tirage déterminent l’aléatoire partagé. Séparer l’or, le fragment et chacun des trois emplacements. Rejouer le [cas du Sonneur](REWARDS.md) avec les [tests de récompenses](../../tests/reward_checks.gd) avant toute modification de ces clés. Comparer à trajet et artefact identiques, en séparant solde initial, primes, gain de salle et provenance du fragment.
+
+## Recette à adapter au dépôt
+
+| Périmètre | Contrôle |
+|---|---|
+| Historique | Retrouver les suites des 1 000 duels, 30 traces et 3 000 profils. Comparer aux références du lot concerné. |
+| Combat | Vérifier les modes historiques `--statuses`, `--powers`, `--multi`, `--encounters` avec `--test-profile` après lecture des options disponibles. |
+| Carte | Le rapport bis cite `godot --headless --script tests/route_stats.gd`. Confirmer l’isolation du script. Comparer V1/V2, graphe sans impasse, secrets et reprise. |
+| Récompenses | Tester Passer, prise, double clic, fermeture avant et après paiement, offre ancienne, trois modèles distincts, objet déjà possédé et cas de substitution. |
+| Guerrier | Vérifier les 24 cartes, cinq passifs, sauvegarde entre acteurs et un parcours complet de 15 étapes. Voir la [matrice chiffrée](Veille-2c2c.md). |
+| Affichage | Contrôler 1280 × 720, 1600 × 900 et 1920 × 1080, avec secours graphique, focus clavier, textes longs et changement de vue. |
+
+À la fin, vérifier `git diff --check`, examiner les fichiers suivis et non suivis, puis consigner ce qui a réellement été exécuté. Les chiffres historiques servent à retrouver les tests. Ils ne certifient pas la version ouverte.

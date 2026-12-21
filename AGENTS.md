@@ -1,5 +1,7 @@
 # Consignes pour Codex
 
+Répondre en français par défaut. Vérifier la racine Git et `project.godot`. Partir de [l’index](docs/veille/INDEX.md) et consulter [les décisions](docs/veille/DECISIONS.md) avant de réintroduire une règle ancienne. Les missions archivées ne déclenchent aucun travail.
+
 ## Références et périmètre
 
 - Avant toute intervention, lire `README.md` pour le lancement, `docs/veille/ROADMAP.md` pour l’ordre des lots, `docs/veille/PROGRESS.md` pour l’état réel, les fiches concernées et les tests du dépôt.
@@ -8,7 +10,11 @@
 - Vérifier les changements locaux avant intervention. Préserver les fichiers modifiés et non suivis, y compris le duel du Guerrier. Ne pas réinitialiser Godot ni régénérer le duel. Ne pas versionner `.godot/`. Aucun commit ni push sans demande explicite.
 - Respecter les décisions de game design documentées pour le lot demandé. Ne jamais commencer le lot suivant sans demande explicite.
 
+- Reproduire le comportement sur profil isolé. Confronter code, catalogues, tests et formats de sauvegarde au suivi. Pour la cible, suivre les décisions explicitement validées du domaine. Documenter les écarts. En cas de conflit ambigu, consigner les variantes et poursuivre les tâches indépendantes.
+
 ## Travail simultané et ressources
+
+Consulter la [direction artistique](docs/veille/ART_DIRECTION.md) pour toute intervention visuelle. Convenir avec la session graphique du dossier de relais, des scènes de démonstration et du responsable de l’intégration.
 
 - Pour plusieurs sessions Codex, privilégier une branche `codex/<sujet>` et un worktree distinct par session. Vérifier `git worktree list` et `git status --short --branch` avant de choisir la base commune. Garder un dossier de projet et un cache Godot propres à chaque worktree.
 - Répartir les fichiers partagés, en particulier `src/main.gd`, `src/duel_stage.gd`, `veille_visuals/battle_view.gd` et le suivi du projet. Relire les différences avant toute intégration. Préserver les modifications des autres sessions, y compris les fichiers non suivis. En cas de chevauchement, coordonner les changements et retester le résultat intégré.
@@ -22,6 +28,8 @@
 - Séparer profil permanent et partie active. Enregistrer les incarnations dès le départ. La cinquième mort définitive programme la rencontre unique avec le Fossoyeur. Sa conclusion débloque les souvenirs. La première victoire finale débloque l’éditeur de classe. Suivre `UNIVERS.md` pour les autres déblocages.
 
 ## Architecture
+
+Consulter [l’architecture](docs/veille/ARCHITECTURE.md) et les fiches métier. Préserver les offres figées. Survol, annulation et reprise ne provoquent ni tirage supplémentaire ni double paiement.
 
 - Godot 4, GDScript, interface et documentation en français. Identifiants techniques en anglais. Éviter les dépendances pour les fonctions simples.
 - Placer les règles dans des scripts `RefCounted` indépendants de l’interface. Les scènes affichent l’état et émettent des actions. Partager les calculs entre aperçus, résolution et tests. Vérifier les résultats sur des cas de référence. Les aperçus ne consomment aucun tirage.
@@ -49,4 +57,4 @@ godot --headless --script tests/check.gd
 
 Ajouter les tests du lot. Vérifier les codes de sortie, l’absence d’erreurs Godot et de script et le marqueur `OK` attendu dans le README. Après toute modification de l’interface, contrôler en fenêtre le rendu et les interactions à 1280 × 720, 1600 × 900 et 1920 × 1080.
 
-Après chaque lot, actualiser `docs/veille/PROGRESS.md` et les documents concernés, dont la roadmap et le README si nécessaire. Signaler les décisions de gameplay restant ouvertes, les fichiers modifiés, les résultats observés et les vérifications manuelles restantes. Ne jamais annoncer un test non exécuté.
+Après chaque lot, actualiser `docs/veille/PROGRESS.md` et les documents concernés, dont la roadmap et le README si nécessaire. Signaler les décisions de gameplay restant ouvertes, les fichiers modifiés, les résultats observés et les vérifications manuelles restantes. Préciser date, lot, révision si connue, commandes, graines et prochaine action. Distinguer automatisation, contrôle visuel et validation du joueur. Ne jamais annoncer un test non exécuté. Consigner chaque nouvelle décision et sa justification dans [le journal](docs/veille/DECISIONS.md), en gardant les archives intactes.

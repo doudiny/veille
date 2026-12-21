@@ -1,5 +1,7 @@
 # Veille · Feuille de route
 
+> Archive du premier prototype. Pour planifier un lot, utiliser la [feuille de route active](docs/veille/ROADMAP.md). Les tickets ci-dessous sont historiques.
+
 Nom de travail • jeu solo de cartes au tour par tour • prototype PC en français
 
 **Question du premier test** — Un même voleur joue-t-il différemment s’il a beaucoup de charisme ou de chance ? Le joueur doit pouvoir expliquer son choix en regardant ses cartes, puis vérifier son intuition au premier combat.

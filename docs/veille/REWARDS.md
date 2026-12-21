@@ -29,6 +29,8 @@ Le reçu `active.journey.visits[lieu].loot` porte l’identité de l’incarnati
 
 Après le retrait des effets de combat, utiliser la Chance effective restante. Sur 10 000 unités, chaque point d’écart à 10 déplace −90, +75 et +15 unités entre communes, rares et légendaires. Convention technique aux extrêmes — limiter le transfert au stock commun, en attribuer 5/6 aux rares avec arrondi au plus proche puis le reste aux légendaires. La Chance elle-même reste inchangée.
 
+Exemple de la transmission — au monde 1, CHC 12 déplace 180 unités des communes vers les rares et les légendaires. Les probabilités par emplacement passent de 75 / 23 / 2 % à 73,2 / 24,5 / 2,3 %. Ce calcul laisse intacts le montant d’or et le taux de fragment. Le barème des critiques et celui du D20 sont indépendants.
+
 Un modèle de classe éligible est tiré uniformément dans son rang par identifiant trié, sans doublon. Si besoin, chercher d’abord les rangs inférieurs du plus proche au plus éloigné puis les supérieurs. Épuisement du vivier possible, même avec zéro carte le joueur peut passer. Les candidats sont indépendants des cartes possédées. Les cartes neutres, de peuple, funéraires et les sorts interdits sont exclus.
 
 Le Guerrier v2 tire exclusivement parmi ses 12 communes, 8 rares et 4 légendaires. Les listes de départ restent réservées au Mage, au Pilleur et au prototype historique v1. Elles utilisent des communes provisoires.

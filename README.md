@@ -1,5 +1,7 @@
 # Veille
 
+[Index documentaire](docs/veille/INDEX.md) · [État local](docs/veille/PROGRESS.md) · [Décisions et arbitrages](docs/veille/DECISIONS.md)
+
 Prototype de roguelike de cartes, nom provisoire. Lot 2c.2c — 24 récompenses du Guerrier et consultation du deck dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
@@ -391,4 +393,4 @@ Le [préréglage Windows](export_presets.cfg) inclut les JSON lus directement, d
 
 Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Le [catalogue](data/cards/prototype_v2.json) définit les modèles et le [deck](data/decks/prototype_v2.json) définit leur ordre initial. Chaque exemplaire garde son identifiant en changeant de pile. Le [guide technique](docs/veille/CARD_ENGINE.md) décrit l’ajout de cartes en JSON et le versionnement. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
 
-La partie s’arrête au duel. Les primes de Contrat sont comptabilisées. Les récompenses ordinaires et les déblocages futurs restent à développer. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).
+Le mode duel se termine après le Guetteur. Dans [l’abbaye](docs/veille/EXPLORATION.md), l’aventure de test dure 15 étapes. Les primes de Contrat sont distinctes des [récompenses ordinaires](docs/veille/REWARDS.md). Le Guerrier dispose de 24 modèles généraux. Le Mage et le Pilleur utilisent provisoirement leurs cartes de départ. Les pouvoirs de fragments et les déblocages narratifs restent à développer. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).

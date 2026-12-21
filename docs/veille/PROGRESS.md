@@ -1,6 +1,16 @@
 # Veille · Suivi des lots
 
-État local au 20 décembre 2026 · Godot 4.8 stable
+État local au 21 décembre 2026 · Godot 4.8 stable
+
+## Reprise après fusion documentaire
+
+Point de départ Windows vérifié sur `main`, base `a6b5316`, sept commits devant la référence locale `origin/main`. Le travail local comprend des modifications et des fichiers non suivis essentiels au 2c.2c, notamment le catalogue Guerrier, sa fiche, les tests généraux et le parcours. Une copie du seul commit ne reproduit pas cet état. Le repère Mage `fcf5a31` et le prototype distant à deux scripts cités dans la transmission ne sont pas des bases de restauration.
+
+Le dernier rapport joint concerne 2c.1 bis. Les entrées suivantes et les suites [consultation](../../tests/deck_checks.gd), [récompenses](../../tests/reward_checks.gd) et [catalogue](../../tests/general_checks.gd) établissent la suite locale. Le seuil de cinq décès est enregistré. Le dialogue et les souvenirs restent futurs.
+
+**Contrôles de fusion** — Protocole du [README](../../README.md#vérifier) sur profils isolés, sans changement de jeu ni d’interface. Avant et après fusion, `godot --headless --quit` et `godot --headless --script tests/check.gd` terminés avec le code 0, marqueurs de régression présents et aucune erreur Godot ou GDScript. Les essais en fenêtre mentionnés dans les lots précédents restent des résultats historiques.
+
+**Proposition de reprise** — Après essai du Guerrier et de la lisibilité de la carte, préparer le Mage en 2c.2d. Confirmer le volume avec le [journal des décisions](DECISIONS.md). L’ordre Mage puis Pilleur est une recommandation dans la plage 2c.2d–e. Aucun lot lancé pendant cette fusion.
 
 **Lot 2c.2c implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 

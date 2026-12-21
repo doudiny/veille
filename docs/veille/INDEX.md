@@ -1,0 +1,63 @@
+# Veille · Index documentaire
+
+## Reprendre une session
+
+1. Lire [AGENTS](../../AGENTS.md) et le [README](../../README.md). Vérifier la racine contenant `project.godot`, les worktrees, la branche, la révision et les changements suivis ou non. Protéger le travail graphique en cours.
+2. Consulter [PROGRESS](PROGRESS.md) pour le dernier état observé, puis la [feuille de route active](ROADMAP.md) pour les dépendances. Le [journal](DECISIONS.md) explique les choix remplacés et les arbitrages ouverts. Seule une demande explicite lance un lot.
+3. Comparer les fiches du domaine aux catalogues et aux [tests](../../tests/check.gd). Le comportement livré se vérifie dans les sources. La cible suit les décisions validées du domaine. Une règle future peut être validée sans être encore jouable.
+
+## Où retrouver une règle
+
+| Question | Référence et contrôle |
+|---|---|
+| Pourquoi l’âme change-t-elle de corps ? | [Univers et déblocages](UNIVERS.md), [peuples](../../data/races.json), [passifs](PASSIFS.md), [chronique](../../src/chronicle.gd) |
+| Que contient le départ ? | [Guerrier](GUERRIER.md), [Mage](MAGE.md), [Pilleur](PILLEUR.md). Comparer les decks [v2](../../data/decks/prototype_v2.json), [v3](../../data/decks/prototype_v3.json) et [v4](../../data/decks/prototype_v4.json) aux modèles. Les valeurs de forge restent des cibles de conception. |
+| Comment résoudre une action ? | [Combat](COMBAT.md), [statuts](STATUSES.md), [critiques, Épuisement et Pactes](POWERS.md), [caractéristiques dynamiques](MODIFIERS.md), [moteur de cartes et piles](CARD_ENGINE.md) |
+| Comment conserver une partie ? | [Architecture](ARCHITECTURE.md), [stockage](../../src/profile_store.gd), [reprise](../../tests/save_checks.gd), [duels historiques](../../tests/duel_regression_checks.gd) |
+| Comment explorer et gagner des cartes ? | [Abbaye](EXPLORATION.md), [récompenses](REWARDS.md), [catalogue général du Guerrier](../../data/cards/warrior_general_v1.json). Pour la forge, les reliques, les fragments, les voies et les souvenirs, consulter la [progression v9](ROADMAP.md#règles-de-progression--version-9). |
+| Comment intégrer les illustrations ? | [Direction artistique](ART_DIRECTION.md), [contrat de carte](Veille-2c1-bis.md), [test des acteurs](../../tests/art_enemies/integration.gd) |
+
+## Transmission du 21 décembre 2026
+
+Les sept guides de `Veille-Transmission-Codex.zip` ont été répartis par responsabilité. Les tableaux déjà présents restent dans leur fiche métier. Les rapports décrivent des essais datés, sans valoir validation du joueur.
+
+| Guide entrant | Destination |
+|---|---|
+| AGENTS.md | [Consignes locales](../../AGENTS.md) |
+| CURRENT_STATE.md | [Suivi](PROGRESS.md), [recettes](../../README.md), [enquête graine 2](REWARDS.md) |
+| ROADMAP.md | [Ordre des lots et progression](ROADMAP.md), [mesures des itinéraires](EXPLORATION.md) |
+| GAME_DESIGN.md | [Univers](UNIVERS.md), [passifs](PASSIFS.md), fiches des trois classes, combat et exploration ci-dessus, [butin](REWARDS.md) |
+| DECISIONS.md | [Journal et variantes](DECISIONS.md) |
+| ARCHITECTURE.md | [Architecture et contrôles](ARCHITECTURE.md) |
+| ART_DIRECTION.md | [Direction artistique et narration](ART_DIRECTION.md) |
+
+### Les 24 pièces de référence
+
+Les liens de la première colonne pointent vers le texte original. Les fichiers identiques sont conservés à leur emplacement existant. Les autres sont dans `archives/`, y compris la variante de la carte antérieure à la correction du journal. Les missions, commandes et limites de ces pièces sont historiques. Même statut pour la [première roadmap](../../ROADMAP.md), les [exemples initiaux](../DESIGN.md), le [démarrage 2a.1](DEMARRAGE.md) et le [modèle de consignes](CONSIGNES.md).
+
+| Original | Conservation | Lecture actuelle |
+|---|---|---|
+| [COMBAT-v3.md](archives/COMBAT-v3.md) | Archive | [COMBAT](COMBAT.md) |
+| [GUERRIER-v2.md](archives/GUERRIER-v2.md) | Archive | [GUERRIER](GUERRIER.md) |
+| [MAGE-v3.md](MAGE-v3.md) | Identique | [MAGE](MAGE.md) |
+| [PASSIFS.md](archives/PASSIFS.md) | Archive | [PASSIFS](PASSIFS.md) |
+| [PILLEUR-v2.md](PILLEUR-v2.md) | Identique | [PILLEUR](PILLEUR.md) |
+| [rapport-2b1.md](archives/rapport-2b1.md) | Archive | [CARD_ENGINE](CARD_ENGINE.md) |
+| [rapport-2b3.md](archives/rapport-2b3.md) | Archive | [POWERS](POWERS.md) |
+| [rapport-2b5.md](archives/rapport-2b5.md) | Archive | [MAGE](MAGE.md) |
+| [rapport-2b6.md](archives/rapport-2b6.md) | Archive | [PILLEUR](PILLEUR.md) |
+| [rapport-2b7.md](archives/rapport-2b7.md) | Archive | [COMBAT](COMBAT.md) |
+| [rapport-2c1-bis.md](archives/rapport-2c1-bis.md) | Archive | [EXPLORATION](EXPLORATION.md) |
+| [ROADMAP-v8.md](archives/ROADMAP-v8.md) | Archive | [ROADMAP](ROADMAP.md) |
+| [UNIVERS-v3.md](archives/UNIVERS-v3.md) | Archive | [UNIVERS](UNIVERS.md) |
+| [Veille-2b4-bis-v3.md](Veille-2b4-bis-v3.md) | Identique | [MODIFIERS](MODIFIERS.md) |
+| [Veille-2b4.md](Veille-2b4.md) | Identique | [GUERRIER](GUERRIER.md) |
+| [Veille-2b6.md](Veille-2b6.md) | Identique | [PILLEUR](PILLEUR.md) |
+| [Veille-2b7.md](Veille-2b7.md) | Identique | [COMBAT](COMBAT.md) |
+| [Veille-2b8.md](Veille-2b8.md) | Identique | [COMBAT](COMBAT.md) |
+| [Veille-2c1-bis.md](Veille-2c1-bis.md) | Identique | [EXPLORATION](EXPLORATION.md) |
+| [Veille-2c1-v2.md](archives/Veille-2c1-v2.md) | Archive | [EXPLORATION](EXPLORATION.md) |
+| [Veille-2c2b.md](Veille-2c2b.md) | Identique | [REWARDS](REWARDS.md) |
+| [Veille-2c2c.md](Veille-2c2c.md) | Identique | [GUERRIER](GUERRIER.md) |
+| [Veille-DA-Abbaye.md](archives/Veille-DA-Abbaye.md) | Archive | [ART_DIRECTION](ART_DIRECTION.md) |
+| [Veille-Mage-Rares.md](Veille-Mage-Rares.md) | Identique | [MAGE](MAGE.md) |
