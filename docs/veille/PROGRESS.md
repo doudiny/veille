@@ -2,9 +2,18 @@
 
 État local au 21 décembre 2026 · Godot 4.8 stable
 
-## Reprise après fusion documentaire
+## 21 décembre 2026 · Organisation multi-agents
 
-Point de départ Windows vérifié sur `main`, base `a6b5316`, sept commits devant la référence locale `origin/main`. Le travail local comprend des modifications et des fichiers non suivis essentiels au 2c.2c, notamment le catalogue Guerrier, sa fiche, les tests généraux et le parcours. Une copie du seul commit ne reproduit pas cet état. Le repère Mage `fcf5a31` et le prototype distant à deux scripts cités dans la transmission ne sont pas des bases de restauration.
+**Dernier lot de jeu livré — 2c.2c.** La base `49eb4c5` inclut le travail du Guerrier, les ajustements d’interface et la fusion documentaire. Le [workflow](WORKFLOW.md) est installé localement sur cette base. Vérifier le statut Git et `node tools/veille.mjs status` avant de poursuivre. Aucun lot de jeu lancé par cette installation.
+
+- Trois profils Codex propres au projet, un seul orchestrateur, arbitrages et publications réservés au joueur. Le pilote crée les espaces isolés à la demande. Les journaux locaux restent en dehors du dépôt.
+- Qualification sous Windows avec Node 20.20.2 et Codex CLI 0.179.0. Délégation réelle aux trois profils et reprise CLI par identifiant vérifiées avec `tools/Check-Agents.ps1`. Le mode éphémère a rencontré une erreur d’héritage du contexte. Utiliser des missions autonomes et une session persistante. Un sous-agent de l’application a généré et restitué une image témoin hors projet.
+- `node tools/veille.test.mjs --godot` réussi dans un clone jetable. Quatre worktrees détachés, protection des références, refus des collisions, journal altéré, copie binaire, interruption, correction et clôture vérifiés. Les livraisons de l’exercice utilisent des fichiers synthétiques. Le premier lot réel devra vérifier les accès des agents aux worktrees voisins et les contrôles métier propres au lot.
+- Contrôles Godot 4.8 sur profils isolés. La qualification du workflow ne constitue pas une validation artistique ou d’équilibrage. Aucune modification d’interface à contrôler en fenêtre.
+
+## Historique · Reprise après fusion documentaire
+
+Lors de la fusion, `main` partait de `a6b5316`, sept commits devant la référence locale `origin/main`. Le catalogue Guerrier, sa fiche, les tests généraux et le parcours figuraient encore parmi les travaux locaux. Les commits `4281dc1`, `d454a10` et `49eb4c5` ont ensuite permis de publier l’ensemble. Le repère Mage `fcf5a31` et le prototype distant à deux scripts cités dans la transmission ne sont pas des bases de restauration.
 
 Le dernier rapport joint concerne 2c.1 bis. Les entrées suivantes et les suites [consultation](../../tests/deck_checks.gd), [récompenses](../../tests/reward_checks.gd) et [catalogue](../../tests/general_checks.gd) établissent la suite locale. Le seuil de cinq décès est enregistré. Le dialogue et les souvenirs restent futurs.
 

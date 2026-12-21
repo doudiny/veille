@@ -2,6 +2,8 @@
 
 [Index documentaire](docs/veille/INDEX.md) · [État local](docs/veille/PROGRESS.md) · [Décisions et arbitrages](docs/veille/DECISIONS.md)
 
+Pour coordonner un lot, consulter le [workflow multi-agents](docs/veille/WORKFLOW.md). Depuis la racine, `node tools/veille.mjs status` affiche le travail actif. Node.js 20.10 ou supérieur sert au pilotage uniquement. Le jeu se lance toujours avec Godot.
+
 Prototype de roguelike de cartes, nom provisoire. Lot 2c.2c — 24 récompenses du Guerrier et consultation du deck dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows

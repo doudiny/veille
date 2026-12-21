@@ -5,6 +5,7 @@
 1. Lire [AGENTS](../../AGENTS.md) et le [README](../../README.md). Vérifier la racine contenant `project.godot`, les worktrees, la branche, la révision et les changements suivis ou non. Protéger le travail graphique en cours.
 2. Consulter [PROGRESS](PROGRESS.md) pour le dernier état observé, puis la [feuille de route active](ROADMAP.md) pour les dépendances. Le [journal](DECISIONS.md) explique les choix remplacés et les arbitrages ouverts. Seule une demande explicite lance un lot.
 3. Comparer les fiches du domaine aux catalogues et aux [tests](../../tests/check.gd). Le comportement livré se vérifie dans les sources. La cible suit les décisions validées du domaine. Une règle future peut être validée sans être encore jouable.
+4. Pour lancer ou reprendre un lot validé, suivre le [workflow multi-agents](WORKFLOW.md). Le journal local permet de retrouver les tâches et les worktrees après interruption.
 
 ## Où retrouver une règle
 

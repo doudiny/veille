@@ -1,0 +1,4 @@
+# Conserver le modèle, les approbations et le bac à sable du parent.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
