@@ -2,17 +2,30 @@
 
 État local au 21 décembre 2026 · Godot 4.8 stable
 
+## 21 décembre 2026 · Lot 2c.2d du Mage validé
+
+**Réception du joueur le 21 décembre 2026.** Après les contrôles des trois rôles sur la base documentaire `ea9c9f0`, le lot `2c2d-mage` a été clôturé. La livraison a été transférée sur `main` et les copies de travail ont été conservées. [Parcours de test](../../README.md#essayer-le-catalogue-du-mage).
+
+- **Mage** — [29 modèles distribués](../../data/cards/mage_general_v1.json), dont 12 communes, 12 rares et 5 légendaires. Dualité, Surcharge, D20, accélérations et Pactes. Distorsion amplifie chaque incantation une fois. Mémoire exige une défausse non vide. Son bonus suit l’exemplaire même après défausse et remélange dans le tour. Le Grimoire laisse le deck permanent intact.
+- **Abbaye** — Les trois classes peuvent recevoir 30 PO et [Souvenir noyé](../../data/cards/curses_v1.json) à la stèle. Première pioche de chaque combat, −2 INT. Neutralisation pour 1 énergie. Le Catalyseur avance les sorts à chaque pioche effective. Les anciennes visites, les offres provisoires déjà payées et les trois départs sont conservés.
+- **Corrections** — Les essais de revanche emploient la même graine pour l’incarnation et le combat. La reprise accepte un exemplaire de Mémoire défaussé par Concentration, sans seconde attribution du bonus. [Tests de combat](../../tests/mage_general_checks.gd) et [d’aventure](../../tests/mage_reward_checks.gd).
+- **Régression** — Godot 4.8 standard, assertions actives et profils isolés. Lancement sans fenêtre et `tests/check.gd` avant développement et après intégration, code 0 et marqueur final des 1 000 graines. Les 27 combinaisons ordonnées de raretés et la reprise de la stèle pour les trois classes sont couvertes.
+- **Distribution** — [100 000 offres par monde et par catalogue](REWARDS.md#résultats-statistiques), salle 1c, Chance 10. Les 29 modèles apparaissent dans chaque monde, aucune substitution sur 900 000 emplacements du Mage. Les mondes 2 et 3 sont simulés.
+- **Traversées complémentaires** — Combats joués par les actions de [map_checks](../../tests/map_checks.gd) sur 15 étapes, avec reprises. Graine 1, les trois raretés jouées, 27 PV et 100 PO à la fin. Graine 2 par 1a, marché en 9a, neutralisation en 11a et 15a avec retour de 17 à 19 INT, 29 PV et 123 PO à la fin.
+- **Fenêtres** — `mage_general_visuals`, `mage_visuals`, `reward_visuals`, `deck_visuals` et `map_visuals` en 1280 × 720, 1600 × 900 et 1920 × 1080. Codes 0. Les [choix et annulations](../../tests/mage_general_visuals.gd), les piles, les offres, le journal et les reprises ont été exercés. Le parcours de la carte confirme douze marqueurs sur sa relance.
+- **Équilibrage à suivre** — Évaluer les [deux modes de cumul](MAGE.md#contrôles-du-catalogue), la priorité de Constellation brisée et le prix du marché. Les cartes utilisent encore les pictogrammes de combat. Le cadre et les illustrations du Reliquaire sont conservés dans le relais artistique, hors de ce lot. Certains libellés conservent « blocage » pour l’armure. Les voies, la forge, les sorts interdits et le catalogue du Pilleur restent hors du lot.
+
 ## 21 décembre 2026 · Lancement du lot 2c.2d
 
 Le joueur a [validé le catalogue du Mage](DECISIONS.md#catalogue-du-mage), ses 29 récompenses générales et les [règles des quatre rares](MAGE.md#règles-des-rares-du-lot-2c2d). Prévoir le marché optionnel de Souvenir noyé à la stèle pour toutes les classes. Le lot 2c.2d est demandé. Les voies, les sorts interdits, la forge et le catalogue du Pilleur restent hors périmètre.
 
-Documentation uniquement sur la base `4a85a42`. Aucun nouveau lot lancé. Le Mage conserve son départ et ses offres provisoires. Vérification documentaire des 29 noms distincts, de la sélection des huit cartes et des clés historiques. Contrôles Godot 4.8 sur profils isolés avant et après rédaction, lancement sans fenêtre et régression terminés avec le code 0 et le marqueur attendu. Ces contrôles portent sur le jeu existant. Aucun changement d’interface ni nouvel essai en fenêtre.
+Au moment du commit documentaire sur la base `4a85a42`, le Mage conservait son départ et ses offres provisoires. Vérification documentaire des 29 noms distincts, de la sélection des huit cartes et des clés historiques. Contrôles Godot 4.8 sur profils isolés avant et après rédaction, lancement sans fenêtre et régression terminés avec le code 0 et le marqueur attendu. Ces contrôles portent sur le jeu existant. Aucun changement d’interface ni nouvel essai en fenêtre.
 
 ## 21 décembre 2026 · Inventaire de conception
 
-L’[inventaire des décisions et de leur mise en jeu](INVENTAIRE.md) rapproche les fiches métier des données, des scripts et des tests de la révision `ce8cad4`. Le dernier lot de jeu reste 2c.2c. Aucun nouveau lot de développement lancé.
+L’[inventaire des décisions et de leur mise en jeu](INVENTAIRE.md) rapproche les fiches métier des données, des scripts et des tests de la révision `ce8cad4`. Au moment de cet inventaire, le dernier lot de jeu était 2c.2c.
 
-- Les 24 récompenses du Guerrier sont distribuées. Les offres du Mage et du Pilleur utilisent encore les modèles de départ. Avant leur remplacement, couvrir la reprise des [reçus provisoires déjà payés](INVENTAIRE.md#sauvegardes-et-graines).
+- Les 24 récompenses du Guerrier sont distribuées. Les offres du Mage et du Pilleur utilisaient alors les modèles de départ. Le remplacement exigeait de couvrir la reprise des [reçus provisoires déjà payés](INVENTAIRE.md#sauvegardes-et-graines).
 - Le tirage du fragment laisse une trace sans pouvoir utilisable. La cinquième mort en duel programme la rencontre du Fossoyeur. La carte d’essai enregistre les décès sans programmer cette rencontre. Les [souvenirs](INVENTAIRE.md#incarnations-et-déblocages) restent à développer.
 - Contrôles sur profils isolés selon le [README](../../README.md#vérifier). Avant et après rédaction, lancement sans fenêtre et suite de régression terminés avec le code 0, marqueurs attendus présents, aucune erreur Godot ou GDScript. Correspondances contrôlées pour les identifiants, noms et coûts des 24 cartes du Guerrier, les noms des 29 lignes du Mage et des 37 du Pilleur, les 15 passifs et les volumes des huit voies documentées. Aucun changement d’interface ni nouvel essai en fenêtre.
 
@@ -35,7 +48,7 @@ Le dernier rapport joint concerne 2c.1 bis. Les entrées suivantes et les suites
 
 **Proposition de reprise lors de la fusion** — Après essai du Guerrier et de la lisibilité de la carte, préparer le Mage en 2c.2d. Le [volume a depuis été confirmé](DECISIONS.md#catalogue-du-mage). L’ordre Mage puis Pilleur est une recommandation dans la plage 2c.2d–e. Aucun lot lancé pendant cette fusion.
 
-**Lot 2c.2c implémenté, à essayer sur profil isolé.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
+**État à la fusion documentaire du lot 2c.2c.** Première tranche du 2b.3 bis intégrée, décor et personnages du duel. La refonte de l’interface et des cartes reste à faire.
 
 ## 20 décembre 2026 · Lot 2c.2c
 

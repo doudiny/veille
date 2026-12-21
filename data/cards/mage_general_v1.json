@@ -1,0 +1,731 @@
+{
+  "schema_version": 1,
+  "catalog_version": 3,
+  "cards": [
+    {
+      "id": "mage.c13",
+      "name": "Résonance",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "+4 par sort en attente",
+      "description": "Inflige 5 dégâts, plus 4 par incantation en attente.",
+      "pending_bonus": 4,
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c02",
+      "name": "Poing de pierre",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 2,
+      "target": "single_enemy",
+      "hint": "Force et armure",
+      "description": "Inflige 9 + Force dégâts et donne 4 armure.",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 9,
+            "source": "stat",
+            "key": "strength",
+            "factor": 100,
+            "divisor": 100
+          }
+        },
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c03",
+      "name": "Geste vif",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Avance un sort de 1",
+      "description": "Gagne 2 + 40 % de Dextérité en armure et avance une incantation de 1 si possible.",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 2,
+            "source": "stat",
+            "key": "dexterity",
+            "factor": 40,
+            "divisor": 100
+          }
+        },
+        {
+          "op": "accelerate",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c04",
+      "name": "Aiguilles de verre",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "3 coups de 3",
+      "description": "Inflige trois coups de 3 dégâts à la même cible.",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 3
+          }
+        },
+        {
+          "op": "damage",
+          "value": {
+            "base": 3
+          }
+        },
+        {
+          "op": "damage",
+          "value": {
+            "base": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c05",
+      "name": "Offrande",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 0,
+      "target": "self",
+      "hint": "−3 PV · +1 énergie",
+      "description": "Sacrifie 3 PV pour gagner 1 énergie. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "sacrifice",
+          "value": {
+            "base": 3
+          }
+        },
+        {
+          "op": "energy",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c06",
+      "name": "Mur de chair",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Sacrifie 2 PV",
+      "description": "Sacrifie 2 PV pour gagner 3 + Vitalité en armure.",
+      "effects": [
+        {
+          "op": "sacrifice",
+          "value": {
+            "base": 2
+          }
+        },
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 3,
+            "source": "stat",
+            "key": "vitality",
+            "factor": 100,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c07",
+      "name": "Onde de choc",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 2,
+      "target": "all_enemies",
+      "hint": "Tous les ennemis",
+      "description": "Inflige 11 dégâts à chaque ennemi.",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 11
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c08",
+      "name": "Encre vive",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "6 ou 18 · délai 1",
+      "description": "Dualité. Inflige 6 dégâts immédiatement ou 18 après un tour.",
+      "duality": {
+        "delay": 1,
+        "target": "single_enemy",
+        "effects": [
+          {
+            "op": "damage",
+            "value": {
+              "base": 18
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c09",
+      "name": "Étincelle errante",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Critique possible",
+      "description": "Inflige 7 dégâts. Critique de base 25 %.",
+      "critical": {
+        "base_chance": 25,
+        "use_luck": true
+      },
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c10",
+      "name": "Orage en bouteille",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "D20 · délai 1",
+      "description": "Incantation 1. Inflige 8 + la moitié du D20 arrondie à l’entier inférieur.",
+      "delay": 1,
+      "die": true,
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c11",
+      "name": "Voix du caveau",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Faiblesse · 1 tour",
+      "description": "Applique Faiblesse à la cible et donne 50 % du Charisme en armure.",
+      "effects": [
+        {
+          "op": "apply_status",
+          "value": {
+            "base": 1
+          },
+          "status_id": "weakness"
+        },
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 0,
+            "source": "stat",
+            "key": "charisma",
+            "factor": 50,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.c12",
+      "name": "Chœur funèbre",
+      "class_id": "mage",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 2,
+      "target": "single_enemy",
+      "hint": "Une cible ou toutes",
+      "description": "Dualité. Charisme en dégâts à la cible ou 4 + Charisme à tous après un tour.",
+      "duality": {
+        "delay": 1,
+        "target": "all_enemies",
+        "effects": [
+          {
+            "op": "damage",
+            "value": {
+              "base": 4,
+              "source": "stat",
+              "key": "charisma",
+              "factor": 100,
+              "divisor": 100
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 0,
+            "source": "stat",
+            "key": "charisma",
+            "factor": 100,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.r01",
+      "name": "Armure sculptée",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "defense",
+      "cost": 1,
+      "target": "self",
+      "hint": "Selon la Force",
+      "description": "Gagne autant d’armure que ta Force.",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 0,
+            "source": "stat",
+            "key": "strength",
+            "factor": 100,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.r02",
+      "name": "Double geste",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Avance tous les sorts",
+      "description": "Réduis de 1 le délai de toutes tes incantations.",
+      "effects": [
+        {
+          "op": "accelerate_all",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.r03",
+      "name": "Dette vitale",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "attack",
+      "cost": 2,
+      "target": "single_enemy",
+      "hint": "Surcharge · +6 si PV",
+      "description": "Inflige 6 + Vitalité dégâts et 6 de plus si la Surcharge a coûté des PV. Chaque énergie manquante coûte 3 PV.",
+      "overload": true,
+      "paid_bonus": 6,
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 6,
+            "source": "stat",
+            "key": "vitality",
+            "factor": 100,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.r04",
+      "name": "Lecture interdite",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 0,
+      "target": "self",
+      "hint": "−2 PV · pioche 2",
+      "description": "Sacrifie 2 PV, puis pioche 2 cartes. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "sacrifice",
+          "value": {
+            "base": 2
+          }
+        },
+        {
+          "op": "draw",
+          "value": {
+            "base": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.r13",
+      "name": "Constellation brisée",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Critique · délai 1",
+      "description": "Incantation 1. Inflige 12 dégâts. Critique de base 30 %. Sur critique, avance une autre incantation de 1.",
+      "delay": 1,
+      "critical": {
+        "base_chance": 30,
+        "use_luck": true
+      },
+      "critical_advance": true,
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.r06",
+      "name": "Ordre du silence",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Si Faiblesse, fragilise",
+      "description": "Inflige 11 dégâts. Si la cible souffre de Faiblesse, applique ensuite Vulnérabilité pendant un tour.",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 11
+          }
+        },
+        {
+          "op": "apply_status",
+          "value": {
+            "base": 1
+          },
+          "status_id": "vulnerable",
+          "when": "weak"
+        }
+      ]
+    },
+    {
+      "id": "mage.r07",
+      "name": "Fontaine de mana",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "+2 énergie · délai 1",
+      "description": "Incantation 1. Gagne 2 énergies à la résolution. Épuisement.",
+      "delay": 1,
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "energy",
+          "value": {
+            "base": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.r08",
+      "name": "Rituel du sang",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 0,
+      "target": "self",
+      "hint": "−4 PV · résous un sort",
+      "description": "Sacrifie 4 PV pour résoudre immédiatement une incantation de ton choix.",
+      "effects": [
+        {
+          "op": "sacrifice",
+          "value": {
+            "base": 4
+          }
+        },
+        {
+          "op": "resolve_spell",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.r09",
+      "name": "Connaissance interdite",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "hint": "+5 INT · −3 VIT",
+      "description": "Pacte. Gagne 5 Intelligence et perds 3 Vitalité pour ce combat. Les PV perdus par plafonnement ne reviennent pas.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "knowledge",
+        "amount": 5
+      },
+      "effects": []
+    },
+    {
+      "id": "mage.r10",
+      "name": "Catalyseur de malédictions",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "hint": "Pioche de Malédiction",
+      "description": "Pacte. Chaque Malédiction piochée avance toutes tes incantations de 1.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "catalyst",
+        "amount": 1
+      },
+      "effects": []
+    },
+    {
+      "id": "mage.r11",
+      "name": "Distorsion temporelle",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 2,
+      "target": "self",
+      "hint": "Dégâts ×2 · délai +1",
+      "description": "Double les dégâts des incantations en attente et augmente leur délai de 1. Une seule fois par sort. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "distort",
+          "value": {
+            "base": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.r12",
+      "name": "Mémoire fragmentée",
+      "class_id": "mage",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Reprends une carte",
+      "description": "Reprends une carte de la défausse. Ce tour, elle coûte 0 et gagne Épuisement. Mémoire s’épuise.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "memory",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.l01",
+      "name": "Météore",
+      "class_id": "mage",
+      "rarity": "legendary",
+      "type": "attack",
+      "cost": 2,
+      "target": "single_enemy",
+      "hint": "14 ou 34 · délai 2",
+      "description": "Dualité. Inflige 14 dégâts immédiatement ou 34 après deux tours.",
+      "duality": {
+        "delay": 2,
+        "target": "single_enemy",
+        "effects": [
+          {
+            "op": "damage",
+            "value": {
+              "base": 34
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.l02",
+      "name": "Cathédrale de chair",
+      "class_id": "mage",
+      "rarity": "legendary",
+      "type": "power",
+      "cost": 2,
+      "target": "self",
+      "hint": "Armure au sacrifice",
+      "description": "Pacte. Au premier sacrifice de PV de chaque tour, gagne 50 % de ta Vitalité en armure.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "cathedral",
+        "amount": 50
+      },
+      "effects": []
+    },
+    {
+      "id": "mage.l04",
+      "name": "Mains de l’horloger",
+      "class_id": "mage",
+      "rarity": "legendary",
+      "type": "power",
+      "cost": 2,
+      "target": "self",
+      "hint": "Premier délai −1",
+      "description": "Pacte. Avance de 1 la première incantation lancée chaque tour.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "clock",
+        "amount": 1
+      },
+      "effects": []
+    },
+    {
+      "id": "mage.l05",
+      "name": "Voix du roi mort",
+      "class_id": "mage",
+      "rarity": "legendary",
+      "type": "attack",
+      "cost": 2,
+      "target": "single_enemy",
+      "hint": "Surcharge · Faiblesse",
+      "description": "Inflige deux fois le Charisme en dégâts. Si la cible survit, applique Faiblesse un tour. Chaque énergie manquante coûte 3 PV.",
+      "overload": true,
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 0,
+            "source": "stat",
+            "key": "charisma",
+            "factor": 200,
+            "divisor": 100
+          }
+        },
+        {
+          "op": "apply_status",
+          "value": {
+            "base": 1
+          },
+          "status_id": "weakness"
+        }
+      ]
+    },
+    {
+      "id": "mage.l06",
+      "name": "Grimoire vivant",
+      "class_id": "mage",
+      "rarity": "legendary",
+      "type": "power",
+      "cost": 2,
+      "target": "self",
+      "hint": "Une carte par tour",
+      "description": "Pacte. Chaque début de tour, crée une carte générale du Mage hors Grimoire, à −1 énergie (minimum 0) avec Épuisement. Elle disparaît après le combat.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "grimoire",
+        "amount": 1
+      },
+      "effects": []
+    }
+  ]
+}

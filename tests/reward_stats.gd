@@ -23,10 +23,13 @@ func measure() -> bool:
 	var full := fixture()
 	var live := R.new(Catalog.revision(4),"rogue")
 	var warrior := R.new(Catalog.current(),"warrior")
+	var mage := R.new(Catalog.revision(3),"mage")
 	for world in [1,2,3]:
 		var theoretical := R.weights(world,10)
 		var general := [0,0,0]
 		var ids := {}
+		var spells := {}
+		var mage_ranks := [0,0,0]
 		var rolls := [0,0,0]
 		var actual := [0,0,0]
 		var substitutions := 0
@@ -37,6 +40,8 @@ func measure() -> bool:
 			var a := full.generate(n,world,"1c","ordinary",10,["bell_ringer"])
 			var b := live.generate(n,world,"1c","ordinary",10,["bell_ringer"])
 			var c := warrior.generate(n,world,"1c","ordinary",10,["bell_ringer"])
+			var d := mage.generate(n,world,"1c","ordinary",10,["bell_ringer"])
+			assert(not d.provisional and d.slots.size()==3 and d.fragment==a.fragment and d.gold==a.gold)
 			assert(not c.provisional and c.slots.size()==3 and c.fragment==a.fragment and c.gold==a.gold)
 			assert(a.slots.size()==3 and b.slots.size()==3 and a.fragment==b.fragment and a.gold==b.gold)
 			fragments += int(a.fragment)
@@ -45,6 +50,12 @@ func measure() -> bool:
 			var seen := {}
 			for i in 3:
 				var card: Dictionary = a.slots[i]
+				var spell: Dictionary = d.slots[i]
+				assert(spell.rank == card.rolled and spell.rank == spell.rolled and not seen.has(spell.id))
+				assert(spell.id in mage.pools[spell.rank] and spell.id != "curse.drowned")
+				spells[spell.id] = true
+				seen[spell.id] = true
+				mage_ranks[spell.rank] += 1
 				var model: Dictionary = c.slots[i]
 				assert(model.rank==card.rolled and model.rank==model.rolled and not seen.has(model.id))
 				seen[model.id] = true
@@ -61,6 +72,8 @@ func measure() -> bool:
 				legendary = legendary or card.rank==2
 			offers_legendary += int(legendary)
 		assert(ids.size()==24 and general==rolls)
+		assert(spells.size()==29 and mage_ranks==rolls)
+		print("Mage ",mage_ranks," · 29 modèles, 0 substitution")
 		print("Guerrier ",general," · 0 substitution")
 		print("Monde ",world," · tirages ",rolls," · avec légendaire ",offers_legendary,
 			" · jouable ",actual," · substitutions ",substitutions," · fragments ",fragments," · or moyen ",float(gold)/N)

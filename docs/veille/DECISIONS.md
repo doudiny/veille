@@ -27,7 +27,7 @@
 
 Pour les [communes](MAGE.md#12-communes), le joueur choisit **Résonance** à la place d’Éclat d’obsidienne et garde **Geste vif** et **Voix du caveau**. Cendres protectrices, sa variante hybride et Sceau d’anticipation sont écartés de cette sélection. Ces choix donnent une récompense à la préparation de plusieurs sorts et maintiennent des usages défensifs de la Dextérité et du Charisme.
 
-Conserver `mage.c03` et `mage.c11` pour leurs modèles d’origine. Ne pas réutiliser `mage.c01` pour Résonance. Le départ et les anciennes offres restent inchangés. Voir les [contrôles du futur catalogue](MAGE.md#contrôles-du-futur-catalogue). La décision porte sur la liste des cartes. L’équilibrage, la forge et le lancement du développement restent distincts.
+Conserver `mage.c03` et `mage.c11` pour leurs modèles d’origine. Ne pas réutiliser `mage.c01` pour Résonance. Le départ et les anciennes offres restent inchangés. Voir les [contrôles du catalogue](MAGE.md#contrôles-du-catalogue). La décision porte sur la liste des cartes. L’équilibrage, la forge et le lancement du développement restent distincts.
 
 **Lot 2c.2d validé le 21 décembre 2026.** Le joueur retient le plafonnement sans soin de Connaissance interdite, une amplification par sort et la restitution des propriétés en fin de tour pour Mémoire fragmentée, injouable à défausse vide. Il valide le marché facultatif de la stèle pour rendre le Catalyseur utilisable dès ce lot. Souvenir noyé dure jusqu’à la fin de l’incarnation, rapporte 30 PO à l’acquisition et retire 2 INT à sa première pioche de chaque combat. Neutralisation pour 1 énergie. Conserver les autres choix et vérifier le paiement unique à la reprise. Voir les [règles des rares](MAGE.md#règles-des-rares-du-lot-2c2d).
 

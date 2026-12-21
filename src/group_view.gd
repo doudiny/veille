@@ -188,6 +188,10 @@ func _draw_impacts() -> void:
 			var y := 294-elapsed*64
 			_label(caption,x+2,y+2,29,ink)
 			_label(caption,x,y,29,"#ffcf52" if crit else white)
+			if hits.size() > 1:
+				var count := "%d coups" % hits.size()
+				_label(count,x+1,y+22,16,ink)
+				_label(count,x,y+21,16,white)
 
 func _label(s,x,y,fs,col):
 	var w = face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x

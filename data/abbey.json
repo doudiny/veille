@@ -143,7 +143,7 @@
       ]
     },
     "stone": {
-      "version": 1,
+      "version": 2,
       "name": "Le nom effacé",
       "text": "Le gel a fendu une stèle. Dans la cassure, une lettre d’or\nretient encore un peu de lumière.",
       "segments": [
@@ -168,6 +168,13 @@
           "fact": "dorure",
           "note": "L’or s’effrite dans ta bourse.",
           "gold": 10
+        },
+        {
+          "label": "Emporter le souvenir · +30 PO et Souvenir noyé",
+          "fact": "souvenir_noye",
+          "note": "Tu recueilles 30 PO dans la fente. Un souvenir noyé s’attache à ton âme pour cette incarnation.",
+          "gold": 30,
+          "curse": "curse.drowned"
         }
       ]
     },

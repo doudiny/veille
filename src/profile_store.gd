@@ -150,6 +150,9 @@ func _read(file: String) -> Dictionary:
 				return {}
 		if not Instance.valid(deck, catalog):
 			return {}
+		for item in deck.instances:
+			if item.has("temporary") and (item.temporary != true or not data.active.has("combat") or catalog.deck_id != Catalog.MAGE_DECK or not catalog.models[item.card_id].has("rarity") or item.card_id == "mage.l06"):
+				return {}
 		if data.active.has("combat") and not _valid_powers(combat, deck, catalog):
 			return {}
 		if data.active.has("combat") and not preload("res://src/incantations.gd").valid(combat, deck, catalog):
@@ -294,6 +297,9 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 	var expected := []
 	var seen := {}
 	var credits := 0
+	var mage = state.get("mage", {})
+	if not mage is Dictionary or not mage.get("spent", []) is Array:
+		return false
 	for id in state.get("exhausted", []):
 		if not id is int:
 			return false
@@ -309,8 +315,9 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 				return false
 			seen[model.id] = true
 			expected.append(source)
-		elif "exhaust" not in model.get("keywords", []):
-			return false
+		elif "exhaust" not in model.get("keywords", []) and not item.get("temporary",false):
+			if catalog.deck_id != Catalog.MAGE_DECK or id not in mage.get("spent",[]):
+				return false
 	if not state.get("energy") is int: return false
 	if state.energy > 3 + credits and (not state.get("bounty_gold") is int or state.bounty_gold < (state.energy - 3 - credits) * 10):
 		return false

@@ -1,6 +1,6 @@
 # Veille · Mage
 
-**Lot 2b.5 jouable** — le duel du Guetteur comprend le deck de départ, les cinq passifs de peuple, l’Incantation et Concentration. Le parcours distribue encore les modèles de départ. Cette fiche intègre [la v3](MAGE-v3.md), [les rares](Veille-Mage-Rares.md) et les [choix du joueur du 21 décembre 2026](DECISIONS.md#catalogue-du-mage). Ces derniers prévalent pour les récompenses générales, encore à développer.
+**Lot 2c.2d validé et jouable sur `main`** — le départ, les cinq passifs de peuple et le duel du Guetteur restent disponibles. Les nouvelles récompenses de l’abbaye utilisent [29 modèles généraux](../../data/cards/mage_general_v1.json). Cette fiche intègre [la v3](MAGE-v3.md), [les rares](Veille-Mage-Rares.md) et les [choix du joueur du 21 décembre 2026](DECISIONS.md#catalogue-du-mage). Pour essayer Mémoire ou le marché de la stèle, voir [le parcours en graine 2](../../README.md#essayer-le-catalogue-du-mage).
 
 ## Départ validé
 
@@ -60,7 +60,7 @@ Le principe des sorts interdits est validé. Conserver les exemples suivants à 
 
 **Catalogue retenu le 21 décembre 2026** — [12 communes](#12-communes), [12 rares](#12-rares) et [5 légendaires](#5-légendaires). Les [règles des rares](#règles-des-rares-du-lot-2c2d) sont précisées ci-dessous.
 
-Geste vif et Voix du caveau conservent leurs clés historiques `mage.c03` et `mage.c11`. Réserver `mage.c01` à Éclat d’obsidienne, `mage.r05` à Présage et `mage.l03` à l’ancienne légendaire Le dernier mot. Attribuer une nouvelle clé à Résonance lors de l’intégration. Le sort interdit Le Dernier Mot a une autre fonction. `mage.r08` désignait Rituel interdit, désormais Rituel du sang. Les numéros des rares indiquent seulement l’ordre de lecture.
+Geste vif et Voix du caveau conservent leurs clés historiques `mage.c03` et `mage.c11`. Réserver `mage.c01` à Éclat d’obsidienne, `mage.r05` à Présage et `mage.l03` à l’ancienne légendaire Le dernier mot. Résonance utilise `mage.c13`. Le sort interdit Le Dernier Mot a une autre fonction. `mage.r08` désignait Rituel interdit, désormais Rituel du sang. Les numéros des rares indiquent seulement l’ordre de lecture.
 
 29 récompenses générales, 30 cartes de spécialisation, 5 modèles de départ et 3 sorts interdits donnent 67 modèles propres au Mage. Les cartes de peuple et les Pactes neutres sont séparés. Ne pas réattribuer un identifiant utilisé dans une sauvegarde. Les valeurs de forge sont des cibles de test. Les intentions cachées restent suspendues.
 
@@ -70,7 +70,7 @@ Résonance remplace Éclat d’obsidienne. Geste vif et Voix du caveau sont cons
 
 | Carte | Coût | Effet | Forge |
 |---|---:|---|---|
-| Résonance | 1 | 5 dégâts +4 par incantation en attente. | À définir |
+| Résonance · `mage.c13` | 1 | 5 dégâts +4 par incantation en attente. | À définir |
 | Poing de pierre · `mage.c02` | 2 | 9 + FOR dégâts et 4 armure. | 7 armure |
 | Geste vif · `mage.c03` | 1 | Gagne 2 + 40 % DEX en armure et avance une incantation de 1 si possible. | Base 5 |
 | Aiguilles de verre · `mage.c04` | 1 | Trois coups de 3 sur une cible. | Trois coups de 4 |
@@ -91,18 +91,18 @@ Résonance remplace Éclat d’obsidienne. Geste vif et Voix du caveau sont cons
 | 02 | Double geste · `mage.r02` | 1 | Réduis de 1 le délai de toutes tes incantations. |
 | 03 | Dette vitale · `mage.r03` | 2 | Surcharge. Inflige 6 + Vitalité. Ajoute 6 si des PV ont été sacrifiés pour payer la carte. |
 | 04 | Lecture interdite · `mage.r04` | 0 | Sacrifie 2 PV et pioche 2 cartes. Épuisement. |
-| 05 | Constellation brisée | 1 | Incantation 1. Inflige 12 dégâts. Critique de base 30 %, modifié par la Chance. Sur critique, avance une autre incantation de 1 si possible. |
+| 05 | Constellation brisée · `mage.r13` | 1 | Incantation 1. Inflige 12 dégâts. Critique de base 30 %, modifié par la Chance. Sur critique, avance une autre incantation de 1 si possible. |
 | 06 | Ordre du silence · `mage.r06` | 1 | Inflige 11 dégâts. Si la cible souffre de Faiblesse, lui applique ensuite Vulnérabilité. |
 | 07 | Fontaine de mana · `mage.r07` | 1 | Incantation 1. Gagne 2 énergies à la résolution. Épuisement. |
 | 08 | Rituel du sang · `mage.r08` | 0 | Sacrifie 4 PV pour résoudre immédiatement une incantation au choix. |
-| 09 | Connaissance interdite | 1 | Pacte. Gagne 5 INT et perds 3 VIT pendant ce combat. |
-| 10 | Catalyseur de malédictions | 1 | Pacte. Chaque fois que tu pioches une Malédiction, avance toutes tes incantations de 1. |
-| 11 | Distorsion temporelle | 2 | Double les dégâts des incantations actuellement en attente et augmente leur délai de 1. Épuisement. |
-| 12 | Mémoire fragmentée | 1 | Récupère un exemplaire de la défausse. Il coûte 0 ce tour et gagne Épuisement. Mémoire fragmentée s’épuise également. |
+| 09 | Connaissance interdite · `mage.r09` | 1 | Pacte. Gagne 5 INT et perds 3 VIT pendant ce combat. |
+| 10 | Catalyseur de malédictions · `mage.r10` | 1 | Pacte. Chaque fois que tu pioches une Malédiction, avance toutes tes incantations de 1. |
+| 11 | Distorsion temporelle · `mage.r11` | 2 | Double les dégâts des incantations actuellement en attente et augmente leur délai de 1. Épuisement. |
+| 12 | Mémoire fragmentée · `mage.r12` | 1 | Récupère un exemplaire de la défausse. Il coûte 0 ce tour et gagne Épuisement. Mémoire fragmentée s’épuise également. |
 
 #### Règles des rares du lot 2c.2d
 
-Décisions du joueur du 21 décembre 2026. Ces critères visent le futur catalogue général et sa reprise sur sauvegarde.
+Décisions du joueur du 21 décembre 2026. Ces critères couvrent le catalogue général et sa reprise sur sauvegarde.
 
 | Carte | Règle retenue | Cas de contrôle |
 |---|---|---|
@@ -126,10 +126,17 @@ Les cinq cartes ci-dessous sont retenues ensemble. Grimoire vivant appartient au
 | Météore · `mage.l01` | 2 | Dualité. 14 dégâts à une cible maintenant ou 34 avec Incantation 2. | 18 ou 42 |
 | Cathédrale de chair · `mage.l02` | 2 | Pacte. Au premier sacrifice de PV de chaque tour, gagne 50 % de ta VIT en armure. | Coût 1 |
 | Mains de l’horloger · `mage.l04` | 2 | Pacte. Avance de 1 la première incantation lancée chaque tour. | Coût 1 |
-| Voix du roi mort | 2 | Surcharge. Un coup de 2 × CHA. Faiblesse 1 tour si la cible survit. | +6 dégâts |
-| Grimoire vivant | 2 | Pacte. Au début de chaque tour, ajoute en main une carte générale aléatoire du Mage hors Grimoire. Elle coûte 1 de moins, minimum 0, et gagne Épuisement. Elle disparaît après le combat. | Choisis parmi deux |
+| Voix du roi mort · `mage.l05` | 2 | Surcharge. Un coup de 2 × CHA. Faiblesse 1 tour si la cible survit. | +6 dégâts |
+| Grimoire vivant · `mage.l06` | 2 | Pacte. Au début de chaque tour, ajoute en main une carte générale aléatoire du Mage hors Grimoire. Elle coûte 1 de moins, minimum 0, et gagne Épuisement. Elle disparaît après le combat. | Choisis parmi deux |
 
-### Contrôles du futur catalogue
+### Contrôles du catalogue
+
+Les [tests de combat](../../tests/mage_general_checks.gd) et [d’aventure](../../tests/mage_reward_checks.gd) couvrent les modèles distribués. Deux conventions d’essai restent à évaluer en jeu.
+
+- Lors du critique de Constellation brisée, le premier autre sort de la file avec un délai positif avance de 1.
+- Les Pactes se cumulent par exemplaire dans la partie d’essai. À 15 INT et 10 VIT, deux Connaissances donnent 25 INT et 38 PV maximum, contre 20 INT et 44 PV avec une seule activation. À la première pioche de Souvenir noyé, deux Catalyseurs résolvent Météore de délai 2, contre un délai restant de 1 avec un seul. Le cumul définitif reste à trancher.
+
+#### Cas de référence
 
 - Résonance avec zéro à trois incantations en attente doit annoncer 5, 9, 13 puis 17 dégâts avant modificateurs. Au profil de base, Geste vif à 9 DEX donne 5 armure même sans sort en attente. Voix du caveau à 11 CHA donne 5 armure et applique Faiblesse.
 - Tester une reprise pendant un choix d’accélération et après une Distorsion qui allonge le délai au-delà du délai initial. Garder l’aperçu sans tirage et éviter de repayer ou de résoudre deux fois.

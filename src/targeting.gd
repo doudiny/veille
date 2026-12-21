@@ -143,6 +143,8 @@ func _draw() -> void:
 	if valid and not own:
 		var plan := fight.spell_preview(fight.casting.choice.card,hover) if redirect else fight.preview(selected,hover)
 		var text: String = "%d dégâts" % plan.damage if plan.attack else plan.name
+		if plan.has("damage_min"):
+			text = "%d–%d dégâts" % [plan.damage_min,plan.damage_max]
 		if plan.has("critical"):
 			text += " · crit. %d" % plan.critical_damage
 		var x := clampf(zones[hover].get_center().x,98,1182)

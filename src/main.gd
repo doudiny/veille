@@ -6,6 +6,7 @@ const Rules = preload("res://src/departure.gd")
 const Combat = preload("res://src/combat.gd")
 const CardButton = preload("res://src/card_button.gd")
 const DeckView = preload("res://src/deck_view.gd")
+const MageView = preload("res://src/mage_view.gd")
 const Chronicle = preload("res://src/chronicle.gd")
 const Store = preload("res://src/profile_store.gd")
 const Passives = preload("res://src/passives.gd")
@@ -418,7 +419,11 @@ func health_at(row: Control, title: String, current: int, maximum: int, tint: Co
 
 func deck_button(parent: Control) -> Button:
 	var deck: Dictionary = book.active.deck if book.active.has("deck") else combat.deck
-	return DeckView.shortcut(parent,"Deck · %d " % deck.instances.size(),browse_cards,true)
+	var count := 0
+	for item in deck.instances:
+		if not item.get("temporary",false):
+			count += 1
+	return DeckView.shortcut(parent,"Deck · %d " % count,browse_cards,true)
 
 func browse_cards(key := "deck") -> void:
 	if has_node("DeckView"): return
@@ -519,25 +524,51 @@ func duel_band(frame: Control, y: int, height: int, tint: Color) -> VBoxContaine
 func show_casts(top: Control) -> void:
 	var row := centered_row(top)
 	var spells := combat.casting
+	row.add_theme_constant_override("separation", 12)
 	label_at(row, "Incantations  %d / %d" % [spells.entries.size(), spells.CAPACITY], 14, GOLD)
+	if not combat.effects.pacts.is_empty():
+		var active_pacts := PackedStringArray()
+		for source in combat.effects.pacts:
+			active_pacts.append(combat.catalog.models[source.card_id].name)
+		var badge := label_at(row, "Pactes ×%d" % active_pacts.size(), 13, PALE)
+		badge.mouse_filter = Control.MOUSE_FILTER_STOP
+		badge.tooltip_text = "\n".join(active_pacts)
 	for spell in spells.entries:
 		var plan := combat.spell_preview(spell.instance_id)
 		var target: String = Combat.Data.WATCHER.name
-		if combat.group:
+		if plan.target == "all_enemies":
+			target = "Tous"
+		elif plan.target == "self":
+			target = "Soi"
+		elif combat.group:
 			var unit := combat.formation.find(spell.target)
 			target = "À rediriger" if unit.is_empty() or unit.hp <= 0 else "Cible %d" % (unit.slot+1)
 		var value := "%d dégâts" % plan.damage if plan.attack else "+%d armure" % plan.block
+		if plan.has("damage_min"):
+			value = "%d–%d dégâts" % [plan.damage_min,plan.damage_max]
+		if plan.has("energy"):
+			value = "+%d énergie" % plan.energy
 		var text := "%s n°%d · %d t · %s · %s" % [plan.name, spell.instance_id, spell.remaining, target, value]
-		label_at(row, text, 12 if spells.full() else 14, PALE)
+		var badge := label_at(row, text, 12 if spells.full() else 14, PALE)
+		if spells.full():
+			badge.custom_minimum_size.x = 310
+			badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			badge.mouse_filter = Control.MOUSE_FILTER_STOP
+			badge.tooltip_text = text
 	if spells.entries.is_empty():
 		label_at(row, "Aucun sort en attente", 14, MUTED)
 
 func choice_controls(row: Control, kind: String) -> void:
+	if kind in ["duality","memory"]:
+		MageView.choices(self,row,combat,kind)
+		return
 	if kind == "discard":
 		label_at(row, "Concentration   ·   Choisis une carte à défausser", 19, GOLD)
 		return
 	if kind == "accelerate":
-		label_at(row, "Avancer de 1 tour", 17, GOLD)
+		var ritual: bool = combat.model_for(combat.casting.choice.card).id == "mage.r08"
+		label_at(row, "Résoudre · −4 PV" if ritual else "Avancer de 1 tour", 17, GOLD)
+		row.add_theme_constant_override("separation", 10)
 		for spell in combat.casting.entries:
 			var button := Button.new()
 			button.text = "%s n°%d" % [combat.model_for(spell.instance_id).name, spell.instance_id]
@@ -610,6 +641,8 @@ func show_combat() -> void:
 		hint += "   ·   Critique ! %s dégâts" % " + ".join(amounts)
 	if active and not combat.group and not combat.effects.pacts.is_empty() and combat.effects.effect == "debuff_damage" and not scenario.has("theft_attack"):
 		hint += "   ·   +%d actif" % combat.effects.amount if Combat.Statuses.negative(combat.enemy_statuses) else "   ·   Cible sans malus"
+	if active and combat.modifiers.sources.any(func(s): return s.has("curse_id")):
+		hint += "   ·   Souvenir noyé  −2 INT"
 	var headline := centered_row(top)
 	var compact_banner := banner_text().replace("     /     ", " · ").replace("V E I L L E", "VEILLE")
 	label_at(headline, compact_banner, 13, GOLD)
@@ -701,7 +734,7 @@ func show_combat() -> void:
 	deck_button(actions)
 	if active and choice.is_empty():
 		button_at(actions, "Terminer le tour", end_turn)
-	elif choice == "accelerate":
+	elif choice in ["accelerate","duality","memory"]:
 		button_at(actions, "Annuler le choix", cancel_choice)
 	if map_mode:
 		button_at(actions, "Journal", map_journal)

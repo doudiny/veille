@@ -124,6 +124,11 @@ func choose(index: int) -> bool:
 	var choice: Dictionary = visit.options[index]
 	if choice.get("price",0) > state.gold:
 		return false
+	if choice.has("curse"):
+		if room.get("scene") != "stone" or choice.curse != "curse.drowned":
+			return false
+		# Le changement de mode, l’exemplaire et les 30 PO font partie du même enregistrement.
+		C.Instance.create(book.active.deck, choice.curse)
 	var note: String = choice.note
 	visit.choice = index
 	if choice.has("fact"):
@@ -162,6 +167,8 @@ func record() -> bool:
 	if fight.outcome == C.Outcome.DEFEAT:
 		state.mode = "death"
 		return true
+	# Le dernier instantané pouvait contenir des exemplaires temporaires du Grimoire.
+	book.active.deck = fight.deck.duplicate(true)
 	book.active.erase("combat")
 	book._fight = null
 	if room.kind == "boss":
@@ -227,6 +234,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	var catalog := C.Catalog.revision(active.deck.catalog_version)
 	if (s.mode == "combat") != active.has("combat") or s.visits.size() != s.path.size()-1:
 		return false
+	var cursed := false
 	for i in range(1,s.path.size()):
 		var id = s.path[i]
 		if id not in Map.exits(s.world,s.path[i-1],s.facts) or not s.visits.get(id) is Dictionary:
@@ -257,8 +265,18 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 				return false
 			if r.has("scene"):
 				var event: Dictionary = Map.data.events[r.scene]
-				if event.version != v.get("version") or event.choices != current_options(v.options):
+				# La stèle v1 garde ses deux choix d’origine, même si elle était encore ouverte.
+				var old_stone: bool = r.scene == "stone" and v.get("version") == 1
+				var choices: Array = event.choices.slice(0,2) if old_stone else event.choices
+				if not old_stone and event.version != v.get("version"):
 					return false
+				if choices != current_options(v.options):
+					return false
+				if v.has("choice") and choices[v.choice].has("curse"):
+					if cursed: return false
+					cursed = true
 				if event.choices.any(func(o): return o.has("test")) and v.get("roll") != Map.local_seed(entry.seed.to_int(),"event",id)%6+1:
 					return false
-	return true
+	if cursed != ("souvenir_noye" in s.facts): return false
+	var copies: Array = active.deck.instances.filter(func(item): return item.card_id == "curse.drowned")
+	return copies.size() == int(cursed)

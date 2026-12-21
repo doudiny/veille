@@ -71,8 +71,9 @@ static func eligibility() -> bool:
 	for hero in ["warrior","mage","rogue"]:
 		var live := T.C.Catalog.starting(hero)
 		var pool := R.new(live,hero)
-		if hero == "warrior":
-			assert(not pool.provisional and pool.pools.map(func(p): return p.size())==[12,8,4])
+		if hero in ["warrior","mage"]:
+			var expected := [12,8,4] if hero == "warrior" else [12,12,5]
+			assert(not pool.provisional and pool.pools.map(func(p): return p.size())==expected)
 			for group in pool.pools:
 				for id in group: assert(id not in live.order and id not in live.race_cards.values())
 			continue

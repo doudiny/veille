@@ -11,12 +11,39 @@ static func pact_text(pact: Dictionary) -> String:
 		"turn_started": return "+%d armure / tour" % pact.amount
 		"critical_hit": return "+%d armure / crit." % pact.amount
 		"attack_bonus": return "+%d dégâts / attaque" % pact.amount
+		"knowledge": return "+%d INT · −3 VIT" % pact.amount
+		"catalyst": return "Malédiction · délais −%d" % pact.amount
+		"cathedral": return "%d %% VIT en armure" % pact.amount
+		"clock": return "Premier sort −%d tour" % pact.amount
+		"grimoire": return "+%d carte par tour" % pact.amount
 	return ""
+
+# Coût réellement projeté, réductions et éventuelle Surcharge déjà appliquées.
+static func payment(effect: Dictionary) -> String:
+	var text := "%d ÉNERGIE" % effect.cost
+	if effect.get("sacrifice", 0) > 0:
+		text += " + %d PV" % effect.sacrifice
+	return text
+
+static func _mage_value(effect: Dictionary, value: String) -> String:
+	if effect.id == "curse.drowned": return "Malédiction"
+	if effect.has("damage_min"):
+		return "%d à %d dégâts" % [effect.damage_min,effect.damage_max]
+	if effect.get("duality", false) and not effect.has("delay"):
+		return "Dualité · %d dégâts" % effect.damage
+	match effect.id:
+		"mage.r02": return "Délais −1"
+		"mage.r08": return "Résolution"
+		"mage.r11": return "Distorsion"
+		"mage.r12": return "Défausse"
+	return value
 
 func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur", hand_size := 0) -> void:
 	_icon = effect.icon
 	disabled = not effect.reason.is_empty()
 	_ink = Color("84dfd0") if _icon == "shield" else Color("f2bf79")
+	if effect.id == "curse.drowned":
+		_ink = Color("f0ad9c")
 	if disabled:
 		_ink = Color("94aaaf")
 	custom_minimum_size = Vector2(134 if compact else 172, 202)
@@ -39,13 +66,15 @@ func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur", hand
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 6)
-	_line(box, "%d ÉNERGIE" % effect.cost, 14, _ink)
+	var price := payment(effect)
+	var paid_in_hp: bool = effect.get("sacrifice",0) > 0
+	_line(box, price, 14, Color("f0ad9c") if paid_in_hp else _ink)
 	var emblem := Control.new()
 	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	emblem.custom_minimum_size.y = 42
+	emblem.custom_minimum_size.y = 36 if hand_size > 8 else 42
 	box.add_child(emblem)
 	emblem.draw.connect(_draw_emblem.bind(emblem))
-	_line(box, effect.name, 15 if effect.name.length() >= 17 else 17, _ink if disabled else Color("e6f3ee"))
+	_line(box, effect.name, 15 if effect.name.length() >= 17 else 17, _ink if disabled else Color("e6f3ee"), true)
 	var value := "+%d blocage" % effect.block if effect.block else "%d dégâts" % effect.damage
 	for step in effect.steps:
 		if step.op == "apply_status":
@@ -81,6 +110,8 @@ func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur", hand
 		for step in effect.steps:
 			if step.op == "attack_boost": value = "+%d dégâts" % step.amount
 			if step.op == "reaction" and step.mode == "wounded": value = "Riposte %d" % step.amount
+		if effect.id.begins_with("mage.") or effect.id == "curse.drowned":
+			value = _mage_value(effect,value)
 	_line(box, value, 15 if effect.has("pact") or (effect.block and effect.damage) else 20, _ink)
 	if effect.has("critical"):
 		var chance: int = effect.critical.chance
@@ -103,19 +134,35 @@ func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur", hand
 	tooltip_text = tooltip_text.strip_edges()
 	if effect.has("description"):
 		hint = effect.hint
-		tooltip_text = effect.description + ("\n" + tooltip_text if not tooltip_text.is_empty() else "")
+		tooltip_text = effect.description.replace(". ",".\n") + ("\n" + tooltip_text if not tooltip_text.is_empty() else "")
+		if effect.has("pact"):
+			hint = "Pacte"
+		if effect.id == "curse.drowned":
+			hint = "Neutraliser"
+	if paid_in_hp:
+		tooltip_text = price + " · Sacrifice de PV réels, potentiellement mortel.\n" + tooltip_text
+	if disabled and effect.reason not in tooltip_text:
+		tooltip_text = (effect.reason+"\n"+tooltip_text).strip_edges()
 	if effect.has("discard_choice"):
 		hint = "Défausser"
 	_line(box, effect.reason if disabled else hint, 14, Color("f0ad9c") if disabled else Color("abc7c7"))
+	accessibility_name = "%s · %s · %s" % [effect.name, price, value]
+	accessibility_description = tooltip_text
 
-func _line(box: Control, caption: String, font_size: int, tint: Color) -> void:
+func _line(box: Control, caption: String, font_size: int, tint: Color, title := false) -> void:
 	var item := Label.new()
 	item.text = caption
 	item.clip_text = true
 	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var font := item.get_theme_font("font")
-	while font_size > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > custom_minimum_size.x - 6:
+	var limit := custom_minimum_size.x - 6
+	while font_size > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > limit:
 		font_size -= 1
+	if title and font_size == 10:
+		# Les noms longs restent entiers, même dans une main de dix cartes.
+		item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		item.max_lines_visible = 2
+		font_size = 12
 	item.add_theme_font_size_override("font_size", font_size)
 	item.add_theme_color_override("font_color", tint)
 	box.add_child(item)

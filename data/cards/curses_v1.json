@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "cards": [
+    {
+      "id": "curse.drowned",
+      "name": "Souvenir noyé",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Neutraliser · −2 INT",
+      "description": "Malédiction. Première pioche de chaque combat, −2 INT. Jouer pour neutraliser et épuiser ce combat. Reste dans le deck jusqu’à la fin de l’incarnation.",
+      "curse": true,
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "neutralize",
+          "value": {
+            "base": 2
+          }
+        }
+      ]
+    }
+  ]
+}

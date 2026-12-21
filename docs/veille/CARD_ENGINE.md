@@ -63,6 +63,15 @@ La [révision 3](../../data/cards/prototype_v3.json) contient cinq modèles de c
 - `active.combat.casting` est facultatif dans le profil v2. Il contient les entrées ordonnées (`instance_id`, `remaining`, `target`), le choix et la pioche en attente. Chaque exemplaire doit apparaître exactement une fois parmi main, pioche, défausse, épuisement et file. Les contrôles de reprise valident les références, les délais et la cohérence du choix.
 - Le Gobelin utilise un tirage distinct dérivé de la graine du combat et du numéro de tour. L’identifiant remisé est sauvegardé dans `passive_state`. Le tirage ne décale ni mélange ni critique. Une carte défaussée perd sa remise.
 
+## Incantations et exemplaires du Mage · 2c.2d
+
+[Les 29 récompenses](../../data/cards/mage_general_v1.json) complètent les définitions de révision 3 sans modifier le deck de départ. [Souvenir noyé](../../data/cards/curses_v1.json) est accessible aux révisions 2, 3 et 4 uniquement par le marché de la stèle.
+
+- Les choix de Dualité et de Mémoire restent en attente dans `casting.choice` jusqu’à la confirmation. Une incantation peut conserver le marqueur `exhaust` au-delà du tour de lancement. Distorsion ajoute `amplified` et autorise un délai initial augmenté de 1.
+- [MageState](../../src/mage_state.gd) conserve dans `active.combat.mage` les identifiants des cartes récupérées et épuisées, le premier lancement du tour et, après usage, les états distincts du D20 et du Grimoire. L’absence de ce champ est valide pour une sauvegarde antérieure.
+- Les exemplaires temporaires du Grimoire sont enregistrés pendant le combat. Ils restent visibles dans leurs piles, hors décompte du deck permanent. La fin du combat et la revanche les retirent avant la réutilisation du deck.
+- Une pioche réelle de Malédiction peut déclencher des résolutions. En cas de choix de cible, conserver le nombre de cartes restant à piocher. Ne pas attribuer deux fois le malus ou la remise du Gobelin à la reprise.
+
 ## Caractéristiques dynamiques
 
 [StatModifiers](../../src/stat_modifiers.gd) compose les caractéristiques effectives à partir du profil de départ et des sources enregistrées. Chaque aperçu appelle `Combat.stats()`. L’exécution relit le plan avant paiement. Les charges de prochaine carte sont consommées après validation. La [fiche technique](MODIFIERS.md) décrit les Pactes, les durées et l’extension facultative de la sauvegarde. Les révisions 1 et 2 restent intactes.

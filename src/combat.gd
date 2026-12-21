@@ -53,6 +53,7 @@ var outcome: Outcome
 var metrics: Dictionary
 var passive_id: String
 var effects: Effects
+var mage := preload("res://src/mage_state.gd").new()
 var casting := preload("res://src/incantations.gd").new()
 var modifiers := preload("res://src/stat_modifiers.gd").new()
 
@@ -80,6 +81,9 @@ func finish_effects() -> void:
 	effects.next_attack = 0
 	effects.pacts.clear()
 	modifiers.finish()
+	mage.cleanup(deck, [draw_pile, hand, discard, exhausted], casting.entries)
+	if effects.discounted != null and effects.discounted not in hand:
+		effects.discounted = null
 
 func sacrifice(amount: int) -> void:
 	if outcome == Outcome.ACTIVE and amount > 0:
@@ -106,9 +110,13 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 	formation.encounter = departure.get("encounter","")
 	formation.initial = departure.get("formation", []).duplicate()
 	_seed = combat_seed
-	restart()
+	restart(true)
 
-func restart() -> void:
+func restart(initial := false) -> void:
+	# À la construction les temporaires sauvegardées seront reprises par restore().
+	if not initial:
+		mage.cleanup(deck, [draw_pile, hand, discard, exhausted], casting.entries)
+	mage.restore(_seed, {})
 	casting.restore({})
 	effects = Effects.new(Passives.catalog().get(passive_id, {}))
 	gold = effects.starting_gold()
@@ -136,7 +144,7 @@ func restart() -> void:
 	outcome = Outcome.ACTIVE
 	hand.clear()
 	discard.clear()
-	draw_pile.assign(deck.instances.map(func(item): return item.instance_id))
+	draw_pile.assign(deck.instances.filter(func(item): return not item.get("temporary", false)).map(func(item): return item.instance_id))
 	_shuffle()
 	_begin_turn()
 
@@ -150,6 +158,8 @@ func _shuffle() -> void:
 
 func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 	turn += 1
+	mage.launched = false
+	mage.grimoire(deck, catalog, hand, effects.total("grimoire"))
 	for pact in effects.pacts:
 		if pact.trigger == "stat_per_turn":
 			modifiers.grow(pact.instance_id, pact.amount)
@@ -164,25 +174,39 @@ func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 	_resolve_ready()
 
 func _finish_draw() -> void:
-	_draw(casting.draw_due)
 	casting.draw_due = 0
+	if casting.extra_draw:
+		casting.extra_draw = false
+		return
 	if effects.effect == "random_turn_discount":
-		var eligible := hand.filter(func(id): return model_for(id).cost > 0)
+		var eligible := hand.filter(func(id): return _base_cost(model_for(id), id) > 0)
 		if not eligible.is_empty():
 			# Un seul tirage par tour, indépendant des mélanges et des critiques.
 			var rng := RandomNumberGenerator.new()
 			rng.seed = _seed ^ 0x4D414745 ^ (turn << 32)
 			effects.discounted = eligible[rng.randi_range(0, eligible.size() - 1)]
 
+func _draw_one() -> bool:
+	if draw_pile.is_empty():
+		if discard.is_empty(): return false
+		draw_pile.assign(discard)
+		discard.clear()
+		_shuffle()
+	var card: int = draw_pile.pop_back()
+	hand.append(card)
+	var model := model_for(card)
+	if model.get("curse", false):
+		modifiers.curse(model, card)
+		casting.tick(effects.total("catalyst"))
+	return true
+
 func _draw(count: int) -> void:
-	for i in count:
-		if draw_pile.is_empty():
-			if discard.is_empty():
-				break
-			draw_pile.assign(discard)
-			discard.clear()
-			_shuffle()
-		hand.append(draw_pile.pop_back())
+	if count <= 0: return
+	# Une accélération à la pioche peut demander une nouvelle cible.
+	# La fin de la pioche est alors sauvegardée sans réactiver le passif gobelin.
+	casting.draw_due = count
+	casting.extra_draw = true
+	_resolve_ready()
 
 func intention() -> int:
 	var cycle: Array = Data.WATCHER.attacks
@@ -204,18 +228,31 @@ func incoming_damage() -> int:
 func model_for(card: int) -> Dictionary:
 	return catalog.models[Instance.find(deck, card).card_id]
 
+func _base_cost(model: Dictionary, card: int) -> int:
+	if card in mage.memory: return 0
+	return maxi(0, model.cost - int(Instance.find(deck, card).get("temporary", false)))
+
 func _plan(card: int, resolving := false, target := "") -> Dictionary:
 	return plan_instance(model_for(card),card,resolving,target)
 
 # Même calcul pour une carte en main et pour les exemplaires consultés dans les piles.
-func plan_instance(model: Dictionary, card: int, resolving := false, target := "") -> Dictionary:
+func plan_instance(model: Dictionary, card: int, resolving := false, target := "", natural_die := 0) -> Dictionary:
+	if resolving: model = Resolver.delayed(model)
+	var spell := casting.find(card)
+	var item := Instance.find(deck, card)
+	var context := {
+		"cost":_base_cost(model, card), "energy":energy, "pending":casting.entries.size(),
+		"exhaust":item.get("temporary", false) or card in mage.memory or spell.get("exhaust", false),
+		"amplified":spell.get("amplified", false)
+	}
+	if natural_die > 0: context.die = natural_die
 	var states := enemy_statuses
 	if group:
 		var unit := formation.find(target)
 		states = unit.statuses if not unit.is_empty() and unit.hp > 0 else {}
 	return Resolver.plan(model, stats(), block, effects, player_statuses, states,
 		not casting.entries.is_empty(), card, resolving,
-		group and formation.units.any(func(u): return u.hp > 0 and u.statuses.has("weakness")))
+		group and formation.units.any(func(u): return u.hp > 0 and u.statuses.has("weakness")),context)
 
 func spell_preview(card: int, candidate := "") -> Dictionary:
 	var spell := casting.find(card)
@@ -233,11 +270,25 @@ func preview(card: int, target := "") -> Dictionary:
 		result.reason = "Combat terminé"
 	elif not casting.choice.is_empty():
 		result.reason = "Choix en attente"
+	elif result.id == "mage.r12" and discard.is_empty():
+		result.reason = "Défausse vide"
+	elif result.id == "mage.r08" and casting.entries.is_empty():
+		result.reason = "Aucune incantation"
 	elif result.has("delay") and casting.full():
 		result.reason = "File complète"
 	elif result.reason.is_empty() and energy < result.cost:
 		result.reason = "Énergie insuffisante"
 	return result
+
+func duality_preview(mode: int) -> Dictionary:
+	if casting.choice.get("kind") != "duality" or mode not in [0, 1]: return {}
+	var card: int = casting.choice.card
+	var model := model_for(card)
+	if mode == 1: model = Resolver.delayed(model)
+	var plan := plan_instance(model, card, false, casting.choice.target)
+	if mode == 1 and casting.full(): plan.reason = "File complète"
+	elif energy < plan.cost: plan.reason = "Énergie insuffisante"
+	return plan
 
 func _roll(chance: int) -> bool:
 	return chance == 100 or (chance > 0 and _crit_rng.randi_range(1, 100) <= chance)
@@ -257,30 +308,56 @@ func play(card: int, target := "") -> bool:
 	var effect := preview(card,target)
 	if effect.is_empty() or not effect.reason.is_empty():
 		return false
-	if effect.has("focus") and not casting.entries.is_empty():
+	if model.has("duality"):
+		casting.choice = {"kind":"duality","card":card,"target":target}
+		return true
+	if model.id == "mage.r12":
+		casting.choice = {"kind":"memory","card":card}
+		return true
+	if (effect.has("focus") or model.id in ["mage.c03","mage.r08"]) and not casting.entries.is_empty():
 		casting.choice = {"kind":"accelerate", "card":card}
 		return true
 	_commit(card, effect, target)
 	return true
 
-func _commit(card: int, effect: Dictionary, target := "") -> void:
+func _put_away(card: int, exhaust: bool) -> void:
+	var item := Instance.find(deck, card)
+	if item.is_empty(): return # Temporaire retirée à la fin du combat.
+	if not exhaust:
+		discard.append(card)
+		return
+	var model := model_for(card)
+	if not item.get("temporary", false) and not model.has("pact") and "exhaust" not in model.get("keywords", []):
+		mage.spent.append(card)
+	exhausted.append(card)
+
+func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> void:
 	var model := model_for(card)
 	var projections := {}
 	if group and model.target in ["all_enemies","random_enemy"]:
 		for id in living_targets():
 			projections[id] = _plan(card,false,id)
+	var cost := _base_cost(model, card)
+	mage.memory.erase(card)
 	modifiers.consume(model)
 	energy -= effect.cost
 	hand.erase(card)
 	resolved_hits.clear()
 	metrics.cards_played += 1
-	effects.on_card_played(effect.attack, model.cost, card)
+	effects.on_card_played(effect.attack, cost, card)
 	if group and effect.attack:
 		formation.remember("attack")
+	var exhaust: bool = "exhaust" in effect.keywords or effect.has("pact")
 	if effect.has("delay"):
 		var destination: String = target if group else Data.WATCHER.id
-		casting.launch(card, effect.delay, destination if model.target == "single_enemy" else Statuses.PLAYER)
+		casting.launch(card, effect.delay, destination if effect.target == "single_enemy" else Statuses.PLAYER)
+		var spell := casting.find(card)
+		if exhaust and "exhaust" not in model.get("keywords", []): spell.exhaust = true
+		if not mage.launched:
+			spell.remaining = maxi(0, spell.remaining - effects.total("clock"))
+		mage.launched = true
 		block += effect.on_play_block
+		_resolve_ready()
 		return
 	if effect.has("focus"):
 		if casting.entries.is_empty():
@@ -288,9 +365,8 @@ func _commit(card: int, effect: Dictionary, target := "") -> void:
 			_draw(1)
 			if not hand.is_empty():
 				casting.choice = {"kind":"discard", "card":card}
-		discard.append(card)
+		_put_away(card, exhaust)
 		return
-	var exhaust: bool = "exhaust" in effect.keywords or effect.has("pact")
 	# Les pioches avant défausse ne peuvent pas recycler la carte jouée.
 	var deferred: bool = effect.has("next_attack") or effect.get("before_discard",false)
 	if not exhaust and not deferred:
@@ -298,14 +374,16 @@ func _commit(card: int, effect: Dictionary, target := "") -> void:
 	if effect.has("pact"):
 		effects.pacts.append(Effects.pact_source(model_for(card), card))
 		if effect.pact.has("stat"):
-			modifiers.pact(model_for(card), card)
-	_apply_steps(card, effect, target, projections)
-	if exhaust:
-		exhausted.append(card)
-	elif deferred:
-		discard.append(card)
+			modifiers.pact(model, card)
+		elif effect.pact.trigger == "knowledge":
+			modifiers.knowledge(model, card)
+			hp = mini(hp, max_hp())
+	_apply_steps(card, effect, target, projections, selected)
+	if exhaust or deferred: _put_away(card, exhaust)
+	if not casting.ready().is_empty() and casting.choice.is_empty():
+		_resolve_ready()
 
-func _apply_steps(card: int, effect: Dictionary, target_id := "", projections := {}) -> void:
+func _apply_steps(card: int, effect: Dictionary, target_id := "", projections := {}, selected := -1) -> void:
 	if group and target_id in living_targets():
 		focus = formation.find(target_id)
 	for index in effect.steps.size():
@@ -314,6 +392,18 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 		var step: Dictionary = effect.steps[index]
 		match step.op:
 			"sacrifice": sacrifice(step.amount)
+			"neutralize": modifiers.neutralize(card)
+			"memory":
+				discard.erase(selected)
+				hand.append(selected)
+				if selected not in mage.memory:
+					mage.memory.append(selected)
+			"distort": casting.distort()
+			"accelerate_all": casting.tick(step.amount)
+			"accelerate", "resolve_spell":
+				var spell := casting.find(selected)
+				if not spell.is_empty():
+					spell.remaining = 0 if step.op == "resolve_spell" else maxi(0, spell.remaining - step.amount)
 			"energy": energy += step.amount
 			"reaction":
 				var reaction := {"card":card,"mode":step.mode,"amount":step.amount}
@@ -341,7 +431,7 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 				else:
 					if enemy_hp > 0:
 						_impact(card,step,effect,target_id)
-					if enemy_hp == 0 and not effect.get("before_discard",false): break
+					if enemy_hp == 0 and not effect.get("before_discard",false) and not effect.id.begins_with("mage."): break
 
 func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String, wave := false) -> void:
 	var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
@@ -352,6 +442,7 @@ func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String,
 		last_damage.target_id = target_id
 	last_damage.critical = critical
 	resolved_hits.append(last_damage)
+	if effect.has("die"): last_damage.die = effect.die
 	if critical:
 		block += effects.total("critical_hit")
 
@@ -378,7 +469,7 @@ func _close_wave() -> void:
 	finish_effects()
 
 func cancel_choice() -> bool:
-	if casting.choice.get("kind") != "accelerate":
+	if casting.choice.get("kind") not in ["accelerate","duality","memory"]:
 		return false
 	casting.choice.clear()
 	return true
@@ -387,6 +478,23 @@ func choose_card(id: int) -> bool:
 	if outcome != Outcome.ACTIVE:
 		return false
 	match casting.choice.get("kind"):
+		"duality":
+			var plan := duality_preview(id)
+			if plan.is_empty() or not plan.reason.is_empty(): return false
+			var card: int = casting.choice.card
+			var target: String = casting.choice.target
+			if card not in hand or (plan.target == "single_enemy" and group and target not in living_targets()):
+				return false
+			casting.choice.clear()
+			_commit(card, plan, target)
+			return true
+		"memory":
+			var card: int = casting.choice.card
+			var plan := _plan(card)
+			if id not in discard or card not in hand or plan.cost > energy: return false
+			casting.choice.clear()
+			_commit(card, plan, "", id)
+			return true
 		"discard":
 			if id not in hand:
 				return false
@@ -405,9 +513,10 @@ func choose_card(id: int) -> bool:
 			if card not in hand or effect.cost > energy:
 				return false
 			casting.choice.clear()
-			_commit(card, effect)
-			spell.remaining -= 1
-			_resolve_ready()
+			_commit(card, effect, "", id)
+			if effect.has("focus"):
+				spell.remaining -= 1
+				_resolve_ready()
 			return true
 	return false
 
@@ -426,27 +535,35 @@ func choose_target(target: String) -> bool:
 	return true
 
 func _resolve_ready() -> void:
-	while outcome == Outcome.ACTIVE:
+	while outcome == Outcome.ACTIVE and casting.choice.is_empty():
 		var spell := casting.ready()
 		if spell.is_empty():
-			if casting.draw_due > 0:
+			if casting.draw_due <= 0: return
+			casting.draw_due -= 1
+			if not _draw_one() or casting.draw_due == 0:
 				_finish_draw()
-			return
+			continue
 		var living := living_targets()
 		if living.is_empty():
 			outcome = Outcome.VICTORY
 			finish_effects()
 			return
 		var card: int = spell.instance_id
-		var model := model_for(card)
+		var model := Resolver.delayed(model_for(card))
 		if model.target == "single_enemy" and not casting.check_target(spell, living):
 			return
+		# Le D20 n'est tiré qu'après confirmation d'une cible valable.
+		var die := mage.roll_die() if model.get("die", false) else 0
+		var plan := plan_instance(model, card, true, spell.target, die)
+		var projections := {}
+		if group and model.target == "all_enemies":
+			for id in living:
+				projections[id] = plan_instance(model, card, true, id, die)
 		casting.entries.erase(spell)
-		_apply_steps(card, _plan(card, true, spell.target), spell.target)
-		if "exhaust" in model.get("keywords", []):
-			exhausted.append(card)
-		else:
-			discard.append(card)
+		_apply_steps(card, plan, spell.target, projections)
+		if model.get("critical_advance", false) and last_damage.get("critical", false):
+			casting.advance_next()
+		_put_away(card, "exhaust" in plan.keywords)
 
 # Le montant inclut déjà les multiplicateurs. Les compteurs mesurent les PV perdus.
 func _hit(target: String, amount: int, kind: String, source: String, card := -1, enemy_phase := false, wave := false) -> void:
@@ -466,7 +583,12 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 	if self_hit:
 		if reserve > 0:
 			last_damage.temporary = reserve
-		if kind == Statuses.SACRIFICE: effects.sacrificed += loss
+		if kind == Statuses.SACRIFICE:
+			if effects.sacrificed == 0 and loss > 0 and hp > loss:
+				for pact in effects.pacts:
+					if pact.trigger == "cathedral":
+						block += floori(stats().vitality * pact.amount / 100.0)
+			effects.sacrificed += loss
 		hp -= loss
 		metrics.blocked += absorbed
 		metrics.damage_taken += loss
@@ -539,6 +661,7 @@ func end_turn() -> bool:
 	resolved_hits.clear()
 	last_enemy_hit = {}
 	effects.next_attack = 0
+	mage.memory.clear()
 	discard.append_array(hand)
 	hand.clear()
 	Statuses.expire(player_statuses, "action_end")
@@ -624,6 +747,7 @@ func snapshot() -> Dictionary:
 		state.formation = formation.snapshot()
 		state.erase("enemy_hp")
 	casting.save_into(state)
+	mage.save_into(state)
 	var active_modifiers := modifiers.snapshot()
 	if not active_modifiers.is_empty():
 		state.modifiers = active_modifiers
@@ -650,6 +774,7 @@ func restore(state: Dictionary, counters: Dictionary) -> void:
 	effects.next_attack = state.get("next_attack", 0)
 	effects.restore_turn(state.get("turn_effects",{}))
 	casting.restore(state)
+	mage.restore(_seed, state)
 	modifiers.restore(state.get("modifiers", {}))
 	exhausted.assign(state.get("exhausted", []))
 	effects.pacts = state.get("pacts", []).duplicate(true)

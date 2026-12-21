@@ -7,6 +7,7 @@ const CAPACITY = 3
 var entries := []
 var choice := {}
 var draw_due := 0
+var extra_draw := false
 
 func full() -> bool:
 	return entries.size() >= CAPACITY
@@ -20,9 +21,21 @@ func find(id: int) -> Dictionary:
 func launch(id: int, delay: int, target: String) -> void:
 	entries.append({"instance_id": id, "remaining": delay, "target": target})
 
-func tick() -> void:
+func tick(amount := 1) -> void:
 	for spell in entries:
-		spell.remaining = maxi(0, spell.remaining - 1)
+		spell.remaining = maxi(0, spell.remaining - amount)
+
+func distort() -> void:
+	for spell in entries:
+		if not spell.get("amplified", false):
+			spell.amplified = true
+			spell.remaining += 1
+
+func advance_next() -> void:
+	for spell in entries:
+		if spell.remaining > 0:
+			spell.remaining -= 1
+			return
 
 func ready() -> Dictionary:
 	for spell in entries:
@@ -43,20 +56,26 @@ func check_target(spell: Dictionary, living: Array) -> bool:
 func save_into(state: Dictionary) -> void:
 	if not entries.is_empty() or not choice.is_empty():
 		state.casting = {"entries":entries.duplicate(true), "choice":choice.duplicate(), "draw_due":draw_due}
+		if extra_draw: state.casting.extra_draw = true
 
 func restore(state: Dictionary) -> void:
 	var saved: Dictionary = state.get("casting", {})
 	entries = saved.get("entries", []).duplicate(true)
 	choice = saved.get("choice", {}).duplicate()
 	draw_due = saved.get("draw_due", 0)
+	extra_draw = saved.get("extra_draw", false)
 
 static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> bool:
+	if not preload("res://src/mage_state.gd").valid(state, deck, catalog):
+		return false
 	if not state.has("casting"):
 		return true
 	var saved = state.casting
 	if not saved is Dictionary or not saved.get("entries") is Array or saved.entries.size() > CAPACITY:
 		return false
 	if not saved.get("choice") is Dictionary or not saved.get("draw_due") is int or saved.draw_due < 0 or saved.draw_due > 10:
+		return false
+	if not saved.get("extra_draw", false) is bool or (saved.get("extra_draw", false) and saved.draw_due == 0):
 		return false
 	var first_ready := -1
 	for spell in saved.entries:
@@ -66,7 +85,10 @@ static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> b
 		if item.is_empty() or not spell.get("target") is String or spell.target.is_empty():
 			return false
 		var model: Dictionary = catalog.models[item.card_id]
-		if not model.has("delay") or spell.remaining < 0 or spell.remaining > model.delay:
+		if not spell.get("amplified", false) is bool or not spell.get("exhaust", false) is bool:
+			return false
+		var maximum: int = model.get("duality", model).get("delay", 0)
+		if maximum < 1 or spell.remaining < 0 or spell.remaining > maximum + int(spell.get("amplified", false)):
 			return false
 		if spell.remaining == 0 and first_ready == -1:
 			first_ready = spell.instance_id
@@ -80,11 +102,16 @@ static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> b
 	if not pending.get("card") is int or not state.get("hand") is Array:
 		return false
 	var origin := Instance.find(deck, pending.card)
-	if origin.is_empty() or not catalog.models[origin.card_id].effects.any(func(e): return e.op == "focus"):
-		return false
+	if origin.is_empty(): return false
+	var model: Dictionary = catalog.models[origin.card_id]
+	var focus: bool = model.effects.any(func(e): return e.op == "focus")
 	match pending.get("kind"):
+		"duality":
+			return model.has("duality") and pending.card in state.hand and pending.get("target") is String
+		"memory":
+			return model.id == "mage.r12" and pending.card in state.hand and state.get("discard") is Array and not state.discard.is_empty()
 		"accelerate":
-			return pending.card in state.hand and not saved.entries.is_empty()
+			return (focus or model.id in ["mage.c03","mage.r08"]) and pending.card in state.hand and not saved.entries.is_empty()
 		"discard":
-			return not state.hand.is_empty() and saved.entries.is_empty() and state.get("discard") is Array and pending.card in state.discard
+			return focus and not state.hand.is_empty() and saved.entries.is_empty() and state.get("discard") is Array and (pending.card in state.discard or pending.card in state.get("exhausted", []))
 	return false

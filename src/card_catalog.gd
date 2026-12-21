@@ -45,10 +45,18 @@ static func revision(version: int) -> Dictionary:
 			return {}
 		for id in shared.race_cards.values():
 			documents[0].cards.append(shared.models[id])
-	# Extension additive. Aucun changement des modèles ou de l'ordre du départ v2.
+	# Les événements peuvent ajouter une Malédiction aux trois classes, jamais au départ.
+	if version in [2, MAGE_VERSION, ROGUE_VERSION]:
+		var curses = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/curses_v1.json"))
+		if not _fields(curses, ["schema_version","cards"]) or curses.schema_version != 1 or not curses.cards is Array or curses.cards.size() != 1 or not curses.cards[0] is Dictionary or curses.cards[0].get("id") != "curse.drowned":
+			push_error("Catalogue des Malédictions invalide")
+			return {}
+		documents[0].cards.append_array(curses.cards)
+	# Extensions additives. Les anciens decks et les offres déjà payées gardent leur révision.
 	var general := []
-	if version == 2:
-		var extension = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/warrior_general_v1.json"))
+	if version in [2, MAGE_VERSION]:
+		var path := "res://data/cards/%s_general_v1.json" % DECK_CLASSES[deck_id]
+		var extension = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if not _fields(extension,["schema_version","catalog_version","cards"]) or extension.schema_version != 1 or extension.catalog_version != version or not extension.cards is Array:
 			push_error("Catalogue de récompenses invalide")
 			return {}
@@ -58,14 +66,19 @@ static func revision(version: int) -> Dictionary:
 	if result.has("error"):
 		push_error("prototype_v%d.json — %s" % [version, result.error])
 		return {}
-	if version == 2:
+	if version in [2, MAGE_VERSION]:
 		result.general = []
+		var counts := {"common":0, "rare":0, "legendary":0}
 		for item in general:
 			var model: Dictionary = result.models[item.id]
-			if model.get("class_id") != "warrior" or not model.has("rarity") or item.id in result.order:
+			if model.get("class_id") != DECK_CLASSES[deck_id] or not model.has("rarity") or item.id in result.order or not item.id.begins_with(DECK_CLASSES[deck_id]+"."):
 				push_error("Modèle de récompense invalide")
 				return {}
+			counts[model.rarity] += 1
 			result.general.append(model)
+		if version == MAGE_VERSION and counts != {"common":12, "rare":12, "legendary":5}:
+			push_error("Répartition des cartes générales du Mage invalide")
+			return {}
 	_freeze(result)
 	_cache[version] = result
 	return result
@@ -113,7 +126,7 @@ static func _formula(v: Variant) -> bool:
 	return (v.source == "stat" and v.key in Rules.STAT_KEYS) or (v.source == "state" and v.key in ["block","attacks","sacrificed"])
 
 static func _card_error(card: Dictionary) -> String:
-	if not _fields(card, ["id", "name", "type", "cost", "target", "effects"], ["class_id", "hint", "icon", "critical", "keywords", "pact", "delay", "rarity", "description"]):
+	if not _fields(card, ["id", "name", "type", "cost", "target", "effects"], ["class_id", "hint", "icon", "critical", "keywords", "pact", "delay", "rarity", "description", "duality", "overload", "paid_bonus", "critical_advance", "pending_bonus", "die", "curse"]):
 		return "champs manquants ou inconnus"
 	if not card.name is String or card.name.strip_edges().is_empty() or not card.get("hint", "") is String:
 		return "name/hint"
@@ -127,6 +140,28 @@ static func _card_error(card: Dictionary) -> String:
 		return "delay"
 	if not _number(card, "cost"):
 		return "cost"
+	var mage: bool = card.get("class_id") == "mage" and card.has("rarity")
+	if mage and card.id in ["mage.c01","mage.r05","mage.l03"]:
+		return "identifiant historique réservé"
+	if card.has("curse") or card.id == "curse.drowned":
+		if card.id != "curse.drowned" or card.get("curse") != true or card.has("class_id") or card.has("rarity") or card.type != "skill" or card.target != "self" or card.get("keywords") != ["exhaust"]:
+			return "curse"
+	for flag in ["die","critical_advance","overload","duality","pending_bonus","paid_bonus"]:
+		if card.has(flag) and not mage:
+			return "extension du Mage"
+	for flag in ["die","critical_advance","overload"]:
+		if card.has(flag) and (card[flag] != true or card.type != "attack"):
+			return flag
+	if card.has("die") and not card.has("delay"): return "die.delay"
+	if card.has("critical_advance") and (not card.has("delay") or not card.has("critical")): return "critical_advance"
+	if card.has("pending_bonus") and not _number(card,"pending_bonus",1): return "pending_bonus"
+	if card.has("paid_bonus") and (not _number(card,"paid_bonus",1) or not card.has("overload")): return "paid_bonus"
+	if card.has("duality"):
+		var mode = card.duality
+		if card.type != "attack" or card.has("delay") or not _fields(mode,["delay","target","effects"]) or not _number(mode,"delay",1) or mode.target not in ["single_enemy","all_enemies"]:
+			return "duality"
+		if not mode.effects is Array or mode.effects.size() != 1 or not _fields(mode.effects[0],["op","value"]) or mode.effects[0].op != "damage" or not _formula(mode.effects[0].value):
+			return "duality.effects"
 	var keywords = card.get("keywords", [])
 	if not keywords is Array:
 		return "keywords"
@@ -156,7 +191,10 @@ static func _card_error(card: Dictionary) -> String:
 			return ""
 		if not _fields(pact, ["trigger", "amount"], ["mode"]) or not _number(pact, "amount", 1):
 			return "pact.amount"
-		if pact.get("mode", "stack") not in ["stack", "unique"] or pact.trigger not in ["turn_started", "critical_hit", "attack_bonus"]:
+		var triggers := ["turn_started", "critical_hit", "attack_bonus"]
+		if mage:
+			triggers.append_array(["knowledge","catalyst","cathedral","clock","grimoire"])
+		if pact.get("mode", "stack") not in ["stack", "unique"] or pact.trigger not in triggers:
 			return "pact.mode/trigger"
 		return ""
 	if not card.effects is Array or card.effects.is_empty():
@@ -167,7 +205,8 @@ static func _card_error(card: Dictionary) -> String:
 		var effect = card.effects[i]
 		if effect is Dictionary and effect.get("op") == "apply_status":
 			has_support = true
-			if not _fields(effect, ["op", "value", "status_id"], ["target"]) or not Statuses.catalog().has(effect.status_id):
+			if effect.has("when") and (not mage or effect.when != "weak"): return "apply_status.when"
+			if not _fields(effect, ["op", "value", "status_id"], ["target","when"]) or not Statuses.catalog().has(effect.status_id):
 				return "effects[%d].status_id" % i
 			if effect.get("target", card.target) not in ["self", "single_enemy", "all_enemies"]:
 				return "effects[%d].target" % i
@@ -193,6 +232,13 @@ static func _card_error(card: Dictionary) -> String:
 			elif effect.op == "attack_boost":
 				if not _fields(effect,["op","value","charges"]) or not _number(effect,"charges",1): return "charges"
 			elif not _fields(effect,["op","value"]): return effect.op
+		elif effect is Dictionary and effect.get("op") in ["accelerate","accelerate_all","resolve_spell","distort","memory","neutralize"]:
+			var neutralize: bool = effect.op == "neutralize"
+			if (not mage and not neutralize) or neutralize != card.has("curse") or card.type != "skill" or card.target != "self":
+				return "effects[%d].op" % i
+			if not _fields(effect,["op","value"]) or not _fields(effect.value,["base"]) or not _number(effect.value,"base",1):
+				return "effects[%d].value" % i
+			has_support = true
 		elif effect is Dictionary and effect.get("op") == "next_attack":
 			if not _fields(effect, ["op","value"]) or card.type != "skill" or card.target != "self":
 				return "next_attack"

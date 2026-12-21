@@ -154,7 +154,16 @@ func show_scene() -> void:
 	text_at(title,0,156,1120,29,GOLD,true)
 	text_at(body,0,222,1120,19,PALE)
 	for i in j.visit.options.size():
-		action(j.visit.options[i].label,270,310+i*62,580,ui.map_action.bind("choice",i))
+		var option: Dictionary = j.visit.options[i]
+		var button := action(option.label,270,310+i*62,580,ui.map_action.bind("choice",i))
+		if option.get("curse") == "curse.drowned":
+			button.name = "DrownedBargain"
+			button.add_theme_color_override("font_color", GOLD)
+			var warning := "Malédiction jusqu’à la fin de l’incarnation. Tu subis −2 INT à la première pioche de chaque combat, main initiale comprise."
+			var neutralize := "Défausser ne suffit pas. Paie 1 énergie pour neutraliser et épuiser cette carte jusqu’à la fin du combat."
+			text_at(warning,0,485,1120,16,GOLD)
+			text_at(neutralize,0,510,1120,16,PALE)
+			button.accessibility_name = option.label+" · "+warning+" "+neutralize
 
 func show_reward() -> void:
 	var loot: Dictionary = j.visit.get("loot",{})

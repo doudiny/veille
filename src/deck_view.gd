@@ -125,6 +125,8 @@ func open(host: Control, source: Index, key: String) -> void:
 	heading = label("",900,144,330,20,GOLD)
 	heading.add_theme_font_override("font",FONT)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.focus_mode = Control.FOCUS_ALL
+	body.accessibility_name = "Détail de l’exemplaire"
 	body.add_theme_color_override("default_color",PAPER)
 	body.add_theme_constant_override("line_separation",3)
 	body.add_theme_font_size_override("normal_font_size",15)
@@ -201,8 +203,9 @@ func make_card(row: Dictionary) -> Button:
 	var plan: Dictionary = row.plan.duplicate()
 	plan.reason = ""
 	var b := Card.new(plan,false,"Cible")
-	b.accessibility_name = "%s n°%d" % [row.name,row.number]
-	b.tooltip_text = b.accessibility_name+"\n"+b.tooltip_text
+	var title := "%s n°%d" % [row.name,row.number]
+	b.accessibility_name = title+" · "+Card.payment(plan)
+	b.tooltip_text = title+"\n"+b.tooltip_text
 	return b
 
 func clear_preview() -> void:
@@ -211,6 +214,7 @@ func clear_preview() -> void:
 		preview.queue_free()
 		preview = null
 	body.text = ""
+	body.accessibility_description = ""
 
 func inspect(row: Dictionary, b: Button) -> void:
 	if selected: selected.set_pressed_no_signal(false)
@@ -218,10 +222,16 @@ func inspect(row: Dictionary, b: Button) -> void:
 	selected.set_pressed_no_signal(true)
 	clear_preview()
 	heading.text = row.name
+	var size_px := 20
+	while size_px > 14 and FONT.get_string_size(row.name,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px).x > 324:
+		size_px -= 1
+	heading.add_theme_font_size_override("font_size",size_px)
 	preview = make_card(row)
 	preview.focus_mode = Control.FOCUS_NONE
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place(preview,955,185,210,202)
 	body.text = inventory.details(row)
-	if row.model.has("pact"): body.text += "\n"+Card.pact_text(row.model.pact)
+	if row.model.has("pact") and not row.model.has("description"):
+		body.text += "\n"+Card.pact_text(row.model.pact)
+	body.accessibility_description = body.text
 	body.scroll_to_line(0)

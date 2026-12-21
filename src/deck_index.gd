@@ -56,6 +56,10 @@ func _init(deck: Dictionary, hero: Dictionary, fight: C = null) -> void:
 			plan = C.Resolver.plan(model,stats,armor,effects)
 		var row := {"number":id,"name":model.name,"cost":plan.cost,"type":TYPES.get(model.type,model.type),
 			"plan":plan,"model":model,"temporary":not owned.has(id) or item.get("temporary",false)}
+		if model.get("curse",false):
+			row.curse = true
+			row.type = "Malédiction"
+			row.origin = "Stèle"
 		if model.has("class_id"): row.origin = CLASSES[model.class_id]
 		for race in catalog.race_cards:
 			if catalog.race_cards[race] == model.id and races.has(race): row.origin = races[race].name
@@ -63,7 +67,10 @@ func _init(deck: Dictionary, hero: Dictionary, fight: C = null) -> void:
 		if item.get("upgrade_id") != null: row.upgrade = item.upgrade_id
 		if not spell.is_empty():
 			var target: String = C.Data.WATCHER.name
-			if fight.group:
+			var mode: String = C.Resolver.delayed(model).target
+			if mode != "single_enemy":
+				target = TARGETS[mode]
+			elif fight.group:
 				var unit := fight.formation.find(spell.target)
 				target = "À rediriger" if unit.is_empty() or unit.hp <= 0 else "Cible %d" % (unit.slot+1)
 			var remaining := "1 tour restant" if spell.remaining == 1 else "%d tours restants" % spell.remaining
@@ -106,7 +113,11 @@ func details(row: Dictionary) -> String:
 	for field in ["origin","rarity","upgrade"]:
 		if row.has(field): lines.append(FIELDS[field]+"   ·   "+str(row[field]))
 	if row.temporary: lines.append("Temporaire · ce combat seulement")
+	if row.has("spell") and m.has("duality"):
+		m = C.Resolver.delayed(m)
 	lines.append("%d énergie   ·   %s" % [p.cost,TARGETS.get(m.target,m.target)])
+	if p.get("sacrifice",0) > 0 and not row.has("spell"):
+		lines.append("Sacrifice   ·   %d PV" % p.sacrifice)
 	if p.discount: lines.append("Réduction actuelle de %d énergie" % p.discount)
 	if row.has("spell"): lines.append(row.spell)
 	if m.has("delay"):
@@ -152,7 +163,10 @@ func details(row: Dictionary) -> String:
 		lines.append(" · ".join(parts))
 		lines.append("Critique %d %%   ·   %d dégâts (×%s)" % [p.critical.chance,p.critical_damage,str(float(p.critical.factor)/p.critical.divisor)])
 	if p.attack:
-		lines.append("Aperçu   ·   %d dégâts avant absorption" % p.damage)
+		if p.has("damage_min"):
+			lines.append("Aperçu   ·   %d à %d dégâts avant absorption" % [p.damage_min,p.damage_max])
+		else:
+			lines.append("Aperçu   ·   %d dégâts avant absorption" % p.damage)
 		if multi and not row.has("spell"): lines.append("Hors statuts propres à chaque cible.")
 	if p.block: lines.append("Armure obtenue   +%d" % p.block)
 	return "\n".join(lines)

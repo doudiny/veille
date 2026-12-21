@@ -9,10 +9,14 @@ static var rules := Encounters.read("rewards")
 var pools := [[],[],[]]
 var provisional := false
 var version: int
+# Version de la réserve de modèles, indépendante du flux commun de salle.
+const MAGE_POOL_VERSION := 1
+var mage_pool := false
 
 # Liste positive de modèles. Aucune exploration du deck ni des autres catalogues.
 func _init(catalog: Dictionary, class_id: String, candidates: Variant = null) -> void:
 	version = catalog.version
+	mage_pool = class_id == "mage" and catalog.has("general") and candidates == null
 	var entries: Array = [] if candidates == null else candidates
 	if candidates == null and catalog.has("general"):
 		entries = catalog.general
@@ -71,6 +75,8 @@ func generate(seed_value: int, world: int, room: String, category: String, luck:
 		rolls.append(rank_for(distribution,draw(prefix,"rank/%d" % slot,0,SCALE-1)))
 	result.slots = choose(prefix+"catalog/%d/" % version,rolls)
 	result.provisional = provisional
+	if mage_pool:
+		result.pool_version = MAGE_POOL_VERSION
 	return result
 
 func choose(prefix: String, rolls: Array) -> Array:
@@ -115,6 +121,16 @@ static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, 
 		if slot.get("rank") not in [0,1,2] or slot.get("rolled") not in [0,1,2]: return false
 		if receipt.provisional and (slot.rank != 0 or id not in rules.starter_fallback.get(str(catalog.version),[])): return false
 		if not receipt.provisional and (slot.rank != slot.rolled or catalog.models[id].get("rarity") != RANKS[slot.rank]): return false
-	if catalog.has("general") and receipt.version == rules.version and (receipt.provisional or v.offers.size()!=3): return false
+	# Les reçus Mage v2 antérieurs à 2c.2d désignent trois modèles de départ.
+	# Leurs rangs et paiements sont déjà figés, y compris pour les visites quittées.
+	var mage: bool = entry.class_id == "mage" and catalog.has("general")
+	if receipt.has("pool_version"):
+		if not mage or receipt.pool_version != MAGE_POOL_VERSION or receipt.version != rules.version or receipt.provisional:
+			return false
+	elif mage and not receipt.provisional:
+		return false
+	if catalog.has("general") and receipt.version == rules.version:
+		if v.offers.size() != 3 or (receipt.provisional and not mage):
+			return false
 	if mode == "reward": return not v.has("reward")
 	return mode == "map" and (v.get("reward") == "" or v.get("reward") in v.offers)

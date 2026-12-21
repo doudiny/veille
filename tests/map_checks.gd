@@ -182,7 +182,13 @@ static func turn(f: C) -> bool:
 	for unit in f.formation.units:
 		if unit.hp > 0 and unit.model == "ash_sister": id = unit.id
 	if not f.casting.choice.is_empty():
-		return f.choose_target(id)
+		match f.casting.choice.kind:
+			"target": return f.choose_target(id)
+			"duality": return f.choose_card(0)
+			"accelerate": return f.choose_card(f.casting.entries.front().instance_id)
+			"memory": return f.choose_card(f.discard.back())
+			"discard": return f.choose_card(f.hand.back())
+			_: return false
 	var best := -1
 	var score := 0
 	for card in f.hand:

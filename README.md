@@ -4,7 +4,7 @@
 
 Pour coordonner un lot, consulter le [workflow multi-agents](docs/veille/WORKFLOW.md). Depuis la racine, `node tools/veille.mjs status` affiche le travail actif. Node.js 20.10 ou supérieur sert au pilotage uniquement. Le jeu se lance toujours avec Godot.
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2c.2c — 24 récompenses du Guerrier et consultation du deck dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2c.2d — 29 récompenses du Mage, 24 du Guerrier et marché de Souvenir noyé dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -53,10 +53,10 @@ Avec F5, commencer une nouvelle aventure sur la graine 2, choisir la Cloche fend
 | Classe | Or de salle | Fragment enregistré | Cartes dans l’ordre |
 | --- | ---: | --- | --- |
 | Pilleur de tombes | 14 PO | Aucun | Mort ou vif, Coup précis, Feinte |
-| Mage | 14 PO | Aucun | Parole interdite, Concentration, Projectile arcanique |
+| Mage | 14 PO | Aucun | Geste vif, Mémoire fragmentée, Aiguilles de verre |
 | Guerrier | 14 PO | Aucun | Mise en joue, Sentence, Pommeau |
 
-Ouvrir le deck, fermer avec Échap, revenir aux profils puis reprendre l’aventure. Comparer les trois propositions et la bourse. Cliquer sur une carte pour passer de 10 à 11 exemplaires, ou sur **Passer** pour rester à 10. L’or et le fragment restent acquis. Les fragments ne sont pas utilisables à ce stade. Le Mage et le Pilleur utilisent encore des communes provisoires. Le Guerrier reçoit exclusivement ses 24 modèles généraux dans les nouvelles offres de son deck v2. Voir les [règles et mesures](docs/veille/REWARDS.md).
+Ouvrir le deck, fermer avec Échap, revenir aux profils puis reprendre l’aventure. Comparer les trois propositions et la bourse. Cliquer sur une carte pour passer de 10 à 11 exemplaires, ou sur **Passer** pour rester à 10. L’or et le fragment restent acquis. Les fragments ne sont pas utilisables à ce stade. Seul le Pilleur utilise encore des communes provisoires parmi les trois classes. Le Guerrier et le Mage reçoivent leurs modèles généraux dans les nouvelles offres. Voir les [règles et mesures](docs/veille/REWARDS.md).
 
 ~~~powershell
 godot --headless --script tests/check.gd
@@ -233,6 +233,23 @@ godot --fixed-fps 60 --script tests/rogue_visuals.gd -- --test-profile "--restar
 
 Les captures et profils de ces scripts restent dans le dossier `user://tests/` annoncé par Godot. Vérifier « OK / Pilleur, 300 départs », une ligne de rendu par taille puis « OK / Relance Godot ».
 
+## Essayer le catalogue du Mage
+
+Dans une nouvelle aventure de test, utiliser F5 ou `godot -- --test-profile --map --seed=2`. Choisir le Mage et la Cloche fendue.
+
+1. Prendre la destination **1c** et vaincre le Sonneur. Choisir **Mémoire fragmentée**. Dans un combat ultérieur, vérifier qu’elle reste injouable avec une défausse vide. Dès qu’une carte est défaussée, ouvrir le choix, annuler puis recommencer. Après confirmation, l’exemplaire récupéré est gratuit et s’épuise s’il est joué ce tour.
+2. Dans une autre aventure de même graine, suivre la branche **1a à 9a**. Au puits, choisir « Écouter puis repartir ». À l’étape 9, la stèle « Le nom effacé » propose trois choix. Le troisième choix annonce +30 PO et **Souvenir noyé**. Après reprise, comparer le deck et l’or. À la première pioche de la Malédiction, vérifier le malus de 2 INT puis dépenser 1 énergie pour le retirer jusqu’au prochain combat.
+3. Pour vérifier Dualité, la reprise d’un choix et la stèle en fenêtre, lancer le premier script ci-dessous. Le second mesure la distribution sur 100 000 graines par monde.
+
+~~~powershell
+godot --fixed-fps 60 --script tests/mage_general_visuals.gd -- --test-profile
+godot --headless --script tests/reward_stats.gd
+~~~
+
+Pour essayer les trois raretés dans la même aventure, choisir la graine **1**, la Cloche fendue, **1c**, puis **2b** et la branche **3a à 15a**. À chaque scène, prendre le premier choix. Les six offres permettent de recruter dans l’ordre Ordre du silence, Encre vive, Cathédrale de chair, Mémoire fragmentée, Voix du roi mort et Connaissance interdite. Les PV restants dépendent des décisions de combat.
+
+Voir les [règles du Mage](docs/veille/MAGE.md#contrôles-du-catalogue) et les [contrôles des anciennes offres](tests/mage_reward_checks.gd).
+
 ## Essayer le Mage
 
 Lancer `godot -- --test-profile`, choisir le Mage et la **Cloche fendue**. Utiliser « Nouvelle graine » pour atteindre la graine souhaitée avec les cinq peuples initiaux. Les scénarios spéciaux du Guerrier ne sont pas nécessaires.
@@ -395,4 +412,4 @@ Le [préréglage Windows](export_presets.cfg) inclut les JSON lus directement, d
 
 Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Le [catalogue](data/cards/prototype_v2.json) définit les modèles et le [deck](data/decks/prototype_v2.json) définit leur ordre initial. Chaque exemplaire garde son identifiant en changeant de pile. Le [guide technique](docs/veille/CARD_ENGINE.md) décrit l’ajout de cartes en JSON et le versionnement. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
 
-Le mode duel se termine après le Guetteur. Dans [l’abbaye](docs/veille/EXPLORATION.md), l’aventure de test dure 15 étapes. Les primes de Contrat sont distinctes des [récompenses ordinaires](docs/veille/REWARDS.md). Le Guerrier dispose de 24 modèles généraux. Le Mage et le Pilleur utilisent provisoirement leurs cartes de départ. Les pouvoirs de fragments et les déblocages narratifs restent à développer. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).
+Le mode duel se termine après le Guetteur. Dans [l’abbaye](docs/veille/EXPLORATION.md), l’aventure de test dure 15 étapes. Les primes de Contrat sont distinctes des [récompenses ordinaires](docs/veille/REWARDS.md). Le Guerrier dispose de 24 modèles généraux, le Mage de 29. Le Pilleur utilise provisoirement ses cartes de départ. Les pouvoirs de fragments et les déblocages narratifs restent à développer. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).

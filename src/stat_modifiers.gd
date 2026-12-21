@@ -40,6 +40,17 @@ func pact(model: Dictionary, id: int) -> void:
 	var entry := add(model.pact.stat, model.pact.amount, "combat", model.name)
 	entry.instance_id = id
 
+func knowledge(model: Dictionary, id: int) -> void:
+	add("intelligence", model.pact.amount, "combat", model.name).knowledge_id = id
+	add("vitality", -3, "combat", model.name).knowledge_id = id
+
+func curse(model: Dictionary, id: int) -> void:
+	if not sources.any(func(s): return s.get("curse_id") == id):
+		add("intelligence", -model.effects[0].value.base, "combat", model.name).curse_id = id
+
+func neutralize(id: int) -> void:
+	sources = sources.filter(func(s): return s.get("curse_id") != id)
+
 func grow(pact_id: int, amount: int) -> void:
 	for s in sources:
 		if s.get("instance_id") == pact_id:
@@ -67,7 +78,7 @@ func absorb(damage: int) -> int:
 func max_hp(initial: int) -> int:
 	var result := initial
 	for s in sources:
-		if s.stat == "vitality" and (s.has("owner") or s.duration == "run"):
+		if s.stat == "vitality" and (s.has("owner") or s.has("knowledge_id") or s.duration == "run"):
 			result += 2 * delta(s)
 	return maxi(1, result)
 
@@ -144,7 +155,11 @@ static func valid(state: Variant, pacts: Array, turn: int) -> bool:
 		if not valid_pair(pair.get("a"), pair.get("b")) or not pair.get("owner") is String or pair.owner.is_empty():
 			return false
 	var expected := {}
+	var knowledge_sources := {}
+	var curses := []
 	for pact_data in pacts:
+		if pact_data.trigger == "knowledge":
+			knowledge_sources[pact_data.instance_id] = {"intelligence":pact_data.amount, "vitality":-3}
 		if pact_data.has("stat"):
 			expected[pact_data.instance_id] = pact_data
 	for s in state.get("sources", []):
@@ -159,6 +174,17 @@ static func valid(state: Variant, pacts: Array, turn: int) -> bool:
 				return false
 		elif s.has("reserve"):
 			return false
+		if s.has("knowledge_id"):
+			if not s.knowledge_id is int or not knowledge_sources.has(s.knowledge_id) or s.duration != "combat" or s.has("owner") or s.has("instance_id") or s.has("curse_id"):
+				return false
+			var parts: Dictionary = knowledge_sources[s.knowledge_id]
+			if parts.get(s.stat) != delta(s): return false
+			parts.erase(s.stat)
+			if parts.is_empty(): knowledge_sources.erase(s.knowledge_id)
+		if s.has("curse_id"):
+			if not s.curse_id is int or s.curse_id in curses or s.duration != "combat" or s.stat != "intelligence" or delta(s) != -2 or s.has("owner") or s.has("instance_id"):
+				return false
+			curses.append(s.curse_id)
 		if s.has("instance_id"):
 			if not s.instance_id is int or not expected.has(s.instance_id):
 				return false
@@ -170,4 +196,4 @@ static func valid(state: Variant, pacts: Array, turn: int) -> bool:
 			if s.amount % pact_data.amount != 0 or s.amount > turn * pact_data.amount:
 				return false
 			expected.erase(s.instance_id)
-	return expected.is_empty()
+	return expected.is_empty() and knowledge_sources.is_empty()

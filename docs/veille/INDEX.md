@@ -17,7 +17,7 @@
 | Que contient le départ ? | [Guerrier](GUERRIER.md), [Mage](MAGE.md), [Pilleur](PILLEUR.md). Comparer les decks [v2](../../data/decks/prototype_v2.json), [v3](../../data/decks/prototype_v3.json) et [v4](../../data/decks/prototype_v4.json) aux modèles. Les valeurs de forge restent des cibles de conception. |
 | Comment résoudre une action ? | [Combat](COMBAT.md), [statuts](STATUSES.md), [critiques, Épuisement et Pactes](POWERS.md), [caractéristiques dynamiques](MODIFIERS.md), [moteur de cartes et piles](CARD_ENGINE.md) |
 | Comment conserver une partie ? | [Architecture](ARCHITECTURE.md), [stockage](../../src/profile_store.gd), [reprise](../../tests/save_checks.gd), [duels historiques](../../tests/duel_regression_checks.gd) |
-| Comment explorer et gagner des cartes ? | [Abbaye](EXPLORATION.md), [récompenses](REWARDS.md), [catalogue général du Guerrier](../../data/cards/warrior_general_v1.json). Pour la forge, les reliques, les fragments, les voies et les souvenirs, consulter la [progression v9](ROADMAP.md#règles-de-progression--version-9). |
+| Comment explorer et gagner des cartes ? | [Abbaye](EXPLORATION.md), [récompenses](REWARDS.md), catalogues généraux du [Guerrier](../../data/cards/warrior_general_v1.json) et du [Mage](../../data/cards/mage_general_v1.json). Pour la forge, les reliques, les fragments, les voies et les souvenirs, consulter la [progression v9](ROADMAP.md#règles-de-progression--version-9). |
 | Comment intégrer les illustrations ? | [Direction artistique](ART_DIRECTION.md), [contrat de carte](Veille-2c1-bis.md), [test des acteurs](../../tests/art_enemies/integration.gd) |
 
 ## Transmission du 21 décembre 2026

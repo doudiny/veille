@@ -2,7 +2,7 @@
 
 [Accueil](../../README.md) · [Index](INDEX.md) · [Arbitrages](DECISIONS.md) · [Ordre des lots](ROADMAP.md) · [Résultats des essais](PROGRESS.md)
 
-**Point de contrôle du 21 décembre 2026** — Révision examinée `ce8cad4`, jeu livré jusqu’à 2c.2c. Cet inventaire relie les décisions retrouvées aux parties jouables, aux essais isolés et au travail restant. Les fiches métier conservent les textes, coûts et formules carte par carte. La [progression v9](ROADMAP.md#règles-de-progression--version-9) prime sur les versions antérieures.
+**Point de contrôle du 21 décembre 2026** — Inventaire initial sur `ce8cad4`, actualisé à la réception du lot 2c.2d sur la base `ea9c9f0`. Cet inventaire relie les décisions retrouvées aux parties jouables, aux essais isolés et au travail restant. Les fiches métier conservent les textes, coûts et formules carte par carte. La [progression v9](ROADMAP.md#règles-de-progression--version-9) prime sur les versions antérieures.
 
 ## Où reprendre
 
@@ -11,21 +11,19 @@
 | [Départ](#départ-et-peuples) | 3 classes, 5 peuples, 15 couples, 14 passifs actifs | Négociateur attend le marchand. Cinq peuples supplémentaires ont des données de profil. |
 | [Combat](#combat-et-effets) et [groupes](#ennemis-et-groupes) | Les trois départs, le duel, les groupes de 1 à 5 et la reprise | Distinguer les effets distribués des scénarios isolés. Compléter les adversaires du monde 1. |
 | [Guerrier](#guerrier) | 24 récompenses générales sur 24, en plus du départ | Conventions de riposte et équilibre à éprouver. |
-| [Mage](#mage) | Départ jouable, aucune carte générale distribuée | 29 modèles retenus et [règles du lot 2c.2d](MAGE.md#règles-des-rares-du-lot-2c2d) validées. |
+| [Mage](#mage) | Départ et 29 récompenses générales sur 29 | Cumul des Pactes et valeurs à éprouver. [Règles du lot 2c.2d](MAGE.md#règles-des-rares-du-lot-2c2d). |
 | [Pilleur](#pilleur-de-tombes) | Départ jouable, aucune carte générale distribuée | 16 communes, 16 rares, 5 légendaires documentées. Plusieurs dépendent de systèmes futurs. |
 | [Voies](#spécialisations) | Aucune voie accessible | 9 voies prévues, 70 modèles décrits pour 8 voies. Catalogue du Flambeur ouvert. |
 | [Abbaye](#exploration-et-récits) et [butin](#récompenses-et-fragments) | 15 étapes de test, or, offre ordinaire, trace des fragments | Boss et destinations réels, activation des fragments, choix de fin de monde. |
-| [Services](#forge-marchand-et-neutres) et [marchés maudits](#malédictions-et-reliques) | Colporteur d’essai et Pactes de test | Forge, marchand complet, événements, cartes neutres et reliques. |
+| [Services](#forge-marchand-et-neutres) et [marchés maudits](#malédictions-et-reliques) | Colporteur d’essai, Pactes et marché de Souvenir noyé | Forge, marchand complet, événements, cartes neutres et reliques. |
 | [Héritage](#incarnations-et-déblocages) | Historique et mise en attente du Fossoyeur en duel | Conserver les exploits, conclure la rencontre, créer les souvenirs et ouvrir les déblocages. |
 | [Présentation](#présentation-et-recette) | Acteurs, carte, intentions et consultation du deck | Lisibilité, accessibilité, retours de jeu et validation artistique. |
 
 ### Lot 2c.2d validé
 
-Le joueur a demandé le lancement du **catalogue du Mage**. Le lot du Pilleur reste distinct.
+Le [catalogue du Mage](../../data/cards/mage_general_v1.json) complète la révision 3. Les [tests de reprise](../../tests/mage_reward_checks.gd) préservent les anciennes offres et les stèles déjà visitées. Les trois classes peuvent accepter Souvenir noyé. Les [contrôles de combat](../../tests/mage_general_checks.gd) comparent les deux modes de cumul des Pactes.
 
-1. **Travail indépendant des choix de cartes** — couvrir la [reprise des offres provisoires](#sauvegardes-et-graines) pour les deux classes, puis vérifier les identifiants réservés et les délais d’incantation sauvegardés.
-2. **Règles du Mage** — appliquer les [choix du joueur](MAGE.md#règles-des-rares-du-lot-2c2d), y compris le marché facultatif de la stèle et sa Malédiction.
-3. **Critère de sortie proposé** — obtenir des cartes des trois raretés en aventure, reprendre une offre ancienne et une offre nouvelle sans modifier le paiement, rejouer les trois départs à l’identique. Les voies, les sorts interdits et la forge suivent leurs propres lots.
+Le réglage définitif attend le retour en jeu. Le catalogue du Pilleur, les voies, les sorts interdits et la forge suivent leurs propres lots.
 
 ### Comment lire une ligne
 
@@ -39,11 +37,11 @@ Le joueur a demandé le lancement du **catalogue du Mage**. Le lot du Pilleur re
 
 [Architecture](ARCHITECTURE.md) · [Récompenses](REWARDS.md) · [Formats](../../src/profile_store.gd) · [Reprises](../../tests/save_checks.gd)
 
-**Risque de migration à vérifier avant toute nouvelle distribution.** Les départs du Mage et du Pilleur servent encore de réserve provisoire. Dans [Rewards](../../src/rewards.gd), la validation d’un reçu de la version courante refuse notamment une offre provisoire si le catalogue chargé possède désormais `general`. [Journey](../../src/journey.gd) contrôle aussi les lieux déjà quittés. Ajouter simplement ces modèles aux révisions 3 et 4 pourrait donc invalider une ancienne aventure. Ce scénario concerne une modification future. Les régressions actuelles passent.
+**Transition des récompenses.** [Rewards](../../src/rewards.gd) conserve les reçus provisoires du Mage et distingue les nouveaux tirages par `pool_version`. [Journey](../../src/journey.gd) contrôle aussi les lieux déjà quittés. Avant de remplacer les modèles provisoires de la révision 4, prévoir les mêmes contrôles pour le Pilleur.
 
 | Repère | Règle | État et preuve | Vérification avant intégration |
 |---|---|---|---|
-| S01 | 🟢 Conserver les gains et les offres déjà tirés | **Partiel** · [reçus v1 et v2](../../tests/reward_checks.gd), [visites](../../tests/map_checks.gd). La transition vers les deux catalogues reste à couvrir. | Pour chaque classe, charger un reçu v2 provisoire en attente, pris, passé et une visite antérieure. Préserver ordre, prix payé, prime, fragment et exemplaires. Seules les nouvelles offres suivent la nouvelle distribution. |
+| S01 | 🟢 Conserver les gains et les offres déjà tirés | **Partiel** · [reçus v1 et v2](../../tests/reward_checks.gd), [visites](../../tests/map_checks.gd). Le [Mage](../../tests/mage_reward_checks.gd) est couvert. La transition du Pilleur reste à faire. | Pour chaque classe, charger un reçu v2 provisoire en attente, pris, passé et une visite antérieure. Préserver ordre, prix payé, prime, fragment et exemplaires. Seules les nouvelles offres suivent la nouvelle distribution. |
 | S02 | 🟢 Distinguer sauvegarde, modèles, graphe et tirages | **Jouable** · profil v2, révisions de départ 2, 3 et 4, graphes V1 et V2, offres sans reçu et reçus v1/v2. | Conserver les anciennes clés et les revanches. Vérifier le versement historique à la décision sans cumuler les deux modes de paiement. Ne jamais régénérer les [références](../../tests/fixtures/). |
 | S03 | 🟢 Un modèle stable, plusieurs exemplaires indépendants | **Jouable** · [catalogue](../../src/card_catalog.gd), [exemplaire](../../src/card_instance.gd), [tests moteur](../../tests/card_engine_checks.gd). | Conserver `bash`, `guard`, `counter` et `rogue`. Modifier une copie sans changer ses sœurs. Distinguer les homonymes de classes différentes. |
 | S04 | 🟢 Même graine, version, état et décisions, mêmes résultats | **Jouable** dans le périmètre actuel · [duels](../../tests/duel_regression_checks.gd), [carte](../../tests/map_checks.gd). | Comparer deux durées de combat à conditions de récompense égales, avec et sans reprise. Aperçu, annulation, animation et consultation laissent les tirages intacts. |
@@ -87,9 +85,9 @@ Les cellules reprennent les [passifs par identifiant](../../data/passives.json).
 | C04 | 🟢 Résistance ×0,75 en défense, Faiblesse ×0,75 en attaque, Vulnérabilité ×1,5 en défense. Renouveler la durée sans multiplier l’intensité. | **Jouable** · [statuts](../../src/statuses.gd), [tests](../../tests/status_checks.gd). | Résistance et Vulnérabilité expirent après le poison du porteur, Faiblesse après sa phase d’action complète. |
 | C05 | 🟢 Poison cumulatif, X dégâts puis −1 charge en début de tour. Ni critique ni Faiblesse de la source. | **Isolé** · [scénario](../../tests/fixtures/status_scenario.json). Défenses de la cible avant expiration. | Garder le Poison hors des récompenses du Pilleur. Une mort interrompt l’action prévue. |
 | C06 | 🟢 Rage cumulative avant multiplicateurs, par impact d’attaque. Contrat négatif par cible. | **Jouable** · [rencontres](../../tests/encounter_checks.gd) et P02. | Exclure poison et sacrifice du bonus de Rage. Distinguer la transformation ennemie des essais côté joueur. |
-| C07 | 🟢 Épuisement limité à la copie et au combat. Un Pacte épuisé garde son effet, cumulable ou unique selon sa fiche. | **Jouable** pour l’Épuisement. **Isolé** pour les Pactes · [contrôles](../../tests/power_checks.gd). | Vérifier deux copies et le retour au combat suivant. Traiter séparément la consommation d’un souvenir. |
-| C08 | 🟢 Modificateurs par source, plancher zéro, durées prochaine carte concernée, tour, combat, incarnation | **Isolé** pour les scénarios avancés · [moteur](../../src/stat_modifiers.gd), [tests](../../tests/modifier_checks.gd). | Un aperçu ou refus ne consomme rien. Tester le transfert des effets d’incarnation sur une traversée complète. |
-| C09 | 🟢 +2 PV temporaires par VIT de bonus, réserves par source dans l’ordre d’arrivée. Vol lié à l’ennemi, restitution sans soin. | **Isolé** · 48/50 puis vol de 3 VIT donne 44/44, retour à 44/50. | 🟠 Statuer sur le vol en présence de PV temporaires, le malus volontaire et les échanges impliquant VIT avant de les combiner. |
+| C07 | 🟢 Épuisement limité à la copie et au combat. Un Pacte épuisé garde son effet, cumulable ou unique selon sa fiche. | **Jouable** pour l’Épuisement et les [Pactes du Mage](../../tests/mage_general_checks.gd). [Scénarios isolés](../../tests/power_checks.gd) pour les autres pouvoirs. | Vérifier deux copies et le retour au combat suivant. Traiter séparément la consommation d’un souvenir. |
+| C08 | 🟢 Modificateurs par source, plancher zéro, durées prochaine carte concernée, tour, combat, incarnation | **Partiel** · bonus et malus en jeu avec Connaissance interdite et Souvenir noyé. [Scénarios avancés isolés](../../tests/modifier_checks.gd). | Un aperçu ou refus ne consomme rien. Tester le transfert des effets d’incarnation sur une traversée complète. |
+| C09 | 🟢 +2 PV temporaires par VIT de bonus, réserves par source dans l’ordre d’arrivée. Vol lié à l’ennemi, restitution sans soin. | **Isolé** · 48/50 puis vol de 3 VIT donne 44/44, retour à 44/50. | 🟠 Connaissance interdite applique déjà cet écrêtage à la perte volontaire de VIT. Statuer sur la combinaison avec le vol, les PV temporaires et les échanges de VIT. |
 | C10 | 🟢 Sacrifice volontaire même mortel, sans réduction par les défenses. Compter seulement les PV payés. | **Jouable** · [régressions du Guerrier](../../tests/general_checks.gd). | Dîme à 6, 5, 4 PV, seuls 6 PV permettent d’infliger les dégâts. 🔵 Ordre proposé avec résurrection à éprouver quand elle existera. |
 | C11 | 🟢 Ennemis sans les six caractéristiques. Vol à sens unique et restitution à la mort du voleur ou en fin de combat. | **Isolé** · [modificateurs](MODIFIERS.md). Un échange FOR ↔ INT fige l’écart initial. Les nouveaux bonus continuent de viser leur caractéristique. | Vérifier la libération de chaque source indépendamment et les valeurs annoncées. 🟠 Permutations simultanées à préciser. |
 
@@ -126,7 +124,7 @@ Les cellules reprennent les [passifs par identifiant](../../data/passives.json).
 
 ## Mage
 
-[Départ v3](../../data/decks/prototype_v3.json) · [Modèles disponibles](../../data/cards/prototype_v3.json) · [Fiche de synthèse](MAGE.md) · [Rares](Veille-Mage-Rares.md) · [Tests](../../tests/mage_checks.gd)
+[Départ v3](../../data/decks/prototype_v3.json) · [Définitions de départ](../../data/cards/prototype_v3.json) · [29 récompenses](../../data/cards/mage_general_v1.json) · [Fiche de synthèse](MAGE.md) · [Rares](Veille-Mage-Rares.md) · [Tests](../../tests/mage_checks.gd)
 
 **M01 · 🟢 Jouable.** Trois Projectiles arcaniques, trois Barrières magiques, Parole interdite, Explosion arcanique, Concentration et la carte de peuple. Concentration avance un sort ou fait piocher une carte puis défausser au choix en l’absence de sort. Parole vérifie la file au moment de jouer.
 
@@ -134,7 +132,7 @@ Les cellules reprennent les [passifs par identifiant](../../data/passives.json).
 
 ### Récompenses du Mage
 
-**Distribution à développer.** La [décision du 21 décembre 2026](DECISIONS.md#catalogue-du-mage) fixe le catalogue à 29 modèles. Les valeurs et les améliorations restent à tester.
+**Distribution jouable pour M03 à M11.** La [décision du 21 décembre 2026](DECISIONS.md#catalogue-du-mage) fixe les 29 modèles. Voir les [règles de combat](../../tests/mage_general_checks.gd), les [27 combinaisons de raretés](../../tests/mage_reward_checks.gd) et les [interactions](../../tests/mage_general_visuals.gd). Les valeurs restent à éprouver et la forge est hors lot.
 
 | Repère | Modèles documentés | Dépendance ou arbitrage |
 |---|---|---|
@@ -149,7 +147,7 @@ Les cellules reprennent les [passifs par identifiant](../../data/passives.json).
 | M11 | [Légendaires](MAGE.md#5-légendaires) · Météore, Cathédrale de chair, Mains de l’horloger, Voix du roi mort, Grimoire vivant | 🟢 Cinq modèles retenus. Tester Dualité, premier sacrifice, premier lancement, Surcharge et création temporaire à coût réduit hors Grimoire. |
 | M12 | Hors catalogue général · Le Soleil noir, Le Dernier Mot, Le Livre sans fin | 🟢 Principe des sorts interdits. 🔵 Trois exemples et accès par événement. Tester la perte de PV maximum, les résolutions immédiates et l’absence de copie récursive. |
 
-**M13 · Continuité.** Huit des 29 lignes de la synthèse sont sans clé explicite. Conserver `mage.c03` pour Geste vif et `mage.c11` pour Voix du caveau. Réserver `mage.c01` à Éclat d’obsidienne, `mage.r05` à Présage et `mage.l03` à l’ancienne légendaire Le dernier mot. Distinguer le sort interdit homonyme. `mage.r08` suit Rituel du sang. Les numéros du tableau des rares ne créent aucune clé.
+**M13 · Continuité.** Les 29 modèles de la fiche portent leur identifiant. Les huit nouvelles clés sont `mage.c13`, `mage.r09` à `mage.r13`, `mage.l05` et `mage.l06`. Conserver `mage.c03` pour Geste vif et `mage.c11` pour Voix du caveau. Réserver `mage.c01` à Éclat d’obsidienne, `mage.r05` à Présage et `mage.l03` à l’ancienne légendaire Le dernier mot. Distinguer le sort interdit homonyme. `mage.r08` suit Rituel du sang. Les numéros du tableau des rares ne créent aucune clé.
 
 ## Pilleur de tombes
 
@@ -223,7 +221,7 @@ Les 70 modèles correspondent à 15 + 30 + 25 selon les tableaux des fiches actu
 | Repère | Règle | État et preuve | Suite ou contrôle |
 |---|---|---|---|
 | R01 | 🟢 Combat ordinaire, or et zéro ou une carte sur trois, sans potion, relance ni compensation | **Jouable** · passer conserve l’or et le résultat de fragment. Les primes restent acquises. | Figer l’offre pendant la consultation du deck et après rechargement. Empêcher toute deuxième attribution. |
-| R02 | 🟢 Modèles distincts dans une offre, doublons de deck admis même légendaires. Aucun biais de synergie. | **Partiel** · Guerrier complet. Mage et Pilleur emploient `starter_fallback` avec communes provisoires. | Tirer les rangs avant les modèles. Séparer rang tiré et rang proposé. Exclure les cartes de peuple, les neutres et les voies non éligibles. Voir S01. |
+| R02 | 🟢 Modèles distincts dans une offre, doublons de deck admis même légendaires. Aucun biais de synergie. | **Partiel** · Guerrier et Mage complets. Le Pilleur emploie `starter_fallback` avec des communes provisoires. | Tirer les rangs avant les modèles. Séparer rang tiré et rang proposé. Exclure les cartes de peuple, les neutres et les voies non éligibles. Voir S01. |
 | R03 | 🔵 À CHC 10, répartition commune / rare / légendaire de 75/23/2, 65/31/4, 55/38/7 % selon le monde | **Jouable** au monde 1, **isolé** ensuite · [mesures](REWARDS.md). | Après retrait des bonus de combat, chaque point de CHC déplace −0,9 / +0,75 / +0,15 point. Tester les extrêmes indépendamment du barème critique. |
 | R04 | 🟢 Or, fragment, source et rangs indépendants de la classe à conditions égales en v2 | **Jouable** · graine 2, Cloche fendue, 0a → 1c, Sonneur, 14 PO hors prime et aucun fragment pour les trois classes. | Garder le choix de modèle propre au catalogue. Comparer les résultats à CHC égale. Préserver les offres historiques. |
 | R05 | 🔵 Or du monde 1 par catégorie, 10–15, 20–30, 30–45, 50–75 PO | **Partiel** · ordinaire, élite et mini-boss payés. Élite et mini-boss donnent seulement de l’or. Finale de test sans paiement de boss. | Séparer catégorie du lieu et composition rencontrée. Les tables des boss et des mondes suivants ne prouvent pas leur jouabilité. |
@@ -251,14 +249,14 @@ Les 70 modèles correspondent à 15 + 30 + 25 selon les tableaux des fiches actu
 
 [Annexes 5.6 à 5.9](Veille-2b4-bis-v3.md#annexe-de-conception-56--malédictions-et-reliques-maudites) · [Contenu funéraire](PILLEUR.md#reliques-et-rencontres-futures)
 
-**Contenu absent du parcours actuel.** Les noms permettent de retrouver les effets dans les annexes. Leurs valeurs restent à équilibrer.
+**Premier marché jouable.** Les trois classes peuvent acquérir [Souvenir noyé](../../data/cards/curses_v1.json) à la stèle. Les autres marchés, Malédictions et reliques de cette section restent à développer. Les valeurs restent à équilibrer.
 
 | Repère | Décision ou piste | Contrôle futur |
 |---|---|---|
 | L01 | 🟢 Toutes classes. Acquisition explicite à l’événement, contrepartie visible et appliquée une fois. | Aucun ajout retardé ou automatique par Fouiller, consommation de cadavre ou usage normal d’une relique. Enregistrer prix et gain ensemble. |
 | L02 | 🟢 Première pioche par exemplaire et par combat, main initiale comprise. Forme A avec malus, forme C avec neutralisation payante et Épuisement. | La défausse ne dissipe rien. Une seconde pioche ne répète rien. Neutraliser une copie sur deux sans restituer les PV ou dépenses déjà perdus. |
 | L03 | 🟢 Passagère, temporaire, persistante, permanente ou liée | Un combat, deux à cinq, fin du monde, fin d’incarnation ou condition. 🔵 Décompter un combat achevé même sans pioche, jamais deux fois après reprise. |
-| L04 | 🟢 Souvenir noyé retenu pour le lot 2c.2d, [marché de la stèle](MAGE.md#règles-des-rares-du-lot-2c2d). | 🔵 Neuf autres pistes, Membres engourdis, Force dérobée, Mauvais présage, Voix étouffée, Sang impur, Insomnie, Tremblements, Peur irrationnelle, Cupidité maladive. |
+| L04 | 🟢 Souvenir noyé jouable, +30 PO, −2 INT à la première pioche de chaque combat jusqu’à neutralisation pour 1 énergie. [Marché de la stèle](MAGE.md#règles-des-rares-du-lot-2c2d). | 🔵 Neuf autres pistes, Membres engourdis, Force dérobée, Mauvais présage, Voix étouffée, Sang impur, Insomnie, Tremblements, Peur irrationnelle, Cupidité maladive. |
 | L05 | 🟢 Retrait marchand et événement rare de l’Exorciste | Afficher coût, durée et condition. 🟠 Tarifs, forge, exception des cartes liées et purification des reliques à décider. |
 | L06 | 🟢 Sept reliques maudites retenues | Soif de sang, Le Prix du savoir, La Pièce maudite, Le Sixième Doigt, Le Cœur pétrifié, La Couronne sans roi, Les Chaînes du bourreau. Tester le jet unique de la Pièce et la carte temporaire par combat de la Couronne. |
 | L07 | 🔵 Cinq pistes de synergie | Chapelet brisé, Encens noir, Évangile interdit, Couronne du damné, Reliquaire des pécheurs. Contrôler le comptage des cartes avant distribution et les boucles de pioche. |
