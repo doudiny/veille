@@ -2,6 +2,15 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Dévoreur corrigé sur `main` et conception de 3a.5
+
+À partir de `cb7a98f`, transfert à l’identique du [dessin du Dévoreur](../../veille_visuals/enemies/choir_elites.gd) validé par le joueur. Les cinq parchemins passent derrière la silhouette sur l’arc supérieur et devant sur l’arc inférieur. Le mouvement, les effets de combat et les sauvegardes restent inchangés.
+
+- **Régression sur profils isolés.** Sous Godot 4.8 standard, `godot --headless --quit` et `godot --headless --script tests/check.gd` passent avant et après transfert, avec 42 marqueurs de succès et le contrôle des 1 000 graines. Import après transfert avec `godot --headless --import`. Codes de sortie 0.
+- **Profondeur en fenêtre.** Le [test du Dévoreur](../../tests/devourer_visuals.gd) échoue comme attendu sur la version précédente, avec zéro parchemin derrière la robe. Après correction, `godot --fixed-fps 60 --disable-vsync --script tests/devourer_visuals.gd -- --test-profile` passe à 1280 × 720, 1600 × 900 et 1920 × 1080. Cinq dessins par pose sur 144 poses, répartition avant et arrière vérifiée au repos. Contrôle visuel des captures de repos, vol et restitution. Horloge imposée, aucun tirage de jeu.
+
+**Suite en conception.** Les [six arbitrages](Veille-3a5.md) incluent la relique unique proposée par chaque élite et la Spécialisation dès la fin du premier monde. Choisir ensemble les douze reliques, puis préciser le tirage d’élite et le traitement des doublons. Aucune modification des récompenses ou de l’équilibrage dans cette intégration.
+
 ## 22 décembre 2026 · Lot 3a.4 validé et intégré sur `main`
 
 Le joueur valide les corrections de 3a.3b. Le transfert sur `main` aboutit au commit `2da9dd0`, avec 38 marqueurs de succès sur la suite générale et sans envoi distant. Le joueur demande ensuite [les trois finales et le déplacement en un clic](Veille-3a4.md) avec les trois agents. Les copies de `3a4-finales` partent de cette même révision. La nouvelle aventure utilise la carte v6 et le catalogue 5. Les cartes v1 à v5 restent jouables selon leurs versions.
@@ -29,9 +38,9 @@ Le 22 décembre, en fenêtre sur profil isolé à 1280 × 720, 1600 × 900 et 19
 
 QA a également contrôlé `tests/behavior_checks.gd`, `tests/deck_visuals.gd` et `tests/event_visuals.gd` (graines 1, 2, 3 et 14 pour les événements). `tests/abbey_world_visuals.gd` couvre les v3 et v4 aux trois résolutions après extension à 120 s du délai global des trois parcours réunis. Les délais par action sont conservés. La galerie des trois boss passe également dans les trois tailles. Contrôles complémentaires sans fenêtre de `map_visuals.gd`, `reward_visuals.gd` et `general_visuals.gd`, dont les quinze étapes de la v2 sur trois classes et un détour. Les commandes des finales sont dans le [guide](Veille-3a4.md#reproduire-les-contrôles). Le journal du pilote conserve l’empreinte et le résultat de la régression générale.
 
-**Réception.** Le joueur valide 3a.4 le 22 décembre 2026. La régression de la livraison comporte 42 marqueurs de succès. Les 86 fichiers transférés ont été vérifiés à l’identique avant actualisation des mentions de réception. Le signalement sur les parchemins du Dévoreur de noms concerne le Chœur et sera traité séparément.
+**Réception.** Le joueur valide 3a.4 le 22 décembre 2026. La régression de la livraison comporte 42 marqueurs de succès. Les 86 fichiers transférés ont été vérifiés à l’identique avant actualisation des mentions de réception. Le signalement sur les parchemins du Dévoreur de noms a été traité séparément après cette réception.
 
-**Prochaine étape** — Arbitrer les offres spéciales et le protocole d’équilibrage de 3a.5. Les valeurs des trois finales et la durée de Vulnérabilité restent inchangées à la réception.
+**À la réception de 3a.4** — Arbitrer les offres spéciales et le protocole d’équilibrage de 3a.5. Les valeurs des trois finales et la durée de Vulnérabilité restent inchangées à la réception.
 
 ## 22 décembre 2026 · Lot 3a.3b validé et intégré sur `main`
 

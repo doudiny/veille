@@ -7,6 +7,8 @@
 3. Comparer les fiches du domaine aux catalogues et aux [tests](../../tests/check.gd). Le comportement livré se vérifie dans les sources. La cible suit les décisions validées du domaine. Une règle future peut être validée sans être encore jouable.
 4. Pour lancer ou reprendre un lot validé, suivre le [workflow multi-agents](WORKFLOW.md). Le journal local permet de retrouver les tâches et les worktrees après interruption.
 
+[Récompenses spéciales et équilibrage · 3a.5 en conception](Veille-3a5.md) rassemble les décisions, les [19 reliques déjà conçues](Veille-3a5.md#reliques-déjà-conçues) et les choix encore ouverts pour les douze modèles communs aux trois classes.
+
 [Finales et déplacement direct · 3a.4 validé sur main](Veille-3a4.md) décrit les trois boss, la carte v6, les reprises et la recette.
 
 [Combats facultatifs et dernière action · 3a.3b validé sur main](Veille-3a3b.md) rassemble les gains exclusifs, les effets et les dialogues de fin de combat.

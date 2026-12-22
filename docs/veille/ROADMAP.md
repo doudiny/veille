@@ -165,7 +165,8 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.3 · [Rencontres événementielles](BESTIAIRE.md#rencontres-événementielles) · [validé sur main](Veille-3a3.md) | Sonneur noyé, Frère sans visage et Dernier fidèle. Conserver les fragments garantis jusqu’à leur activation en 3b. | Reprendre la quête du puits, les tests au D6 et chaque issue sans double gain. Conserver les anciennes aventures. |
 | 3a.3b · [Combats facultatifs et dernière action](Veille-3a3b.md) · validé sur `main` | Trois reliques de victoire annoncées, effets au contact, derniers gestes puis dialogues sur le champ de bataille. | Gains uniques, reprise, mode réduit, Dualité et trois résolutions. |
 | 3a.4 · [Finales](Veille-3a4.md) · validé sur `main`, déplacement direct inclus | Abbé sans visage et Veuve aux cent cierges. | Tirage équiprobable des trois boss, annonce à l’entrée et reprise. |
-| 3a.5 · Récompenses spéciales et équilibrage | Offres des élites et des boss, réglages du monde 1. | Comparer les trois classes et contrôler les gains à la reprise. |
+| 3a.5a · [Récompenses spéciales](Veille-3a5.md) · conception | Douze reliques, carte et relique d’élite indépendantes, offres du boss et place de la Spécialisation dès la fin du monde 1. | Vérifier chaque choix après reprise et essayer le gain en combat. |
+| 3a.5b · [Équilibrage du monde 1](Veille-3a5.md) · à venir | Rejouer les 2 700 parcours avec les gains de 3a.5a avant tout réglage. | Comparer les trois classes, les arrivées au sommet et les victoires par boss aux essais humains. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
 | 4 · Spécialisation | Trois voies par classe, accessibles par événement ou contre la récompense de fin de monde. Appliquer les règles de chaque classe, dont les trois offres facultatives du Mage. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |
@@ -185,9 +186,9 @@ Cette version remplace les règles de progression antérieures. Conserver le due
 - Aucun niveau ni expérience. Jets de dés principalement hors combat. Les cartes de combat à dés utilisent le D20. La relance du Flambeur concerne le dé de combat uniquement.
 - Deck consultable à tout moment. Avant une décision, montrer les valeurs avant et après ainsi que les cartes affectées et les seuils franchis. Aucune relance des offres.
 - Combat ordinaire — or, une carte facultative parmi trois et possibilité de fragment. Aucune potion. 
-- Élite — une carte parmi trois de rareté améliorée et 50 % de chance de fragment. La fusion du 22 décembre remplace la catégorie mini-boss. Ne pas superposer les deux gains.
-- Boss de monde — prendre une seule des trois offres distinctes de relique ou de caractéristique, avec davantage de reliques rares, 1 % de légendaire par emplacement à Chance de référence, bonus généralement de +2 et exceptionnellement +3. La Chance influence la qualité des offres. La formule reste à tester.
-- Après les mondes 1 et 2, une quatrième option permet de renoncer aux trois propositions pour se spécialiser. Consulter les voies et revenir conserve le tirage. Une seule sous-classe, facultative et définitive. Si elle est déjà acquise, masquer cette option. Le fragment de boss reste garanti.
+- Élite — or, une carte facultative parmi trois de rareté améliorée, **une seule relique garantie à prendre ou à laisser** et 50 % de chance de fragment. La carte et la relique se décident séparément. Aucune seconde récompense de mini-boss.
+- Boss de monde — soin complet, or et fragment garanti. Prendre une seule des trois offres distinctes de relique ou de caractéristique imposée. À 10 en Chance, chaque emplacement donne 45 % de +2, 5 % de +3, 15 % de relique commune, 34 % de rare et 1 % de légendaire. La [Chance améliore la qualité](Veille-3a5.md) sans modifier la répartition entre les deux familles.
+- Dès la fin du monde 1, puis à la fin du monde 2, la quatrième option **Spécialisation** remplace les trois offres si le joueur confirme une voie. Consulter les voies et revenir conserve le tirage. Une seule sous-classe, facultative et définitive. Si elle est déjà acquise, masquer cette option. L’or et le fragment du boss restent garantis.
 - Une rencontre peut aussi accorder une relique, une caractéristique ou une voie. Le Flambeur peut former un pilleur de tombes sans spécialisation contre de l’or. Afficher le prix et les effets avant confirmation. Un refus laisse les occasions futures ouvertes.
 
 ## Fragments d’âme · Dès la première incarnation
@@ -196,7 +197,7 @@ Chaque fragment reproduit un pouvoir de l’ennemi vaincu. Le joueur peut en act
 
 Chaque boss de monde donne systématiquement son propre fragment en supplément. Réserver cet objet en dehors du tirage. Le boss final le donne aussi. Son usage après la victoire reste à définir.
 
-Le lot 2c.2b fixe le tirage ordinaire à 30 %, un fragment maximum par combat. Source enregistrée sur profil de test. Réglages futurs proposés — trois emplacements et coût nul en énergie. En cas d’inventaire plein, présenter le gain et laisser remplacer ou abandonner un fragment. Conserver les fragments entre les mondes jusqu’à utilisation ou fin de partie.
+Le lot 2c.2b fixe le tirage ordinaire à 30 %, un fragment maximum par combat. Source enregistrée sur profil de test. Pour un groupe, choisir uniformément parmi les adversaires initiaux vaincus, doublons compris, sans les invocations. Réglages futurs proposés — trois emplacements et coût nul en énergie. En cas d’inventaire plein, présenter le gain et laisser remplacer ou abandonner un fragment. Conserver les fragments entre les mondes jusqu’à utilisation ou fin de partie.
 
 ## Souvenirs · Après la cinquième mort
 

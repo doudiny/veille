@@ -4,6 +4,17 @@
 
 ## Décisions à conserver
 
+### Dévoreur de noms et récompenses du premier monde · 22 décembre 2026
+
+Le joueur valide la correction de profondeur des cinq parchemins et demande son intégration sur `main`. L’arrière de l’orbite passe derrière la silhouette. Aucun changement du combat.
+
+Le joueur valide les [six orientations de 3a.5](Veille-3a5.md). Séparer les récompenses en 3a.5a de la mesure et des réglages en 3a.5b pour observer l’effet des gains sur le parcours. Retenir les distributions des cartes d’élite et des trois offres de boss, les transferts liés à la Chance, douze reliques accessibles aux trois classes et le tirage uniforme du fragment parmi les adversaires initiaux vaincus.
+
+- Chaque élite vaincue propose aussi une seule relique à prendre ou à laisser. La décision est indépendante du choix de carte. Le risque pris garantit ainsi une offre d’artefact, même si le joueur ne souhaite pas agrandir son deck.
+- La Spécialisation peut remplacer les trois offres dès la fin du premier monde, puis à la fin du deuxième si aucune voie n’a encore été acquise. L’or et le fragment restent acquis.
+
+Le choix des douze modèles et les raretés des reliques d’élite restent ouverts. Le développement de 3a.5 n’est pas lancé.
+
 ### Réception des finales · 22 décembre 2026
 
 Le joueur valide [3a.4](Veille-3a4.md), demande son intégration sur `main` et un commit. Le déplacement direct et les trois boss sont reçus ensemble. Les mesures du [simulateur](PROGRESS.md#simulation-intermédiaire) alimentent la discussion de 3a.5. Aucun réglage ni démarrage de ce lot n’est demandé.

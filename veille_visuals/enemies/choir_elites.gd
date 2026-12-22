@@ -53,6 +53,7 @@ func devourer():
 	var face := body+Vector2(-26-21*bite,-9+5*drag)
 	var mouth := face+Vector2(-31,-18)
 	nimbus(face+Vector2(0,-25),75,.11*t)
+	devourer_papers(body,mouth,suck,purge,false)
 	var far := body+Vector2(-83-38*suck-36*bite+24*armor,57-38*suck+8*drag-31*bite-24*armor-18*drop)
 	arm(DEVOURER,false,body+Vector2(-30,4),body+Vector2(-48-27*suck,67-17*bite),far,22,0,.24)
 	robe(DEVOURER,body,172,Vector2(24*drag,-20+7*drag))
@@ -62,16 +63,22 @@ func devourer():
 	flare(mouth,41,maxf(suck,purge),VENOM)
 	if armor: flare(face+Vector2(19,49),104,armor,VENOM)
 	if bite: sweep(mouth,2.35,4.08,59,IVORY,bite)
+	devourer_papers(body,mouth,suck,purge,true)
+
+func devourer_papers(body: Vector2, mouth: Vector2, suck: float, purge: float, front: bool):
 	# Les noms aspirés et restitués parcourent le trajet en sens opposés.
+	var amount := maxf(suck,purge)
 	for i in 5:
 		var p := fposmod(t*.115+i*.2,1)
-		var pos := body+Vector2(cos(TAU*p)*107,112+sin(TAU*p)*44)
-		var amount := maxf(suck,purge)
+		# L’arc haut passe derrière la robe. Chaque feuille est dessinée une fois.
+		var depth := sin(TAU*p)
+		if (depth > 0) != front: continue
+		var pos := body+Vector2(cos(TAU*p)*107,112+depth*44)
 		if amount:
 			var progress: float = smoothstep(i*.08,.64+i*.08,a.u)
 			var distance := 1-progress if suck else progress
 			pos = pos.lerp(mouth+Vector2(-140*distance,(-70+i*36)*distance),amount)
-		parchment(pos,minf(1,amount)*PI+.48*sin(p*TAU),.62+.25*amount)
+		parchment(pos,minf(1,amount)*PI+.48*depth,.62+.25*amount)
 
 func twin(eraser: bool):
 	var n := ERASER if eraser else SCRIBE

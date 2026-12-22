@@ -176,6 +176,8 @@ L’onglet **Aventure** s’ouvre sur le Guetteur. Il réunit les cinq adversair
 
 Pour examiner les mains sans lancer de combat, sélectionner **Sonneur sans langue** puis **Voir le geste** deux fois pour le lever et le glas. Essayer ensuite le **Porte-cercueil** jusqu’à sa libération et le **Grand Sonneur** dans **Cycles**. La commande `godot --fixed-fps 60 --script tests/bestiary_motion.gd -- --test-profile` produit aussi les gros plans gauche et droite dans le dossier de test annoncé par Godot.
 
+Pour contrôler le passage des cinq parchemins derrière le Dévoreur de noms, lancer `godot --fixed-fps 60 --disable-vsync --script tests/devourer_visuals.gd -- --test-profile`. Le test ouvre une fenêtre aux trois résolutions et enregistre les captures dans le dossier isolé annoncé par Godot. Le résultat attendu est `OK / Dévoreur · deux plans de dessin, cinq parchemins, 144 poses`.
+
 [Modèles et règles](docs/veille/BESTIAIRE.md) · [Tests des cycles](tests/bestiary_checks.gd) · [Contrôle des fiches](tests/bestiary_visuals.gd) · [Planches des animations](tests/bestiary_motion.gd) · [Sauvegardes](tests/bestiary_save_checks.gd) · [Simulation séparée](tests/bestiary_sim.gd)
 
 ## Essayer les rencontres
