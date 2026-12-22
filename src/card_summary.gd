@@ -49,6 +49,8 @@ static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 	}
 
 static func _summary(e: Dictionary, model: Dictionary) -> Array:
+	if e.get("id", model.get("id")) == "curse.guilt":
+		return ["−3 PV si en main", "en fin de tour", "Jouer ou défausser"]
 	if (model.get("class_id") == "rogue" and model.has("rarity")) or model.get("id") in ["curse.numb","curse.omen","curse.greed"]:
 		return Rogue.lines(e,model)
 	var lines := []

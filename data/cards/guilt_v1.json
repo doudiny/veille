@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "cards": [
+    {
+      "id": "curse.guilt",
+      "name": "Culpabilité",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "En main en fin de tour · −3 PV",
+      "description": "Malédiction temporaire. Chaque exemplaire encore en main en fin de tour fait perdre 3 PV, sans tenir compte de l’armure. Défaussez-le avant ce contrôle ou dépensez 1 énergie pour l’épuiser. Disparaît à la fin du combat.",
+      "curse": true,
+      "keywords": ["exhaust"],
+      "effects": [
+        {
+          "op": "neutralize",
+          "value": {
+            "base": 3
+          }
+        }
+      ]
+    }
+  ]
+}

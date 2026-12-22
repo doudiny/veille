@@ -7,6 +7,8 @@ const LIMIT := 5
 const Behavior = preload("res://src/enemy_behavior.gd")
 const Encounters = Behavior.E
 const Cycles = Behavior.Cycles
+const Abbey = Behavior.Abbey
+const Theft = preload("res://src/enemy_theft.gd")
 signal bodies_released(actor: String, count: int)
 var encounter := ""
 var combat_seed := 0
@@ -68,6 +70,7 @@ func damaged(unit: Dictionary, player_loss := 0) -> void:
 	if unit.hp == 0:
 		remember("death",unit.id)
 		Cycles.died(unit, MODELS[unit.model], units)
+		Abbey.died(unit, units, MODELS)
 		var bodies: int = MODELS[unit.model].get("bodies", 1)
 		if unit.has("ai") and MODELS[unit.model].has("transition"):
 			var carried := Behavior.carried(MODELS[unit.model])
@@ -117,6 +120,7 @@ func has_natural() -> bool:
 
 func resolve(unit: Dictionary, player: Dictionary, actors: Array, projecting := false) -> Dictionary:
 	var plan: Dictionary
+	Abbey.renew_block(unit)
 	if unit.has("ai"):
 		var before: int = unit.ai.released
 		plan = Behavior.resolve(unit,actors,MODELS)
@@ -126,6 +130,9 @@ func resolve(unit: Dictionary, player: Dictionary, actors: Array, projecting := 
 		var cycle: Array = MODELS[unit.model].attacks
 		var raw = cycle[unit.action % cycle.size()]
 		plan = {"damage":raw} if raw is int else raw.duplicate()
+	if not plan.has("support"):
+		unit.block += plan.get("block",0)
+		if plan.has("resistance"): S.apply(unit.statuses,"resistance",plan.resistance,S.ENEMY)
 	if plan.has("damage"):
 		plan.damage = S.damage(plan.damage, S.ATTACK, Cycles.attacker(unit), player)
 		plan.hits = plan.get("hits",1)
@@ -144,12 +151,16 @@ func holds_vulnerability() -> bool:
 # La prévision ne touche ni aux acteurs ni aux tirages du combat.
 # ending simule la décision de finir maintenant, avec l'énergie encore disponible.
 func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, hp := 2147483647,
-		energy := 0, ending := false) -> Dictionary:
+		energy := 0, ending := false, fight = null) -> Dictionary:
 	var effects := preload("res://src/combat_effects.gd").new({})
 	effects.restore_turn(turn_state)
 	var projected := player.duplicate(true)
 	var plans := {}
 	var actors := units.duplicate(true)
+	var modifiers: Theft.Modifiers
+	if fight != null and actors.any(func(u): return u.model in Abbey.THIEVES):
+		modifiers = Theft.Modifiers.new()
+		modifiers.restore(fight.modifiers.snapshot())
 	for unit in actors:
 		if unit.hp <= 0 or (phase and unit.id not in pending):
 			continue
@@ -161,11 +172,14 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 			end_loss = Cycles.end_player(unit, MODELS[unit.model], energy)
 			unit.hp -= end_loss
 			if unit.hp == 0:
+				_project_death(unit,actors,modifiers)
 				plans[unit.id] = {"fatal":true,"end_loss":end_loss}
 				continue
 		var poison: int = S.tick(unit.statuses).get("amount",0)
 		unit.hp = maxi(0,unit.hp-maxi(0,poison-unit.block))
+		unit.block = maxi(0,unit.block-poison)
 		if unit.hp == 0:
+			_project_death(unit,actors,modifiers)
 			plans[unit.id] = {"fatal":true}
 			if end_loss > 0: plans[unit.id].end_loss = end_loss
 			continue
@@ -174,6 +188,12 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 		S.expire(unit.statuses,"after_tick")
 		S.expire(unit.statuses,"after_poison")
 		var plan := resolve(unit,projected,actors,true)
+		if plan.has("steal") and modifiers != null:
+			var base: Dictionary = fight.base_stats(hp,modifiers.max_hp(fight._start.max_hp))
+			Theft.take(unit,plan,modifiers,base)
+			var capped := mini(hp,modifiers.max_hp(fight._start.max_hp))
+			plan.hp_cap_loss = hp - capped
+			hp = capped
 		if end_loss > 0: plan.end_loss = end_loss
 		if plan.has("self_loss"):
 			unit.hp = maxi(0, unit.hp - plan.self_loss)
@@ -189,7 +209,6 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 			plan.loss = total-absorbed-temporary
 			hp -= plan.loss
 			if hp > 0:
-				unit.block = plan.get("block",0)
 				for hit in effects.respond(total,absorbed,plan.loss,unit.statuses):
 					var blocked := mini(unit.block,hit.amount)
 					unit.block -= blocked
@@ -202,8 +221,17 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 		if plan.get("suicide", false) and hp > 0:
 			unit.hp = 0
 			plan.removed = true
+		if unit.hp == 0:
+			_project_death(unit,actors,modifiers)
+		elif modifiers != null and plan.get("restore",false):
+			modifiers.release(unit.id)
 		plans[unit.id] = plan
 	return plans
+
+static func _project_death(unit: Dictionary, actors: Array, modifiers: Theft.Modifiers) -> void:
+	Cycles.died(unit, MODELS[unit.model], actors)
+	Abbey.died(unit, actors, MODELS)
+	if modifiers != null: modifiers.release(unit.id)
 
 func snapshot() -> Dictionary:
 	var state := {"initial":initial.duplicate(),"units":units.duplicate(true),"serial":serial,
@@ -273,8 +301,12 @@ static func valid(state: Variant) -> bool:
 				if not unit.summoned_by.is_empty() or not Cycles.valid(unit, model, acted): return false
 				if acted and unit.hp > 0 and model.actions[unit.ai.intent].get("bind", false):
 					binds = true
+			elif Encounters.choir.models.has(unit.model):
+				if not Abbey.valid(unit,MODELS[unit.model],state.units,state.phase and unit.id not in state.pending):
+					return false
 		elif unit.has("ai"):
 			return false
+		if not Abbey.valid_support(unit,state): return false
 	if not state.get("bound", false) is bool or state.get("bound", false) != binds: return false
 	var previous := -1
 	for id in state.pending:

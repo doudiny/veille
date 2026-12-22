@@ -18,10 +18,10 @@ func open_map(hero: int, resume := false, seed_value := 2, version := 2) -> void
 	if is_instance_valid(scene): scene.free()
 	scene = load("res://main.tscn").instantiate()
 	scene.store = Store.new(folder.path_join("%s_%s" % [hero,root.size.x]))
-	# Les trajets de référence et leurs offres ont été établis sur la v2.
+	# Les trajets de référence et leurs offres ont été établis sur les v2 et v3.
 	# Reprendre une vraie sauvegarde de cette version, sans option de jeu cachée.
-	if not resume and version == 2:
-		var legacy := Tests.start(seed_value,hero,2)
+	if not resume and version in [2,3]:
+		var legacy := Tests.start(seed_value,hero,version)
 		assert(scene.store.save(legacy.book))
 		resume = true
 	scene.map_mode = true

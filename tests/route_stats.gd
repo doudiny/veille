@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 static func compare() -> bool:
 	assert(M.Routes.valid(M.Routes.build(0,true)))
-	for version in [1,2,3]:
+	for version in [1,2,3,4]:
 		var total := {"ranks":[],"nodes":0,"out":[0,0,0,0],"merge":0,"forks":0,"false":0,
 			"shared":0,"paths":0,"min_paths":10000000,"max_paths":0,"fallback":0,"three_types":0,
 			"different":0,"choices":0.0,"exits":0.0,"triples":0.0,"events":0.0,"runs":0.0,"forced_max":0,

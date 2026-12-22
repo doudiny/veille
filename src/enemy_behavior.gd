@@ -2,6 +2,7 @@ extends RefCounted
 
 const E = preload("res://src/encounters.gd")
 const S = E.S
+const Abbey = preload("res://src/abbey_ai.gd")
 const Cycles = preload("res://src/enemy_cycles.gd")
 
 static func initialize(unit: Dictionary, seed_value: int, encounter: String) -> void:
@@ -10,6 +11,7 @@ static func initialize(unit: Dictionary, seed_value: int, encounter: String) -> 
 	unit.ai = {"phase":1,"pending":false,"released":0,"cursor":0,"cooldowns":{},
 		"attacks":0,"ally_dead":false,"rng":str(rng.state),"intent":"","target":""}
 	Cycles.initialize(unit)
+	Abbey.initialize(unit)
 
 static func carried(model: Dictionary) -> int:
 	if not model.has("transition"):
@@ -48,7 +50,7 @@ static func valid(u: Dictionary, ids: Array) -> bool:
 
 static func threshold(u: Dictionary) -> void:
 	var model: Dictionary = E.models[u.model]
-	if model.has("transition") and u.ai.phase == 1 and u.hp > 0 and u.hp <= model.transition.hp:
+	if model.has("transition") and u.ai.phase == 1 and u.hp > 0 and u.hp <= model.transition.get("hp",0):
 		u.ai.intent = model.transition.action
 		u.ai.target = u.id
 		u.ai.pending = true
@@ -61,6 +63,8 @@ static func candidate(rule: Dictionary, u: Dictionary, units: Array, models: Dic
 		return {}
 	var allies := units.filter(func(other): return other.hp > 0 and other.id != u.id)
 	match rule.get("condition",""):
+		"alone":
+			if not allies.is_empty(): return {}
 		"has_ally":
 			if allies.is_empty(): return {}
 		"ally_dead":
@@ -68,6 +72,7 @@ static func candidate(rule: Dictionary, u: Dictionary, units: Array, models: Dic
 		"three_attacks":
 			if ai.attacks < 3: return {}
 	var action: Dictionary = models[u.model].actions[rule.action]
+	if not Abbey.available(u,units,models,action): return {}
 	var target: String = u.id if action.target == "self" else S.PLAYER
 	if action.target == "ally":
 		var best := {}
@@ -98,8 +103,7 @@ static func announce(u: Dictionary, units: Array, models: Dictionary) -> void:
 		if not chosen.is_empty(): break
 		chosen = candidate(rule,u,units,models)
 	if chosen.is_empty() and phase.has("cycle"):
-		chosen = candidate({"action":phase.cycle[ai.cursor]},u,units,models)
-		ai.cursor = (ai.cursor+1) % phase.cycle.size()
+		chosen = candidate({"action":Abbey.cycle_action(u,phase.cycle)},u,units,models)
 	if chosen.is_empty():
 		var options := []
 		for rule in phase.get("weighted",[]):
@@ -129,7 +133,11 @@ static func resolve(u: Dictionary, units: Array, models: Dictionary) -> Dictiona
 			ai.cooldowns.erase(key)
 	if plan.has("cooldown"):
 		ai.cooldowns[ai.intent] = plan.cooldown
-	if plan.has("heal") or plan.has("remove"):
+	if E.choir.models.has(u.model): plan.intent = ai.intent
+	if plan.has("guilt"): ai.accusations += 1
+	if plan.has("support"):
+		Abbey.support(u,units,models,plan)
+	elif plan.has("heal") or plan.has("remove"):
 		plan.failed = true
 		for other in units:
 			if other.id == ai.target and other.hp > 0:
@@ -144,7 +152,10 @@ static func resolve(u: Dictionary, units: Array, models: Dictionary) -> Dictiona
 			ai.released += step.release
 		elif step.has("status"):
 			S.apply(u.statuses,step.status,step.amount,S.ENEMY)
+		elif step.has("block"):
+			u.block += step.block
 		elif step.has("phase"):
+			if E.choir.models.has(u.model): ai.phase_start = u.action + 1
 			ai.phase = step.phase
 			ai.pending = false
 			ai.cursor = 0

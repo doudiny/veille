@@ -7,7 +7,8 @@ const MAGE_VERSION = 3
 const MAGE_DECK = "prototype.mage"
 const ROGUE_VERSION = 4
 const ROGUE_DECK = "prototype.rogue"
-const COMBAT_CURSES := ["curse.numb","curse.omen","curse.greed"]
+const ROGUE_CURSES := ["curse.numb","curse.omen","curse.greed"]
+const COMBAT_CURSES := ROGUE_CURSES + ["curse.guilt"]
 const ROGUE_RANKS := {
 	"common":"c01 c02 c03 c04 c05 c13 c07 c08 c09 c10 c11 c14 c15 c16 c17 c18",
 	"rare":"l04 r09 r10 r11 r12 r13 c06 r14 r15 r16 r04 r17 r18 r19 r20 r21",
@@ -56,10 +57,10 @@ static func revision(version: int) -> Dictionary:
 	# Les événements peuvent ajouter une Malédiction aux trois classes, jamais au départ.
 	if version in [2, MAGE_VERSION, ROGUE_VERSION]:
 		var curses = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/curses_v1.json"))
-		if not _fields(curses, ["schema_version","cards"]) or curses.schema_version != 1 or not curses.cards is Array or curses.cards.size() != COMBAT_CURSES.size() + 1:
+		if not _fields(curses, ["schema_version","cards"]) or curses.schema_version != 1 or not curses.cards is Array or curses.cards.size() != ROGUE_CURSES.size() + 1:
 			push_error("Catalogue des Malédictions invalide")
 			return {}
-		var missing := COMBAT_CURSES.duplicate()
+		var missing := ROGUE_CURSES.duplicate()
 		missing.append("curse.drowned")
 		for curse in curses.cards:
 			if not curse is Dictionary or curse.get("id") not in missing:
@@ -68,6 +69,15 @@ static func revision(version: int) -> Dictionary:
 			missing.erase(curse.id)
 			if version == ROGUE_VERSION or curse.id == "curse.drowned":
 				documents[0].cards.append(curse)
+		# Le Confesseur et le Scribe visent les trois classes. La pioche aléatoire
+		# du Pilleur et les anciennes offres conservent leur liste d’origine.
+		var guilt = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/guilt_v1.json"))
+		if not _fields(guilt, ["schema_version","cards"]) or guilt.schema_version != 1 \
+				or not guilt.cards is Array or guilt.cards.size() != 1 \
+				or not guilt.cards[0] is Dictionary or guilt.cards[0].get("id") != "curse.guilt":
+			push_error("Malédiction du chœur invalide")
+			return {}
+		documents[0].cards.append(guilt.cards[0])
 	# Extensions additives. Les anciens decks et les offres déjà payées gardent leur révision.
 	var general := []
 	if version in [2, MAGE_VERSION, ROGUE_VERSION]:
@@ -98,9 +108,22 @@ static func revision(version: int) -> Dictionary:
 		if version == ROGUE_VERSION and counts != {"common":16, "rare":16, "legendary":5}:
 			push_error("Répartition des cartes générales du Pilleur invalide")
 			return {}
+	# Seul un ennemi peut créer cet exemplaire. La révision hors combat
+	# garde exactement les modèles historiques des trois classes.
+	if result.models.has("curse.guilt"):
+		var combat := result.duplicate()
+		combat.models = result.models.duplicate()
+		result.models.erase("curse.guilt")
+		_freeze(combat)
+		_cache["combat_%d" % version] = combat
 	_freeze(result)
 	_cache[version] = result
 	return result
+
+static func for_combat(catalog: Dictionary) -> Dictionary:
+	var version: int = catalog.get("version",0)
+	if not is_same(catalog,_cache.get(version)): return catalog
+	return _cache.get("combat_%d" % version,catalog)
 
 static func _freeze(value: Variant) -> void:
 	if value is Dictionary or value is Array:

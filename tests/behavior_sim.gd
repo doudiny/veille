@@ -1,6 +1,6 @@
 extends SceneTree
 
-# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace]
+# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4]
 # Un départ par graine et par cellule, toujours en mémoire. Les profils
 # partagent des graines. Ne pas les compter comme des échantillons indépendants.
 const Pilot = preload("res://src/behavior_pilot.gd")
@@ -15,10 +15,10 @@ func _initialize() -> void:
 	if not OS.is_debug_build() or options.is_empty():
 		printerr("Godot avec assertions requis. Arguments attendus : ",
 			"[nombre > 0] [première graine > 0] [all|beginner|intermediate|experienced] ",
-			"[all|rogue|mage|warrior] [summary|runs|trace]")
+			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4]")
 		quit(1)
 		return
-	print("Abbaye v3 · Cloche fendue · graines ",options.first," à ",options.first+options.count-1,
+	print("Abbaye v",options.version," · Cloche fendue · graines ",options.first," à ",options.first+options.count-1,
 		" · IC Wilson 95 % indicatifs par profil et classe · limites par combat ",
 		Witness.TURN_LIMIT," tours et ",Witness.ACTION_LIMIT," actions.")
 	var departures := 0
@@ -29,7 +29,7 @@ func _initialize() -> void:
 			if options.hero != "all" and HEROES[hero] != options.hero: continue
 			var stats := cohort(profile,HEROES[hero])
 			for n in range(options.first,options.first+options.count):
-				var row := run_one(n,hero,profile,options.output == "trace")
+				var row := run_one(n,hero,profile,options.output == "trace",Witness.ACTION_LIMIT,options.version)
 				if options.output != "summary": print("RUN ",JSON.stringify(row))
 				if row.result in ["limit","invalid"]:
 					printerr("Parcours interrompu ",JSON.stringify(row))
@@ -47,11 +47,11 @@ func _initialize() -> void:
 		printerr(interrupted," arrêt(s) technique(s) sur ",departures," départs. Campagne incomplète.")
 		quit(1)
 		return
-	print("OK / Abbaye 3a.1b · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
+	print("OK / Abbaye ",("3a.1b" if options.version == 3 else "3a.2")," · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
 	quit(0)
 
 static func parse(args: PackedStringArray) -> Dictionary:
-	var defaults := ["100","1","all","all","summary"]
+	var defaults := ["100","1","all","all","summary","4"]
 	if args.size() > defaults.size(): return {}
 	for i in args.size(): defaults[i] = args[i]
 	for i in 2:
@@ -62,7 +62,9 @@ static func parse(args: PackedStringArray) -> Dictionary:
 	if defaults[2] != "all" and defaults[2] not in Pilot.PROFILES: return {}
 	if defaults[3] != "all" and defaults[3] not in HEROES: return {}
 	if defaults[4] not in ["summary","runs","trace"]: return {}
-	return {"count":count,"first":first,"profile":defaults[2],"hero":defaults[3],"output":defaults[4]}
+	if defaults[5] not in ["3","4"]: return {}
+	return {"count":count,"first":first,"profile":defaults[2],"hero":defaults[3],"output":defaults[4],
+		"version":int(defaults[5])}
 
 static func cohort(profile: String, hero: String) -> Dictionary:
 	var totals := {"profile":profile,"hero":hero,"starts":0,"half":0,"arrivals":0,
@@ -97,8 +99,8 @@ static func stop(row: Dictionary, reason: String, limit := false) -> Dictionary:
 	return row
 
 static func run_one(n: int, hero: int, profile: String, trace := false,
-		action_limit := Witness.ACTION_LIMIT) -> Dictionary:
-	var j := T.start(n,hero,3)
+		action_limit := Witness.ACTION_LIMIT, version := 4) -> Dictionary:
+	var j := T.start(n,hero,version)
 	var pilot := Pilot.new(profile,n)
 	var row := {"seed":n,"hero":HEROES[hero],"profile":profile,"depth":0,"path":[],
 		"hp":j.state.hp,"boss_hp":0,"boss_deck":0,"won":false,"result":"invalid"}

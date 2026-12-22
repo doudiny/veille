@@ -4,7 +4,7 @@
 
 ## Galerie de test du 22 décembre
 
-Les [quatorze entrées](../../src/bestiary_view.gd) couvrent treize modèles et la meute de deux chiens. Dans **Aventure**, on peut désormais essayer seul le Guetteur, le Sonneur sans langue, la Sœur des cendres, le Porte-cercueil ou le Sonneur noyé. Ce dernier reste lié à l’événement du puits en aventure. La Sœur attaque seule pour 5 dégâts. Pour voir ses soins en situation, lancer la rencontre de groupe `derniere_procession`. **Cycles** conserve les neuf essais de la première version avec leurs identifiants et leurs sauvegardes.
+Les [vingt-trois entrées](../../src/bestiary_view.gd) incluent désormais **Chœur** avec six ordinaires et trois élites. La Matrone arrive avec ses chiens et les Jumeaux se combattent ensemble. Dans **Aventure**, on peut désormais essayer seul le Guetteur, le Sonneur sans langue, la Sœur des cendres, le Porte-cercueil ou le Sonneur noyé. Ce dernier reste lié à l’événement du puits en aventure. La Sœur attaque seule pour 5 dégâts. Pour voir ses soins en situation, lancer la rencontre de groupe `derniere_procession`. **Cycles** conserve les neuf essais de la première version avec leurs identifiants et leurs sauvegardes.
 
 **Voir le geste** parcourt les animations, y compris celles qui demandent normalement un allié, un seuil de vie ou un autre état. Leur ordre dans l’aperçu ne détermine pas les intentions du combat. La fiche précise le premier cycle ou les priorités, selon le modèle. Le retour depuis un duel rouvre sa fiche. La galerie ne révèle aucune identité avant un combat sur la carte.
 
@@ -22,11 +22,11 @@ Le 21 décembre 2026, les réponses du joueur dans le fil *Roadmap jeu vidéo ro
 
 Pour les effectifs, cette fiche remplace la cible initiale de 12 ordinaires et 3 élites. Le joueur a confirmé le 22 décembre la fusion des mini-boss avec les élites. Seules les élites figurent dans les nouvelles aventures du [lot 3a.1](Veille-3a1.md). Le nom définitif du lieu et les autres mondes sont hors de ce lot. Le prototype garde ses libellés.
 
-**Lecture.** « Aventure » désigne la carte actuelle. La [distribution de l’abbaye v3](../../data/abbey_encounters.json) réemploie les [modèles à cycles](../../data/bestiary_v1.json) de la galerie. « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les obtenir ou les jouer relève de leur propre lot. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
+**Lecture.** « Aventure » désigne la carte actuelle. La [distribution v4](../../src/abbey_roster.gd) associe le [chœur](../../data/bestiary_v2.json) aux [cycles existants](../../data/bestiary_v1.json). Les sauvegardes v3 gardent leur [distribution d’origine](../../data/abbey_encounters.json). « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les obtenir ou les jouer relève de leur propre lot. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
 
 ## Lot 3a.2
 
-Le 22 décembre 2026, le joueur valide les [six arbitrages de conception](DECISIONS.md#bestiaire-du-lot-3a2). Les lignes « Fiche » restent à développer. Le lot couvre la Pleureuse, le Copiste aveugle, le Chevalier du chœur, le Chantre dissonant, le Confesseur et le Saint décapité, ainsi que la Matrone des fosses, le Dévoreur de noms et les Jumeaux du dernier office.
+Le 22 décembre 2026, le joueur valide les [six arbitrages de conception](DECISIONS.md#bestiaire-du-lot-3a2). Le [lot 3a.2](Veille-3a2.md) validé et intégré sur `main` les applique. Le lot couvre la Pleureuse, le Copiste aveugle, le Chevalier du chœur, le Chantre dissonant, le Confesseur et le Saint décapité, ainsi que la Matrone des fosses, le Dévoreur de noms et les Jumeaux du dernier office.
 
 **Mesure de la difficulté.** Introduire les synergies sans augmenter les statistiques existantes. Après intégration, rejouer [les 2 700 parcours](SIMULATION.md) sur les graines 1 à 300 avec les trois profils et les trois classes. Comparer au témoin de 3a.1b par classe, du départ au rang 8, puis au boss et à la victoire. La cible intermédiaire reste proche de 40 % de victoires par départ pour un joueur ayant effectué une dizaine de parties. Les valeurs ci-dessous servent aux essais. Les réglages définitifs relèvent de 3a.5.
 
@@ -46,17 +46,17 @@ Les groupes et les synergies assurent la progression. Un même modèle garde ses
 | Cimetière | Sonneur sans langue | 28 | 1 | Dernier glas | Aventure |
 | Cimetière | Chien de fosse | 20 | 1 | Instinct | Aventure, seul ou en groupe |
 | Cimetière | Pénitent | 32 | 1 | Détermination | Aventure |
-| Cimetière | Pleureuse | 22 | 1 | Fragilité | Fiche |
+| Cimetière | Pleureuse | 22 | 1 | Fragilité | Aventure v4 |
 | Cimetière | Croque-mort | 42 | 1 | Rempart | Aventure |
 | Cloître · 6–10 | Sœur des cendres | 22 | 1 | Dernière bénédiction | Aventure |
 | Cloître | Porte-cercueil | 48 | 2 | Fardeau abandonné | Aventure |
 | Cloître | Moine aux chaînes | 36 | 1 | Souffle | Aventure |
-| Cloître | Copiste aveugle | 30 | 1 | Lucidité | Fiche |
+| Cloître | Copiste aveugle | 30 | 1 | Lucidité | Aventure v4 |
 | Cloître | Enfant de cire | 18 | 0 | Renaissance | Aventure |
-| Nef · 11–14 | Chevalier du chœur | 52 | 0 | Rempart | Fiche |
-| Nef | Chantre dissonant | 34 | 1 | Dernier glas | Fiche |
-| Nef | Confesseur | 40 | 1 | Souvenir | Fiche |
-| Nef | Saint décapité | 56 | 1 | Agonie | Fiche |
+| Nef · 11–14 | Chevalier du chœur | 52 | 0 | Rempart | Aventure v4 |
+| Nef | Chantre dissonant | 34 | 1 | Dernier glas | Aventure v4 |
+| Nef | Confesseur | 40 | 1 | Souvenir | Aventure v4 |
+| Nef | Saint décapité | 56 | 1 | Agonie | Aventure v4 |
 
 ### Le cimetière des oubliés
 
@@ -81,7 +81,7 @@ Les groupes et les synergies assurent la progression. Un même modèle garde ses
 - **Confesseur.** Accusation ajoute à la défausse une **Culpabilité** (Malédiction temporaire, 1 énergie pour l’épuiser, perte de 3 PV en fin de tour si elle reste en main). Sentence inflige 11, Repentir forcé applique Vulnérabilité 1.
 - **Saint décapité.** Marche solennelle à 10 (40 %), Prière silencieuse pour 10 armure (30 %) ou Regard du saint pour Faiblesse 2 (30 %). À 28 PV ou moins, Le dernier commandement remplace l’action. Il pose sa tête, dégaine et gagne 2 Rage. La tête reste décorative. Ensuite, Décapitation à 15 (35 %), Frénésie à 3 × 4 (40 %) ou Marche aveugle à 8 et 6 armure (25 %).
 
-**Exemples de compositions, hors tirages actuels.** Seul, le Chien peut apparaître dès le début, puis en meute de deux ou avec le Guetteur. La Pleureuse accompagne le Sonneur. Le cloître peut réunir le Moine et le Pénitent ou la Sœur et deux Enfants de cire. La nef peut associer le Chevalier à la Sœur ou le Confesseur à deux Pénitents. Les anciennes rencontres et les compositions déjà enregistrées conservent leur identité.
+**Exemples de compositions en v4.** Seul, le Chien peut apparaître dès le début, puis en meute de deux ou avec le Guetteur. La Pleureuse accompagne le Sonneur. Le cloître peut réunir le Moine et le Pénitent ou la Sœur et deux Enfants de cire. La nef peut associer le Chevalier à la Sœur ou le Confesseur à deux Pénitents. Les anciennes rencontres et les compositions déjà enregistrées conservent leur identité.
 
 ## Rencontres événementielles
 
@@ -93,15 +93,15 @@ Chacun de ces trois adversaires laisse un corps. Une victoire ajoute le gain nar
 
 ## Élites
 
-La carte v3 de 3a.1 propose deux élites. Pour 3a.2, placer trois rencontres distinctes parmi les cinq ci-dessous sur chaque nouvelle carte, dans leurs plages de rangs. Conserver provisoirement 20 à 30 PO par victoire contre une élite. Un itinéraire peut en croiser de zéro à trois. Jamais deux étapes consécutives, jamais deux fois la même élite dans le monde. Au moins une route complète permet de les éviter. Plusieurs branches peuvent en proposer au même rang. L’identité visible dans le laboratoire de test reste cachée sur la carte de l’aventure.
+La carte v3 de 3a.1 propose deux élites. La carte v4 de 3a.2 place trois rencontres distinctes parmi les cinq ci-dessous sur chaque nouvelle carte, dans leurs plages de rangs. Conserver provisoirement 20 à 30 PO par victoire contre une élite. Un itinéraire peut en croiser de zéro à trois. Jamais deux étapes consécutives, jamais deux fois la même élite dans le monde. Au moins une route complète permet de les éviter. Plusieurs branches peuvent en proposer au même rang. L’identité visible dans le laboratoire de test reste cachée sur la carte de l’aventure.
 
 | Rencontre | Étapes | PV | Corps | Fragment | État |
 |---|---|---:|---:|---|---|
 | Bourreau du cimetière | 4–9 | 78 | 1 | Agonie | Aventure |
-| Matrone des fosses | 5–11 | 54 et deux chiens à 20 | 3 | Instinct | Fiche |
+| Matrone des fosses | 5–11 | 54 et deux chiens à 20 | 3 | Instinct | Aventure v4 |
 | Prieur aux mains liées | 6–13 | 82 | 1 | Souffle | Aventure |
-| Dévoreur de noms | 8–14 | 88 | 0 | Lucidité | Fiche |
-| Jumeaux du dernier office | 10–14 | 48 chacun | 2 | Souvenir et Fragilité | Fiche |
+| Dévoreur de noms | 8–14 | 88 | 0 | Lucidité | Aventure v4 |
+| Jumeaux du dernier office | 10–14 | 48 chacun | 2 | Souvenir et Fragilité | Aventure v4 |
 
 - **Bourreau.** Aiguiser donne 8 armure. Sentence applique Vulnérabilité 1 pour couvrir l’Exécution du tour suivant (18, soit 27 sous Vulnérabilité). S’il perd au moins 20 PV du fait du joueur pendant la préparation de l’Exécution, elle devient Chanceler et il passe son action. La Récupération qui suit reste un tour de repos. Afficher l’avancement dans l’intention.
 - **Matrone.** Un Chien de fosse de chaque côté. Avec ses chiens, elle peut les soigner de 5 (30 %), leur donner 1 Rage au plus une fois tous les trois tours (25 %), leur donner 7 armure (25 %) ou infliger 9 dégâts (20 %). Chaque chien qui meurt lui donne 2 Rage. Sans chiens, Deuil sauvage consomme sa prochaine action puis elle alterne 4 × 3, 12 et 8 armure. Si elle tombe la première, ses chiens perdent seulement la Rage qu’elle leur avait donnée. Pas de renforts.

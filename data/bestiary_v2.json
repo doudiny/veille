@@ -1,0 +1,142 @@
+{
+  "schema_version": 2,
+  "models": {
+    "mourner": {
+      "name":"Pleureuse", "max_hp":22,
+      "actions":{
+        "lament":{"name":"Lamentation","target":"player","status":"weakness","duration":1},
+        "sob":{"name":"Sanglot","target":"player","damage":5},
+        "despair":{"name":"Désespoir","target":"player","status":"vulnerable","duration":1,"cooldown":2}
+      },
+      "phases":[{"opening":"lament","priority":[
+        {"action":"lament","condition":"ally_dead"},{"action":"sob","condition":"alone"}
+      ],"weighted":[
+        {"action":"sob","weight":60},{"action":"despair","weight":40}
+      ],"fallback":"sob"}]
+    },
+    "blind_copyist": {
+      "name":"Copiste aveugle", "max_hp":30,
+      "actions":{
+        "strike_out":{"name":"Rature","target":"player","steal":3},
+        "quill":{"name":"Plume acérée","target":"player","damage":7},
+        "annotation":{"name":"Annotation","target":"player","status":"weakness","duration":1},
+        "tear":{"name":"Déchirure","target":"player","damage":11}
+      },
+      "phases":[{"cycle":["strike_out","quill","annotation","tear"]}]
+    },
+    "choir_knight": {
+      "name":"Chevalier du chœur", "max_hp":52, "bodies":0, "break_vulnerable":1,
+      "actions":{
+        "guard":{"name":"Garde sacrée","target":"self","block":14},
+        "strike":{"name":"Frappe cérémonielle","target":"player","damage":12},
+        "stance":{"name":"Position défensive","target":"self","block":8,"resistance":1},
+        "sweep":{"name":"Balayage","target":"player","damage":3,"hits":5}
+      },
+      "phases":[{"cycle":["guard","strike","stance","sweep"]}]
+    },
+    "dissonant_cantor": {
+      "name":"Chantre dissonant", "max_hp":34,
+      "actions":{
+        "war_song":{"name":"Chant guerrier","target":"self","support":"allies","rage":1,"cooldown":3},
+        "litany":{"name":"Litanie","target":"self","support":"allies","block":5},
+        "false_note":{"name":"Fausse note","target":"player","damage":8},
+        "howl":{"name":"Hurlement","target":"player","damage":12}
+      },
+      "phases":[{"priority":[{"action":"howl","condition":"alone"}],"weighted":[
+        {"action":"war_song","weight":30},{"action":"litany","weight":35},{"action":"false_note","weight":35}
+      ],"fallback":"howl"}]
+    },
+    "confessor": {
+      "name":"Confesseur", "max_hp":40,
+      "actions":{
+        "accuse":{"name":"Accusation","target":"player","guilt":true},
+        "sentence":{"name":"Sentence","target":"player","damage":11},
+        "repent":{"name":"Repentir forcé","target":"player","status":"vulnerable","duration":1}
+      },
+      "phases":[{"cycle":["accuse","sentence","repent"]}]
+    },
+    "headless_saint": {
+      "name":"Saint décapité", "max_hp":56,
+      "actions":{
+        "march":{"name":"Marche solennelle","target":"player","damage":10},
+        "prayer":{"name":"Prière silencieuse","target":"self","block":10},
+        "gaze":{"name":"Regard du saint","target":"player","status":"weakness","duration":2},
+        "command":{"name":"Le dernier commandement","target":"self","effects":[{"status":"rage","amount":2},{"phase":2}]},
+        "behead":{"name":"Décapitation","target":"player","damage":15},
+        "frenzy":{"name":"Frénésie","target":"player","damage":4,"hits":3},
+        "blind_march":{"name":"Marche aveugle","target":"player","damage":8,"block":6}
+      },
+      "transition":{"hp":28,"action":"command"},
+      "phases":[
+        {"weighted":[{"action":"march","weight":40},{"action":"prayer","weight":30},{"action":"gaze","weight":30}],"fallback":"march"},
+        {"weighted":[{"action":"behead","weight":35},{"action":"frenzy","weight":40},{"action":"blind_march","weight":25}],"fallback":"behead"}
+      ]
+    },
+    "matron": {
+      "name":"Matrone des fosses", "max_hp":54, "grief_rage":2,
+      "actions":{
+        "tend":{"name":"Panser les plaies","target":"self","support":"dogs","heal":5},
+        "incite":{"name":"Excitation","target":"self","support":"dogs","rage":1,"cooldown":2},
+        "shelter":{"name":"Abri","target":"self","support":"dogs","block":7},
+        "hit":{"name":"Frappe","target":"player","damage":9},
+        "mourn":{"name":"Deuil sauvage","target":"self","effects":[{"phase":2}]},
+        "flurry":{"name":"Rafale","target":"player","damage":3,"hits":4},
+        "maul":{"name":"Massacre","target":"player","damage":12},
+        "cover":{"name":"Se couvrir","target":"self","block":8}
+      },
+      "transition":{"alone":true,"action":"mourn"},
+      "phases":[
+        {"weighted":[{"action":"tend","weight":30},{"action":"incite","weight":25},{"action":"shelter","weight":25},{"action":"hit","weight":20}],"fallback":"hit"},
+        {"cycle":["flurry","maul","cover"]}
+      ]
+    },
+    "name_devourer": {
+      "name":"Dévoreur de noms", "max_hp":88, "bodies":0, "release_every":25,
+      "actions":{
+        "steal":{"name":"Vol du nom","target":"player","steal":3},
+        "hit":{"name":"Frappe","target":"player","damage":12},
+        "drain":{"name":"Second vol","target":"player","steal":3},
+        "armor":{"name":"Carapace","target":"self","block":10},
+        "restore":{"name":"Restitution","target":"player","damage":18,"restore":true}
+      },
+      "phases":[{"cycle":["steal","hit","drain","armor","restore"]}]
+    },
+    "scribe": {
+      "name":"Scribe", "max_hp":48,
+      "actions":{
+        "accuse":{"name":"Accusation","target":"player","guilt":true},
+        "protect":{"name":"Protection","target":"self","support":"twins","block":7},
+        "hit":{"name":"Frappe","target":"player","damage":8},
+        "rip":{"name":"Déchirer le registre","target":"self","effects":[{"status":"rage","amount":2},{"block":10},{"phase":2}]},
+        "sentence":{"name":"Sentence","target":"player","damage":10,"block":6},
+        "finish":{"name":"Dernier mot","target":"player","damage":14}
+      },
+      "transition":{"alone":true,"action":"rip"},
+      "phases":[{"cycle":["accuse","protect","hit"]},{"cycle":["accuse","sentence","finish"]}]
+    },
+    "eraser": {
+      "name":"Raturier", "max_hp":48,
+      "actions":{
+        "hit":{"name":"Frappe","target":"player","damage":9},
+        "steal":{"name":"Rature","target":"player","steal":2},
+        "slash":{"name":"Lacération","target":"player","damage":3,"hits":4},
+        "rip":{"name":"Déchirer le registre","target":"self","effects":[{"status":"rage","amount":2},{"block":10},{"phase":2}]},
+        "cleave":{"name":"Entaille","target":"player","damage":12},
+        "advance":{"name":"Avancée","target":"player","damage":8,"block":8}
+      },
+      "transition":{"alone":true,"action":"rip"},
+      "phases":[{"cycle":["hit","steal","slash"]},{"cycle":["cleave","slash","advance"]}]
+    }
+  },
+  "groups": {
+    "mourner":{"name":"Pleureuse","category":"ordinary","positions":["mourner"]},
+    "blind_copyist":{"name":"Copiste aveugle","category":"ordinary","positions":["blind_copyist"]},
+    "choir_knight":{"name":"Chevalier du chœur","category":"ordinary","positions":["choir_knight"]},
+    "dissonant_cantor":{"name":"Chantre dissonant","category":"ordinary","positions":["dissonant_cantor"]},
+    "confessor":{"name":"Confesseur","category":"ordinary","positions":["confessor"]},
+    "headless_saint":{"name":"Saint décapité","category":"ordinary","positions":["headless_saint"]},
+    "matron":{"name":"Matrone des fosses","category":"elite","positions":["pit_hound","matron","pit_hound"]},
+    "name_devourer":{"name":"Dévoreur de noms","category":"elite","positions":["name_devourer"]},
+    "twins":{"name":"Jumeaux du dernier office","category":"elite","positions":["scribe","eraser"]}
+  }
+}

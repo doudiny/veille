@@ -59,7 +59,10 @@ func render(actor: Node2D, model: String):
 	# Poids et tension propres à chaque acteur.
 	var rhythm: float = {"pit_hound":3.7, "penitent":2.1, "undertaker":1.52,
 		"chain_monk":1.77, "wax_child":2.96, "executioner":1.62,
-		"prior":1.41, "great_ringer":1.25}[model]
+		"prior":1.41, "great_ringer":1.25,
+		"mourner":1.96, "blind_copyist":2.23, "choir_knight":1.47, "dissonant_cantor":2.61,
+		"confessor":1.34, "headless_saint":1.26, "matron":1.83, "name_devourer":1.63,
+		"scribe":1.84, "eraser":2.12}[model]
 	t = a.clock*rhythm
 	breathe = sin(t)+.16*sin(2*t+.65)
 	drag = sin(t-.53)
@@ -110,13 +113,15 @@ func shaft(p: Vector2, angle: float, top: float, end: float, width := 10.0, wood
 # Le poignet d'une prise se situe entre le coude et le point de contact.
 # Une main libre reçoit directement son poignet et suit le coude calculé.
 func sleeve(near: bool, s: Vector2, elbow: Vector2, target: Vector2, radius: float, cloth: Color,
-		trim := CLAY, grip_size := 0.0) -> Vector2:
-	var dark: bool = a.model_id in ["chain_monk","prior"]
+		trim := CLAY, grip_size := 0.0, dye := Color.WHITE) -> Vector2:
+	var dark: bool = a.model_id in ["chain_monk","prior","mourner","blind_copyist","choir_knight",
+		"confessor","headless_saint","name_devourer","scribe"]
 	var leather: bool = a.model_id == "undertaker"
 	var tint := Color("dcd5d6")
 	if dark: tint = Color("5e737f") if a.model_id == "chain_monk" else Color("997989")
 	if leather: tint = Color("b3b885")
 	if a.model_id == "penitent": tint = Color("ffa976")
+	if dye != Color.WHITE: tint = dye
 	if not near: tint = tint.darkened(.13)
 	if cloth == BLACK: tint = tint.darkened(.12)
 	# Répartir l'extension sans effacer le pli animé au coude.

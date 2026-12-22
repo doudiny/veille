@@ -7,6 +7,8 @@
 3. Comparer les fiches du domaine aux catalogues et aux [tests](../../tests/check.gd). Le comportement livré se vérifie dans les sources. La cible suit les décisions validées du domaine. Une règle future peut être validée sans être encore jouable.
 4. Pour lancer ou reprendre un lot validé, suivre le [workflow multi-agents](WORKFLOW.md). Le journal local permet de retrouver les tâches et les worktrees après interruption.
 
+[Bestiaire validé sur main · 3a.2](Veille-3a2.md) regroupe les changements de la carte v4, les contrôles et la comparaison avec la v3.
+
 [Simulation comportementale du premier monde · 3a.1b](Veille-3a1b.md) regroupe les profils, les objectifs et le protocole de comparaison humaine.
 
 [Rejouer une décision et comparer les parties humaines](SIMULATION.md) décrit la commande de simulation, les mesures et la grille anonyme.
@@ -21,7 +23,7 @@
 | Quelle liste de récompenses du Mage fait foi ? | [Choix du 21 décembre](DECISIONS.md#catalogue-du-mage), [29 modèles](MAGE.md#suite-de-la-conception) et [règles des rares](MAGE.md#règles-des-rares-du-lot-2c2d). Les pièces originales ci-dessous conservent les variantes antérieures. |
 | Pourquoi l’âme change-t-elle de corps ? | [Univers et déblocages](UNIVERS.md), [peuples](../../data/races.json), [passifs](PASSIFS.md), [chronique](../../src/chronicle.gd) |
 | Que contient le départ ? | [Guerrier](GUERRIER.md), [Mage](MAGE.md), [Pilleur](PILLEUR.md). Comparer les decks [v2](../../data/decks/prototype_v2.json), [v3](../../data/decks/prototype_v3.json) et [v4](../../data/decks/prototype_v4.json) aux modèles. Les valeurs de forge restent des cibles de conception. |
-| Quels adversaires ont été conçus et lesquels sont jouables ? | [Bestiaire du monde 1](BESTIAIRE.md), [14 combats de test](../../README.md#essayer-le-bestiaire) et [planches des gestes](../../tests/bestiary_motion.gd). |
+| Quels adversaires ont été conçus et lesquels sont jouables ? | [Bestiaire du monde 1](BESTIAIRE.md), [23 combats de test](../../README.md#essayer-le-bestiaire) et [planches des gestes](../../tests/bestiary_motion.gd). |
 | Comment résoudre une action ? | [Combat](COMBAT.md), [statuts](STATUSES.md), [critiques, Épuisement et Pactes](POWERS.md), [caractéristiques dynamiques](MODIFIERS.md), [moteur de cartes et piles](CARD_ENGINE.md) |
 | Comment conserver une partie ? | [Architecture](ARCHITECTURE.md), [stockage](../../src/profile_store.gd), [reprise](../../tests/save_checks.gd), [duels historiques](../../tests/duel_regression_checks.gd) |
 | Comment explorer et gagner des cartes ? | [Abbaye](EXPLORATION.md), [récompenses](REWARDS.md), catalogues généraux du [Guerrier](../../data/cards/warrior_general_v1.json) et du [Mage](../../data/cards/mage_general_v1.json). Pour la forge, les reliques, les fragments, les voies et les souvenirs, consulter la [progression v9](ROADMAP.md#règles-de-progression--version-9). |

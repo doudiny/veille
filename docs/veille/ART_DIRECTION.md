@@ -4,6 +4,42 @@
 
 Ce guide donne les intentions visuelles et les critères de contrôle. Le brief historique ne commande aucune nouvelle livraison.
 
+## Interface de combat à étudier
+
+Le 22 décembre 2026, le joueur demande de conserver quatre pistes. Leur calendrier et le rendu restent à choisir. Les essais du bestiaire 3a.2 gardent l’interface existante.
+
+| Souhait du joueur | Critère proposé pour un essai |
+|---|---|
+| Disposer les cartes en main en arc de cercle | Le centre de l’éventail est un peu plus haut que ses extrémités. Vérifier la sélection des cartes en bordure et la lecture au survol, y compris lorsque la main dépasse dix cartes. |
+| Supprimer le fond derrière la main | Laisser apparaître le décor entre les cartes. Garder les coûts, l’énergie et les piles lisibles sur les zones claires comme sur les zones sombres. |
+| Entourer l’ennemi visé d’un halo blanc en glissant la flèche | Remplacer le grand rectangle visible par un halo qui suit le contour animé. Conserver la surface de ciblage, la flèche et l’aperçu des effets. Vérifier la disparition du halo à l’annulation et quand la cible meurt. |
+| Montrer les intentions dans des bulles de bande dessinée | Orienter la pointe vers l’adversaire concerné. Éviter les recouvrements et garder visibles les impacts multiples, les soutiens et les changements de phase. Respecter les intentions cachées. |
+
+Recommandation à discuter après réception de 3a.2. Commencer par les bulles et le halo sur un groupe de cinq à 1280 × 720, puis ajuster ensemble l’éventail et la transparence. Refaire les essais à 1600 × 900 et 1920 × 1080, au clic et en glissant. Conserver les règles de combat et le nombre de cartes autorisé en main.
+
+## Le Chœur · 22 décembre 2026
+
+Le joueur accepte provisoirement les dix silhouettes pour poursuivre les essais de [3a.2](Veille-3a2.md). Les gestes lui paraissent encore un peu désarticulés. Réserver à une passe ultérieure la fluidité des coudes, du buste et des prises. Les tests d’attache mesurent la continuité des formes. Ils ne mesurent ni le poids d’un geste ni son naturel.
+
+Les [visages](../../veille_visuals/enemies/choeur_visages.png) et [habits](../../veille_visuals/enemies/choeur_habits.png) sont deux planches originales générées à partir des dessins du projet. Les [notes de montage](../../veille_visuals/enemies/CHOEUR.md) détaillent les positions et l’animation. Les tons des manches suivent chaque costume. Le Saint sépare la main libre de la garde de l’épée. Dans la galerie, après la disparition du compagnon, le survivant se recentre avec sa seule ombre.
+
+<details>
+<summary>Consignes de génération ImageGen · sources transparentes, cinq colonnes et deux rangées</summary>
+
+Visages, avec la référence [Cycles](../../veille_visuals/enemies/visages.png).
+
+~~~text
+Create one original transparent sprite atlas for the dark fantasy abbey of the game Veille. The supplied project artwork is a STYLE and anatomical orientation reference ONLY. New character parts for the same game, angular expressionist woodcut silhouettes, exaggerated taper, large triangular chunks of pitch-black shadows, restrained weathered solid color shapes, crisp bold black contours, elegant graphic read at tiny size, same ink and paper grain as reference. Use exactly TEN (10) disconnected individual sprites, precisely 5 columns and 2 horizontal rows, each sprite centered in its own equal cell. Strictly ordered left to right. Single part per cell. Leave clear TRANSPARENT gaps between all pieces in BOTH directions; keep all 10 pieces completely inside the image. No background, no text or labels, no frames, no floor or shadow, no haze. Three quarter view facing toward viewer's LEFT like the reference. Match the reference's amount of details. Wide horizontal, aspect 2.5 to 1. HEADS ONLY from crown to chin with short collar, no torsos or hands, all ten equally scaled. ROW 1: (1) The Weeper, long desaturated peacock teal mourning veil, ivory porcelain crying mask with two long black teardrops, amber eyes. (2) Blind copyist, bent parchment ochre hood, linen bandage across eyes, long wispy white beard, black raven feather tucked behind ear. (3) Choir knight, heavy blue-black steeled sallet with a gold vertical fleur-de-lis visor with thin amber eye slit and short crimson plume. (4) Dissonant cantor, angular wine-purple cowl, open howling mouth shaped like a golden pipe organ bell, three short gold pipes like a crown. (5) Confessor, severe chalk ivory and ink-black pointed cleric hood with black mask, riveted gold zipper for closed mouth and tiny amber eyes. ROW 2: (1) Saint, serene marble stone male statue head with broken gold halo, eyes closed, tightly curled antique hair and gold cracks, no neck or injury. (2) Matron, fierce wizened crooked female face under a russet veil crowned by small dog teeth, dark brown fur trim and golden amber eyes. (3) Devourer of Names, towering indigo shroud enclosing a void with one monstrous jagged ivory tooth-lined vertical black maw, bright ink blue highlights. (4) The Scribe, narrow emerald green hood, pale ivory sharp long-nosed mask with a small round golden monocle over one glowing eye, single white quill. (5) His twin the Eraser, same long narrow silhouette in dark red hood but mask is black with three thick red slash-like paint marks across eyes, single black quill.
+~~~
+
+Costumes, avec la référence [Cycles](../../veille_visuals/enemies/habits.png).
+
+~~~text
+Create one original transparent sprite atlas for the dark fantasy abbey of the game Veille. The supplied project artwork is a STYLE and anatomical orientation reference ONLY. New character parts for the same game, angular expressionist woodcut silhouettes, exaggerated taper, large triangular chunks of pitch-black shadows, restrained weathered solid color shapes, crisp bold black contours, elegant graphic read at tiny size, same ink and paper grain as reference. Use exactly TEN (10) disconnected individual sprites, precisely 5 columns and 2 horizontal rows, each sprite centered in its own equal cell. Strictly ordered left to right. Single part per cell. Leave clear TRANSPARENT gaps between all pieces in BOTH directions; keep all 10 pieces completely inside the image. No background, no text or labels, no frames, no floor or shadow, no haze. Three quarter view facing toward viewer's LEFT like the reference. Match the reference's amount of details. Landscape format 3:2. TEN HEADLESS ARMLESS COSTUMES ONLY for articulated puppets. Each costume is a single long full-length tall vertical unified silhouette, hunching slightly left, open neck socket near the upper left, sturdy chest at top, flowing or tattered skirt cut off at ground as in the reference. Keep the neck area black, no faces, heads, arms, hands, shoes, or weapons. Never draw arm stubs nor dangling loose sleeves. ROW ONE: 1 slim weeping mourner's desaturated peacock teal flowing veil dress with black tears embroidered, narrow golden cord. 2 hunched copyist's ochre brown shabby patched robe with parchment scrolls on the belt and ink stains. 3 imposing choir knight with midnight-blue dark plate armor cuirass, gold fleur de lis and torn deep red tabard over layered chainmail skirt. 4 sculpted wine-purple church cantor's vestment with short gold organ pipes at the shoulders. 5 austere ink-black confessor cassock with long off-white pointed scapular and tiny wax seal. ROW TWO: 1 glorious antique marble saint's cracked chalk-white and gold armor with deep gold ochre sash and tattered pale flowing skirt, no head or halo. 2 stocky matron's russet dress with dark brown fur mantle and teeth-and-chain belt. 3 towering devourer's ragged indigo void robes with a spiral of shredded dark paper and ink-blue highlights. 4 emerald-green scribe's layered angular uniform with creamy ivory stole and leather satchel belt. 5 his twin the eraser wearing nearly identical ochre-trimmed uniform in deep red, black ink smeared across the skirt and dark leather belt.
+~~~
+
+</details>
+
 ## Le sanctuaire
 
 Depuis des siècles, la mort fonctionne mal. L’âme garde la mémoire de certaines vies. Le corps lui prête ses gestes. Le Fossoyeur présente les dépouilles et tient le sanctuaire. Quelques habitants reconnaissent l’âme sous un autre visage. L’humour noir vient de la banalité du surnaturel pour les habitants. Exemple de ton tiré du [carnet d’univers](UNIVERS.md) — « Trois corps aujourd’hui. Deux sont encore relativement frais. »

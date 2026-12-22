@@ -2,6 +2,7 @@ extends SceneTree
 
 const T = preload("res://tests/map_checks.gd")
 const Bestiary = preload("res://tests/bestiary_checks.gd")
+const Choir = preload("res://tests/choir_checks.gd")
 const MapProjection = preload("res://src/abbey_projection.gd")
 const J = T.J
 const M = T.M
@@ -11,6 +12,8 @@ const BOSS = "great_ringer"
 const EARLY = ["watcher","bell_ringer","pit_hound","penitent","undertaker"]
 const CLOISTER = ["ash_sister","bearer","chain_monk","wax_child"]
 const ELITES = {"executioner":[4,9],"prior":[6,13]}
+const ELITES_V4 = {"executioner":[4,9],"prior":[6,13],"matron":[5,11],"name_devourer":[8,14],"twins":[10,14]}
+const NEW_MODELS = {"mourner":1,"blind_copyist":6,"choir_knight":11,"confessor":11,"headless_saint":11,"dissonant_cantor":11}
 const OLD_FINALS = {1:"derniere_procession",2:"les_fideles",5:"cortege_silencieux"}
 
 func _initialize() -> void:
@@ -20,7 +23,7 @@ func _initialize() -> void:
 	quit(0 if check("user://tests/abbey_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]) else 1)
 
 static func check(directory: String) -> bool:
-	assert(M.VERSION == 3 and graphs())
+	assert(M.VERSION == 4 and graphs())
 	var path := directory.path_join("reprise")
 	for version in [1,2]:
 		assert(legacy(version,path))
@@ -34,13 +37,14 @@ static func check(directory: String) -> bool:
 	return true
 
 # Pour chaque salle, les masques résument TOUS les itinéraires qui la rejoignent.
-# Le bit 4 réserve l'accès secret aux chemins qui passent par le puits.
+# Les cinq premiers bits identifient les élites. Le bit 32 réserve l'accès secret aux chemins qui passent par le puits.
 static func paths(world: Dictionary, totals: Dictionary) -> bool:
 	var rooms: Dictionary = world.rooms
 	var layers := []
 	for depth in 16: layers.append([])
 	for id in rooms: layers[rooms[id].depth].append(id)
 	var arrivals := {M.START:{0:1}}
+	var elites := {}
 	for layer in layers:
 		for id in layer:
 			assert(arrivals.has(id),str(world.seed," ",id))
@@ -49,37 +53,43 @@ static func paths(world: Dictionary, totals: Dictionary) -> bool:
 			assert(r.kind in ["combat","event","sanctuary","rest","merchant","elite","boss"])
 			assert(r.has("base") == (r.kind in ["combat","elite","boss"]))
 			if r.has("base"):
-				assert(composition(id,r,totals),str(world.seed," ",id))
+				assert(composition(id,r,totals,world.version),str(world.seed," ",id))
+				if r.kind == "elite":
+					assert(not elites.has(r.base),str(world.seed," ",id," ",r.base))
+					elites[r.base] = r.depth
 			for dest in r.edges:
 				var next: Dictionary = rooms[dest]
 				var bit := 0
 				if next.kind == "elite":
 					assert(r.kind != "elite",str(world.seed," ",id," ",dest))
-					bit = 1 if next.base == "executioner" else 2
-				if dest == M.WELL: bit = 4
+					assert(ELITES_V4.has(next.base))
+					bit = 1 << ELITES_V4.keys().find(next.base)
+				if dest == M.WELL: bit = 32
 				if not arrivals.has(dest): arrivals[dest] = {}
 				var counts: Dictionary = arrivals[dest]
 				for mask in arrivals[id]:
-					if dest == M.SECRET and not (mask & 4): continue
+					if dest == M.SECRET and not (mask & 32): continue
 					assert((mask & bit) == 0,str(world.seed," ",dest," ",mask))
 					counts[mask | bit] = counts.get(mask | bit,0)+arrivals[id][mask]
+	assert(elites.size() == (3 if world.version == 4 else 2),world.seed)
 	var safe := 0
 	for mask in arrivals[M.END]:
 		var count: int = arrivals[M.END][mask]
 		totals.routes += count
-		if (mask & 3) == 0: safe += count
+		if (mask & 31) == 0: safe += count
 	assert(safe > 0,world.seed)
 	totals.safe += safe
 	return true
 
-static func composition(id: String, room: Dictionary, totals: Dictionary) -> bool:
+static func composition(id: String, room: Dictionary, totals: Dictionary, version: int) -> bool:
 	var d: int = room.depth
 	var key: String = room.base
 	var pos: Array = M.E.group(key).positions
 	assert(M.encounter(room,[]) == key)
 	if room.kind == "elite":
-		assert(ELITES.has(key) and pos == [key])
-		assert(d >= ELITES[key][0] and d <= ELITES[key][1])
+		var table := ELITES_V4 if version == 4 else ELITES
+		assert(table.has(key) and pos == Choir.GROUPS.get(key,[key]))
+		assert(d >= table[key][0] and d <= table[key][1])
 		totals.elites[key] = totals.elites.get(key,0)+1
 	elif room.kind == "boss":
 		assert(id == M.END and d == 15 and key == BOSS and pos == [BOSS])
@@ -90,7 +100,10 @@ static func composition(id: String, room: Dictionary, totals: Dictionary) -> boo
 		assert(pos.size() in allowed,str(id," ",pos))
 		totals.sizes[area][pos.size()] += 1
 		for model in pos:
-			assert(model in EARLY or (d > 5 and model in CLOISTER))
+			if version == 4 and model in NEW_MODELS:
+				assert(d >= NEW_MODELS[model] and pos.count("dissonant_cantor") <= 1)
+			else:
+				assert(model in EARLY or (d > 5 and model in CLOISTER))
 			totals.models[area][model] = totals.models[area].get(model,0)+1
 		if id == M.BELL:
 			assert(pos.size() == 2 and "bell_ringer" in pos)
@@ -100,13 +113,13 @@ static func composition(id: String, room: Dictionary, totals: Dictionary) -> boo
 			assert(M.encounter(room,["appel_repondu"]) == key)
 	return true
 
-static func graphs() -> bool:
+static func graphs(version := 3) -> bool:
 	var totals := {"models":{"early":{},"middle":{},"late":{}},"elites":{},"routes":0,"safe":0,
 		"sizes":{"early":[0,0,0,0,0,0],"middle":[0,0,0,0,0,0],"late":[0,0,0,0,0,0]}}
 	for n in range(1,1001):
-		var w := M.generate(n)
-		assert(not w.has("error") and w.version == 3 and w.catalog == 2 and w.boss == BOSS,str(n))
-		assert(w == M.generate(n,3) and M.Routes.valid(w.rooms),str(n))
+		var w := M.generate(n) if version == 4 else M.generate(n,3)
+		assert(not w.has("error") and w.version == version and w.catalog == version-1 and w.boss == BOSS,str(n))
+		assert(w == M.generate(n,version) and M.Routes.valid(w.rooms),str(n))
 		assert(w.rooms[M.START].edges == ["1a","1c","1e","1g"])
 		assert(M.reaches_bell(w,M.WELL,[]) and M.reaches_bell(w,M.SECRET,["corde_coupee"]))
 		assert(M.SECRET not in M.horizon(w,M.WELL,[]).back())
@@ -127,7 +140,11 @@ static func graphs() -> bool:
 				assert(node.icon != "unknown" and (node.state == "available") == (node.rank == 1))
 	assert(totals.models.early.has_all(EARLY) and totals.models.middle.has_all(CLOISTER))
 	assert(totals.elites.has_all(ELITES.keys()) and totals.sizes.late[5] > 0)
-	print("OK / Abbaye 3a.1 · graines 1–1000 · groupes par effectif de 0 à 5 et chemins ",totals)
+	if version == 4:
+		for model in NEW_MODELS:
+			assert(totals.models[M.segment(NEW_MODELS[model])].has(model),model)
+		assert(totals.elites.has_all(ELITES_V4.keys()))
+	print("OK / Abbaye ",("3a.2" if version == 4 else "3a.1")," · graines 1–1000 · groupes par effectif de 0 à 5 et chemins ",totals)
 	return true
 
 # Les préparations de seuil et de reprise accélèrent seulement les combats
@@ -165,9 +182,9 @@ static func reach(j: J, destination: String, answer := 2) -> bool:
 
 # Utilisé aussi pour les captures aux trois résolutions. Les compositions
 # sont recherchées sur de vraies graines, sans substitution d'adversaire.
-static func locate(key: String, size := 0) -> Dictionary:
+static func locate(key: String, size := 0, version := 3) -> Dictionary:
 	for n in range(1,1001):
-		var world := M.generate(n)
+		var world := M.generate(n,version)
 		for id in world.rooms:
 			var r: Dictionary = world.rooms[id]
 			if size > 0:
@@ -201,8 +218,8 @@ static func legacy(version: int, path: String) -> bool:
 
 # Même graine et même salle. La seconde victoire est retardée d'un tour
 # avec fermeture entre les deux phases, puis l'offre est reprise deux fois.
-static func payment(hero: int, path: String) -> bool:
-	var original := T.start(219,hero,3)
+static func payment(hero: int, path: String, version := 3) -> bool:
+	var original := T.start(219,hero,version)
 	var j := T.reload_run(original,path)
 	assert(T.projection(j) and j.travel("1c") and original.travel("1c"))
 	assert(j.fight.snapshot() == original.fight.snapshot())
@@ -230,9 +247,9 @@ static func payment(hero: int, path: String) -> bool:
 	assert(j.book.active.deck.instances.back().card_id == card and j.visit.loot == before.loot)
 	return true
 
-static func quest(path: String) -> bool:
+static func quest(path: String, version := 3) -> bool:
 	for answer in [0,1]:
-		var j := T.start(2,2,3)
+		var j := T.start(2,2,version)
 		assert(reach(j,M.WELL) and j.travel(M.WELL) and j.choose(answer))
 		j = T.reload_run(j,path)
 		assert(T.projection(j) and j.state.quest == "open")
@@ -254,10 +271,10 @@ static func quest(path: String) -> bool:
 		assert(j.reward("") and not j.reward(""))
 	return true
 
-static func groups(path: String) -> bool:
+static func groups(path: String, version := 3) -> bool:
 	for size in range(2,6):
-		var found := locate("",size)
-		var j := T.start(found.seed,2,3)
+		var found := locate("",size,version)
+		var j := T.start(found.seed,2,version)
 		assert(reach(j,found.id) and j.travel(found.id))
 		var f := j.fight
 		var intentions := f.intentions()
@@ -265,7 +282,7 @@ static func groups(path: String) -> bool:
 		assert(intentions.size() == size and f.living_targets().size() == size)
 		for unit in f.formation.units:
 			assert(intentions.has(unit.id) and not intentions[unit.id].is_empty())
-			assert(unit.hp == Bestiary.LIFE.merged(Bestiary.HISTORY)[unit.model])
+			assert(unit.hp == Bestiary.LIFE.merged(Bestiary.HISTORY).merged(Choir.LIFE)[unit.model])
 			for card in f.hand: f.preview(card,unit.id)
 		assert(before == f.snapshot() and f.intentions() == intentions)
 		assert(f.end_turn() and f.advance_enemy() and j.record())
@@ -276,9 +293,9 @@ static func groups(path: String) -> bool:
 		print("Reprise du groupe de ",size," · ",found," · ",f.formation.initial)
 	return true
 
-static func special(key: String, path: String) -> bool:
-	var found := locate(key)
-	var j := T.start(found.seed,2,3)
+static func special(key: String, path: String, version := 3) -> bool:
+	var found := locate(key,0,version)
+	var j := T.start(found.seed,2,version)
 	assert(reach(j,found.id) and T.projection(j) and j.travel(found.id))
 	var gold: int = j.state.gold
 	var f := j.fight
@@ -308,8 +325,8 @@ static func special(key: String, path: String) -> bool:
 	assert(j.visit.loot == loot and j.state.gold == gold+loot.gold and not j.reward(""))
 	return true
 
-static func finale(path: String) -> bool:
-	var j := T.start(2,2,3)
+static func finale(path: String, version := 3) -> bool:
+	var j := T.start(2,2,version)
 	assert(reach(j,M.END) and T.projection(j) and j.travel(M.END))
 	var f := j.fight
 	assert(f.formation.initial == [BOSS] and f.enemy_hp == 190 and f.next_bell(f.focus).damage == 6)

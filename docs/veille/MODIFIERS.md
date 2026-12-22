@@ -42,6 +42,6 @@ Une source temporaire positive de VIT fournit 2 PV temporaires par point. Après
 
 Le champ facultatif `active.combat.modifiers` du profil v2 contient les sources et l’échange. Le signe des malus est codé par `negative` avec une quantité positive pour respecter la normalisation historique des entiers. Le lecteur contrôle les références aux Pactes épuisés, les durées, les montants et les réserves. La reprise restaure les reliquats sans activer les Pactes une seconde fois. L’absence du champ dans les anciens duels signifie qu’aucun modificateur n’est actif.
 
-Pour [3a.2](BESTIAIRE.md#lot-3a2), le vol de VIT laisse intactes les réserves de PV temporaires. Cette interaction reste à vérifier en combat. Les permutations simultanées et les échanges de VIT restent à décider. Les intentions dissimulées et les contenus des annexes ne sont pas implémentés.
+Pour [3a.2](BESTIAIRE.md#lot-3a2), le vol de VIT laisse intactes les réserves de PV temporaires. Le [contrôle des deux voleurs](../../tests/choir_checks.gd) vérifie le plafond de vie, la conservation de la réserve et le retour sans soin. Les permutations simultanées et les échanges de VIT restent à décider. Les intentions dissimulées et les contenus des annexes ne sont pas implémentés.
 
 [Tests métier](../../tests/modifier_checks.gd) · [Contrôles en fenêtre](../../tests/duel_visuals.gd)

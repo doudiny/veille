@@ -284,7 +284,7 @@ func show_classes() -> void:
 func show_bestiary() -> void:
 	if not sandbox or map_store == null:
 		return
-	if not Encounters.valid_trials(Encounters.bestiary):
+	if not Encounters.valid_trials(Encounters.bestiary) or not Encounters.valid_choir(Encounters.choir):
 		header("Bestiaire indisponible","Vérifier le catalogue des rencontres de test.")
 		button_at(page,"Retour aux profils",show_classes)
 		return
@@ -733,12 +733,18 @@ func show_combat() -> void:
 		# En aventure, la formation sauvegardée détermine les gestes à annoncer.
 		# Le sélecteur du bestiaire ne décrit que les duels d’essai.
 		var units := combat.formation.units
-		var solo_cycle: bool = units.size() == 1 and Encounters.bestiary.models.has(units[0].model)
-		if solo_cycle or Encounters.bestiary.groups.has(encounter):
+		var solo_cycle: bool = units.size() == 1 and (Encounters.bestiary.models.has(units[0].model) \
+			or Encounters.choir.models.has(units[0].model))
+		if solo_cycle or Encounters.bestiary.groups.has(encounter) or Encounters.choir.groups.has(encounter):
 			BestiaryView.intentions(self,frame)
 		else:
 			preload("res://src/intentions.gd").display(self,frame)
-		label_at(row,"Phase ennemie" if combat.formation.phase else "Clic ou glisser-déposer" if active else "Combat terminé",16,GOLD)
+		var action := "Clic ou glisser-déposer" if active else "Combat terminé"
+		if combat.formation.phase:
+			action = "Phase ennemie"
+		elif active and combat.guilt_loss() > 0:
+			action = "Fin de tour · −%d PV hors armure" % combat.guilt_loss()
+		label_at(row,action,16,GOLD)
 	elif active:
 		if not combat.enemy_survives_start():
 			label_at(middle, "Poison mortel · aucune attaque", 17, GOLD)
@@ -916,6 +922,8 @@ func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 		result += " · Guetteur"
 	elif Encounters.models.has(entry.death_cause):
 		result += " · " + Encounters.models[entry.death_cause].name
+	elif entry.death_cause == "curse.guilt":
+		result += " · Malédiction de fin de tour"
 	elif entry.death_cause == "poison":
 		result += " · Poison"
 	elif entry.death_cause == "sacrifice":

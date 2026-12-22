@@ -97,6 +97,10 @@ static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> b
 	var curse_stats := {"curse.drowned":"intelligence","curse.numb":"dexterity","curse.omen":"luck"}
 	for item in deck.instances:
 		if not item.get("temporary", false) is bool: return false
+		# Une Malédiction ennemie ne déclenche aucune génération du Grimoire.
+		if item.card_id == "curse.guilt":
+			if not item.get("temporary", false): return false
+			continue
 		if item.get("temporary", false) and catalog.deck_id != "prototype.rogue":
 			var model: Dictionary = catalog.models[item.card_id]
 			if not catalog.has("general") or model not in catalog.general or model.get("class_id") != "mage" or model.id == "mage.l06":

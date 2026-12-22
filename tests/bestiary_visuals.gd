@@ -1,17 +1,18 @@
 extends "res://tests/multi_visuals.gd"
 
 const TrialsQA = preload("res://tests/bestiary_checks.gd")
+const Choir = preload("res://tests/choir_checks.gd")
 const MapQA = preload("res://tests/map_checks.gd")
 const TRIAL_IDS = ["study_watcher","study_bell_ringer","study_ash_sister","study_bearer","study_drowned_ringer",
 	"pit_hound","pit_pack","penitent","undertaker","chain_monk",
-	"wax_child","executioner","prior","great_ringer"]
+	"wax_child","executioner","prior","great_ringer"] + Choir.TRIALS
 
-# Les cinq reprises et les quatorze aperçus demandent plus de 3 600 images à 60 Hz.
+# La galerie joue les 23 aperçus, entre en combat et reprend les 5 duels historiques.
 func _initialize() -> void:
 	if not OS.is_debug_build() or not windowed or "--test-profile" not in OS.get_cmdline_user_args():
 		quit(1)
 		return
-	create_timer(180).timeout.connect(func(): quit(1))
+	create_timer(300).timeout.connect(func(): quit(1))
 	call_deferred("check")
 
 func click_label(caption: String, index := 0) -> void:
@@ -26,18 +27,21 @@ func shows(panel: Node, text: String) -> bool:
 			return true
 	return false
 
+func section(id: String) -> String:
+	if id.begins_with("study_"): return "Tab_history"
+	return "Tab_choir" if id in Choir.TRIALS else "Tab_cycles"
+
 func select_trial(id: String) -> void:
 	var panel = scene.page.get_node("Bestiary")
 	assert(panel.buttons.size() == TRIAL_IDS.size() and panel.find_children("*","ScrollContainer",true,false).is_empty())
-	var history := id.begins_with("study_")
-	var tab: Button = panel.get_node("Tab_history" if history else "Tab_cycles")
+	var tab: Button = panel.get_node(section(id))
 	if not panel.buttons[id].is_visible_in_tree():
 		assert(point(tab,true))
 		await layout()
 	for key in TRIAL_IDS:
 		var entry: Button = panel.get_node("Trial_"+key)
 		assert(entry == panel.buttons[key] and entry.text == TrialsQA.E.trials[key].name)
-		var visible: bool = history == key.begins_with("study_")
+		var visible: bool = section(id) == section(key)
 		assert(entry.is_visible_in_tree() == visible,key)
 		if visible:
 			assert(panel.get_global_rect().encloses(entry.get_global_rect()))
@@ -61,9 +65,11 @@ func inspect_trial(id: String) -> void:
 	var group: Dictionary = TrialsQA.E.trials[id]
 	assert(shows(panel.preview,group.name))
 	var historical := id.begins_with("study_")
-	var health := TrialsQA.HISTORY if historical else TrialsQA.LIFE
+	var health := TrialsQA.HISTORY if historical else TrialsQA.LIFE.merged(Choir.LIFE)
 	var hp := "%d PV" % health[group.positions[0]]
-	assert(shows(panel.preview,("2 × " if id == "pit_pack" else "")+hp))
+	if id in ["pit_pack","twins"]: hp = "2 × "+hp
+	if id == "matron": hp = "54 PV  ·  2 chiens à 20 PV"
+	assert(shows(panel.preview,hp),str(id," ",hp))
 	assert(panel.preview.get_children().filter(func(c): return c is Node2D).size() == group.positions.size())
 	assert(button("Choisir mon personnage") == panel.get_node("FaceTrial"))
 	await capture("fiche-"+id)
@@ -74,10 +80,12 @@ func inspect_trial(id: String) -> void:
 	if id != "study_watcher":
 		var actors: Array = panel.preview.get_children().filter(func(c): return c is Node2D)
 		assert(actors.any(func(a): return a.clip in a.actions),id)
+		if id == "twins": assert(actors[0].clip == "accuse" and actors[0].phase == 1)
 	for tick in 24:
 		await process_frame
 	await capture("action-"+id)
 	assert(rest != portrait(panel),id)
+	if id == "twins": await twin_gestures(panel,sample)
 	assert(panel.selected == id and scene.book.document() == before)
 	await click_label("Choisir mon personnage")
 	assert(not scene.map_mode and scene.encounter == id and not scene.store.locked)
@@ -115,6 +123,24 @@ func inspect_trial(id: String) -> void:
 	await capture("combat-"+id)
 	if historical:
 		await replay_historical(id)
+
+# L'action du Scribe a déjà été déclenchée. Parcourir les treize suivantes,
+# puis le retour au début. Les gestes réutilisés changent de posture.
+func twin_gestures(panel: Control, sample: Button) -> void:
+	var sequence := ["accuse","protect","hit","rip","accuse","sentence","finish",
+		"hit","steal","slash","rip","cleave","slash","advance"]
+	var actors: Array = panel.preview.get_children().filter(func(c): return c is Node2D)
+	assert(actors.size() == 2)
+	for step in range(1,sequence.size()+1):
+		var i := step % sequence.size()
+		var slot := int(i >= 7)
+		var phase := 2 if i % 7 > 3 else 1
+		assert(sample.text.begins_with("Scribe" if slot == 0 else "Raturier"))
+		assert(point(sample,true))
+		assert(actors[slot].is_visible_in_tree() and actors[slot].clip == sequence[i])
+		assert(actors[slot].phase == phase and actors[1-slot].visible == (i % 7 < 3))
+		if i in [4,7,12]:
+			await capture("jumeaux-"+str(i))
 
 func replay_historical(id: String) -> void:
 	# Sortir du duel au deuxième tour, rouvrir son dossier puis vérifier les intentions.
@@ -218,5 +244,5 @@ func check() -> void:
 	for size in SIZES:
 		root.size = size
 		await visit_all()
-		print("OK / Bestiaire ",size," · 14 fiches, 14 animations, 14 combats, 5 reprises historiques, Prieur, Résonance, reprise et aventure préservée")
+		print("OK / Bestiaire ",size," · 23 fiches, 23 animations, 23 combats, 5 reprises historiques, Prieur, Résonance, reprise et aventure préservée")
 	quit()

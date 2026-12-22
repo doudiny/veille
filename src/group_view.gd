@@ -17,11 +17,14 @@ const ENEMIES = {
 const TrialActor = preload("res://veille_visuals/enemies/abbey_cycles.tscn")
 # Assurer un intervalle entre la pointe des coiffes et l'intention pendant le mouvement.
 const HEIGHT_LIMITS = {"bell_ringer":.62,"drowned_ringer":.64,"bearer":.65,
-	"great_ringer":.63,"chain_monk":.65,"undertaker":.65}
+	"great_ringer":.63,"chain_monk":.65,"undertaker":.65,
+	"choir_knight":.62,"headless_saint":.64,"name_devourer":.62,"dissonant_cantor":.63,
+	"confessor":.62,"eraser":.64,"scribe":.64,"matron":.64}
 # En formation serrée, laisser la place au museau, à la queue et à l’encensoir.
 # La petite silhouette de cire garde sa taille de duel.
-const WIDTHS = {"pit_hound":320.0,"ash_sister":270.0,"wax_child":166.0}
-const Trials = preload("res://src/encounters.gd")
+const WIDTHS = {"pit_hound":320.0,"ash_sister":270.0,"wax_child":166.0,
+	"choir_knight":303.0,"headless_saint":309.0,"dissonant_cantor":292.0,"confessor":302.0}
+const Cycles = preload("res://veille_visuals/enemies/abbey_cycles.gd")
 var figures := {}
 var played := {}
 var action_seconds := 0.0
@@ -47,7 +50,7 @@ func restore_lineup(units: Array) -> void:
 func _refresh_slots() -> void:
 	var current := {}
 	for unit in lineup:
-		var trial: bool = Trials.bestiary.models.has(unit.model)
+		var trial: bool = Cycles.CLIPS.has(unit.model)
 		if not trial and not ENEMIES.has(unit.model):
 			continue
 		current[unit.id] = true
@@ -64,9 +67,11 @@ func _refresh_slots() -> void:
 		actor.place(unit.slot,lineup.size())
 		# Le décalage de respiration dépend de l’emplacement, y compris à la reprise.
 		if created: actor.sync_state(unit)
+		if unit.model == "choir_knight":
+			actor.stance = "guard" if unit.block > 0 else ""
 		var factor: float = minf(actor.scale.y,HEIGHT_LIMITS.get(unit.model,1.0))
 		if lineup.size() >= 4 and WIDTHS.has(unit.model):
-			factor = minf(.68,actor.targeting.size.x/WIDTHS[unit.model])
+			factor = minf(HEIGHT_LIMITS.get(unit.model,.68),actor.targeting.size.x/WIDTHS[unit.model])
 		if not is_equal_approx(actor.scale.y,factor):
 			actor.scale = Vector2.ONE*factor
 			actor.get_node("Intent").position.y = -232/actor.scale.y
@@ -109,7 +114,7 @@ func resolved_lineup(units: Array) -> void:
 					continue
 				aim = Vector2(center(allies[0].slot,lineup.size()),335)
 			# Les transformations terminent leur mouvement avant l'intention suivante.
-			var duration := 1.08 if actor_id == id else .96 if key in ["free","cracked"] else .72
+			var duration := 1.08 if actor_id == id else .96 if key in ["free","cracked","command","mourn","rip"] else .72
 			if figure.play_action(key,aim,duration):
 				action_seconds = maxf(action_seconds,duration)
 		played[id] = unit.action

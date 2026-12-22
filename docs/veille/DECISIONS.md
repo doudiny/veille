@@ -8,6 +8,8 @@
 
 Le 22 décembre 2026, le joueur valide les [six arbitrages du bestiaire](BESTIAIRE.md#lot-3a2). Les cycles distincts des Jumeaux donnent du poids au choix de la première cible. Les soutiens répartissent leurs probabilités entre les actions possibles. Les vols se départagent à la graine et restent liés à leur auteur. La Malédiction commune au Confesseur et au Scribe se résout par exemplaire et peut être évitée par défausse. Trois élites différentes figurent sur chaque carte, avec une route pour toutes les éviter. Pour mesurer l’effet des nouvelles synergies, garder les statistiques existantes et rejouer la campagne de 3a.1b avant les réglages de 3a.5.
 
+Le 22 décembre 2026, le joueur valide le [lot jouable 3a.2](Veille-3a2.md) et son intégration sur `main`. Il accepte les silhouettes à titre provisoire afin de poursuivre malgré les gestes encore anguleux. Le travail sur les articulations reste ouvert. Les [quatre pistes pour l’interface de combat](ART_DIRECTION.md#interface-de-combat-à-étudier) restent en discussion.
+
 ### Simulation comportementale · 22 décembre 2026
 
 Le joueur valide les [trois profils de 3a.1b](Veille-3a1b.md). Le joueur intermédiaire a déjà effectué environ dix parties. Viser 40 % de réussite du premier monde par départ, avec 35 à 45 % pour chaque classe. Les choix du pilote doivent refléter des erreurs et prises de risque plausibles. La comparaison du Pilleur montre que la politique de décision modifie fortement les résultats à règles identiques. Comparer les comportements aux parties humaines avant de décider d’un changement de difficulté.

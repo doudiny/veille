@@ -3,7 +3,9 @@ extends RefCounted
 const State = preload("res://src/rogue_state.gd")
 const Statuses = preload("res://src/statuses.gd")
 
-static func adjusted_stats(f, base: Dictionary) -> Dictionary:
+static func adjusted_stats(f, base: Dictionary, life := -1, maximum := -1) -> Dictionary:
+	if life < 0: life = f.hp
+	if maximum < 0: maximum = f.max_hp()
 	var stats := base.duplicate()
 	stats.dexterity += f.rogue.bonus_dex
 	for pact in f.effects.pacts:
@@ -12,12 +14,13 @@ static func adjusted_stats(f, base: Dictionary) -> Dictionary:
 				@warning_ignore("integer_division")
 				stats.strength += f.gold / pact.amount
 			"cornered":
-				if f.hp * 100 < 30 * f.max_hp():
+				if life * 100 < 30 * maximum:
 					stats.dexterity += pact.amount
 					stats.luck += pact.amount
 	return stats
 
 static func curse_drawn(f, card: int, model: Dictionary) -> void:
+	if model.id == "curse.guilt": return
 	if model.id != "curse.greed":
 		f.modifiers.curse(model, card)
 	elif card not in f.rogue.greed:

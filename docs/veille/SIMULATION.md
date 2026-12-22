@@ -8,11 +8,12 @@ Comment un joueur qui a effectué environ dix parties choisit-il son chemin, ses
 
 ## Reproduction
 
-Depuis la copie intégrée de 3a.1b avec Godot 4.8 standard et assertions actives, effectuer l’import initial sur une copie neuve. Le harnais travaille en mémoire. La première ligne rejoue une seule aventure avec les décisions. La suivante mesure les trois profils et les trois classes sur les mêmes graines. La dernière conserve le pilote historique de 3a.1 comme témoin.
+Depuis la copie de 3a.2 avec Godot 4.8 standard et assertions actives, effectuer l’import initial sur une copie neuve. Le harnais travaille en mémoire. La première ligne rejoue une seule aventure avec les décisions. Les deux suivantes mesurent les trois profils et les trois classes sur les mêmes graines avec la distribution de 3a.1b puis celle de 3a.2. La dernière conserve le pilote historique de 3a.1 comme témoin.
 
 ~~~sh
-godot --headless --script tests/behavior_sim.gd -- 1 64 intermediate rogue trace
-godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs
+godot --headless --script tests/behavior_sim.gd -- 1 64 intermediate rogue trace 3
+godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs 3
+godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs 4
 godot --headless --script tests/abbey_world_sim.gd -- 100 1
 ~~~
 
@@ -22,6 +23,7 @@ Le nouveau harnais lit les paramètres dans cet ordre après `--`.
 2. Profil parmi `beginner`, `intermediate`, `experienced` ou `all`.
 3. Classe parmi `rogue` (Pilleur), `mage`, `warrior` (Guerrier) ou `all`.
 4. Niveau de sortie. `summary` donne les totaux. `runs` ajoute une ligne JSON par aventure. `trace` détaille aussi les décisions. Les identifiants techniques permettent de retrouver les modèles indépendamment des libellés.
+5. Version de carte. `3` rejoue le témoin de 3a.1b, `4` utilise la distribution actuelle par défaut. Voir la [comparaison](Veille-3a2.md).
 
 La priorité des deux itinéraires du témoin historique est imposée. Comparer séparément les décisions du nouveau pilote, qui peut bifurquer. Ne pas agréger les deux itinéraires du témoin avec la nouvelle campagne.
 

@@ -99,6 +99,14 @@ func held(owner: String, ability: String, stat: String) -> int:
 			total += s.amount
 	return total
 
+# L'ordre d'insertion des sources est aussi celui des prélèvements.
+func release_oldest(owner: String) -> bool:
+	for i in sources.size():
+		if sources[i].get("owner") == owner:
+			sources.remove_at(i)
+			return true
+	return false
+
 func release(owner: String) -> void:
 	sources = sources.filter(func(s): return s.get("owner") != owner)
 	if swap.get("owner") == owner:

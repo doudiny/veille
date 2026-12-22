@@ -21,6 +21,13 @@ func check() -> void:
 		root.size = size
 		folder = base.path_join("depart")
 		assert(await introduction())
+		folder = base.path_join("depart_v4")
+		await open_map(2,false,2,4)
+		assert(Tests.projection(scene.journey) and scene.journey.state.world.catalog == 3)
+		await capture("depart")
+		for key in ["matron","name_devourer","twins"]:
+			folder = base.path_join(key)
+			assert(await new_elite(key))
 		folder = base.path_join("groupe")
 		assert(await group_target(five))
 		folder = base.path_join("bourreau")
@@ -29,8 +36,8 @@ func check() -> void:
 		assert(await elite(prior,"prior"))
 		folder = base.path_join("finale")
 		assert(await boss())
-		print("OK / Abbaye 3a.1 ",size," · ",("secours" if fallback else "gravure"),
-			" · survol, légende, zoom, offre, cible 5, élites, transformation et reprises")
+		print("OK / Abbaye 3a.2 ",size," · ",("secours" if fallback else "gravure"),
+			" · v3 et v4, survol, légende, zoom, offre, cible 5, cinq élites, transformation et reprises")
 	quit(0)
 
 # Le survol, l'examen d'une destination et la sélection ne déplacent pas le héros.
@@ -91,14 +98,32 @@ func introduction() -> bool:
 
 # Les longues traversées sont préparées en mémoire par les mêmes aides que
 # les tests de reprise. Le dernier déplacement se fait toujours dans la vue.
-func prepare(found: Dictionary, caption: String) -> bool:
-	var j := Tests.start(found.seed,2,3)
+func prepare(found: Dictionary, caption: String, version := 3) -> bool:
+	var j := Tests.start(found.seed,2,version)
 	assert(World.reach(j,found.id) and Tests.projection(j))
 	var disk := Store.new(folder.path_join("2_"+str(root.size.x)))
 	assert(disk.save(j.book))
-	await open_map(2,true,found.seed,3)
+	await open_map(2,true,found.seed,version)
 	assert(scene.journey.state == j.state)
 	assert(await enter(found.id,caption))
+	return true
+
+func new_elite(key: String) -> bool:
+	var found := World.locate(key,0,4)
+	assert(await prepare(found,"Élite",4))
+	var f: C = scene.combat
+	assert(f.formation.initial == Map.E.group(key).positions and inspect_panels(f))
+	await capture(key)
+	await click("Terminer le tour")
+	for tick in 360:
+		if not f.formation.phase: break
+		await process_frame
+	await layout()
+	assert(f.turn == 2 and inspect_panels(f))
+	var before := f.snapshot().duplicate(true)
+	await open_map(2,true,found.seed,4)
+	assert(scene.combat.snapshot() == before and inspect_panels(scene.combat))
+	await capture("reprise-"+key)
 	return true
 
 func inspect_panels(f: C) -> bool:

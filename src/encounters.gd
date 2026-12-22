@@ -1,10 +1,12 @@
 extends RefCounted
 
+const Roster = preload("res://src/abbey_roster.gd")
 const S = preload("res://src/statuses.gd")
 const WATCHER = preload("res://data/duel.gd").WATCHER
 const STUDIES = ["watcher", "bell_ringer", "ash_sister", "bearer", "drowned_ringer"]
 static var bestiary := read("bestiary_v1")
-static var models := read("enemies").merged(bestiary.get("models", {}))
+static var choir := read("bestiary_v2")
+static var models := read("enemies").merged(bestiary.get("models", {})).merged(choir.get("models", {}))
 static var catalog := read("encounters")
 static var trials := _trials()
 # Les poids de la carte v3 référencent aussi des groupes historiques et du bestiaire.
@@ -19,12 +21,14 @@ static func _trials() -> Dictionary:
 		var model: Dictionary = WATCHER if id == WATCHER.id else models.get(id, {})
 		groups["study_"+id] = {"name":model.get("name", ""), "positions":[id],
 			"category":"quest" if id == "drowned_ringer" else "ordinary"}
+	groups.merge(choir.get("groups", {}))
 	return groups
 
 static func group(id: String) -> Dictionary:
 	if catalog.groups.has(id): return catalog.groups[id]
 	if trials.has(id): return trials[id]
-	return abbey.get("groups", {}).get(id, {})
+	if abbey.get("groups", {}).has(id): return abbey.groups[id]
+	return Roster.GROUPS.get(id, {})
 
 static func read(file: String) -> Dictionary:
 	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))
@@ -53,13 +57,23 @@ static func valid_action(a: Variant) -> bool:
 	if a.has("hold") and (a.hold != true or a.get("status") != "vulnerable"): return false
 	for flag in ["bell", "suicide"]:
 		if a.has(flag) and (a[flag] != true or not a.has("damage")): return false
-	var ops := ["damage","block","pass","status","remove","heal","effects","rage","bind"].filter(func(k): return a.has(k))
+	if a.has("support"):
+		if a.support not in ["allies","dogs","twins"] or a.get("target") != "self": return false
+		if not (a.has("rage") or a.has("block") or (a.has("heal") and a.support == "dogs")): return false
+	if a.has("restore") and (a.restore != true or not a.has("damage")): return false
+	if a.has("resistance") and (not positive(a.resistance) or not a.has("block")): return false
+	var ops := ["steal","guilt","damage","block","pass","status","remove","heal","effects","rage","bind"].filter(func(k): return a.has(k))
 	if a.has("damage") and a.has("status"):
 		if not S.catalog().has(a.status) or not positive(a.get("duration")): return false
 		ops.erase("status")
+	if a.has("damage") and a.has("block"):
+		if not positive(a.block): return false
+		ops.erase("block")
 	if ops.size() != 1:
 		return false
 	match ops[0]:
+		"steal": return a.get("target") == "player" and positive(a.steal)
+		"guilt": return a.get("target") == "player" and a.guilt == true
 		"rage": return a.get("target") == "self" and positive(a.rage)
 		"bind": return a.get("target") == "player" and a.bind == true
 		"damage": return a.get("target") == "player" and positive(a.damage)
@@ -67,7 +81,7 @@ static func valid_action(a: Variant) -> bool:
 		"pass": return a.get("target") == "self" and a["pass"] == true
 		"status": return a.get("target") == "player" and S.catalog().has(a.status) and positive(a.get("duration"))
 		"remove": return a.get("target") == "ally" and S.catalog().has(a.remove)
-		"heal": return a.get("target") == "ally" and positive(a.heal)
+		"heal": return a.get("target") == ("self" if a.has("support") else "ally") and positive(a.heal)
 		"effects":
 			if a.get("target") != "self" or not a.effects is Array or a.effects.is_empty():
 				return false
@@ -76,6 +90,7 @@ static func valid_action(a: Variant) -> bool:
 					return false
 				if step.has("status") and S.catalog().has(step.status) and positive(step.get("amount")):
 					continue
+				if step.size() == 1 and positive(step.get("block")): continue
 				if step != {"release":1} and step != {"phase":2}:
 					return false
 			return a.effects.back() == {"phase":2} and a.effects.count({"phase":2}) == 1 and a.effects.count({"release":1}) <= 1
@@ -86,7 +101,7 @@ static func valid_model(m: Variant) -> bool:
 		return false
 	if not m.get("actions") is Dictionary or not m.get("phases") is Array or m.phases.size() != (2 if m.has("transition") else 1):
 		return false
-	for key in ["pack_rage","interrupt","unused_energy_loss","max_charges","per_charge"]:
+	for key in ["pack_rage","interrupt","unused_energy_loss","max_charges","per_charge","break_vulnerable","release_every","grief_rage"]:
 		if m.has(key) and not positive(m[key]): return false
 	if m.has("bodies") and (not m.bodies is int or m.bodies < 0): return false
 	if m.has("max_charges") != m.has("per_charge"): return false
@@ -95,7 +110,11 @@ static func valid_model(m: Variant) -> bool:
 			return false
 	if m.has("transition"):
 		var t = m.transition
-		if not t is Dictionary or not positive(t.get("hp")) or t.hp >= m.max_hp or not m.actions.get(t.get("action"),{}).has("effects"):
+		if not t is Dictionary or not m.actions.get(t.get("action"),{}).has("effects"):
+			return false
+		if t.has("alone"):
+			if t.alone != true or t.has("hp"): return false
+		elif not positive(t.get("hp")) or t.hp >= m.max_hp:
 			return false
 	for phase in m.phases:
 		if not phase is Dictionary:
@@ -124,7 +143,7 @@ static func valid_model(m: Variant) -> bool:
 					return false
 				if rule.has("requires") and not S.catalog().has(rule.requires):
 					return false
-				if rule.get("condition","") not in ["","has_ally","ally_dead","three_attacks"]:
+				if rule.get("condition","") not in ["","has_ally","ally_dead","three_attacks","alone"]:
 					return false
 				if not rule.get("no_repeat",false) is bool or not rule.get("no_opening",false) is bool:
 					return false
@@ -159,8 +178,38 @@ static func valid_trials(data: Dictionary) -> bool:
 		if not g.positions.all(func(key): return data.models.has(key)): return false
 	return true
 
+static func valid_choir(data: Dictionary) -> bool:
+	if data.get("schema_version") != 2 or not data.get("models") is Dictionary or not data.get("groups") is Dictionary:
+		return false
+	var required := {
+		"mourner":[], "blind_copyist":[], "choir_knight":["break_vulnerable","bodies"],
+		"dissonant_cantor":[], "confessor":[], "headless_saint":["transition"],
+		"matron":["grief_rage","transition"], "name_devourer":["release_every","bodies"],
+		"scribe":["transition"], "eraser":["transition"]
+	}
+	if data.models.size() != required.size() or data.groups.size() != 9: return false
+	for id in required:
+		var m = data.models.get(id)
+		if not valid_model(m) or not m.has_all(required[id]): return false
+		if m.has("transition") and m.transition.has("alone") != (id in ["matron","scribe","eraser"]): return false
+		if id in ["choir_knight","name_devourer"] and m.bodies != 0: return false
+		if id in ["confessor","scribe"] and not m.actions.get("accuse",{}).get("guilt",false): return false
+		if id in ["blind_copyist","eraser","name_devourer"]:
+			var theft: String = "strike_out" if id == "blind_copyist" else "steal"
+			if not m.actions.get(theft,{}).has("steal"): return false
+		if id == "name_devourer" and (not m.actions.get("drain",{}).has("steal") or not m.actions.get("restore",{}).has("restore")): return false
+		if id == "eraser": continue
+		var key: String = "twins" if id == "scribe" else id
+		var g = data.groups.get(key)
+		if not g is Dictionary or catalog.groups.has(key) or bestiary.groups.has(key) or abbey.groups.has(key): return false
+		if not g.get("name") is String or g.name.is_empty(): return false
+		if g.get("category") != ("elite" if key in ["matron","name_devourer","twins"] else "ordinary"): return false
+		var expected: Array = {"matron":["pit_hound","matron","pit_hound"],"twins":["scribe","eraser"]}.get(key,[id])
+		if g.get("positions") != expected: return false
+	return true
+
 static func valid(data: Dictionary) -> bool:
-	if not valid_trials(bestiary): return false
+	if not valid_trials(bestiary) or not valid_choir(choir): return false
 	if not data.get("limits") is Dictionary or not data.get("groups") is Dictionary or data.groups.is_empty():
 		return false
 	for id in models:
@@ -245,8 +294,8 @@ static func choose(ids: Array, seed_value: int, location: String, source := {}) 
 	var options := ids.map(func(id): return {"id":id,"weight":data.groups[id].weight})
 	return _choose(options,seed_value,location)
 
-static func choose_abbey(area: String, seed_value: int, location: String) -> String:
-	var weights: Dictionary = abbey.pools[area]
+static func choose_abbey(area: String, seed_value: int, location: String, extra := {}) -> String:
+	var weights: Dictionary = abbey.pools[area].merged(extra)
 	var options := weights.keys().map(func(id): return {"id":id,"weight":weights[id]})
 	return _choose(options,seed_value,location)
 

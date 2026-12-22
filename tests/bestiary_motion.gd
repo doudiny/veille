@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Le Guetteur utilise directement le plateau et reste couvert par bestiary_visuals.
-# Les douze scènes articulées sont observées ici seules, à horloge figée.
+# Les vingt-deux scènes articulées sont observées ici seules, à horloge figée.
 const Board = preload("res://src/group_view.gd")
 const Field = preload("res://src/formation.gd")
 const TILE = Vector2i(464,428)
@@ -11,6 +11,14 @@ var canvas := SubViewport.new()
 var caption := Label.new()
 var folder: String
 var clips := 0
+const TRANSITIONS = ["free","cracked","mourn","command","rip"]
+const PHASE_TWO = {
+	"bearer":["claws","frenzy","howl"],
+	"great_ringer":["volley","second_bell","swing_ii","last_bell"],
+	"matron":["flurry","maul","cover"],
+	"headless_saint":["behead","frenzy","blind_march"],
+	"scribe":["sentence","finish"], "eraser":["cleave","advance"]
+}
 const SIDES = [true,false]
 # Transition du Porte-cercueil et frappes des deux Sonneurs aux angles serrés.
 const EXTRA_TIMES = [0.13,0.14,0.31,0.44,0.54,0.67,0.81,0.92]
@@ -23,13 +31,13 @@ var faults := PackedStringArray()
 var hand_poses := 0
 var second_passes := 0
 var biped_ids := PackedStringArray()
-var idle_hands := Image.create(CROP.x*2,CROP.y*11,false,Image.FORMAT_RGBA8)
+var idle_hands := Image.create(CROP.x*2,CROP.y*21,false,Image.FORMAT_RGBA8)
 
 func _initialize() -> void:
 	if not OS.is_debug_build() or DisplayServer.get_name() == "headless" or "--test-profile" not in OS.get_cmdline_user_args():
 		quit(1)
 		return
-	create_timer(60).timeout.connect(func(): quit(1))
+	create_timer(180).timeout.connect(func(): quit(1))
 	call_deferred("check")
 
 func check() -> void:
@@ -47,10 +55,12 @@ func check() -> void:
 	root.add_child(caption)
 	var models: Array = Board.ENEMIES.keys() + Field.Encounters.bestiary.models.keys()
 	assert(models.size() == 12)
+	models.append_array(Field.Encounters.choir.models.keys())
+	assert(models.size() == 22)
 	idle_hands.fill(Color("172e39"))
 	for model in models:
 		await sheet(model)
-	assert(biped_ids.size() == 11)
+	assert(biped_ids.size() == 21)
 	print("Mains au repos, par ligne · ",biped_ids)
 	print("Chaque paire montre la main gauche puis la droite. Les prises restent à vérifier visuellement.")
 	save_details(idle_hands,"repos")
@@ -59,7 +69,7 @@ func check() -> void:
 		push_error("%d écarts sur les attaches des mains" % faults.size())
 		quit(1)
 		return
-	assert(second_passes == 4)
+	assert(second_passes == 14)
 	print("OK / Bestiaire · ",biped_ids.size()," bipèdes, ",hand_poses," poses · raccords et continuité alpha, dont ",second_passes," gestes rejoués en phase II")
 	print("OK / Bestiaire · ",models.size()," acteurs, ",clips," animations à ",TIMES.size()," instants, poses fixes et ancrages")
 	quit()
@@ -207,8 +217,11 @@ func sheet(model: String) -> void:
 		assert(action in actions,str(model," ",action))
 	actions.append_array(["hurt","death"])
 	var first_pass := actions.size()
-	if model in ["great_ringer","bearer"]:
+	if model in PHASE_TWO:
 		actions.append_array(["hurt","death"])
+		# Les jumeaux rejouent chacun un geste du premier cycle après la transition.
+		if model == "scribe": actions.append("accuse")
+		if model == "eraser": actions.append("slash")
 	var sheet_image := Image.create(TILE.x*TIMES.size(),TILE.y*actions.size(),false,Image.FORMAT_RGBA8)
 	sheet_image.fill(Color("172e39"))
 	var closeups: Image
@@ -219,7 +232,7 @@ func sheet(model: String) -> void:
 		var key: String = actions[row]
 		caption.text = "%s · %s" % [Field.MODELS[model].name,key]
 		var alternate := row >= first_pass
-		var second := alternate or key in ["claws","frenzy","howl","volley","second_bell","swing_ii","last_bell"]
+		var second: bool = alternate or key in PHASE_TWO.get(model,[])
 		var turn := 1 if key == "knell" else 2 if key == "rest" else 0
 		actor.sync_state({"action":turn,"ai":{"phase":2 if second else 1}})
 		assert(actor.visible and actor.clip.is_empty())
@@ -243,14 +256,12 @@ func sheet(model: String) -> void:
 		assert(moved,str("Pose figée ",model," ",key))
 		actor.seek_action(1.0)
 		assert(actor.clip.is_empty() and actor.visible == (key != "death"))
-		if key in ["free","cracked"]: assert(actor.phase == 2)
+		if key in TRANSITIONS: assert(actor.phase == 2)
 		if alternate: second_passes += 1
 		else: clips += 1
 	assert(sheet_image.save_png(folder.path_join(model+".png")) == OK)
 	if biped: save_details(closeups,model)
-	if actions.size() > first_pass:
-		actions[first_pass] = "hurt II"
-		actions[first_pass+1] = "death II"
+	for index in range(first_pass,actions.size()): actions[index] += " II"
 	print(model," · ",actions)
 	if model == "bearer":
 		# Une blessure interrompt la pose, sans rendre son cercueil au porteur.

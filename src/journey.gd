@@ -250,15 +250,15 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 				if v.has("bounty_before") and (not v.bounty_before is int or v.bounty_before < 0 or v.bounty_before > s.bounty): return false
 				if not active.combat is Dictionary or active.combat.get("hp") != s.hp or not active.combat.get("formation") is Dictionary or active.combat.formation.get("encounter") != v.encounter:
 					return false
-				if s.world.version == Map.VERSION:
+				if s.world.version >= 3:
 					var formation: Dictionary = active.combat.formation
 					if formation.get("initial") != Map.E.group(v.encounter).positions: return false
 			elif v.has("loot"):
 				if not Rewards.valid(v,entry,id,r.kind,catalog,mode,s.world.world): return false
-				if s.world.version == Map.VERSION and (v.loot.version != Rewards.rules.version or v.loot.get("provisional",false)):
+				if s.world.version >= 3 and (v.loot.version != Rewards.rules.version or v.loot.get("provisional",false)):
 					return false
-			# La v3 exige un reçu. Seules les anciennes offres peuvent encore payer à la prise.
-			elif s.world.version == Map.VERSION or r.kind == "boss" or v.get("offers") != Map.offers(entry.seed.to_int(),id,catalog.order) or (mode == "map") != v.has("reward"):
+			# Depuis la v3, chaque victoire exige un reçu. Seules les anciennes offres peuvent encore payer à la prise.
+			elif s.world.version >= 3 or r.kind == "boss" or v.get("offers") != Map.offers(entry.seed.to_int(),id,catalog.order) or (mode == "map") != v.has("reward"):
 				return false
 			elif v.has("reward") and v.reward != "" and v.reward not in v.offers:
 				return false

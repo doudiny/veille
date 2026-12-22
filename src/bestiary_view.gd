@@ -6,6 +6,8 @@ const Floor = preload("res://src/group_view.gd")
 const Watcher = preload("res://src/watcher_portrait.gd")
 const HISTORY = ["study_watcher","study_bell_ringer","study_ash_sister","study_bearer","study_drowned_ringer"]
 const ORDER = ["pit_hound","pit_pack","penitent","undertaker","chain_monk","wax_child","executioner","prior","great_ringer"]
+const CHOIR = ["mourner","blind_copyist","choir_knight","dissonant_cantor","confessor","headless_saint","matron","name_devourer","twins"]
+const PAGES = [HISTORY,ORDER,CHOIR]
 const GOLD = Color("edc07b")
 const INK = Color("0b1620")
 const WHITE = Color("edf4ec")
@@ -14,7 +16,19 @@ const TEAL = Color("87d3c2")
 const Fight = preload("res://src/combat.gd")
 const LORA = preload("res://veille_visuals/Lora_700Bold.ttf")
 
+const GUILT = "Une Malédiction temporaire rejoint la défausse. Épuise-la pour 1 énergie. Chaque exemplaire en main en fin de tour te coûte 3 PV, même sous armure."
 const OBSERVATIONS = {
+	"mourner":"Elle ouvre avec Lamentation et recommence après la mort d’un allié. Seule, elle enchaîne ensuite les Sanglots.",
+	"blind_copyist":"Il vole 3 points à ta meilleure caractéristique. Un seul vol à la fois. Sa mort te les rend.",
+	"choir_knight":"Brise son armure avec une attaque pour lui infliger Vulnérabilité 1.",
+	"dissonant_cantor":"Il renforce uniquement ses alliés. Une fois isolé, il hurle à chaque tour.",
+	"confessor":GUILT,
+	"headless_saint":"À 28 PV ou moins, il pose sa tête et tire son épée. Cette action lui donne 2 Rage. La tête reste au sol, hors du combat.",
+	"matron":"Chaque chien perdu lui donne 2 Rage. Seule, elle passe un tour à hurler son deuil, puis attaque. À sa mort, les chiens perdent la Rage reçue d’elle.",
+	"name_devourer":"Il vise à chaque vol ta meilleure caractéristique. Tous les 25 PV que tu lui retires, il rend son plus ancien vol actif. La mort rend tout.",
+	"twins":"Le Scribe maudit, le Raturier vole. Le survivant déchire le registre. Il gagne alors 2 Rage et 10 armure, puis change de cycle.",
+	"scribe":GUILT,
+	"eraser":"Il vole 2 points à ta meilleure caractéristique, sans cumul. À sa mort, tu récupères les points volés.",
 	"study_watcher":"Le Guetteur répète trois frappes. Sa deuxième attaque est la plus forte. Prépare ta défense avant qu’il lève sa lanterne.",
 	"study_bell_ringer":"Il se protège avant de frapper. Il reprend ensuite son souffle pendant un tour, sans attaquer.",
 	"study_drowned_ringer":"Ses deux impacts sont distincts. Dans l’aventure, ce sonneur ne se montre que si tu réponds à l’appel du puits.",
@@ -31,6 +45,15 @@ const OBSERVATIONS = {
 	"great_ringer":"Chaque carte ajoute 1 charge, jusqu’à 10. Chacune ajoute 2 dégâts au glas. Passe un tour sans jouer pour les dissiper. À 95 PV, le rythme change."
 }
 
+# Les profils à tirage pondéré sont présentés par contexte, sans suggérer un ordre fixe.
+const CHOIR_SECTIONS = {
+	"mourner":"AVEC DES ALLIÉS",
+	"dissonant_cantor":"AVEC ALLIÉS, PUIS SEUL",
+	"headless_saint":"AVANT LE DERNIER COMMANDEMENT",
+	"matron":"AVEC SES CHIENS",
+	"twins":"AVANT LA PERTE DU FRÈRE"
+}
+
 var preview := Control.new()
 var selected := ""
 var buttons := {}
@@ -43,8 +66,12 @@ var moves := []
 var move_index := 0
 var details := Control.new()
 const PORTRAIT_ORIGIN := Vector2(314,75)
-var history_page := true
-var last_seen := [ORDER[0], HISTORY[0]]
+var page_index := 0
+var last_seen := [HISTORY[0], ORDER[0], CHOIR[0]]
+var lead := 0
+var gesture_actors := []
+var gesture_phases := []
+var survivor := false
 
 static func skin(fill: Color, rim: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -82,19 +109,28 @@ func _draw() -> void:
 		var mid := center + dir * 115
 		draw_colored_polygon(PackedVector2Array([mid-dir*10,mid+across*3,mid+dir*10,mid-across*3]),Color("977e53"))
 	draw_circle(center,99,Color("365057"))
-	if selected == "pit_pack":
+	if survivor:
+		_shadow(Vector2(542,489),125)
+	elif selected == "pit_pack":
 		# Deux niveaux de sol distinguent les appuis de la meute.
 		draw_colored_polygon(PackedVector2Array([Vector2(494,421),Vector2(688,421),
 			Vector2(688,497),Vector2(385,497)]),Color("122631"))
 		draw_line(Vector2(500,421),Vector2(688,421),Color("386061"),1.5,true)
 		_shadow(Vector2(605,421),84)
 		_shadow(Vector2(480,489),100)
+	elif selected == "matron":
+		_shadow(Vector2(526,411),93)
+		_shadow(Vector2(442,489),73)
+		_shadow(Vector2(617,489),73)
+	elif selected == "twins":
+		_shadow(Vector2(448,483),76)
+		_shadow(Vector2(620,483),76)
 	else:
 		_shadow(Vector2(526,489),140)
 	draw_arc(center,98,0,TAU,96,Color("657469"),1.5,true)
 	draw_line(Vector2(361,500),Vector2(691,500),GOLD)
 	draw_line(Vector2(363,505),Vector2(689,505),Color("635441"))
-	if history_page:
+	if page_index == 0:
 		for i in 5:
 			var pos := Vector2(42,198+i*61+(33 if i==4 else 0))
 			draw_line(pos-Vector2(0,25),pos+Vector2(0,25),Color("3e5151"),1)
@@ -143,22 +179,23 @@ func build(previous: String, choose: Callable) -> void:
 	text_at(self,"PROFIL DE TEST    /    DUELS ISOLÉS",Rect2(560,18,311,34),14,GOLD)
 	action("Retour à l’aventure",Rect2(878,14,218,42),choose.bind(""))
 	var modes := ButtonGroup.new()
-	for history in [true,false]:
-		var tab := action("Aventure  ·  5" if history else "Cycles  ·  9",
-			Rect2(24 if history else 171,89,139,39),switch_to.bind(history))
-		tab.name = "Tab_history" if history else "Tab_cycles"
+	var group := ButtonGroup.new()
+	for page in PAGES.size():
+		var history := page == 0
+		var tab := action(["Aventure","Cycles","Chœur"][page],Rect2(24+97*page,89,92,39),switch_to.bind(page))
+		tab.name = "Tab_"+["history","cycles","choir"][page]
+		tab.add_theme_font_size_override("font_size",15)
 		tab.toggle_mode = true
 		tab.button_group = modes
-		tabs[history] = tab
-	var group := ButtonGroup.new()
-	for history in [true,false]:
-		headings[history] = []
+		tabs[page] = tab
+		headings[page] = []
 		var y := 140
-		for key in (HISTORY if history else ORDER):
+		for key in PAGES[page]:
 			var kinds := {"study_watcher":"ADVERSAIRES","study_drowned_ringer":"RENCONTRE DU PUITS",
-				"pit_hound":"ADVERSAIRES","executioner":"ÉLITES","great_ringer":"BOSS"}
+				"pit_hound":"ADVERSAIRES","executioner":"ÉLITES","great_ringer":"BOSS",
+				"mourner":"ADVERSAIRES","matron":"ÉLITES"}
 			if kinds.has(key):
-				headings[history].append(text_at(self,kinds[key],Rect2(24,y,286,26),13,GOLD))
+				headings[page].append(text_at(self,kinds[key],Rect2(24,y,286,26),13,GOLD))
 				y += 33 if history else 27
 			var encounter: Dictionary = Field.Encounters.trials[key]
 			var row := Rect2(60,y,250,50) if history else Rect2(24,y,286,35)
@@ -169,9 +206,9 @@ func build(previous: String, choose: Callable) -> void:
 			b.button_group = group
 			buttons[key] = b
 			y += 61 if history else 41
-	var hint := text_at(self,"Les deux élites et le Grand Sonneur figurent dans l’onglet Cycles.",Rect2(24,532,282,70),15,GREY)
+	var hint := text_at(self,"Retrouve les élites dans Cycles et Chœur, le Grand Sonneur dans Cycles.",Rect2(24,532,282,70),15,GREY)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	headings[true].append(hint)
+	headings[0].append(hint)
 	add_child(preview)
 	preview.mouse_filter = MOUSE_FILTER_IGNORE
 	preview.position = PORTRAIT_ORIGIN
@@ -187,24 +224,26 @@ func build(previous: String, choose: Callable) -> void:
 	var launch := action("Choisir mon personnage",Rect2(745,543,348,49),func(): choose.call(selected))
 	launch.name = "FaceTrial"
 	launch.add_theme_stylebox_override("normal",skin(Color("21524f"),TEAL))
-	if previous in HISTORY or previous in ORDER:
-		last_seen[int(previous in HISTORY)] = previous
-	switch_to(previous not in ORDER)
+	for page in PAGES.size():
+		if previous in PAGES[page]:
+			last_seen[page] = previous
+			page_index = page
+	switch_to(page_index)
 
-func switch_to(history: bool) -> void:
-	history_page = history
-	tabs[history].button_pressed = true
+func switch_to(page: int) -> void:
+	page_index = page
+	tabs[page].button_pressed = true
 	for key in buttons:
-		buttons[key].visible = (key in HISTORY) == history
+		buttons[key].visible = key in PAGES[page]
 	for mode in headings:
 		for label in headings[mode]:
-			label.visible = mode == history
-	queue_redraw()
-	inspect(last_seen[int(history)])
+			label.visible = mode == page
+	inspect(last_seen[page])
 
 func inspect(key: String) -> void:
-	last_seen[int(history_page)] = key
+	last_seen[page_index] = key
 	selected = key
+	survivor = false
 	buttons[key].button_pressed = true
 	queue_redraw()
 	for child in preview.get_children()+details.get_children():
@@ -214,15 +253,20 @@ func inspect(key: String) -> void:
 	performers.clear()
 	move_index = 0
 	var group: Dictionary = Field.Encounters.trials[key]
-	var actor: String = group.positions[0]
+	gesture_actors.clear()
+	gesture_phases.clear()
+	lead = 1 if key == "matron" else 0
+	var actor: String = group.positions[lead]
 	var model: Dictionary = Field.MODELS[actor]
-	var pair: bool = group.positions.size() > 1
 	# Pieds et échelle fixes, y compris lors d'une attaque. Les effets s'arrêtent au cadre.
 	var scales := {"watcher":1.06,"bell_ringer":1.00,"drowned_ringer":1.00,
 		"ash_sister":1.21,"bearer":1.08,"pit_hound":1.04,"wax_child":1.31,"penitent":1.02,
-		"chain_monk":.99,"executioner":1.02,"great_ringer":.97,"prior":1.09}
+		"chain_monk":.99,"executioner":1.02,"great_ringer":.97,"prior":1.09,"headless_saint":1.08,
+		"choir_knight":1.03,"dissonant_cantor":1.08,"confessor":1.05,"name_devourer":1.06}
 	var offsets := {"watcher":-3,"bell_ringer":24,"drowned_ringer":22,"ash_sister":11,"pit_hound":23,
-		"penitent":42,"undertaker":25,"chain_monk":55,"great_ringer":41,"executioner":34,"prior":18}
+		"penitent":42,"undertaker":25,"chain_monk":55,"great_ringer":41,"executioner":34,"prior":18,
+		"mourner":12,"blind_copyist":20,"choir_knight":28,"dissonant_cantor":25,"confessor":24,
+		"headless_saint":30,"name_devourer":14}
 	var center: float = 526 + offsets.get(actor,0)
 	var portrait_scale: float = scales.get(actor,1.10)
 	for i in group.positions.size():
@@ -230,26 +274,30 @@ func inspect(key: String) -> void:
 		if actor == "watcher":
 			body = Watcher.new()
 		else:
-			if history_page:
+			if page_index == 0:
 				body = Floor.ENEMIES[actor].instantiate()
 			else:
 				body = Actor.instantiate()
-				body.configure(actor)
+				body.configure(group.positions[i])
 			body.offset_time = i * 1.3
 			body.sync_state({})
 		body.position = Vector2(center,490)-PORTRAIT_ORIGIN
 		body.scale = Vector2.ONE*portrait_scale
-		if pair:
+		if key == "pit_pack":
 			# Le second chien est en retrait. Les pattes restent lisibles aux deux plans.
 			body.position = (Vector2(605,421) if i==0 else Vector2(480,490))-PORTRAIT_ORIGIN
 			body.scale = Vector2.ONE*(.65 if i==0 else .72)
 			body.self_modulate = Color("a5b9ca") if i==0 else Color.WHITE
+		elif key in ["matron","twins"]:
+			_place_group(body,i)
 		preview.add_child(body)
 		performers.append(body)
 	text_at(preview,group.name,Rect2(340,523,371,36),22,WHITE,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var hp := "%d PV" % model.max_hp
-	if pair:
+	if key in ["pit_pack","twins"]:
 		hp = "%d × " % group.positions.size()+hp
+	elif key == "matron":
+		hp += "  ·  2 chiens à %d PV" % Field.MODELS.pit_hound.max_hp
 	text_at(preview,hp,Rect2(340,562,371,25),17,TEAL).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text_at(details,"EN COMBAT",Rect2(747,87,346,26),13,GOLD)
 	var notes := text_at(details,OBSERVATIONS[key],Rect2(747,122,345,130),17,WHITE)
@@ -262,8 +310,14 @@ func inspect(key: String) -> void:
 		for amount in model.attacks:
 			lines.append("Attaque   ·   %d dégâts" % amount)
 	else:
-		moves = performers[0].actions.duplicate()
-		if actor == "ash_sister":
+		moves = performers[lead].actions.duplicate()
+		if key in CHOIR:
+			moves.clear()
+			_plan_gestures(lead)
+			if key == "twins": _plan_gestures(1)
+			title = CHOIR_SECTIONS.get(key,title)
+			lines = _choir_lines(key,model)
+		elif actor == "ash_sister":
 			title = "PRIORITÉS EN GROUPE"
 			lines = ["Secours   ·   +10 PV","Purification   ·   retire Poison","Soin   ·   +5 PV","Cendres   ·   Faiblesse","Frappe   ·   5 dégâts"]
 			moves.push_front(moves.pop_back())
@@ -284,39 +338,124 @@ func inspect(key: String) -> void:
 	_update_button()
 	text_at(details,title,Rect2(747,252,340,30),13,GOLD)
 	for i in lines.size():
-		text_at(details,"%02d" % (i+1),Rect2(747,289+32*i,36,28),15,TEAL)
-		text_at(details,lines[i],Rect2(785,289+32*i,310,28),16,WHITE)
+		var marker := "•" if CHOIR_SECTIONS.has(key) else "%02d" % (i+1)
+		text_at(details,marker,Rect2(747,289+32*i,36,28),15,TEAL)
+		text_at(details,lines[i],Rect2(785,289+32*i,310,28),15 if lines[i].length() > 35 else 16,WHITE)
+
+func _place_group(body: Node2D, i: int) -> void:
+	if survivor:
+		body.position = Vector2(542,490)-PORTRAIT_ORIGIN
+		body.scale = Vector2.ONE*1.06
+	elif selected == "matron":
+		body.position = [Vector2(451,490),Vector2(526,412),Vector2(629,490)][i]-PORTRAIT_ORIGIN
+		body.scale = Vector2.ONE*(.91 if i == lead else .51)
+		body.z_index = 0 if i == lead else 1
+	elif selected == "twins":
+		body.position = Vector2(448+172*i,484)-PORTRAIT_ORIGIN
+		body.scale = Vector2.ONE*.81
+
+# Les frères reprennent chacun une de leurs actions après la transition.
+# Conserver sa deuxième occurrence avec la posture de survivant.
+func _plan_gestures(index: int) -> void:
+	var body = performers[index]
+	var model: Dictionary = Field.MODELS[body.model_id]
+	for id in body.actions:
+		moves.append(id)
+		gesture_actors.append(index)
+		gesture_phases.append(1)
+		if model.actions[id].has("effects"):
+			var next: Dictionary = model.phases[1]
+			var sequence: Array = next.get("cycle",[])
+			if next.has("weighted"):
+				sequence = next.weighted.map(func(item): return item.action)
+			for action_id in sequence:
+				moves.append(action_id)
+				gesture_actors.append(index)
+				gesture_phases.append(2)
+			break
+
+func _choir_lines(key: String, model: Dictionary) -> Array:
+	if key == "twins":
+		var left: Dictionary = Field.MODELS.scribe.actions
+		var right: Dictionary = Field.MODELS.eraser.actions
+		return ["Scribe   ·   Malédiction en défausse",
+			"+%d armure aux deux, puis %d dégâts" % [left.protect.block,left.hit.damage],
+			"Raturier   ·   %d dégâts, vol de %d points" % [right.hit.damage,right.steal.steal],
+			"Lacération   ·   %d × %d dégâts" % [right.slash.hits,right.slash.damage]]
+	var lines := []
+	for id in moves:
+		var move: Dictionary = model.actions[id]
+		if move.has("effects"): break
+		var effect := ""
+		if move.has("damage"):
+			effect = ("%d × " % move.hits if move.get("hits",1) > 1 else "")+"%d dégâts" % move.damage
+			if id == "tear": effect += " si vol actif"
+		elif move.has("status"):
+			effect = "%s %d" % [Field.S.catalog()[move.status].name,move.duration]
+		elif move.has("block"):
+			effect = "+%d armure" % move.block
+			if move.has("resistance"): effect += ", Résistance %d" % move.resistance
+		elif move.has("rage"):
+			effect = "+%d Rage" % move.rage
+		elif move.has("heal"):
+			effect = "+%d PV" % move.heal
+		elif move.has("steal"):
+			effect = "vol de %d points" % move.steal
+		elif move.get("guilt",false):
+			effect = "Malédiction"
+		if move.get("support","") == "dogs": effect += " par chien"
+		var label: String = "Position" if id == "stance" else move.name
+		lines.append(label+"   ·   "+effect)
+	return lines
+
+func _actor_index() -> int:
+	return lead if gesture_actors.is_empty() else gesture_actors[move_index]
 
 func _gesture_name() -> String:
-	var id: String = Field.Encounters.trials[selected].positions[0]
+	var id: String = Field.Encounters.trials[selected].positions[_actor_index()]
 	return "Attaque" if id == "watcher" else Field.MODELS[id].actions[moves[move_index]].name
 
 func _update_button() -> void:
-	play_button.text = "Voir le geste   ·   "+_gesture_name()
+	var title := "Voir le geste" if selected != "twins" else ("Scribe" if _actor_index() == 0 else "Raturier")
+	play_button.text = title+"   ·   "+_gesture_name()
+	play_button.add_theme_font_size_override("font_size",14 if play_button.text.length() > 36 else 16)
 
 func _process(_delta: float) -> void:
-	var body = performers[0]
-	var playing: bool = body.phase == "enemy" if body is Watcher else not body.clip.is_empty()
-	if not playing:
+	for body in performers:
+		if (body.phase == "enemy" if body is Watcher else not body.clip.is_empty()):
+			return
+	if not motion_caption.text.is_empty():
 		motion_caption.text = ""
 		set_process(false)
 
 # Le portrait ne possède ni combat, ni flux aléatoire, ni sauvegarde.
 func play_next() -> void:
 	var key: String = moves[move_index]
+	var active := _actor_index()
+	var second := key in ["claws","frenzy","howl","volley","second_bell","swing_ii","last_bell"]
+	if not gesture_phases.is_empty(): second = gesture_phases[move_index] == 2
+	if selected in ["matron","twins"]:
+		survivor = second or key in ["rip","mourn"]
+		queue_redraw()
 	motion_caption.text = "En cours   ·   "+_gesture_name()
 	set_process(true)
 	move_index = (move_index+1)%moves.size()
 	_update_button()
-	for body in performers:
+	for i in performers.size():
+		var body = performers[i]
 		if body is Watcher:
 			body.present("enemy",0,0)
 			continue
 		var previous: float = body.clock
-		var second := key in ["claws","frenzy","howl","volley","second_bell","swing_ii","last_bell"]
 		var steps := 1 if key == "knell" else 2 if key == "rest" else 0
 		body.sync_state({"ai":{"phase":2 if second else 1},"action":steps})
 		body.clock = previous
+		if selected in ["matron","twins"]:
+			_place_group(body,i)
+		if selected in CHOIR and i != active:
+			if survivor:
+				body.hide()
+			continue
 		body.play_action(key,Vector2(381,342)-PORTRAIT_ORIGIN,1.26)
 
 # Afficher le calcul du moteur, y compris les différences si l'on passe sans carte.
@@ -352,6 +491,27 @@ static func intentions(ui, frame: Control) -> void:
 			effect.append("−%d PV" % plan.self_loss)
 		if plan.has("rage"):
 			effect.append("+%d Rage" % plan.rage)
+		if plan.has("steal"):
+			var stat: String = plan.get("stat","")
+			effect.append("vol de %d" % plan.steal if plan.steal else "Rien à voler")
+			if stat == "vitality":
+				note += "\n−%d PV max, perte de %d PV sans toucher aux PV temporaires." % [2*plan.steal,plan.hp_cap_loss]
+			if plan.steal and not stat.is_empty():
+				guide = "Vol  ·  −%d %s" % [plan.steal,ui.Rules.STAT_LABELS.get(stat,stat)]
+		if plan.get("restore",false):
+			guide = "Restitue les points volés"
+		if plan.get("guilt",false):
+			effect.append("Malédiction")
+			guide = "En main en fin de tour  ·  −3 PV"
+		if plan.has("resistance"):
+			effect.append("Résistance %d" % plan.resistance)
+		if plan.has("heal"):
+			effect.append("+%d PV" % plan.heal)
+		if plan.has("support"):
+			guide = {"dogs":"Chiens","allies":"Alliés","twins":"Jumeaux"}[plan.support]
+			if plan.get("failed",false):
+				effect.clear()
+				guide = "Cibles perdues"
 		if plan.get("bind",false):
 			effect.append("−1 énergie au prochain tour")
 		if plan.get("pass",false):
@@ -364,6 +524,14 @@ static func intentions(ui, frame: Control) -> void:
 			note += "\nLa transformation occupe toute son action."
 			if ui.known_transformation and unit.model == "great_ringer":
 				note += "\nLa Résonance se dissipe et le Grand Sonneur gagne 1 Rage."
+			if ui.known_transformation and unit.model in ["scribe","eraser"]:
+				note += "\nLe survivant gagne 2 Rage et 10 armure."
+		if unit.model == "name_devourer":
+			note += "\nDans %d PV retirés, restitution du plus ancien vol actif." % [data.release_every-unit.ai.theft_loss]
+		if unit.model in ["blind_copyist","name_devourer","eraser"]:
+			for source in fight.modifiers.sources:
+				if source.get("owner") == unit.id:
+					note += "\nVol actif  ·  −%d %s" % [source.amount,fight.modifiers.SHORT[source.stat]]
 		if unit.model == "executioner" and unit.ai.intent in ["execute","stagger"]:
 			guide = "Interruption  ·  %d / %d PV" % [mini(unit.ai.execution_damage,data.interrupt),data.interrupt]
 		if unit.model == "wax_child":
@@ -389,7 +557,7 @@ static func intentions(ui, frame: Control) -> void:
 		var area := Floor.zone(unit.slot,units.size())
 		var panel := PanelContainer.new()
 		panel.name = "Intent_"+unit.id
-		var width := 390 if units.size() == 1 else 326
+		var width := 390 if units.size() == 1 else 326 if units.size() == 2 else 256
 		panel.position = Vector2(area.get_center().x-width*.5,114)-ui.page.position
 		panel.size = Vector2(width,90)
 		panel.add_theme_stylebox_override("panel",skin(Color("0a151ff4"),GOLD if unit.ai.phase == 2 else TEAL))
@@ -411,6 +579,10 @@ static func intentions(ui, frame: Control) -> void:
 		var intent := action_name
 		if not effect.is_empty():
 			intent += "  ·  " + ", ".join(effect)
+		if units.size() >= 3 and intent.length() > 31:
+			intent = action_name
+			if guide.is_empty(): guide = ", ".join(effect)
+			else: intent += "  ·  "+", ".join(effect)
 		ui.label_at(rows,intent,13 if intent.length() > 34 else 15,GOLD)
 		if not guide.is_empty():
 			ui.label_at(rows,guide,13,TEAL)

@@ -48,7 +48,7 @@ static func catalogs() -> bool:
 	for id in legacy.groups: assert(E.group(id) == legacy.groups[id] and not E.trials.has(id))
 	var older := E.read("enemies")
 	for id in older: assert(older[id] == E.models[id])
-	assert(E.bestiary.groups.size() == 9 and E.trials.size() == 14 and E.group("missing").is_empty())
+	assert(E.bestiary.groups.size() == 9 and E.trials.size() == 23 and E.group("missing").is_empty())
 	for id in E.bestiary.groups: assert(E.group(id) == E.bestiary.groups[id])
 	assert(E.group("pit_pack").positions == ["pit_hound","pit_hound"])
 	for id in LIFE:

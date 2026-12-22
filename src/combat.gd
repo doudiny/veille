@@ -62,11 +62,14 @@ var mage := preload("res://src/mage_state.gd").new()
 var casting := preload("res://src/incantations.gd").new()
 var modifiers := preload("res://src/stat_modifiers.gd").new()
 
-func stats() -> Dictionary:
+func base_stats(life := -1, maximum := -1) -> Dictionary:
 	var base: Dictionary = _start.hero.stats
 	if deck.deck_id == Catalog.ROGUE_DECK:
-		base = RogueEffects.adjusted_stats(self, base)
-	return modifiers.effective(base)
+		return RogueEffects.adjusted_stats(self, base, life, maximum)
+	return base
+
+func stats() -> Dictionary:
+	return modifiers.effective(base_stats())
 
 func show_fouille() -> bool:
 	return RogueActions.show_fouille(self)
@@ -139,6 +142,7 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 		deck = Instance.initial(catalog, race_id)
 	else:
 		deck = saved_deck.duplicate(true)
+	catalog = Catalog.for_combat(catalog)
 	_start = departure.duplicate(true)
 	modifiers.restore(departure.get("run_modifiers", catalog.get("run_modifiers", {})))
 	if departure.has("passive_id"):
@@ -251,8 +255,19 @@ func _draw(count: int) -> void:
 	casting.extra_draw = true
 	_resolve_ready()
 
+func guilt_loss() -> int:
+	if not catalog.models.has("curse.guilt"): return 0
+	var total := 0
+	for id in hand:
+		if Instance.find(deck,id).card_id == "curse.guilt":
+			total += catalog.models["curse.guilt"].effects[0].value.base
+	return total
+
 func intentions(ending := false) -> Dictionary:
-	return formation.intentions(player_statuses, block, modifiers.temporary_hp(), effects.turn_state(), hp, energy, ending)
+	var loss := guilt_loss() if ending and not formation.phase else 0
+	var reserve := modifiers.temporary_hp()
+	return formation.intentions(player_statuses, block, maxi(0,reserve-loss), effects.turn_state(),
+		hp-maxi(0,loss-reserve), energy, ending, self)
 
 func next_bell(unit: Dictionary) -> Dictionary:
 	return formation.next_bell(unit, player_statuses)
@@ -281,6 +296,8 @@ func _base_cost(model: Dictionary, card: int) -> int:
 	if card in mage.memory: return 0
 	if deck.deck_id == Catalog.ROGUE_DECK:
 		return Rogue.copy_cost(rogue, card, model.cost)
+	# Seules les créations du Grimoire bénéficient de la remise des temporaires.
+	if model.id == "curse.guilt": return model.cost
 	return maxi(0, model.cost - int(Instance.find(deck, card).get("temporary", false)))
 
 func _plan(card: int, resolving := false, target := "") -> Dictionary:
@@ -305,6 +322,12 @@ func plan_instance(model: Dictionary, card: int, resolving := false, target := "
 	if group:
 		var unit := formation.find(target)
 		states = unit.statuses if not unit.is_empty() and unit.hp > 0 else {}
+		# La destruction explicite d'armure précède les dégâts de cette attaque.
+		if unit.get("model") == "choir_knight" and unit.block > 0 and model.type == "attack":
+			for op in model.effects:
+				if op.op == "break_block" and op.value.base >= unit.block:
+					states = states.duplicate(true)
+					_apply_breach(unit,states)
 	return Resolver.plan(model, stats(), block, effects, player_statuses, states,
 		not casting.entries.is_empty(), card, resolving,
 		group and formation.units.any(func(u): return u.hp > 0 and u.statuses.has("weakness")),context)
@@ -642,13 +665,22 @@ func _resolve_ready() -> void:
 			casting.advance_next()
 		_put_away(card, "exhaust" in plan.keywords)
 
+static func _apply_breach(unit: Dictionary, states: Dictionary) -> void:
+	if unit.get("model") == "choir_knight":
+		Statuses.apply(states,"vulnerable",Formation.MODELS[unit.model].break_vulnerable,Statuses.PLAYER)
+
+func break_guard(amount: int) -> void:
+	var before := enemy_block
+	enemy_block = maxi(0,enemy_block-amount)
+	if before > 0 and enemy_block == 0: _apply_breach(focus,enemy_statuses)
+
 # Le montant inclut déjà les multiplicateurs. Les compteurs mesurent les PV perdus.
 func _hit(target: String, amount: int, kind: String, source: String, card := -1, enemy_phase := false, wave := false) -> void:
 	if outcome != Outcome.ACTIVE:
 		return
 	var self_hit := target == Statuses.PLAYER
 	var absorbed := mini(amount, block if self_hit else enemy_block)
-	if kind == Statuses.SELF_LOSS: absorbed = 0
+	if kind in [Statuses.SELF_LOSS,Statuses.ENVIRONMENT]: absorbed = 0
 	var reserve := 0
 	if self_hit:
 		if kind == Statuses.SACRIFICE:
@@ -677,11 +709,16 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 			# Le duel historique conserve le blocage affiché sur le coup fatal.
 			block -= absorbed
 	else:
-		enemy_block -= absorbed
+		if kind == Statuses.CARD and source == Statuses.PLAYER:
+			break_guard(absorbed)
+		else:
+			enemy_block -= absorbed
 		enemy_hp -= loss
 		if group and loss > 0:
 			var player_loss := loss if source == Statuses.PLAYER and not formation.phase else 0
 			formation.damaged(focus, player_loss)
+			if source == Statuses.PLAYER and focus.model == "name_devourer":
+				Formation.Theft.wounded(focus,Formation.MODELS[focus.model],loss,modifiers)
 		if kind != Statuses.SELF_LOSS:
 			metrics.damage_dealt += loss
 			metrics.largest_hit = maxi(metrics.largest_hit, loss)
@@ -749,6 +786,11 @@ func end_turn() -> bool:
 	last_enemy_hit = {}
 	effects.next_attack = 0
 	mage.memory.clear()
+	var guilt := guilt_loss()
+	if guilt > 0:
+		_hit(Statuses.PLAYER,guilt,Statuses.ENVIRONMENT,Statuses.ENEMY)
+		last_damage.cause = "curse.guilt"
+		if outcome != Outcome.ACTIVE: return true
 	discard.append_array(hand)
 	hand.clear()
 	Statuses.expire(player_statuses, "action_end")
@@ -808,17 +850,21 @@ func advance_enemy() -> bool:
 	focus = unit
 	if not _start_phase(Statuses.ENEMY,enemy_statuses) or enemy_hp == 0:
 		return true
-	enemy_block = 0
 	var plan := formation.resolve(focus,player_statuses,formation.units)
 	focus.action += 1
 	if plan.has("self_loss"):
 		_hit(Statuses.ENEMY, plan.self_loss, Statuses.SELF_LOSS, Statuses.ENEMY, -1, true)
 		if enemy_hp == 0 or outcome != Outcome.ACTIVE: return true
-	if plan.has("rage"):
+	if plan.has("rage") and not plan.has("support"):
 		Statuses.apply(enemy_statuses, "rage", plan.rage, Statuses.ENEMY)
 	if plan.get("bind", false): formation.bound = true
-	if plan.has("block"):
-		enemy_block += plan.block
+	if plan.has("steal"):
+		Formation.Theft.take(focus,plan,modifiers,base_stats())
+		hp = mini(hp,max_hp())
+	if plan.get("guilt",false):
+		var curse := Instance.create(deck,"curse.guilt")
+		deck.instances.back().temporary = true
+		discard.append(curse)
 	if plan.has("status"):
 		Statuses.apply(player_statuses,plan.status,plan.duration,Statuses.ENEMY)
 	if plan.has("damage"):
@@ -832,6 +878,9 @@ func advance_enemy() -> bool:
 		last_enemy_hit.hp_lost = previous - hp
 		last_enemy_hit.actor = id
 		_respond(plan.hits * plan.damage,armor-block,previous-hp)
+	if plan.get("restore",false):
+		modifiers.release(id)
+		unit.ai.held = 0
 	if outcome == Outcome.ACTIVE and enemy_hp > 0 and plan.get("suicide", false):
 		_hit(Statuses.ENEMY, enemy_hp, Statuses.SELF_LOSS, Statuses.ENEMY, -1, true)
 	if outcome == Outcome.ACTIVE:

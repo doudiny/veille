@@ -15,7 +15,10 @@ static func check(directory: String) -> bool:
 	assert(Sim.parse(PackedStringArray(["10","1","all","mage","trace"])).count == 10)
 	for bad in [["0"],["1","-1"],["1","1","other"],["1","1","all","rogue","no"]]:
 		assert(Sim.parse(PackedStringArray(bad)).is_empty())
-	assert(visible_information() and opening() and accounting())
+	assert(Sim.parse(PackedStringArray()).version == 4)
+	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","3"])).version == 3)
+	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","2"])).is_empty())
+	assert(visible_information() and opening() and accounting(3) and accounting(4))
 	for hero in Sim.HEROES.size():
 		assert(replay(hero,directory.path_join(Sim.HEROES[hero])))
 	print("OK / 3a.1b · trois profils, choix visibles, reprise des trois classes et décompte des arrêts")
@@ -142,16 +145,16 @@ static func replay(hero: int, path: String) -> bool:
 	assert(j.reward(card) and loaded.reward(card) and j.book.document() == loaded.book.document())
 	return true
 
-static func accounting() -> bool:
+static func accounting(version: int) -> bool:
 	for profile in Pilot.PROFILES:
-		var row := Sim.run_one(2,0,profile)
+		var row := Sim.run_one(2,0,profile,false,Sim.Witness.ACTION_LIMIT,version)
 		assert(row.result in ["death","complete"] and row.depth == row.path.size())
 		assert(row.won == (row.result == "complete") and row.skips <= row.offers)
 		assert(row.decisions >= row.risks and row.decisions > 0)
-		assert(row == Sim.run_one(2,0,profile))
+		assert(row == Sim.run_one(2,0,profile,false,Sim.Witness.ACTION_LIMIT,version))
 	# Une limite technique, une défaite au seuil de la deuxième moitié et
 	# une victoire ne doivent jamais partager la même catégorie de résultat.
-	var limited := Sim.run_one(2,0,"intermediate",false,0)
+	var limited := Sim.run_one(2,0,"intermediate",false,0,version)
 	assert(limited.result == "limit" and not limited.won)
 	var stats := Sim.cohort("intermediate","rogue")
 	Sim.add_result(stats,limited)

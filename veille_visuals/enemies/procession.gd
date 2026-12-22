@@ -58,10 +58,12 @@ func play_action(key:String, destination:=Vector2(325,336), duration:=1.08) -> b
     if not visible or (not key in actions and key not in ["hurt","death"]): return false
     # Une réaction peut arriver avant la dernière image au ralenti.
     # Garder les mains libérées et la pose de la nouvelle phase.
-    if clip in ["free","cracked"] and key!=clip:
+    if clip in ["free","cracked","command","mourn","rip"] and key!=clip:
         seek_action(length)
-    if key in ["claws","frenzy","howl"] and phase!=2: return false
-    if key in ["march","bash","cover","free"] and phase!=1: return false
+    # Marche, hurlement et couverture appartiennent aussi à d'autres acteurs.
+    if "free" in actions:
+        if key in ["claws","frenzy","howl"] and phase!=2: return false
+        if key in ["march","bash","cover","free"] and phase!=1: return false
     goal=transform.affine_inverse()*destination
     clip=key
     length=maxf(.001,duration)

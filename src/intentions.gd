@@ -45,6 +45,12 @@ static func display(ui, frame: Control) -> void:
 				var status: Dictionary = Combat.Statuses.catalog()[plan.status]
 				intent = "%d dégâts · %s %d" % [plan.damage,status.name,plan.duration]
 				detail += "\n" + status.description
+			if plan.has("block"):
+				intent = "%d dégâts · +%d arm." % [plan.damage,plan.block]
+				detail += "\nGagne aussi %d armure." % plan.block
+			if plan.get("restore",false):
+				intent = "%d dégâts · rend les vols" % plan.damage
+				detail += "\nAprès la frappe, restitue tous les points volés."
 			if unit.model == "wax_child":
 				if plan.get("suicide",false):
 					intent = "%d dégâts · fond" % plan.damage
@@ -56,6 +62,27 @@ static func display(ui, frame: Control) -> void:
 				var counter := "riposte KO" if plan.has("removed") and not plan.get("suicide",false) else "↩ %d" % plan.returned
 				intent += " · " + counter
 				detail += "\nRiposte après l’action · −%d PV" % plan.returned
+		elif plan.has("support"):
+			var recipients := PackedStringArray()
+			for id in plan.targets:
+				recipients.append(str(field.find(id).slot+1))
+			if plan.failed:
+				intent = "Cibles perdues"
+			else:
+				if plan.has("heal"): intent = "Soin +%d" % plan.heal
+				elif plan.has("block"): intent = "Armure +%d" % plan.block
+				else: intent = "Rage +%d" % plan.rage
+				detail = "\n%s pour chaque cible · %s" % [intent,", ".join(recipients)]
+				intent += " → " + ",".join(recipients)
+		elif plan.has("steal"):
+			intent = "Vol · −%d %s" % [plan.steal,combat.modifiers.SHORT.get(plan.stat,"")] if plan.steal else "Rien à voler"
+			detail = "\nVise le meilleur score au moment du vol. Restitution au décès du voleur."
+			if plan.stat == "vitality":
+				detail += "\n−%d PV max. Perte actuelle de %d PV, sans toucher aux PV temporaires." % [2*plan.steal,plan.hp_cap_loss]
+		elif plan.get("guilt",false):
+			intent = "Défausse · −3 PV si gardée"
+			detail = "\nCulpabilité · 1 énergie pour l’épuiser, −3 PV hors armure si encore en main en fin de tour."
+			detail += "\nPlacée dans ta défausse. La défausser avant le contrôle évite la perte. Disparaît après le combat."
 		elif plan.get("bind",false):
 			intent = "Entrave · −1 énergie"
 			detail = "\nAu début de ton prochain tour. Plusieurs Entraves ne se cumulent pas."
@@ -71,6 +98,17 @@ static func display(ui, frame: Control) -> void:
 			detail = "\n" + Combat.Statuses.catalog()[plan.status].description
 		elif plan.has("block"):
 			intent = "Armure +%d" % plan.block
+			if plan.has("resistance"):
+				intent = "Arm. +%d · Résist. %d" % [plan.block,plan.resistance]
+				detail = "\n" + Combat.Statuses.catalog().resistance.description
+		elif plan.has("effects") and unit.model != "bearer":
+			intent = plan.name
+			detail = "\nPasse en phase 2 sans attaquer."
+			for step in plan.effects:
+				if step.has("status"):
+					detail += "\n%s +%d" % [Combat.Statuses.catalog()[step.status].name,step.amount]
+				elif step.has("block"):
+					detail += "\nArmure +%d" % step.block
 		elif plan.has("effects"):
 			intent = plan.name if ui.known_transformation else "???"
 			detail = "\nTransformation · remplace cette action sans attaquer."
@@ -82,6 +120,14 @@ static func display(ui, frame: Control) -> void:
 			intent = "Passe son action"
 		if plan.has("name") and not plan.has("effects"):
 			detail = "\n" + plan.name + detail
+		if unit.model == "choir_knight":
+			detail += "\nBriser toute son armure avec une attaque lui applique Vulnérabilité 1."
+		if unit.model == "name_devourer":
+			detail += "\nDans %d PV retirés, restitution du plus ancien vol." % [model.release_every-unit.ai.theft_loss]
+		if unit.model in Combat.Formation.Abbey.THIEVES:
+			for source in combat.modifiers.sources:
+				if source.get("owner") == unit.id:
+					detail += "\nVol actif · −%d %s" % [source.amount,combat.modifiers.SHORT[source.stat]]
 		var caption := "%d · %s" % [unit.slot+1,model.name]
 		var tint := ui.PALE as Color
 		if unit.has("ai"):

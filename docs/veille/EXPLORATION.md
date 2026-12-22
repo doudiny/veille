@@ -10,7 +10,7 @@ Le [rapport bis](archives/rapport-2c1-bis.md) détaille les parcours en fenêtre
 
 ## Monde et visibilité
 
-[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise le graphe v3 et le catalogue de rencontres 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
+[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la carte v4 et le catalogue de rencontres 3. Une sauvegarde v3 garde le catalogue 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
 
 [AbbeyRoutes](../../src/abbey_routes.gd) maintient quatre voies continues sur les colonnes 0, 2, 4 et 6 des rangs 1 à 14. Des passages latéraux ajoutent des carrefours et des convergences locales. Le rang 15 est la seule salle commune obligatoire. Les rangs pairs sont généralement les plus larges. La construction vérifie les accès, la progression, l’ordre des liens, les carrefours dans chaque segment et les séquences sans choix. Un échec déclenche une seule construction de secours à topologie fixe, également validée. Une erreur de catalogue reste explicite.
 
@@ -20,7 +20,24 @@ Le flux des routes porte un identifiant de version distinct. Les clés locales d
 
 ## Rencontres et réglages de test
 
+### Aventure du lot 3a.2 · v4
+
+La [distribution v4](../../src/abbey_roster.gd) ajoute onze groupes et la Pleureuse seule au tirage existant. Elle conserve le beffroi, le puits, la sacristie, les embranchements et le Grand Sonneur. Les coûts et les statistiques des adversaires antérieurs restent inchangés.
+
+| Rangs | Possibilités hors beffroi | Ajouts pour les essais |
+|---|---|---|
+| 1–2 | 6 solos | Pleureuse |
+| 3–5 | 12 solos ou duos | Pleureuse seule, avec le Sonneur ou avec le Croque-mort |
+| 6–10 | 12 groupes de deux ou trois | Copiste et Moine, Copiste et deux Enfants, Pleureuse et Porte-cercueil |
+| 11–14 | 17 groupes | Chevalier et Sœur, Confesseur et deux Pénitents, Saint et Chantre, Saint et Pleureuse, Chevalier avec Chantre et Enfant, Copiste et Confesseur |
+
+Les groupes sont équiprobables dans chaque zone sauf dans la nef. Le seul groupe de cinq y garde un poids de 1 contre 10 pour chacun des seize autres, soit une chance sur 161. Ces compositions et fréquences servent au test de difficulté.
+
+Pour chaque graine, le générateur tire trois identités parmi cinq sans remise. Il choisit une affectation parmi les triplets de rangs qui respectent les [plages du bestiaire](BESTIAIRE.md) et laissent au moins un rang libre entre deux élites. Les branches latérales excluent les passages de quête et les quatre axes continus. Le sceau ne révèle que la catégorie. La récompense reste de 20 à 30 PO par victoire.
+
 ### Nouvelle aventure · v3
+
+Cette distribution reste celle des sauvegardes de 3a.1.
 
 Les [tables de rencontres](../../data/abbey_encounters.json) complètent les [modèles à cycles](../../data/bestiary_v1.json). Les quatre axes restent libres d’élites. Sur les branches latérales, le Bourreau du cimetière occupe une salle entre les rangs 4 et 9. Le Prieur aux mains liées arrive au moins deux rangs après, au plus tard au rang 13. Les passages de la quête restent libres. Les autres emplacements de combat spécial des cartes v2 deviennent ordinaires. Au rang 15, le Grand Sonneur attend seul au sommet du beffroi.
 

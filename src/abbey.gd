@@ -1,7 +1,8 @@
 extends RefCounted
 
 const E = preload("res://src/encounters.gd")
-const VERSION = 3
+const VERSION = 4
+const Roster = preload("res://src/abbey_roster.gd")
 const Routes = preload("res://src/abbey_routes.gd")
 const START = "0a"
 const END = "15a"
@@ -43,16 +44,20 @@ static func pool(depth: int, kind: String, facts := [], category := "ordinary") 
 static func supports(world: Dictionary) -> bool:
 	match world.get("version"):
 		1,2: return world.get("catalog") == data.version
-		VERSION: return world.get("catalog") == E.abbey.get("version") and E.valid_abbey(E.abbey)
+		3: return world.get("catalog") == E.abbey.get("version") and E.valid_abbey(E.abbey)
+		VERSION: return world.get("catalog") == Roster.VERSION and E.valid_abbey(E.abbey) and Roster.valid(E)
 	return false
 
 # Les quatre axes continus restent sans élite. Les passages du puits à la
 # sacristie et au beffroi conservent aussi leur accès. Un seul lieu par élite.
-static func _elites(n: int, rooms: Dictionary) -> Dictionary:
+static func _legacy_ranks(n: int) -> Dictionary:
 	var executioner := 4 + local_seed(n,"elite_rank","executioner") % 6
 	var earliest := executioner + 2
 	var prior := earliest + local_seed(n,"elite_rank","prior") % (14 - earliest)
-	var ranks := {"executioner":executioner, "prior":prior}
+	return {"executioner":executioner, "prior":prior}
+
+static func _elites(n: int, rooms: Dictionary, version: int) -> Dictionary:
+	var ranks := _legacy_ranks(n) if version == 3 else Roster.ranks(local_seed(n,"elite_trio"))
 	var locations := {}
 	for model in ranks:
 		var candidates := []
@@ -68,10 +73,11 @@ static func _elites(n: int, rooms: Dictionary) -> Dictionary:
 static func generate(n: int, version := VERSION) -> Dictionary:
 	if version == 1:
 		return legacy(n)
-	if version not in [2,VERSION]:
+	if version not in [2,3,VERSION]:
 		return {"error":"Version de l’abbaye indisponible."}
-	var current := version == VERSION
-	if current and not E.valid_abbey(E.abbey):
+	var current := version >= 3
+	var catalog: int = Roster.VERSION if version == VERSION else E.abbey.get("version",0) if current else data.version
+	if not supports({"version":version,"catalog":catalog}):
 		return {"error":"Catalogue des rencontres de l’abbaye invalide."}
 	var seed_value := local_seed(n,"routes_v2")
 	var rooms := Routes.build(seed_value)
@@ -81,7 +87,7 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 		if not Routes.valid(rooms):
 			return {"error":"Itinéraires de secours invalides."}
 	var boss: String = "great_ringer" if current else data.bosses[local_seed(n,"boss") % data.bosses.size()]
-	var elites := _elites(n,rooms) if current else {}
+	var elites := _elites(n,rooms,version) if current else {}
 	if current and elites.is_empty():
 		return {"error":"Aucun embranchement disponible pour les élites."}
 	var early := local_seed(n,"scene","early") % 2
@@ -131,7 +137,9 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 					r.base = E.abbey.belfry
 					r.variants = [{"id":"office_noye","facts":["appel_repondu"],"priority":1}]
 				else:
-					r.base = E.choose_abbey("first" if d <= 2 else segment(d),n,"abbey/"+id)
+					var area := "first" if d <= 2 else segment(d)
+					var extra: Dictionary = Roster.EXTRA[area] if version == VERSION else {}
+					r.base = E.choose_abbey(area,n,"abbey/"+id,extra)
 			r.kind = kind
 			continue
 		r.kind = kind
@@ -146,7 +154,7 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 				ids = [boss] if boss in ids else []
 			if ids.is_empty(): return {"error":"Aucune rencontre autorisée pour "+id}
 			r.base = E.choose(ids,n,"abbey/"+id)
-	return {"version":version,"catalog":E.abbey.version if current else data.version,
+	return {"version":version,"catalog":catalog,
 		"seed":str(n),"world":1,"boss":boss,"rooms":rooms,"fallback":fallback}
 
 static func legacy(n: int) -> Dictionary:

@@ -137,6 +137,7 @@ func _read(file: String) -> Dictionary:
 		var catalog := Catalog.revision(deck.catalog_version) if scenario.is_empty() else scenario
 		if catalog.is_empty() or deck.get("deck_id") != catalog.deck_id or deck.catalog_version != catalog.version:
 			return _unavailable(str(deck.get("deck_id")) + " v" + str(deck.catalog_version))
+		if data.active.has("combat"): catalog = Catalog.for_combat(catalog)
 		if deck.get("instances") is Array:
 			for item in deck.instances:
 				if item is Dictionary and not catalog.models.has(item.get("card_id")):
@@ -156,6 +157,7 @@ func _read(file: String) -> Dictionary:
 				continue
 			if item.temporary != true or not data.active.has("combat"):
 				return {}
+			if item.card_id == "curse.guilt": continue
 			if catalog.deck_id == Catalog.ROGUE_DECK:
 				if item.card_id == "rogue.r21": return {}
 			elif catalog.deck_id != Catalog.MAGE_DECK or not catalog.models[item.card_id].has("rarity") or item.card_id == "mage.l06":
@@ -271,8 +273,10 @@ static func _valid(data: Dictionary) -> bool:
 	if not _valid_combat(data.active.get("combat"),data.active.deck.instances):
 		return false
 	var state: Dictionary = data.active.combat
+	if not _valid_abbey_effects(state,data.active.deck): return false
 	if deck_id == Catalog.ROGUE_DECK:
-		if not preload("res://src/rogue_state.gd").valid(state, data.active.deck, Catalog.revision(Catalog.ROGUE_VERSION)):
+		var rogue_catalog := Catalog.for_combat(Catalog.revision(Catalog.ROGUE_VERSION))
+		if not preload("res://src/rogue_state.gd").valid(state, data.active.deck, rogue_catalog):
 			return false
 		for key in ["gold", "bounty_gold", "next_attack", "energy_credit"]:
 			if not state.get(key) is int or state[key] < 0:
@@ -293,6 +297,24 @@ static func _valid(data: Dictionary) -> bool:
 
 static func _integer_string(value: Variant) -> bool:
 	return value is String and value.is_valid_int() and str(value.to_int()) == value
+
+# Une accusation crée exactement un exemplaire, conservé même après épuisement.
+# Les copies du Pilleur sont contrôlées séparément par RogueState.
+static func _valid_abbey_effects(state: Dictionary, deck: Dictionary) -> bool:
+	var remaining := 0
+	if state.has("formation"):
+		if not Chronicle.Combat.Formation.Theft.valid(state,Chronicle.Combat.Formation.MODELS): return false
+		for unit in state.formation.units:
+			if unit.model in ["confessor","scribe"]:
+				remaining += unit.ai.accusations
+	var rogue = state.get("rogue",{})
+	if not rogue is Dictionary or not rogue.get("copies",[]) is Array: return false
+	for item in deck.instances:
+		if item.card_id != "curse.guilt": continue
+		if not item.get("temporary",false): return false
+		if not rogue.get("copies",[]).any(func(row): return row is Dictionary and row.get("id") == item.instance_id):
+			remaining -= 1
+	return remaining == 0
 
 # Vérifier les sources d'après la révision sauvegardée sans déclencher leurs effets.
 static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary) -> bool:

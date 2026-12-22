@@ -92,7 +92,7 @@ static func step(f, card: int, op: Dictionary, selected: int, plan: Dictionary) 
 	match op.op:
 		"debt": f.rogue.debt = true
 		"free": f.rogue.free = true
-		"break_block": f.enemy_block = maxi(0, f.enemy_block - op.amount)
+		"break_block": f.break_guard(op.amount)
 		"corpses": f.rogue.corpses += op.amount
 		"loot": f.gold += State.draw(f.rogue, f._seed, op.amount, op.maximum)
 		"insurance":
