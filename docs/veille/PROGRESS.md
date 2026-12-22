@@ -2,6 +2,10 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Conception du lot 3a.2 validée
+
+Les [six arbitrages](BESTIAIRE.md#lot-3a2) sont validés. La version jouable sur `main` reste celle de `5f4eb8a`, avec neuf adversaires ordinaires et deux élites. Le développement de 3a.2 attend une demande explicite. Les mesures de 3a.1b ci-dessous serviront de référence pour la future comparaison.
+
 ## 22 décembre 2026 · Simulation de l’Abbaye 3a.1b validée sur main
 
 [Objectifs validés](Veille-3a1b.md) · [Relecture des choix et grille anonyme](SIMULATION.md)

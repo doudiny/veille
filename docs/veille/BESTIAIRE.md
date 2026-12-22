@@ -24,6 +24,18 @@ Pour les effectifs, cette fiche remplace la cible initiale de 12 ordinaires et 3
 
 **Lecture.** « Aventure » désigne la carte actuelle. La [distribution de l’abbaye v3](../../data/abbey_encounters.json) réemploie les [modèles à cycles](../../data/bestiary_v1.json) de la galerie. « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les obtenir ou les jouer relève de leur propre lot. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
 
+## Lot 3a.2
+
+Le 22 décembre 2026, le joueur valide les [six arbitrages de conception](DECISIONS.md#bestiaire-du-lot-3a2). Les lignes « Fiche » restent à développer. Le lot couvre la Pleureuse, le Copiste aveugle, le Chevalier du chœur, le Chantre dissonant, le Confesseur et le Saint décapité, ainsi que la Matrone des fosses, le Dévoreur de noms et les Jumeaux du dernier office.
+
+**Mesure de la difficulté.** Introduire les synergies sans augmenter les statistiques existantes. Après intégration, rejouer [les 2 700 parcours](SIMULATION.md) sur les graines 1 à 300 avec les trois profils et les trois classes. Comparer au témoin de 3a.1b par classe, du départ au rang 8, puis au boss et à la victoire. La cible intermédiaire reste proche de 40 % de victoires par départ pour un joueur ayant effectué une dizaine de parties. Les valeurs ci-dessous servent aux essais. Les réglages définitifs relèvent de 3a.5.
+
+**Soutiens.** Les pourcentages de la Pleureuse, du Chantre et de la Matrone sont les poids de départ. À chaque sélection libre, écarter les actions impossibles ou en récupération et répartir leur poids au prorata des actions disponibles. Conserver les ouvertures, réactions et transitions imposées.
+
+**Vols.** Le Copiste, le Dévoreur et le Raturier visent la caractéristique effective la plus élevée au moment de chaque vol. En cas d’égalité, tirer parmi les ex æquo de façon reproductible à partir de la graine. Plusieurs voleurs peuvent agir indépendamment. À la mort de l’un, restituer immédiatement ses seuls prélèvements. Chaque point de Vitalité volé réduit les PV maximum de 2. Plafonner les PV actuels sans toucher aux réserves temporaires. Rétablir le maximum sans soigner à la restitution. Voir les [règles de restitution](MODIFIERS.md#vol-échange-et-pv).
+
+**Malédiction du Confesseur et du Scribe.** **Culpabilité** (Malédiction temporaire, 1 énergie pour l’épuiser) fait perdre 3 PV par exemplaire encore en main en fin de tour, en ignorant l’armure. Une défausse volontaire avant le contrôle de fin de tour évite la perte pour cet exemplaire. La carte suit les interactions habituelles du Mage avec les Malédictions et disparaît à la fin du combat.
+
 ## Ennemis ordinaires
 
 Les groupes et les synergies assurent la progression. Un même modèle garde ses caractéristiques. Les ennemis d’une première zone peuvent revenir plus loin. Une apparition ne requiert pas d’avoir déjà vu cet adversaire. Aux étapes 1 et 2, un seul adversaire par combat.
@@ -52,20 +64,20 @@ Les groupes et les synergies assurent la progression. Un même modèle garde ses
 - **Sonneur sans langue.** Gagne 5 armure, frappe à 12, se repose puis recommence.
 - **Chien de fosse.** Morsure à 6, Lacération à 3 × 3, Grognement pour +1 Rage. La mort d’un autre chien ajoute 1 Rage pour les intentions suivantes, sans fausser l’attaque déjà annoncée.
 - **Pénitent.** Flagellation coûte 4 PV et donne 2 Rage. Il peut en mourir. Deux Châtiments de base 5 suivent.
-- **Pleureuse.** Lamentation applique Faiblesse 1 à l’ouverture. Puis Sanglot à 5 (60 %) ou Désespoir, Vulnérabilité 1 (40 %, délai de deux tours). À la mort d’un allié, placer la Lamentation à la prochaine sélection libre. Conserver l’action engagée. Seule, elle privilégie ses attaques.
+- **Pleureuse.** Lamentation applique Faiblesse 1 à l’ouverture. Puis Sanglot à 5 (60 %) ou Désespoir, Vulnérabilité 1 (40 %, délai de deux tours). À la mort d’un allié, placer la Lamentation à la prochaine sélection libre. Conserver l’action engagée. Seule, elle choisit systématiquement Sanglot à 5 lors de ses sélections libres.
 - **Croque-mort.** Creuser donne 8 armure, Jet de terre inflige 4 et applique Faiblesse 1, Coup de pelle inflige 14. Le nom le distingue du Fossoyeur.
 
 ### Le cloître des silencieux
 
 - **Sœur des cendres et Porte-cercueil.** Conserver [leurs priorités, poids et transitions](Veille-2b8.md#trois-prototypes-jouables). Le second abandonne son cercueil à 24 PV ou moins, libère un premier corps et gagne 2 Rage. Deux corps au total, même en cas de mort avant la transition.
 - **Moine aux chaînes.** Entrave retire 1 énergie au début du prochain tour du joueur. Plusieurs Entraves ne se cumulent pas et les autres sources d’énergie continuent d’agir. Suivent Fouet de chaînes à 4 × 2 puis Étranglement à 10.
-- **Copiste aveugle.** Rature vole 3 points au meilleur score effectif, un vol actif au maximum, restitution immédiate à la mort. Plume acérée à 7, Annotation applique Faiblesse 1, Déchirure à 11 si le vol est actif. Le départage des égalités doit rester reproductible.
+- **Copiste aveugle.** Rature vole 3 points au meilleur score effectif, un vol actif au maximum, restitution immédiate à la mort. Plume acérée à 7, Annotation applique Faiblesse 1, Déchirure à 11 si le vol est actif. Pour les égalités, appliquer la [règle commune de vol](#lot-3a2).
 - **Enfant de cire.** Vacillement à 3, Fonte à 5, Combustion à 16 puis mort volontaire. Afficher le décompte. Aucun corps ni gain exigeant explicitement que le joueur l’ait tué. Le Contrat conserve sa règle de mort toutes causes.
 
 ### La nef des dernières vêpres
 
 - **Chevalier du chœur.** Garde sacrée donne 14 armure, Frappe cérémonielle inflige 12, Position défensive donne 8 armure et Résistance 1, Balayage inflige 5 × 3. Si une attaque du joueur brise entièrement son armure, il reçoit Vulnérabilité 1.
-- **Chantre dissonant.** Un seul par groupe. Chant guerrier donne 1 Rage aux alliés (délai de trois tours), Litanie leur donne 5 armure. Fausse note à 8 ou Hurlement à 12 lorsqu’il est seul.
+- **Chantre dissonant.** Un seul par groupe. Avec des alliés, Chant guerrier leur donne 1 Rage (30 %, délai de trois tours), Litanie leur donne 5 armure (35 %) et Fausse note inflige 8 dégâts (35 %). Seul, il utilise Hurlement à 12.
 - **Confesseur.** Accusation ajoute à la défausse une **Culpabilité** (Malédiction temporaire, 1 énergie pour l’épuiser, perte de 3 PV en fin de tour si elle reste en main). Sentence inflige 11, Repentir forcé applique Vulnérabilité 1.
 - **Saint décapité.** Marche solennelle à 10 (40 %), Prière silencieuse pour 10 armure (30 %) ou Regard du saint pour Faiblesse 2 (30 %). À 28 PV ou moins, Le dernier commandement remplace l’action. Il pose sa tête, dégaine et gagne 2 Rage. La tête reste décorative. Ensuite, Décapitation à 15 (35 %), Frénésie à 3 × 4 (40 %) ou Marche aveugle à 8 et 6 armure (25 %).
 
@@ -81,7 +93,7 @@ Chacun de ces trois adversaires laisse un corps. Une victoire ajoute le gain nar
 
 ## Élites
 
-Entre zéro et trois élites sur un itinéraire. Jamais deux étapes consécutives, jamais deux fois la même élite dans le monde. Au moins une route complète permet de les éviter. Plusieurs branches peuvent en proposer au même rang. L’identité visible dans le laboratoire de test reste cachée sur la carte de l’aventure.
+La carte v3 de 3a.1 propose deux élites. Pour 3a.2, placer trois rencontres distinctes parmi les cinq ci-dessous sur chaque nouvelle carte, dans leurs plages de rangs. Conserver provisoirement 20 à 30 PO par victoire contre une élite. Un itinéraire peut en croiser de zéro à trois. Jamais deux étapes consécutives, jamais deux fois la même élite dans le monde. Au moins une route complète permet de les éviter. Plusieurs branches peuvent en proposer au même rang. L’identité visible dans le laboratoire de test reste cachée sur la carte de l’aventure.
 
 | Rencontre | Étapes | PV | Corps | Fragment | État |
 |---|---|---:|---:|---|---|
@@ -92,10 +104,18 @@ Entre zéro et trois élites sur un itinéraire. Jamais deux étapes consécutiv
 | Jumeaux du dernier office | 10–14 | 48 chacun | 2 | Souvenir et Fragilité | Fiche |
 
 - **Bourreau.** Aiguiser donne 8 armure. Sentence applique Vulnérabilité 1 pour couvrir l’Exécution du tour suivant (18, soit 27 sous Vulnérabilité). S’il perd au moins 20 PV du fait du joueur pendant la préparation de l’Exécution, elle devient Chanceler et il passe son action. La Récupération qui suit reste un tour de repos. Afficher l’avancement dans l’intention.
-- **Matrone.** Un Chien de fosse de chaque côté. Elle peut les soigner de 5, leur donner 1 Rage au plus une fois tous les trois tours, leur donner 7 armure ou infliger 9. Chaque chien qui meurt lui donne 2 Rage. Sans chiens, Deuil sauvage consomme sa prochaine action puis elle alterne 4 × 3, 12 et 8 armure. Si elle tombe la première, ses chiens perdent seulement la Rage qu’elle leur avait donnée. Pas de renforts.
+- **Matrone.** Un Chien de fosse de chaque côté. Avec ses chiens, elle peut les soigner de 5 (30 %), leur donner 1 Rage au plus une fois tous les trois tours (25 %), leur donner 7 armure (25 %) ou infliger 9 dégâts (20 %). Chaque chien qui meurt lui donne 2 Rage. Sans chiens, Deuil sauvage consomme sa prochaine action puis elle alterne 4 × 3, 12 et 8 armure. Si elle tombe la première, ses chiens perdent seulement la Rage qu’elle leur avait donnée. Pas de renforts.
 - **Prieur.** Vœu de silence applique Entrave. Suivent Prière douloureuse à 12, Vœu de faiblesse pour deux tours, Châtiment à 5 × 3 et Recueillement pour 10 armure. S’il reste au moins 1 énergie à la fin du tour du joueur, le Prieur perd 6 PV à travers son armure, une seule fois.
 - **Dévoreur.** Vole 3 points au meilleur score, frappe à 12, recalcule le meilleur score pour en voler 3, gagne 10 armure, puis inflige 18 en restituant les vols. Chaque tranche de 25 PV retirés par le joueur rend le plus ancien vol encore actif. Garder l’excédent et tout restituer au décès.
-- **Jumeaux.** Le Scribe ajoute à la défausse une **Culpabilité** (1 énergie pour l’épuiser, −3 PV si elle reste en main en fin de tour, temporaire), donne 7 armure aux deux frères puis frappe à 8. Le Raturier inflige 9, vole 2 au meilleur score sans cumul puis frappe à 4 × 3. Le survivant consacre une action à déchirer le registre, gagne 2 Rage et 10 armure. Si les deux meurent dans le même tour, aucune transition. Les cycles offensifs après cette transition restent à chiffrer. Aucune résurrection.
+- **Jumeaux.** Le Scribe ajoute à la défausse une **Culpabilité** (1 énergie pour l’épuiser, −3 PV si elle reste en main en fin de tour, temporaire), donne 7 armure aux deux frères puis frappe à 8. Le Raturier inflige 9, vole 2 au meilleur score sans cumul puis frappe à 4 × 3. Le survivant consacre une action à déchirer le registre, gagne 2 Rage et 10 armure. Si les deux meurent dans le même tour, aucune transition. Aucune résurrection.
+
+Après cette action de transition, le survivant répète le cycle suivant. Les valeurs sont indiquées avant les 2 points de Rage gagnés en déchirant le registre.
+
+| Action | Scribe survivant | Raturier survivant |
+|---|---|---|
+| 1 | Ajoute à la défausse une **Culpabilité** (Malédiction temporaire, 1 énergie pour l’épuiser, −3 PV hors armure si elle reste en main en fin de tour). | Frappe à 12. |
+| 2 | Frappe à 10 et gagne 6 armure. | Frappe à 4 × 3. |
+| 3 | Frappe à 14. | Frappe à 8 et gagne 8 armure. |
 
 ## Boss du monde 1
 
@@ -133,4 +153,4 @@ Sommet du beffroi. Masque de bronze, cloche monumentale sur les épaules, chaîn
 
 ## À préparer avant la carte définitive
 
-Distinguer les essais au deck de départ et la difficulté d’un affrontement de fin de monde avec un deck construit. La distribution définitive, les poids non précisés des soutiens, les deux cycles des Jumeaux survivants, le scénario complet, les gains, les fragments et le Registre dépassent cette première tranche. Les interactions possibles du Battant rouillé avec le Grand Sonneur et du médaillon avec la Veuve restent des pistes narratives. Toute modification des anciennes offres, rencontres et sauvegardes doit prévoir leur relecture.
+Distinguer les essais au deck de départ et la difficulté d’un affrontement de fin de monde avec un deck construit. Les fréquences définitives des groupes restent à éprouver. Le scénario complet, les gains spéciaux, les fragments et le Registre dépassent le lot 3a.2. Les interactions possibles du Battant rouillé avec le Grand Sonneur et du médaillon avec la Veuve restent des pistes narratives. Toute modification des anciennes offres, rencontres et sauvegardes doit prévoir leur relecture.
