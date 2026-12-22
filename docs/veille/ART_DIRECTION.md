@@ -4,7 +4,7 @@
 
 Ce guide donne les intentions visuelles et les critères de contrôle. Le brief historique ne commande aucune nouvelle livraison.
 
-## Interface de combat à étudier
+## Interface de combat
 
 Le 22 décembre 2026, le joueur valide ces quatre améliorations et leur animation commune pour [3a.2b](Veille-3a2b.md). L’éventail se déploie au survol à 125 %. Les bulles adoptent le parchemin ivoire vieilli, le trait noir irrégulier et des pictogrammes colorés. La flèche fine désigne les silhouettes cerclées de blanc.
 
@@ -15,7 +15,7 @@ Le 22 décembre 2026, le joueur valide ces quatre améliorations et leur animati
 | Entourer l’ennemi visé d’un halo blanc en glissant la flèche | Remplacer le grand rectangle visible par un halo qui suit le contour animé. Conserver la surface de ciblage, la flèche et l’aperçu des effets. Vérifier la disparition du halo à l’annulation et quand la cible meurt. |
 | Montrer les intentions dans des bulles de bande dessinée | Orienter la pointe vers l’adversaire concerné. Éviter les recouvrements et garder visibles les impacts multiples, les soutiens et les changements de phase. Respecter les intentions cachées. |
 
-Commencer par les bulles et le halo sur un groupe de cinq à 1280 × 720, puis ajuster ensemble l’éventail et la transparence. Refaire les essais à 1600 × 900 et 1920 × 1080, au clic et en glissant. Conserver les règles de combat et le nombre de cartes autorisé en main.
+Dans la [version validée](Veille-3a2b.md#journal-des-ajustements-du-22-décembre-2026), la ligne de sol passe de 431 à 463. Les jauges indiquent les PV actuels et le maximum. Le cartouche turquoise du héros s’adapte à la taille du peuple et montre le blocage dans un bouclier bleu. Les jauges adverses sont rouges. L’armure reste lisible à côté. Les piles latérales dégagent le centre de l’éventail quand une carte monte. Contrôler les cinq bulles et le halo à 1280 × 720. Refaire les essais à 1600 × 900 et 1920 × 1080, au clic et en glissant. Conserver les règles de combat et le nombre de cartes autorisé en main.
 
 ## Le Chœur · 22 décembre 2026
 

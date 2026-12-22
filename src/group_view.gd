@@ -1,5 +1,9 @@
 extends "res://veille_visuals/battle_view.gd"
 
+# Les zones et le décor suivent la même ligne de sol à toutes les résolutions.
+const FIELD_SHIFT := 32
+const DUEL_ZONE := Rect2(775,111+FIELD_SHIFT,409,326)
+
 # Les adversaires historiques gardent le dessin du Guetteur.
 var lineup := []
 var actor_id := ""
@@ -145,7 +149,7 @@ static func center(slot: int, count: int) -> float:
 
 static func zone(slot: int, count: int) -> Rect2:
 	var width := minf(244,828.0/count - 4)
-	return Rect2(center(slot,count)-width/2,115,width,321)
+	return Rect2(center(slot,count)-width/2,115+FIELD_SHIFT,width,321)
 
 func oval(x,y,w,h,col):
 	if not lineup.is_empty() and x == 965 and y == 431:
@@ -156,6 +160,9 @@ func oval(x,y,w,h,col):
 		return
 	super.oval(x,y,w,h,col)
 
+func show_watcher(_id: String) -> bool:
+	return true
+
 func watcher():
 	if lineup.is_empty():
 		super.watcher()
@@ -164,7 +171,7 @@ func watcher():
 	var now := time
 	zoom = minf(0.68,2.65/lineup.size())
 	for unit in lineup:
-		if figures.has(unit.id):
+		if figures.has(unit.id) or not show_watcher(unit.id):
 			continue
 		var struck := impacts.any(func(h): return h.get("target_id") == unit.id)
 		if unit.hp <= 0 and not (struck and current == "strike" and age < 0.41):

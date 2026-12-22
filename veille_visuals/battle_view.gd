@@ -1,6 +1,7 @@
 extends Node2D
 ## Présentation seule. Une unité locale représente un pixel du cadre 1280 × 720.
 const RACES = ["human","elf","dwarf","orc","goblin"]
+const HERO_HEIGHTS = [1.0,1.05,0.80,1.12,0.73]
 const LENGTHS = {"strike":0.8,"guard":0.38,"enemy":1.08,"lost":1.55,"won":1.0}
 const face = preload("res://veille_visuals/Lora_700Bold.ttf")
 const images = {
@@ -171,7 +172,7 @@ func hero(id,x,y,s,mode,f,alpha):
     var at = clampf(f,0,1)*(len(clip)-1)
     var j = int(min(floor(at),len(clip)-2))
     var sx = s*[1,0.95,1.04,1.10,0.80][id]
-    var sy = s*[1,1.05,0.80,1.12,0.73][id]
+    var sy = s*HERO_HEIGHTS[id]
     for i in range(len(poses.parts)):
         var p = poses.parts[i]
         var k = i*3
@@ -224,7 +225,7 @@ func watcher():
             glow(tx,ty,37,"#ffa935")
             dot(tx,ty,6,"#fff7b0")
 
-func actors():
+func paint_hero():
     var mode = pick(shield>0,1,0)
     var f = fmod(time/4.0,1.0)
     var alpha = 1.0
@@ -243,9 +244,12 @@ func actors():
         mode = 6
         f = age/1.3
         alpha = 1-smoothstep(0.6,1.55,age)
-    watcher()
     if not active_actor and alpha>0.001:
         hero(race,286,431,0.304,mode,f,alpha)
+
+func actors():
+    watcher()
+    paint_hero()
     if phase=="strike" and age>=0.4 and age<0.56:
         var q = (age-0.4)/0.16
         ln(940+q*81,231+q*90,1032,333,"#fff5c9",4*(1-q))

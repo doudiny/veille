@@ -105,19 +105,12 @@ func inspect_trial(id: String) -> void:
 		assert(unit.model == group.positions[i] and unit.hp == health[unit.model])
 		if unit.model != "watcher":
 			assert(view.figures[unit.id].is_visible_in_tree())
-		var intent: Control
+		var intent := scene.page.find_child("Intent_"+unit.id,true,false) as PanelContainer
+		assert(intent != null and intent.is_visible_in_tree())
 		if historical:
-			var caption := "1 · %s" % group.name
-			assert(shows(scene.page,caption))
-			for line in scene.page.find_children("*","Label",true,false):
-				if line.text == caption:
-					intent = line.get_parent().get_parent()
-					break
+			assert(shows(intent,"1 · %s" % group.name))
 			assert(shows(intent,{"watcher":"Attaque  6","bearer":"Attaque  6","ash_sister":"Attaque  5",
 				"bell_ringer":"Armure +5","drowned_ringer":"Armure +5"}[unit.model]))
-		else:
-			intent = scene.page.find_child("Intent_"+unit.id,true,false)
-		assert(intent != null and intent.is_visible_in_tree())
 		for line in intent.find_children("*","Label",true,false):
 			assert(intent.get_global_rect().grow(1).encloses(line.get_global_rect()),line.text)
 	await capture("combat-"+id)

@@ -62,4 +62,4 @@ godot --fixed-fps 60 --disable-vsync --script tests/abbey_world_visuals.gd -- --
 
 ## Suite à décider
 
-Les [quatre pistes d’interface](ART_DIRECTION.md#interface-de-combat-à-étudier) ont été validées dans le [lot 3a.2b](Veille-3a2b.md). La difficulté reste à étudier en 3a.5. Les autres rencontres événementielles et finales relèvent de lots séparés.
+Les [quatre pistes d’interface](ART_DIRECTION.md#interface-de-combat) ont été validées dans le [lot 3a.2b](Veille-3a2b.md). La difficulté reste à étudier en 3a.5. Les autres rencontres événementielles et finales relèvent de lots séparés.

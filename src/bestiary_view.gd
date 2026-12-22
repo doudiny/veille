@@ -1,5 +1,6 @@
 extends Control
 
+const IntentView = preload("res://src/intent_view.gd")
 const Field = preload("res://src/formation.gd")
 const Actor = preload("res://veille_visuals/enemies/abbey_cycles.tscn")
 const Floor = preload("res://src/group_view.gd")
@@ -554,42 +555,23 @@ static func intentions(ui, frame: Control) -> void:
 			action_name = "Poison mortel" if plan.has("fatal") else "Action annulée"
 			if fight.outcome != Fight.Outcome.ACTIVE:
 				action_name = "Combat terminé"
-		var area := Floor.zone(unit.slot,units.size())
-		var panel := PanelContainer.new()
-		panel.name = "Intent_"+unit.id
-		var width := 390 if units.size() == 1 else 326 if units.size() == 2 else 256
-		panel.position = Vector2(area.get_center().x-width*.5,114)-ui.page.position
-		panel.size = Vector2(width,90)
-		panel.add_theme_stylebox_override("panel",skin(Color("0a151ff4"),GOLD if unit.ai.phase == 2 else TEAL))
-		frame.add_child(panel)
-		var rows := VBoxContainer.new()
-		rows.add_theme_constant_override("separation",0)
-		rows.alignment = BoxContainer.ALIGNMENT_CENTER
-		rows.mouse_filter = MOUSE_FILTER_IGNORE
-		panel.add_child(rows)
-		ui.label_at(rows,title,15,WHITE)
-		var stats := PackedStringArray(["%d / %d PV" % [unit.hp,data.max_hp]])
+		var area := Floor.zone(unit.slot, units.size())
+		var life := "%d / %d PV" % [unit.hp, data.max_hp]
 		if unit.block > 0:
-			stats.append("%d armure" % unit.block)
+			life += "  ·  %d armure" % unit.block
+		var marks := PackedStringArray()
 		for key in unit.statuses:
 			var rule: Dictionary = Field.S.catalog()[key]
-			stats.append("%s %d" % [rule.name if unit.statuses.size() == 1 else rule.short,unit.statuses[key].value])
-			note += "\n%s · %s" % [rule.name,rule.description]
-		ui.label_at(rows,"  ·  ".join(stats),13,GREY)
+			marks.append("%s %d" % [rule.name if unit.statuses.size() == 1 else rule.short, unit.statuses[key].value])
+			note += "\n%s · %s" % [rule.name, rule.description]
 		var intent := action_name
 		if not effect.is_empty():
 			intent += "  ·  " + ", ".join(effect)
-		if units.size() >= 3 and intent.length() > 31:
-			intent = action_name
-			if guide.is_empty(): guide = ", ".join(effect)
-			else: intent += "  ·  "+", ".join(effect)
-		ui.label_at(rows,intent,13 if intent.length() > 34 else 15,GOLD)
+		var tooltip := title + "  ·  " + intent
 		if not guide.is_empty():
-			ui.label_at(rows,guide,13,TEAL)
-		for line in rows.get_children():
-			line.mouse_filter = MOUSE_FILTER_IGNORE
-		panel.tooltip_text = title + "  ·  " + intent
-		if not guide.is_empty():
-			panel.tooltip_text += "\n" + guide
-		panel.tooltip_text += "\n" + note
-		panel.accessibility_name = panel.tooltip_text
+			tooltip += "\n" + guide
+		tooltip += "\n" + note
+		var field = fight.formation
+		var active: bool = field.phase and not field.pending.is_empty() and field.pending.front() == unit.id
+		IntentView.present(ui, frame, unit.id, area, title, life, " · ".join(marks),
+				intent, guide, tooltip, plan, active)

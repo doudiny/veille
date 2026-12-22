@@ -4,6 +4,10 @@ const Lab = preload("res://tests/fixtures/modifier_actions.gd")
 const Modifiers = preload("res://src/stat_modifiers.gd")
 const Rules = preload("res://src/departure.gd")
 const Combat = preload("res://src/combat.gd")
+const HandFan = preload("res://src/hand_fan.gd")
+const IntentView = preload("res://src/intent_view.gd")
+const CombatHud = preload("res://src/combat_hud_view.gd")
+const TargetHalo = preload("res://src/target_halo.gd")
 const CardButton = preload("res://src/card_button.gd")
 const DeckView = preload("res://src/deck_view.gd")
 const RogueView = preload("res://src/rogue_view.gd")
@@ -29,6 +33,8 @@ var encounter := ""
 var known_transformation := false
 var aim := preload("res://src/targeting.gd").new()
 var actor_wait := 0.0
+var fan: HandFan
+var halo: TargetHalo
 const GOLD = Color("e7bd80")
 const PALE = Color("e6f3ee")
 const MUTED = Color("a0bfbe")
@@ -97,6 +103,8 @@ func _ready() -> void:
 		store.scenario = scenario
 	book = store.load_profile() if store else Chronicle.new()
 	add_child(stage)
+	halo = TargetHalo.new(stage.view,aim)
+	stage.add_child(halo)
 	add_child(page)
 	add_child(aim)
 	aim.play_requested.connect(play_card)
@@ -143,6 +151,8 @@ func button_at(parent: Control, caption: String, action: Callable) -> void:
 
 func clear_page() -> void:
 	aim.reset()
+	fan = null
+	if halo: halo.clear()
 	for child in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
@@ -431,25 +441,67 @@ func abandon() -> void:
 		combat = null
 		save_progress()
 
-func health_at(row: Control, title: String, current: int, maximum: int, tint: Color, states: Dictionary) -> void:
+func health_at(frame: Control, title: String, current: int, maximum: int, armor: int,
+		states: Dictionary, friendly: bool) -> void:
+	var panel := PanelContainer.new()
+	panel.name = "HeroVitals" if friendly else "DuelVitals"
+	var skin := StyleBoxFlat.new()
+	skin.bg_color = Color("0a1722ef")
+	skin.border_color = Color("689197") if friendly else Color("a87c69")
+	skin.set_border_width_all(1)
+	skin.set_corner_radius_all(7)
+	skin.content_margin_left = 8
+	skin.content_margin_right = 8
+	skin.content_margin_top = 2
+	skin.content_margin_bottom = 4
+	panel.add_theme_stylebox_override("panel",skin)
+	frame.add_child(panel)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size.x = 340
-	row.add_child(box)
-	label_at(box, "%s    ·    %d / %d PV" % [title, current, maximum], 17, PALE)
-	box.add_theme_constant_override("separation", 1)
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size.y = 10
-	bar.max_value = maximum
-	bar.value = current
-	for part in ["background", "fill"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = tint if part == "fill" else Color("314550")
-		style.set_corner_radius_all(6)
-		bar.add_theme_stylebox_override(part, style)
-	box.add_child(bar)
-	if states.is_empty():
-		return
+	box.add_theme_constant_override("separation",1)
+	panel.add_child(box)
+	var heading := label_at(box,title,16,Color("fff0ce"))
+	heading.add_theme_font_override("font",IntentView.LORA)
+	var meter := centered_row(box)
+	meter.add_theme_constant_override("separation",5)
+	var bar := IntentView.life_bar(meter,current,maximum,friendly)
+	bar.custom_minimum_size = Vector2(193,20)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if friendly or armor > 0:
+		var shield := label_at(meter,str(armor),15,Color("e4f9ff"))
+		shield.name = "Block"
+		shield.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		shield.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color("24435c")
+		plate.set_corner_radius_all(4)
+		plate.content_margin_left = 23
+		plate.content_margin_right = 6
+		shield.add_theme_stylebox_override("normal",plate)
+		shield.custom_minimum_size.x = 48
+		shield.draw.connect(draw_shield.bind(shield))
+		shield.mouse_filter = Control.MOUSE_FILTER_STOP
+		shield.tooltip_text = "Blocage · %d dégâts absorbables" % armor
+		shield.accessibility_name = shield.tooltip_text
+	if not states.is_empty():
+		status_badges(box,states)
+	# Centrer sur le combattant, en laissant sa coiffe et ses gestes dégagés.
+	var width := maxf(260,panel.get_combined_minimum_size().x)
+	panel.size = Vector2(width,panel.get_combined_minimum_size().y)
+	var x := 286.0 if friendly else 996.0
+	var y := 91.0
+	if friendly:
+		var height: float = stage.view.HERO_HEIGHTS[stage.view.race]
+		y = maxf(y,roundf(stage.position.y + 431 - 18 - 250*height) - panel.size.y)
+	panel.position = Vector2(roundf(x-width*0.5),y) - page.position
+
+func draw_shield(label: Label) -> void:
+	var shape := PackedVector2Array([Vector2(4,4),Vector2(11,2),Vector2(18,4),
+		Vector2(17,12),Vector2(11,18),Vector2(5,12),Vector2(4,4)])
+	label.draw_colored_polygon(shape,Color("4785aa"))
+	label.draw_polyline(shape,Color("cbecf8"),1.5,true)
+	label.draw_line(Vector2(11,4),Vector2(11,16),Color("9ed4ee"),1.4,true)
+
+func status_badges(box: Control, states: Dictionary) -> void:
 	var badges := HBoxContainer.new()
 	badges.alignment = BoxContainer.ALIGNMENT_CENTER
 	badges.add_theme_constant_override("separation", 8)
@@ -457,10 +509,10 @@ func health_at(row: Control, title: String, current: int, maximum: int, tint: Co
 	for id in states:
 		var definition: Dictionary = Combat.Statuses.catalog()[id]
 		var positive: bool = definition.kind == "positive"
-		var title_text: String = definition.name if states.size() <= 2 else definition.short
+		var title_text: String = definition.name if states.size() == 1 else definition.short
 		var unit := "ch" if definition.stack == "add" else "t"
 		var text := "%s %s %d %s" % ["+" if positive else "−", title_text, states[id].value, unit]
-		var badge := label_at(badges, text, 15, Color("84dfd0") if positive else Color("ffb29a"))
+		var badge := label_at(badges, text, 12 if states.size() > 3 else 14, Color("84dfd0") if positive else Color("ffb29a"))
 		badge.mouse_filter = Control.MOUSE_FILTER_STOP
 		badge.tooltip_text = "%s · %s · %d %s\n%s" % [definition.name, "positif" if positive else "négatif",
 			states[id].value, "charge(s)" if unit == "ch" else "tour(s)", definition.description]
@@ -556,12 +608,13 @@ func show_pacts(parent: Control) -> void:
 # Le cadre de référence reste à l'échelle 1. Ces zones réutilisent les
 # contrôles du duel en laissant le quai libre entre les jauges et la main.
 func duel_band(frame: Control, y: int, height: int, tint: Color) -> VBoxContainer:
-	var background := ColorRect.new()
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background.color = tint
-	background.position = Vector2(0, y) - page.position
-	background.size = Vector2(1280, height)
-	frame.add_child(background)
+	if tint.a > 0:
+		var background := ColorRect.new()
+		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		background.color = tint
+		background.position = Vector2(0, y) - page.position
+		background.size = Vector2(1280, height)
+		frame.add_child(background)
 	var stack := VBoxContainer.new()
 	stack.position = Vector2(0, y - page.position.y)
 	stack.size = Vector2(1120, height)
@@ -668,7 +721,28 @@ func show_purse(top: Control, active: bool) -> void:
 	else:
 		label_at(row, "Primes reçues · +%d PO" % combat.bounty_gold, 15, PALE)
 
+func pile_column(frame: Control, left: bool) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.name = "LeftPiles" if left else "RightPiles"
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.position = Vector2(10 if left else 1146,485) - page.position
+	column.size = Vector2(124,180)
+	frame.add_child(column)
+	return column
+
+func show_piles(frame: Control) -> void:
+	var left := pile_column(frame,true)
+	var right := pile_column(frame,false)
+	label_at(left,"Énergie   %d / 3" % combat.energy,22,GOLD)
+	deck_button(left)
+	DeckView.shortcut(left,"Pioche · %d" % combat.draw_pile.size(),browse_cards.bind("draw"))
+	fan.discard_pile = DeckView.shortcut(right,"Défausse · %d" % combat.discard.size(),browse_cards.bind("discard"))
+	fan.exhausted_pile = DeckView.shortcut(right,"Épuisées · %d" % combat.exhausted.size(),show_exhausted)
+	CombatHud.piles(left)
+	CombatHud.piles(right)
+
 func show_combat() -> void:
+	var memory := fan.snapshot() if is_instance_valid(fan) and fan.is_inside_tree() and fan.fight == combat else {}
 	if not stage.visible:
 		stage.sync(combat, hero.get("race_id", ""), hero.get("id", ""))
 	clear_page()
@@ -678,8 +752,8 @@ func show_combat() -> void:
 	var top := duel_band(frame, 0, 48, Color("0b1420fa"))
 	top.position.x = 20 - page.position.x
 	top.size.x = 1240
-	var gauges := duel_band(frame, 48, 63, Color("0b1420df"))
-	var bottom := duel_band(frame, 437, 283, Color("0b1420e6"))
+	var controls := duel_band(frame, 48, 41, Color.TRANSPARENT)
+	var bottom := duel_band(frame, 473, 247, Color.TRANSPARENT)
 	bottom.add_theme_constant_override("separation", 4)
 	var choice: String = combat.choice.get("kind",combat.casting.choice.get("kind",""))
 	var active := combat.outcome == Combat.Outcome.ACTIVE
@@ -722,13 +796,8 @@ func show_combat() -> void:
 		summary.tooltip_text = hint + "\n" + Passives.description(definition)
 	if hero.id == "rogue" and not active:
 		show_purse(top, false)
-	var row := centered_row(gauges)
 	var race_name: String = options.races.get(hero.race_id, {}).get("name", "Race inconnue")
-	health_at(row, hero.name + " · " + race_name, combat.hp, combat.max_hp(), Color("73cebb"), combat.player_statuses)
-	var middle := VBoxContainer.new()
-	middle.custom_minimum_size.x = 300
-	row.add_child(middle)
-	label_at(middle, "Ton blocage   %d" % combat.block, 18, PALE)
+	health_at(frame, hero.name + " · " + race_name, combat.hp, combat.max_hp(), combat.block, combat.player_statuses, true)
 	if combat.group:
 		# En aventure, la formation sauvegardée détermine les gestes à annoncer.
 		# Le sélecteur du bestiaire ne décrit que les duels d’essai.
@@ -744,19 +813,29 @@ func show_combat() -> void:
 			action = "Phase ennemie"
 		elif active and combat.guilt_loss() > 0:
 			action = "Fin de tour · −%d PV hors armure" % combat.guilt_loss()
-		label_at(row,action,16,GOLD)
+		var occupied: bool = combat.formation.phase or not choice.is_empty() or (hero.id == "rogue" and combat.show_fouille())
+		var notice := centered_row(duel_band(frame, 91 if occupied else 56, 35, Color.TRANSPARENT))
+		label_at(notice,action,16,GOLD)
+		CombatHud.counters(notice)
 	elif active:
-		if not combat.enemy_survives_start():
-			label_at(middle, "Poison mortel · aucune attaque", 17, GOLD)
-		else:
-			label_at(middle, "Attaque prévue : %d   ·   Perte : %d PV" % [combat.intention(), combat.incoming_damage()], 17, GOLD)
+		var lethal := not combat.enemy_survives_start()
+		var attack := "Poison mortel" if lethal else "Attaque  %d" % combat.intention()
+		var loss := "Aucune attaque" if lethal else "Perte : %d PV" % combat.incoming_damage()
+		var plan := {} if lethal else {"damage":combat.intention()}
+		IntentView.present(self, frame, "watcher", stage.BattleView.DUEL_ZONE, "", "", "",
+			attack, loss, attack + " · " + loss, plan)
 	if not combat.group:
 		var enemy := Combat.Data.WATCHER
-		health_at(row, enemy.name, combat.enemy_hp, enemy.max_hp, Color("e59577"), combat.enemy_statuses)
+		health_at(frame, enemy.name, combat.enemy_hp, enemy.max_hp, combat.enemy_block, combat.enemy_statuses, false)
 	if combat.formation.phase:
-		var phase_row := centered_row(bottom)
+		var phase_row := centered_row(controls)
 		label_at(phase_row, "Résolution de gauche à droite", 20, GOLD)
 		deck_button(phase_row)
+		CombatHud.counters(phase_row)
+		if not memory.is_empty():
+			fan = HandFan.new()
+			bottom.add_child(fan)
+			fan.present(combat,aim,memory)
 		actor_wait = 1.10 if not combat.last_enemy_hit.is_empty() else 0.48
 		return
 	if active:
@@ -780,30 +859,20 @@ func show_combat() -> void:
 				var bonus = combat.effects.boosts.reduce(func(sum, b): return sum+b.amount,0)
 				description += "   ·   Serments +%d sur la prochaine attaque" % bonus
 			label_at(top, description, 14, PALE)
-		var status := centered_row(bottom)
+		var status := centered_row(controls)
+		fan = HandFan.new()
+		bottom.add_child(fan)
 		if not combat.choice.is_empty():
 			RogueView.choices(self,status,combat)
 		elif not choice.is_empty():
 			choice_controls(status, choice)
 		else:
-			DeckView.shortcut(status,"Pioche · %d" % combat.draw_pile.size(),browse_cards.bind("draw"))
-			label_at(status, "Énergie   %d / 3" % combat.energy, 22, GOLD)
-			DeckView.shortcut(status,"Défausse · %d" % combat.discard.size(),browse_cards.bind("discard"))
-			DeckView.shortcut(status,"Épuisées · %d" % combat.exhausted.size(),show_exhausted)
+			show_piles(frame)
 			if hero.id == "rogue": RogueView.search(self,status,combat)
 			if sandbox and scenario.get("deck_id") == "test.modifiers":
 				lab_controls(status)
-		var hand_parent: Control = bottom
-		if combat.hand.size() > 10:
-			var scroll := ScrollContainer.new()
-			scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			scroll.custom_minimum_size.y = 202
-			scroll.follow_focus = true
-			bottom.add_child(scroll)
-			hand_parent = scroll
-		var cards := centered_row(hand_parent)
+		CombatHud.counters(status)
 		var compact := combat.hand.size() > 6
-		cards.add_theme_constant_override("separation", 6 if compact else 10)
 		for card in combat.hand:
 			var plan := combat.preview(card)
 			var pick: bool = choice in ["copy","heritage"] and card in combat.choice.options
@@ -823,12 +892,14 @@ func show_combat() -> void:
 				button.pressed.connect(choose_rogue.bind(card))
 			else:
 				button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
-			cards.add_child(button)
+			fan.add_card(card,button)
 			if choice.is_empty():
 				aim.buttons[card] = button
+		fan.present(combat,aim,memory)
 	var actions := centered_row(bottom)
 	actions.add_theme_constant_override("separation",14)
-	deck_button(actions)
+	if not active or not choice.is_empty():
+		deck_button(actions)
 	if active and choice.is_empty():
 		button_at(actions, "Terminer le tour", end_turn)
 	elif choice in ["accelerate","duality","memory","copy","heritage","corpses","debt"]:
@@ -840,6 +911,7 @@ func show_combat() -> void:
 	button_at(actions, "Retour aux profils", show_classes)
 	if active and not book.test_mode:
 		button_at(actions, "Abandonner", confirm_abandon)
+	CombatHud.actions(actions)
 
 func after_action() -> void:
 	if journey != null:

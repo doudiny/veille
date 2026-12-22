@@ -59,7 +59,7 @@ func check() -> void:
 			for drag in [false,true]:
 				await open_group("group%d%s" % [hero,drag],[9,4,5][hero],hero,3,false,"derniere_procession")
 				if drag:
-					var origin := card(model).get_global_rect().get_center()
+					var origin := control_center(card(model))
 					press(origin,true)
 					move(target(3))
 					assert(scene.aim.dragging)

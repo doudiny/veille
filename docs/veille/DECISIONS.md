@@ -8,11 +8,13 @@
 
 Le 22 décembre 2026, le joueur valide les [cinq recommandations](Veille-3a2b.md) et demande leur réalisation avec les trois agents. L’éventail animé et le survol à 125 % facilitent la lecture d’une main fournie. Le décor reste visible derrière les cartes. Le halo blanc associe la flèche fine à la silhouette ciblée. Les bulles de parchemin identifient les intentions et leur auteur, y compris en groupe. Les articulations des personnages restent à revoir ultérieurement.
 
+Le même jour, le joueur valide la version jouable et demande son intégration sur `main`. Les [ajustements retenus](Veille-3a2b.md#journal-des-ajustements-du-22-décembre-2026) abaissent la ligne de sol de 32 unités pour utiliser l’espace disponible. Les jauges de vie et le blocage se lisent près des combattants. L’énergie, le Deck et la pioche restent à gauche de la main, la défausse et les cartes épuisées à droite. Cette disposition garde les compteurs visibles quand une carte s’agrandit.
+
 ### Bestiaire du lot 3a.2
 
 Le 22 décembre 2026, le joueur valide les [six arbitrages du bestiaire](BESTIAIRE.md#lot-3a2). Les cycles distincts des Jumeaux donnent du poids au choix de la première cible. Les soutiens répartissent leurs probabilités entre les actions possibles. Les vols se départagent à la graine et restent liés à leur auteur. La Malédiction commune au Confesseur et au Scribe se résout par exemplaire et peut être évitée par défausse. Trois élites différentes figurent sur chaque carte, avec une route pour toutes les éviter. Pour mesurer l’effet des nouvelles synergies, garder les statistiques existantes et rejouer la campagne de 3a.1b avant les réglages de 3a.5.
 
-Le 22 décembre 2026, le joueur valide le [lot jouable 3a.2](Veille-3a2.md) et son intégration sur `main`. Il accepte les silhouettes à titre provisoire afin de poursuivre malgré les gestes encore anguleux. Le travail sur les articulations reste ouvert. Les [quatre pistes pour l’interface de combat](ART_DIRECTION.md#interface-de-combat-à-étudier) ont ensuite été validées pour 3a.2b.
+Le 22 décembre 2026, le joueur valide le [lot jouable 3a.2](Veille-3a2.md) et son intégration sur `main`. Il accepte les silhouettes à titre provisoire afin de poursuivre malgré les gestes encore anguleux. Le travail sur les articulations reste ouvert. Les [quatre pistes pour l’interface de combat](ART_DIRECTION.md#interface-de-combat) ont ensuite été validées pour 3a.2b.
 
 ### Simulation comportementale · 22 décembre 2026
 

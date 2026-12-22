@@ -9,6 +9,7 @@ var spell_critical := false
 var guard_before := 0
 
 func _ready() -> void:
+	position.y = BattleView.FIELD_SHIFT
 	add_child(view)
 	suspend()
 

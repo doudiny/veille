@@ -10,7 +10,7 @@ func frame_ok(frame: Folio, model: Dictionary) -> bool:
 	var ref := "%s %s" % [model.id,frame.size]
 	assert(frame.is_visible_in_tree() and frame.mouse_filter == Control.MOUSE_FILTER_IGNORE,ref)
 	assert(frame.layout_ok and frame.minimum >= 11 and frame.minimum < 100,ref)
-	assert(SCREEN.encloses(frame.get_global_rect()) and frame.size.x > 0 and frame.size.y > 0,ref)
+	assert(SCREEN.encloses(control_bounds(frame)) and frame.size.x > 0 and frame.size.y > 0,ref)
 	assert(frame.model.id == model.id and frame.model.title == model.name,ref)
 	assert(frame.art_kind == Checks.kind(model),ref)
 	if frame.art_kind in ["depart","guerrier"]:
@@ -69,7 +69,7 @@ func check_button(item: Button, model: Dictionary, plan: Dictionary) -> bool:
 	assert(item.has_node("Folio") and item.get_node("Folio") is Folio,model.id)
 	var frame: Folio = item.get_node("Folio")
 	assert(frame_ok(frame,model))
-	assert(item.get_global_rect().grow(1).encloses(frame.get_global_rect()),model.id)
+	assert(control_bounds(item).grow(1).encloses(control_bounds(frame)),model.id)
 	var snapshot := Checks.Summary.build(plan,model)
 	for key in ["value","cost","source","rarity","disabled","upgraded"]:
 		assert(frame.model[key] == snapshot[key],str(model.id," · ",key," · ",frame.model[key]," / ",snapshot[key]))
@@ -87,8 +87,16 @@ func hand() -> void:
 		var instance: int = fight.hand[i]
 		var item: Button = buttons[i]
 		assert(check_button(item,fight.model_for(instance),fight.preview(instance)))
-		assert(point(item))
-		for other in i: assert(not item.get_global_rect().intersects(buttons[other].get_global_rect()))
+		var center := control_center(item)
+		assert(point(item) and scene.fan.card_at(center) == instance)
+		# Les bords peuvent se superposer. Les centres doivent rester dégagés,
+		# accessibles à la souris et dans le même ordre que les exemplaires.
+		for other in i:
+			var previous: Button = buttons[other]
+			var left := control_center(previous)
+			assert(left.x < center.x)
+			assert(not Rect2(Vector2.ZERO,previous.size).has_point(previous.get_global_transform().affine_inverse() * center))
+			assert(not Rect2(Vector2.ZERO,item.size).has_point(item.get_global_transform().affine_inverse() * left))
 	assert(fight.snapshot() == before)
 
 func acquired(id: String, hero: int) -> void:

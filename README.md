@@ -4,7 +4,7 @@
 
 Pour coordonner un lot, consulter le [workflow multi-agents](docs/veille/WORKFLOW.md). Depuis la racine, `node tools/veille.mjs status` affiche le travail actif. Node.js 20.10 ou supérieur sert au pilotage uniquement. Le jeu se lance toujours avec Godot.
 
-Prototype de roguelike de cartes, nom provisoire. Lot 3a.2 validé sur `main` avec quinze adversaires ordinaires, trois élites parmi cinq par aventure et le Grand Sonneur. Les offres comprennent 37 récompenses du Pilleur de tombes, 29 du Mage et 24 du Guerrier dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b](docs/veille/Veille-3a2b.md) est intégrée sur `main`. L’abbaye propose quinze adversaires ordinaires, trois élites parmi cinq par aventure et le Grand Sonneur. Les offres comprennent 37 récompenses du Pilleur de tombes, 29 du Mage et 24 du Guerrier dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -12,6 +12,16 @@ Prototype de roguelike de cartes, nom provisoire. Lot 3a.2 validé sur `main` av
 2. Dans le gestionnaire de projets Godot, importer project.godot et lancer avec F5.
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
+
+## Essayer l’interface de combat 3a.2b
+
+**F5 → Bestiaire → Chœur → Matrone des fosses → Choisir mon personnage** mène à un combat de trois adversaires. Choisir un personnage et un artefact, puis entrer en combat. Les essais du bestiaire sont séparés de l’aventure. Pour comparer la densité à cinq adversaires, lancer `godot -- --test-profile --multi --enemies=5` depuis la racine du projet.
+
+- Survoler une carte pour la redresser et l’agrandir à 125 %. Au-delà de dix cartes, déplacer la fenêtre avec la molette ou la barre. Les flèches permettent de poursuivre depuis une carte qui a le focus.
+- Glisser vers une cible valide. Le blanc suit le personnage, la cible ou le groupe visé. Le clic droit et Échap annulent la sélection. Un choix obligatoire reste à résoudre.
+- Lire les PV dans les jauges et le blocage près du héros. Survoler une intention pour lire son détail. L’énergie, le Deck et la pioche sont à gauche de la main. Défausse et cartes épuisées sont à droite.
+
+La [recette de combat](tests/combat_ui_visuals.gd) demande une fenêtre et les assertions de Godot 4.8. Exécuter `godot --fixed-fps 60 --disable-vsync --script tests/combat_ui_visuals.gd -- --test-profile` après import. Chercher la ligne `OK / Combat 3a.2b · trois résolutions` et vérifier l’absence d’erreurs. Les images sont sous `user://tests/`. [Détail et limites](docs/veille/Veille-3a2b.md).
 
 ## Essayer les cartes du Reliquaire
 

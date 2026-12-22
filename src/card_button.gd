@@ -4,6 +4,8 @@ const Folio = preload("res://veille_visuals/folio/folio.gd")
 const Summary = preload("res://src/card_summary.gd")
 const Statuses = preload("res://src/statuses.gd")
 
+static var _hand_shadow := _shadow()
+
 var _folio := Folio.new()
 
 static func pact_text(pact: Dictionary) -> String:
@@ -47,7 +49,26 @@ func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur", hand
 	accessibility_name = "%s · %s · %s" % [effect.name, payment(effect), summary.value]
 	accessibility_description = tooltip_text
 
+# La main arbitre les chevauchements après rotation et agrandissement.
+# Les consultations conservent le rectangle du bouton.
+func _has_point(point: Vector2) -> bool:
+	var fan := get_parent()
+	if fan != null and fan.has_method("owns_card_point"):
+		return fan.owns_card_point(self, get_global_transform() * point)
+	return Rect2(Vector2.ZERO, size).has_point(point)
+
+static func _shadow() -> StyleBoxFlat:
+	var shade := StyleBoxFlat.new()
+	shade.bg_color = Color.TRANSPARENT
+	shade.set_corner_radius_all(10)
+	shade.shadow_size = 6
+	shade.shadow_offset = Vector2(1, 4)
+	shade.shadow_color = Color("04080c82")
+	return shade
+
 func _draw() -> void:
+	if get_parent().has_method("owns_card_point"):
+		draw_style_box(_hand_shadow, Rect2(Vector2.ZERO, size).grow(-2))
 	_folio.set_marked(not disabled and (has_focus() or is_hovered() or button_pressed))
 
 # Les libellés courts du cadre ne remplacent pas l’explication complète au survol.

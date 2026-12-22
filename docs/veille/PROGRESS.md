@@ -2,9 +2,13 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
-## 22 décembre 2026 · Lancement de 3a.2b
+## 22 décembre 2026 · Interface de combat 3a.2b validée sur main
 
-Le joueur valide [les cinq choix d’interface](Veille-3a2b.md) et demande leur développement avec les trois agents. Le point de départ jouable reste `e3f62e4`. La réception de l’interface et son transfert sur main seront décidés séparément.
+Le joueur a validé les [cinq décisions](Veille-3a2b.md) et demandé le développement avec les trois agents. Le commit documentaire `ddb872f` suit `e3f62e4`. Le joueur a validé la livraison de `3a2b-combat/integration`. L’éventail, les transitions, les bulles et le halo sont désormais sur `main`. Les [ajustements demandés pendant les essais](Veille-3a2b.md#journal-des-ajustements-du-22-décembre-2026) abaissent le plateau, rapprochent la vie et le blocage des combattants et placent les piles sur les côtés. Les catalogues, les règles et les sauvegardes sont conservés.
+
+**Vérification.** Godot 4.8 standard. Sur `main`, les 34 contrôles de régression passent avant et après le transfert. La suite de combat rejouée sur `main` aux trois résolutions produit 138 captures. Les commandes se terminent avec le code 0, sans erreur ni avertissement. La QA a contrôlé les dimensions, les valeurs après un coup et le dégagement des piles. La double connexion du dessin de l’énergie et le calcul du contour en mode sans fenêtre ont été corrigés. [Commandes, graines, vérifications et limites](Veille-3a2b.md#contrôles-reproductibles).
+
+**Prochaine étape proposée.** Examiner avec le joueur les [trois rencontres événementielles](BESTIAIRE.md#rencontres-événementielles) prévues en 3a.3. Le prototype de la quête du puits et ses sauvegardes doivent rester jouables. Le développement de 3a.3 attend une demande distincte.
 
 ## 22 décembre 2026 · Bestiaire 3a.2 validé sur main
 
@@ -14,7 +18,7 @@ Sur `main`, Godot 4.8 a validé 31 contrôles avant transfert puis 34 après imp
 
 Les 2 700 parcours v4 des graines 1 à 300 aboutissent sans arrêt technique. Le profil intermédiaire gagne 422 fois sur 900, soit 46,9 %. Le Pilleur est à 26 %, le Mage à 52 % et le Guerrier à 62,7 %. Les paramètres du pilote et les caractéristiques des adversaires existants restent inchangés. La difficulté sera revue avec le joueur après recueil de parties humaines.
 
-Les contrôles de la galerie et des deux vues de carte passent aux trois résolutions. L’accord sur les silhouettes est provisoire. Les coudes et certaines prises restent à travailler. Le joueur a aussi demandé de [noter quatre pistes d’interface](ART_DIRECTION.md#interface-de-combat-à-étudier) pour une passe à planifier. La validation ultérieure est consignée dans la fiche de 3a.2b. Pour revoir les adversaires sur profil isolé, utiliser **F5 → Bestiaire → Chœur**.
+Les contrôles de la galerie et des deux vues de carte passent aux trois résolutions. L’accord sur les silhouettes est provisoire. Les coudes et certaines prises restent à travailler. Le joueur a aussi demandé de [noter quatre pistes d’interface](ART_DIRECTION.md#interface-de-combat) pour une passe à planifier. La validation ultérieure est consignée dans la fiche de 3a.2b. Pour revoir les adversaires sur profil isolé, utiliser **F5 → Bestiaire → Chœur**.
 
 ## 22 décembre 2026 · Simulation de l’Abbaye 3a.1b validée sur main
 

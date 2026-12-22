@@ -127,7 +127,7 @@ Le [bestiaire du premier monde](BESTIAIRE.md) actualise la [fiche de carte v2](V
 
 ## Interface de combat · 3a.2b
 
-Le joueur valide une main de cartes en arc de cercle, le décor visible derrière la main, un halo blanc autour de l’ennemi visé en glissant la flèche et des intentions dans des bulles de bande dessinée. Les [cinq décisions](Veille-3a2b.md) précisent le rendu et le périmètre.
+Le joueur valide une main de cartes en arc de cercle, le décor visible derrière la main, un halo blanc autour de l’ennemi visé en glissant la flèche et des intentions dans des bulles de bande dessinée. La [version validée sur `main`](Veille-3a2b.md) abaisse aussi le plateau, place les jauges près des personnages et répartit les piles de chaque côté de la main.
 
 ## Ordre de réalisation
 
@@ -161,7 +161,7 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.1 · Validé sur main · [L’abbaye et le Grand Sonneur](Veille-3a1.md) | Neuf ordinaires, deux élites, le Grand Sonneur et la quête existante. | Tester les quinze étapes et la reprise. Mesurer les trois classes après un véritable parcours. |
 | 3a.1b · Validé sur main · [Simulation comportementale](Veille-3a1b.md) | Trois niveaux d’expérience, choix imparfaits et prise de risque sur l’Abbaye v3. [Protocole](SIMULATION.md). | Comparer les décisions aux parties humaines et mesurer les trois classes. Cible intermédiaire de 40 % après environ dix parties. |
 | 3a.2 · [Bestiaire](BESTIAIRE.md#lot-3a2) · [Validé sur main](Veille-3a2.md) | Six ordinaires et trois élites supplémentaires. Placer trois élites distinctes parmi cinq par carte. | Vérifier les synergies, les chemins sans élite et l’absence de répétition ou de rencontres d’élite consécutives. Rejouer les 2 700 parcours. |
-| 3a.2b · [Interface de combat](Veille-3a2b.md) · Conception validée | Éventail animé, décor visible, halo de ciblage et bulles d’intention. | Contrôler les grandes mains, le ciblage et cinq intentions aux trois résolutions. |
+| 3a.2b · [Interface de combat](Veille-3a2b.md) · Validé sur `main` | Éventail, piles latérales, jauges sur les personnages, décor, halo et bulles d’intention. | Conserver les contrôles des dix emplacements, des piles et des cinq intentions aux trois résolutions. |
 | 3a.3 · Rencontres événementielles | Compléter les trois rencontres et leurs conséquences. | Reprendre la quête du puits et les autres branches sans double gain. |
 | 3a.4 · Finales | Abbé sans visage et Veuve aux cent cierges. | Tirage équiprobable des trois boss, annonce à l’entrée et reprise. |
 | 3a.5 · Récompenses spéciales et équilibrage | Offres des élites et des boss, réglages du monde 1. | Comparer les trois classes et contrôler les gains à la reprise. |

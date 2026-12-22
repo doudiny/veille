@@ -35,7 +35,7 @@ func check() -> void:
 			if item is Card:
 				assert(point(item))
 				for line in item.find_children("*", "Label", true, false):
-					assert(item.get_global_rect().grow(1).encloses(line.get_global_rect()), line.text)
+					assert(control_bounds(item).grow(1).encloses(control_bounds(line)), line.text)
 		assert(point(card("mage.focus"), true))
 		reopen()
 		assert(scene.combat.casting.choice.kind == "discard")

@@ -67,8 +67,24 @@ func card(id: String) -> Button:
 			return cards[i]
 	return null
 
+# Le rectangle local tourne avec la carte. Vérifier son emprise réelle et
+# viser son centre transformé, y compris après un agrandissement au survol.
+func control_bounds(item: Control) -> Rect2:
+	return item.get_global_transform() * Rect2(Vector2.ZERO,item.size)
+
+func control_center(item: Control) -> Vector2:
+	return item.get_global_transform() * (item.size * 0.5)
+
+var settled_fan_id := 0
+
+func settled_hand() -> void:
+	var fan := scene.page.find_child("HandFan",true,false) as Control
+	if fan and fan.is_visible_in_tree() and fan.get_instance_id() != settled_fan_id:
+		settled_fan_id = fan.get_instance_id()
+		await create_timer(0.32).timeout
+
 func point(item: Control, click := false) -> bool:
-	var position := item.get_global_rect().get_center()
+	var position := control_center(item)
 	var motion := InputEventMouseMotion.new()
 	motion.position = position
 	root.push_input(motion, true)
@@ -85,12 +101,28 @@ func point(item: Control, click := false) -> bool:
 	return true
 
 func layout() -> void:
+	await settled_hand()
 	for i in 5:
 		await process_frame
 	for node in scene.page.find_children("*", "Control", true, false):
 		if node is Button or node is Label or node is ProgressBar:
-			var rect: Rect2 = node.get_global_rect()
-			if not Rect2(-1,-1,1282,722).encloses(rect) or (rect.end.y > 114 and rect.position.y < 437):
+			var rect := control_bounds(node)
+			var in_stage := rect.end.y > 148 and rect.position.y < 437
+			var vitals := node.find_parent("HeroVitals") as Control
+			if not vitals: vitals = node.find_parent("DuelVitals") as Control
+			if vitals:
+				var panel := control_bounds(vitals)
+				# Le panneau du joueur suit la hauteur du peuple. Le Guetteur
+				# conserve son emplacement, y compris avec ses statuts.
+				var bottom := 267 if vitals.name == "HeroVitals" else 206
+				in_stage = not Rect2(-1,89,1282,bottom-89).encloses(panel) or not panel.grow(1).encloses(rect)
+			elif node.find_parent("LeftPiles"):
+				in_stage = not Rect2(9,-1,126,722).encloses(rect)
+			elif node.find_parent("RightPiles"):
+				in_stage = not Rect2(1145,-1,126,722).encloses(rect)
+			elif node.find_parent("Intent_watcher"):
+				in_stage = not control_bounds(node.find_parent("Intent_watcher")).grow(1).encloses(rect)
+			if not Rect2(-1,-1,1282,722).encloses(rect) or in_stage:
 				layout_failed = true
 				push_error("Contrôle hors zone " + str(rect))
 
@@ -116,7 +148,7 @@ func check_starters(size: Vector2i) -> void:
 			if item is Card:
 				assert(point(item))
 				for line in item.find_children("*", "Label", true, false):
-					assert(item.get_global_rect().grow(1).encloses(line.get_global_rect()), line.text)
+					assert(control_bounds(item).grow(1).encloses(control_bounds(line)), line.text)
 		assert(fight.snapshot() == opening)
 		assert(model.hint in card(model.id).tooltip_text)
 		if n == 3:
@@ -289,10 +321,17 @@ func check() -> void:
 		advance(54)
 		await capture("statuts")
 		var count := 0
+		var shields := 0
 		for label in scene.page.find_children("*", "Label", true, false):
 			if label.tooltip_text != "":
 				assert(point(label))
-				count += 1
+				if label.name == "Block":
+					var value: int = scene.combat.block if label.find_parent("HeroVitals") else scene.combat.enemy_block
+					assert(label.text == str(value) and label.tooltip_text.begins_with("Blocage · %d " % value))
+					shields += 1
+				else:
+					count += 1
+		assert(shields == 1 + int(scene.combat.enemy_block > 0))
 		assert(count == 4 and scene.combat.intention() == 3 and scene.combat.preview(1).damage == 12)
 		scene.play_card(1)
 		scene.end_turn()

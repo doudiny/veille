@@ -5,10 +5,11 @@ const Map = Tests.M
 const Board = preload("res://src/abbey_view.gd")
 
 func layout() -> void:
+	await settled_hand()
 	for i in 3: await process_frame
 	for item in scene.page.find_children("*","Control",true,false):
 		if item.is_visible_in_tree() and (item is Label or item is Button):
-			assert(Rect2(-1,-1,1282,722).encloses(item.get_global_rect()),str(item.text,item.get_global_rect()))
+			assert(Rect2(-1,-1,1282,722).encloses(control_bounds(item)),str(item.text,control_bounds(item)))
 
 func click(label: String) -> void:
 	await layout()

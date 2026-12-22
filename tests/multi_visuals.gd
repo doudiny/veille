@@ -23,14 +23,15 @@ func open_group(key: String, n: int, hero: int, count: int, resume := false, enc
 	await layout()
 
 func layout() -> void:
+	await settled_hand()
 	for i in 4:
 		await process_frame
 	for node in scene.page.find_children("*","Control",true,false):
 		if node is Label or node is Button:
-			assert(Rect2(-1,-1,1282,722).encloses(node.get_global_rect()),str(node.get_global_rect()))
+			assert(Rect2(-1,-1,1282,722).encloses(control_bounds(node)),str(control_bounds(node)))
 		if node is Card:
 			for line in node.find_children("*","Label",true,false):
-				assert(node.get_global_rect().grow(1).encloses(line.get_global_rect()),line.text)
+				assert(control_bounds(node).grow(1).encloses(control_bounds(line)),line.text)
 
 func move(pos: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
@@ -79,7 +80,7 @@ func test_gestures() -> void:
 	var expected: Dictionary = scene.combat.snapshot()
 	assert(expected.energy == 2 and expected.formation.units[4].hp == 10)
 	await open_group("drag",9,0,5)
-	var own: Vector2 = card("rogue.feint").get_global_rect().get_center()
+	var own: Vector2 = control_center(card("rogue.feint"))
 	press(own,true)
 	move(Vector2(280,326))
 	assert(scene.aim.dragging)
@@ -87,7 +88,7 @@ func test_gestures() -> void:
 	press(Vector2(280,326),false)
 	await layout()
 	var before: Dictionary = scene.combat.snapshot()
-	var origin: Vector2 = card("rogue.bounty").get_global_rect().get_center()
+	var origin: Vector2 = control_center(card("rogue.bounty"))
 	for method in ["vide","main","droit","sortie","echap"]:
 		press(origin,true)
 		move(target(5))
@@ -103,7 +104,7 @@ func test_gestures() -> void:
 				esc.pressed = true
 				root.push_input(esc,true)
 		press(origin,false)
-		assert(scene.aim.selected == -1 and scene.combat.snapshot() == before)
+		assert(scene.aim.selected == -1 and scene.aim.highlighted().is_empty() and scene.combat.snapshot() == before)
 	press(origin,true)
 	move(Vector2(700,310))
 	move(target(5))
@@ -137,6 +138,7 @@ func test_spells() -> void:
 	await use_card("mage.word",2)
 	await use_card("mage.projectile",2)
 	assert(scene.combat.formation.units[1].hp == 0)
+	assert("foe_2" not in scene.aim.zones and scene.aim.highlighted().is_empty())
 	assert(point(button("Terminer le tour"),true))
 	while scene.combat.formation.phase:
 		scene.actor_wait = 0.0
@@ -145,9 +147,12 @@ func test_spells() -> void:
 	await open_group("spell",4,1,5,true)
 	move(target(3))
 	await capture("redirection")
+	assert(scene.aim.highlighted() == ["foe_3"] and scene.halo.is_visible_in_tree())
+	assert("foe_2" not in scene.aim.zones)
 	click_target(3)
 	assert(scene.combat.formation.units[2].hp == 22 and scene.combat.hand.size() == 5)
 	await capture("resolution")
+	assert(scene.aim.highlighted().is_empty() and not scene.halo.is_visible_in_tree())
 
 func restart_check(resume: bool) -> void:
 	if windowed:
