@@ -20,6 +20,8 @@ Le flux des routes porte un identifiant de version distinct. Les clés locales d
 
 ## Rencontres et réglages de test
 
+La [fiche 3a.1](Veille-3a1.md) fixe la nouvelle distribution. Les budgets ci-dessous décrivent les cartes historiques v1 et v2, qui restent rechargeables.
+
 Les étapes 1–5 utilisent le début, 6–10 le milieu, 11–14 la fin. La finale de test à 15 choisit parmi trois compositions ordinaires admissibles en fin de monde. Les catégories de carte élite et mini-boss désignent aussi des groupes existants. Aucun modèle ne gagne de PV ou de dégâts en fonction du rang. Le filtre du catalogue vérifie d’abord le monde, le segment, les membres et les faits. Le budget de la salle restreint ensuite la somme des dangers et de la synergie. Une carte ne peut pas assouplir ces restrictions.
 
 | Segment | Combat | Élite | Mini-boss | Finale |

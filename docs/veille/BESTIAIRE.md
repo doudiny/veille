@@ -20,7 +20,7 @@ Le 21 décembre 2026, les réponses du joueur dans le fil *Roadmap jeu vidéo ro
 | 20.10 | Pas de limite de main imposée par les règles. Permettre de piocher tout le deck et de rendre les cartes directement à la main. La protection technique contre les réactions automatiques infinies reste distincte. |
 | 20.7 et 20.12 | Après le boss, restauration complète des PV, gains puis choix de destination s’il existe. Aucune scène de transition obligatoire. Révéler le prochain boss une fois la destination choisie. La progression dépend de la [v9](ROADMAP.md#règles-de-progression--version-9). |
 
-Pour les effectifs, cette fiche remplace la cible initiale de 12 ordinaires et 3 élites. Les mini-boss constituent une catégorie distincte, sans nouveaux modèles dans ces chapitres. Le nom définitif du lieu et les autres mondes sont hors de ce lot. Le prototype garde ses libellés.
+Pour les effectifs, cette fiche remplace la cible initiale de 12 ordinaires et 3 élites. Le joueur a confirmé le 22 décembre la fusion des mini-boss avec les élites. Seules les élites figurent dans les nouvelles aventures du [lot 3a.1](Veille-3a1.md). Le nom définitif du lieu et les autres mondes sont hors de ce lot. Le prototype garde ses libellés.
 
 **Lecture.** « Aventure » désigne la carte actuelle. « Essai » désigne le [catalogue isolé des cycles](../../data/bestiary_v1.json). « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les obtenir ou les jouer relève de leur propre lot. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
 

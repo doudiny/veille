@@ -123,7 +123,7 @@ Le [catalogue général retenu](DECISIONS.md#catalogue-du-mage) comporte 12 comm
 
 ## Contenu futur de l’abbaye
 
-Le [bestiaire du premier monde](BESTIAIRE.md) actualise la [fiche de carte v2](Veille-2c1-v2.md). Le joueur a validé les modèles de 15 adversaires ordinaires, trois adversaires événementiels, cinq élites et trois boss. Les mini-boss restent à définir. Les trois cierges sont des invocations. La [galerie de test](../../README.md#essayer-le-bestiaire) réunit les cinq adversaires actuels et la première série de cycles. Les duels sont séparés de l’aventure. Le joueur a validé le bestiaire le 22 décembre 2026 après la reprise des mains et des attaches des avant-bras. La galerie est intégrée sur `main`. Sélectionner une finale par graine. Les finales actuelles restent provisoires. Le futur Registre des disparus retiendrait les transformations observées, attaques, relations et éléments d’histoire après victoire. Le distinguer du [journal de l’incarnation](EXPLORATION.md) et de la connaissance simulée en combat.
+Le [bestiaire du premier monde](BESTIAIRE.md) actualise la [fiche de carte v2](Veille-2c1-v2.md). Le joueur a validé les modèles de 15 adversaires ordinaires, trois adversaires événementiels, cinq élites et trois boss. Le joueur confirme la fusion des mini-boss avec les élites. Les nouvelles cartes proposent seulement des élites. Les trois cierges sont des invocations. La [galerie de test](../../README.md#essayer-le-bestiaire) réunit les cinq adversaires actuels et la première série de cycles. Les duels sont séparés de l’aventure. Le joueur a validé le bestiaire le 22 décembre 2026 après la reprise des mains et des attaches des avant-bras. La galerie est intégrée sur `main`. Sélectionner une finale par graine. Les finales actuelles restent provisoires. Le futur Registre des disparus retiendrait les transformations observées, attaques, relations et éléments d’histoire après victoire. Le distinguer du [journal de l’incarnation](EXPLORATION.md) et de la connaissance simulée en combat.
 
 ## Ordre de réalisation
 
@@ -154,7 +154,11 @@ Le [bestiaire du premier monde](BESTIAIRE.md) actualise la [fiche de carte v2](V
 | 2c.2c · Guerrier | [24 récompenses générales](Veille-2c2c.md), ripostes et compteurs de tour. Tirages communs de salle v2. | Vérifier [les trois raretés en aventure](GUERRIER.md#essais-du-lot-2c2c), les reprises et les offres historiques. |
 | 2c.2d · Mage validé | [29 récompenses générales et Souvenir noyé](MAGE.md#règles-des-rares-du-lot-2c2d). | Contrôler les tirages, les reprises, les choix de carte, le paiement unique à la stèle et la neutralisation. |
 | 2c.2e · Pilleur validé | [Catalogue jouable](PILLEUR.md#arbitrages-du-lot-2c2e) de 16 communes, 16 rares et 5 légendaires. | [Corrections validées le 22 décembre](DECISIONS.md#catalogue-du-pilleur) pour l’Épuisement et les mises avec sacrifice. Contrôler les reprises, les offres provisoires et le scénario de la graine 19. |
-| 3 · Premier monde | Deux combats, un embranchement repos ou mini-boss, un boss. Ajouter le tirage de récompenses décrit ci-dessous. Après un combat ordinaire, prendre une carte parmi trois ou passer. | Les PV et le deck persistent. Les effets temporaires expirent. Reprendre après fermeture entre deux salles. |
+| 3a.1 · [L’abbaye et le Grand Sonneur](Veille-3a1.md) | Neuf ordinaires, deux élites, le Grand Sonneur et la quête existante. | Tester les quinze étapes et la reprise. Mesurer les trois classes après un véritable parcours. |
+| 3a.2 · Bestiaire | Six ordinaires et trois élites supplémentaires. | Contrôler les synergies et l’absence de répétition d’une élite. |
+| 3a.3 · Rencontres événementielles | Compléter les trois rencontres et leurs conséquences. | Reprendre la quête du puits et les autres branches sans double gain. |
+| 3a.4 · Finales | Abbé sans visage et Veuve aux cent cierges. | Tirage équiprobable des trois boss, annonce à l’entrée et reprise. |
+| 3a.5 · Récompenses spéciales et équilibrage | Offres des élites et des boss, réglages du monde 1. | Comparer les trois classes et contrôler les gains à la reprise. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
 | 4 · Spécialisation | Trois voies par classe, accessibles par événement ou contre la récompense de fin de monde. Appliquer les règles de chaque classe, dont les trois offres facultatives du Mage. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |
@@ -174,8 +178,8 @@ Cette version remplace les règles de progression antérieures. Conserver le due
 - Aucun niveau ni expérience. Jets de dés principalement hors combat. Les cartes de combat à dés utilisent le D20. La relance du Flambeur concerne le dé de combat uniquement.
 - Deck consultable à tout moment. Avant une décision, montrer les valeurs avant et après ainsi que les cartes affectées et les seuils franchis. Aucune relance des offres.
 - Combat ordinaire — or, une carte facultative parmi trois et possibilité de fragment. Aucune potion. 
-- Mini-boss — choisir une seule récompense parmi trois options distinctes. Chaque emplacement propose une relique ou +1 à une caractéristique imposée. Toutes les répartitions sont possibles.
-- Boss de monde — même structure, avec davantage de reliques rares, 1 % de légendaire par emplacement à Chance de référence, bonus généralement de +2 et exceptionnellement +3. La Chance influence la qualité des offres. La formule reste à tester.
+- Élite — une carte parmi trois de rareté améliorée et 50 % de chance de fragment. La fusion du 22 décembre remplace la catégorie mini-boss. Ne pas superposer les deux gains.
+- Boss de monde — prendre une seule des trois offres distinctes de relique ou de caractéristique, avec davantage de reliques rares, 1 % de légendaire par emplacement à Chance de référence, bonus généralement de +2 et exceptionnellement +3. La Chance influence la qualité des offres. La formule reste à tester.
 - Après les mondes 1 et 2, une quatrième option permet de renoncer aux trois propositions pour se spécialiser. Consulter les voies et revenir conserve le tirage. Une seule sous-classe, facultative et définitive. Si elle est déjà acquise, masquer cette option. Le fragment de boss reste garanti.
 - Une rencontre peut aussi accorder une relique, une caractéristique ou une voie. Le Flambeur peut former un pilleur de tombes sans spécialisation contre de l’or. Afficher le prix et les effets avant confirmation. Un refus laisse les occasions futures ouvertes.
 
@@ -185,7 +189,7 @@ Chaque fragment reproduit un pouvoir de l’ennemi vaincu. Le joueur peut en act
 
 Chaque boss de monde donne systématiquement son propre fragment en supplément. Réserver cet objet en dehors du tirage. Le boss final le donne aussi. Son usage après la victoire reste à définir.
 
-Le lot 2c.2b fixe le tirage ordinaire à 30 %, un fragment maximum par combat. Source enregistrée sur profil de test. Réglages futurs proposés — trois emplacements, coût nul en énergie et 40 % après mini-boss. En cas d’inventaire plein, présenter le gain et laisser remplacer ou abandonner un fragment. Conserver les fragments entre les mondes jusqu’à utilisation ou fin de partie.
+Le lot 2c.2b fixe le tirage ordinaire à 30 %, un fragment maximum par combat. Source enregistrée sur profil de test. Réglages futurs proposés — trois emplacements et coût nul en énergie. En cas d’inventaire plein, présenter le gain et laisser remplacer ou abandonner un fragment. Conserver les fragments entre les mondes jusqu’à utilisation ou fin de partie.
 
 ## Souvenirs · Après la cinquième mort
 

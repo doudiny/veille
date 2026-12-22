@@ -9,6 +9,8 @@
 
 ## Où retrouver une règle
 
+[Lot 3a.1 · L’abbaye et le Grand Sonneur](Veille-3a1.md) · Rencontres, fusion des élites et des mini-boss, limites et critères de réception.
+
 | Question | Référence et contrôle |
 |---|---|
 | Quelles décisions sont déjà jouables et lesquelles restent à développer ? | [Inventaire par domaine](INVENTAIRE.md), avec preuves, limites du prototype et vérifications à prévoir. Voir aussi les [arbitrages ouverts](DECISIONS.md#arbitrages-encore-ouverts). |

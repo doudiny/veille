@@ -4,6 +4,10 @@
 
 ## Décisions à conserver
 
+### Abbaye et élites · 22 décembre 2026
+
+Le joueur valide [3a.1](Veille-3a1.md) et rappelle que les mini-boss ont été fusionnés avec les élites. Seule la catégorie Élite subsiste pour les nouvelles aventures. Les anciennes mentions de mini-boss sont historiques. La progression repose sur les groupes, sans hausse de statistiques. Garder les intentions visibles, mesurer le parcours avant de retoucher les valeurs. Le Grand Sonneur est la première finale. Les autres boss et les récompenses spéciales suivent dans des lots distincts.
+
 ### Présentation des adversaires · 22 décembre 2026
 
 Le joueur retient le Guetteur comme référence et demande de retravailler les autres adversaires et leurs animations. Il signale l’absence des adversaires connus dans la galerie. La [révision d’essai](BESTIAIRE.md) conserve le Guetteur et expose les cinq modèles historiques en plus des essais à cycles. Le joueur apprécie les nouveaux dessins mais signale des mains dédoublées du même côté et des poignets flottants. Conserver les silhouettes et les costumes. Reprendre les prises et les raccords aux manches au repos comme en mouvement. Le 22 décembre, le joueur valide le bestiaire corrigé et demande son intégration sur `main` dans un commit distinct du lot 2c.2e du Pilleur. Aucun changement de règle, de distribution ou d’équilibrage n’en découle.
@@ -60,9 +64,9 @@ Conserver le départ, les clés historiques et les anciennes offres. Vérifier l
 
 - **Réglages du Mage.** Comparer le cumul des Pactes en essais. La forge et les autres Malédictions restent hors du lot 2c.2d.
 - **Spécialisation.** Confirmer la réapparition des trois cartes proposées à l’acquisition, notamment pour le Pilleur. Définir le catalogue du Flambeur. Toute uniformisation entre classes demanderait une nouvelle décision.
-- **Intentions.** Révélation au seuil d’INT inclus dans Combat v3 ou maintien de la suspension actuelle pour les intentions cachées. Garder séparée la découverte d’une transformation.
+- **Intentions.** Maintenir les annonces visibles en 3a.1. Réexaminer ultérieurement la révélation au seuil d’INT inclus de Combat v3. Garder séparée la découverte d’une transformation.
 - **Vitalité.** Définir l’interaction du vol avec une réserve temporaire simultanée avant de combiner les essais de [modificateurs](MODIFIERS.md).
-- **Fragments.** Source dans un groupe, capacité, coût, effet du fragment final et taux des mini-boss restent à préciser. Ne pas annoncer un pouvoir utilisable si seule la provenance est enregistrée.
+- **Fragments.** Source dans un groupe, capacité, coût et effet du fragment final restent à préciser. Le taux cible des élites est de 50 %. Ne pas annoncer un pouvoir utilisable si seule la provenance est enregistrée.
 - **Ripostes.** Les règles de cumul, le premier coup bloqué pour À découvert et les PV temporaires sont des conventions d’essai de 2c.2c. Vérifier les résultats avant d’en faire une règle générale.
 - **Univers.** Garder ouvertes la cause du cycle et les fins. Ne pas attribuer au Fossoyeur un pouvoir ou une intention encore indéterminés.
 

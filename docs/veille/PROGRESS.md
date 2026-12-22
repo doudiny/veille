@@ -2,6 +2,10 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Lancement du lot 3a.1
+
+Sur `3e6368e`, le joueur valide [l’abbaye et le Grand Sonneur](Veille-3a1.md) avec une catégorie unique d’élites. Contrôle préalable sur profils isolés avec Godot 4.8, `--headless --quit` et `--headless --script tests/check.gd`, sorties 0 et 28 marqueurs OK. Le commit documentaire précède la préparation des copies. Les travaux de développement restent à réceptionner.
+
 ## 22 décembre 2026 · Pilleur et bestiaire intégrés sur `main`
 
 Le joueur a validé les deux livraisons. Sur la base `6efdd20`, le premier commit `112d189` apporte les 37 récompenses du Pilleur et les corrections des mises et des copies. Le second intègre les [quatorze duels du bestiaire](BESTIAIRE.md) et leur rendu. Les copies de travail sont conservées. Aucun envoi distant.

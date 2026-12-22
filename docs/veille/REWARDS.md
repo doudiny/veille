@@ -4,6 +4,8 @@
 
 ## Gains et choix
 
+Le [lot 3a.1](Veille-3a1.md) conserve seulement les élites pour les nouvelles aventures. Les lignes de mini-boss restent nécessaires aux reprises v1 et v2. Le lot 3a.5 ajoutera le choix de carte de rareté améliorée et les 50 % de chance de fragment des élites.
+
 Les bornes d’or sont inclusives, avec tirage entier uniforme. La catégorie est celle du lieu de combat dans le graphe. Le même groupe peut servir à plusieurs catégories. L’office noyé remplace la composition d’une salle ordinaire. Une élite ou un mini-boss verse son or puis ramène à la carte, sans écran dédié, carte ou fragment. La finale de laboratoire conserve sa conclusion de test sans paiement de boss.
 
 | Salle | Monde 1 | Monde 2 | Monde 3 |
