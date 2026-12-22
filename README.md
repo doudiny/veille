@@ -23,6 +23,17 @@ Dans Godot 4.8, attendre la fin de l’import des textures, puis lancer avec F5.
 
 Sur une copie neuve, lancer `godot --headless --import` avant les tests. Le [contrôle en fenêtre](tests/folio_visuals.gd) s’exécute avec `godot --fixed-fps 60 --script tests/folio_visuals.gd -- --test-profile`. Voir aussi la [direction artistique](docs/veille/ART_DIRECTION.md#cartes-du-reliquaire).
 
+## Simuler les décisions dans le premier monde
+
+Les trois profils de [3a.1b](docs/veille/Veille-3a1b.md) jouent dans le moteur de l’Abbaye v3. Pour suivre une aventure du Pilleur avec le profil intermédiaire, puis obtenir les neuf groupes par classe et niveau d’expérience, utiliser les commandes suivantes.
+
+~~~sh
+godot --headless --script tests/behavior_sim.gd -- 1 64 intermediate rogue trace
+godot --headless --script tests/behavior_sim.gd -- 100 1 all all summary
+~~~
+
+Voir [le protocole et la grille anonyme](docs/veille/SIMULATION.md) et [les résultats](docs/veille/PROGRESS.md). La cible de 40 % concerne les victoires par départ après environ dix parties. Le pilote n’utilise pas ce taux pour décider.
+
 ## Essayer l’abbaye
 
 Depuis la racine, avec Godot 4.8 dans le PATH ou en utilisant son chemin complet sous Windows.

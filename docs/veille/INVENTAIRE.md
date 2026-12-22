@@ -8,6 +8,7 @@
 
 | Domaine | Disponible | Écart à traiter |
 |---|---|---|
+| [Simulation 3a.1b](SIMULATION.md) | Trois profils de décision, dont un intermédiaire après dix parties. [Objectifs](Veille-3a1b.md). | Vérifier les comportements sur des parties humaines avant d’interpréter l’écart à 40 %. |
 | [Départ](#départ-et-peuples) | 3 classes, 5 peuples, 15 couples, 14 passifs actifs | Négociateur attend le marchand. Cinq peuples supplémentaires ont des données de profil. |
 | [Combat](#combat-et-effets) et [groupes](#ennemis-et-groupes) | Les trois départs, le duel, les groupes de 1 à 5 et la reprise | Distinguer les effets distribués des scénarios isolés. [Quatorze combats isolés](../../README.md#essayer-le-bestiaire) permettent d’essayer les treize adversaires jouables du monde 1 et la meute. |
 | [Guerrier](#guerrier) | 24 récompenses générales sur 24, en plus du départ | Conventions de riposte et équilibre à éprouver. |

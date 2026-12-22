@@ -4,6 +4,10 @@
 
 ## Décisions à conserver
 
+### Simulation comportementale · 22 décembre 2026
+
+Le joueur valide les [trois profils de 3a.1b](Veille-3a1b.md). Le joueur intermédiaire a déjà effectué environ dix parties. Viser 40 % de réussite du premier monde par départ, avec 35 à 45 % pour chaque classe. Les choix du pilote doivent refléter des erreurs et prises de risque plausibles. La comparaison du Pilleur montre que la politique de décision modifie fortement les résultats à règles identiques. Comparer les comportements aux parties humaines avant de décider d’un changement de difficulté.
+
 ### Abbaye et élites · 22 décembre 2026
 
 Le joueur valide [3a.1](Veille-3a1.md) et rappelle que les mini-boss ont été fusionnés avec les élites. Seule la catégorie Élite subsiste pour les nouvelles aventures. Les anciennes mentions de mini-boss sont historiques. La progression repose sur les groupes, sans hausse de statistiques. Garder les intentions visibles, mesurer le parcours avant de retoucher les valeurs. Le Grand Sonneur est la première finale. Les autres boss et les récompenses spéciales suivent dans des lots distincts.

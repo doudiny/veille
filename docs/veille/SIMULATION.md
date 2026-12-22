@@ -1,0 +1,74 @@
+# Comparer les décisions dans l’Abbaye
+
+[Objectifs validés](Veille-3a1b.md) · [Résultats](PROGRESS.md) · [Démarrage](../../README.md) · [Simulateur](../../tests/behavior_sim.gd)
+
+## Question posée
+
+Comment un joueur qui a effectué environ dix parties choisit-il son chemin, ses récompenses et les risques qu’il prend en combat ? Les trois profils servent d’hypothèses pour la comparaison. Le jeu ne sélectionne aucun profil à la place d’une personne et ne change pas de difficulté au fil des parties.
+
+## Reproduction
+
+Depuis la copie intégrée de 3a.1b avec Godot 4.8 standard et assertions actives, effectuer l’import initial sur une copie neuve. Le harnais travaille en mémoire. La première ligne rejoue une seule aventure avec les décisions. La suivante mesure les trois profils et les trois classes sur les mêmes graines. La dernière conserve le pilote historique de 3a.1 comme témoin.
+
+~~~sh
+godot --headless --script tests/behavior_sim.gd -- 1 64 intermediate rogue trace
+godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs
+godot --headless --script tests/abbey_world_sim.gd -- 100 1
+~~~
+
+Le nouveau harnais lit les paramètres dans cet ordre après `--`.
+
+1. Nombre de graines puis première graine.
+2. Profil parmi `beginner`, `intermediate`, `experienced` ou `all`.
+3. Classe parmi `rogue` (Pilleur), `mage`, `warrior` (Guerrier) ou `all`.
+4. Niveau de sortie. `summary` donne les totaux. `runs` ajoute une ligne JSON par aventure. `trace` détaille aussi les décisions. Les identifiants techniques permettent de retrouver les modèles indépendamment des libellés.
+
+La priorité des deux itinéraires du témoin historique est imposée. Comparer séparément les décisions du nouveau pilote, qui peut bifurquer. Ne pas agréger les deux itinéraires du témoin avec la nouvelle campagne.
+
+## Comment lire les choix
+
+Les scripts [de décision](../../src/behavior_pilot.gd), [de combat](../../src/behavior_combat.gd) et [d’évaluation du deck](../../src/behavior_rewards.gd) ne sont appelés que par les simulations. L’aléa propre au pilote dépend d’une graine et du compteur d’actions validées, transitions ennemies comprises. Consulter un plan n’avance aucun de ces compteurs. L’état du pilote peut être restauré pour les tests sans ajouter de données à la sauvegarde du joueur.
+
+Les paramètres ci-dessous sont des hypothèses de travail. Ce sont des seuils pour un tirage uniforme de 0 à 99, soumis aux conditions de chaque décision. Le résultat observé dépend des options disponibles. Un même tirage peut intervenir dans plusieurs choix de priorité à l’intérieur d’une décision. Quand plusieurs destinations obtiennent le meilleur score, le pilote les départage uniformément avec une graine distincte par rang, indépendante du compteur de décisions, de ce premier tirage et des flux de jeu. La trace donne la destination retenue. Pour compter toutes les occasions offertes, examiner aussi les issues accessibles à cet instant du rejeu.
+
+| Situation | Débutant | Intermédiaire | Expérimenté |
+|---|---|---|---|
+| Privilégier la rareté à l’offre | Toujours | Tirage inférieur à 22 | Évalue les effets et le deck |
+| Favoriser un trajet plus risqué | Tirage inférieur à 46 | Inférieur à 28 | Inférieur à 12 si au moins la moitié des PV |
+| Préparer une attaque disponible | Aucune priorité spéciale | Tirage d’au moins 18 | Priorité systématique hors urgence |
+| Accentuer l’attaque quand la menace est positive et non létale | Tirage inférieur à 38 | Inférieur à 22 | Inférieur à 8 |
+| Économie de PV qui incite à passer devant le glas | 14 | 10 | 8 |
+
+Un coup décisif ou une transition du boss peuvent primer selon le profil. Le score d’un effet de dé reste une approximation. La politique agit par priorités locales, sans dérouler le combat à l’avance. Un profil expérimenté peut perdre davantage qu’un autre sur une situation donnée.
+
+Les sorties `RUN` décrivent un départ. `SUMMARY` regroupe une classe et un profil. `CHOICE` contient le choix, le motif, la situation et un indicateur de risque. Les compteurs de décisions excluent les résolutions ennemies, d’où les sauts dans les numéros de trace. Une prise de risque signalée peut être justifiée et réussir. Une erreur ne porte pas nécessairement cet indicateur.
+
+## Grille anonyme pour les parties humaines
+
+Ne consigner que les essais volontaires sur une copie de test. Conserver les notes hors du dépôt. Aucun nom, identifiant personnel, chemin local ni sauvegarde. Une série regroupe les essais d’une même version. Numéroter les essais dans cette série. Distinguer une première découverte, une expérience d’environ dix parties et une maîtrise régulière. Noter l’expérience de la classe si elle diffère.
+
+### Une ligne par départ
+
+| Essai | Expérience | Graine | Classe et artefact | Rang 8 atteint | Boss atteint | PV et taille du deck à l’entrée du boss | Issue | Dernier rang |
+|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | |
+
+Distinguer victoire, défaite, abandon, interruption technique et essai encore en cours. Conserver le nombre de départs et rendre compte des essais incomplets séparément. Une reprise poursuit la même ligne.
+
+### Une ligne par occasion
+
+| Essai | Rang et tour | PV, énergie, or | État et options visibles | Choix retenu | Raison facultative | Effet immédiat |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+- Carte du monde. Noter les alternatives accessibles, les soins et les élites annoncées. L’identité d’une élite et les salles masquées ne font pas partie du choix.
+- Récompense. Relever l’offre complète, la possibilité de passer et le rôle des options dans le deck. Si une carte est nommée, noter son coût, son effet et les conditions utiles.
+- Combat. Relever la main, les cibles, les intentions, l’armure, les ressources de classe et les charges du boss. Distinguer le pari annoncé avant le jet et son résultat. Le joueur connaît la composition de sa pioche, jamais l’ordre des prochaines cartes.
+- Événement. Noter le prix, la santé manquante, l’or disponible et les alternatives affichées. Consigner un jet de négociation seulement après la décision.
+
+## Exploitation
+
+1. Retenir les mêmes conditions de départ. Lire la trace pour la même graine, la même classe et le même artefact. Repérer la première divergence. Une autre route, une dépense ou une nouvelle carte peut suffire à rendre les décisions suivantes incomparables.
+2. Compter les choix uniquement lorsque l’option existait réellement. Par exemple, rapporter les élites volontairement choisies aux bifurcations avec et sans élite, et les refus de récompense aux offres reçues. Distinguer une option absente, une donnée manquante et un refus. Une raison du pilote est une hypothèse, jamais une intention prêtée au joueur.
+3. Examiner les écarts de décision par classe et par situation avant de discuter des taux de victoire. Si le modèle doit changer, tester la nouvelle politique sur d’autres graines. Ne pas sélectionner des graines gagnantes, supprimer des défaites ou imposer un taux de réussite à la politique.
+4. Rapport d’équilibrage. Compter séparément l’entrée au rang 8, l’arrivée au rang 15 et la victoire sur tous les départs, puis la victoire parmi les arrivées au boss. Une moyenne toutes classes confondues ne permet pas de valider une classe. Les essais partageant une graine sont appariés. Les intervalles de simulation ne décrivent pas la variabilité d’une population de joueurs.

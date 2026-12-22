@@ -7,6 +7,10 @@
 3. Comparer les fiches du domaine aux catalogues et aux [tests](../../tests/check.gd). Le comportement livré se vérifie dans les sources. La cible suit les décisions validées du domaine. Une règle future peut être validée sans être encore jouable.
 4. Pour lancer ou reprendre un lot validé, suivre le [workflow multi-agents](WORKFLOW.md). Le journal local permet de retrouver les tâches et les worktrees après interruption.
 
+[Simulation comportementale du premier monde · 3a.1b](Veille-3a1b.md) regroupe les profils, les objectifs et le protocole de comparaison humaine.
+
+[Rejouer une décision et comparer les parties humaines](SIMULATION.md) décrit la commande de simulation, les mesures et la grille anonyme.
+
 ## Où retrouver une règle
 
 [Lot 3a.1 · L’abbaye et le Grand Sonneur](Veille-3a1.md) · [Aventure v3](EXPLORATION.md#nouvelle-aventure--v3) · [Résultats des trois classes](PROGRESS.md#parcours-des-trois-classes).

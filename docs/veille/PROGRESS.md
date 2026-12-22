@@ -2,6 +2,42 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Simulation de l’Abbaye 3a.1b validée sur main
+
+[Objectifs validés](Veille-3a1b.md) · [Relecture des choix et grille anonyme](SIMULATION.md)
+
+Le chantier part du commit documentaire `be918c3`. Le joueur a validé les deux lots le 22 décembre 2026. Le lot 3a.1 a été intégré séparément sur main dans 2b7e332. Le simulateur et son protocole suivent dans un deuxième commit. La suite de régression intégrée compte 31 marqueurs OK. Les 24 fichiers de code, données et tests repris de 3a.1 ont été vérifiés par empreinte ou, pour le lanceur de tests, par comparaison en excluant le seul nouvel appel. Le pilote n’est appelé que dans les tests. Aucune modification du jeu ni de la difficulté.
+
+### Mesures exploratoires du premier monde
+
+Godot 4.8 standard, `godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs`. Chaque ligne regroupe 300 départs sur les graines 1 à 300 avec la Cloche fendue. Le rang 8 et le boss comptent les entrées. Les intervalles de Wilson à 95 % portent sur les victoires par départ. Les cellules partagent les mêmes graines.
+
+| Expérience | Classe | Rang 8 | Boss | Victoires | Par départ | Parmi les arrivées | Intervalle indicatif |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Débutant | Pilleur de tombes | 299 | 224 | 11 | 3,7 % | 4,9 % | 2,1 à 6,4 % |
+| Débutant | Mage | 300 | 269 | 96 | 32,0 % | 35,7 % | 27 à 37,5 % |
+| Débutant | Guerrier | 300 | 273 | 126 | 42,0 % | 46,2 % | 36,6 à 47,7 % |
+| Intermédiaire | Pilleur de tombes | 300 | 271 | 110 | 36,7 % | 40,6 % | 31,4 à 42,3 % |
+| Intermédiaire | Mage | 300 | 273 | 182 | 60,7 % | 66,7 % | 55 à 66 % |
+| Intermédiaire | Guerrier | 300 | 288 | 193 | 64,3 % | 67,0 % | 58,8 à 69,5 % |
+| Expérimenté | Pilleur de tombes | 300 | 276 | 136 | 45,3 % | 49,3 % | 39,8 à 51 % |
+| Expérimenté | Mage | 300 | 281 | 207 | 69,0 % | 73,7 % | 63,6 à 74 % |
+| Expérimenté | Guerrier | 300 | 293 | 231 | 77,0 % | 78,8 % | 71,9 à 81,4 % |
+
+Les 900 aventures intermédiaires atteignent toutes le huitième rang. Le Grand Sonneur reçoit 832 visites (92,4 %) et le pilote gagne 485 parties (53,9 % des départs). Les repères correspondants sont 810, 675 et 360. Les victoires parmi les arrivées représentent 58,3 %. Ce regroupement donne le même poids à chaque classe. Il ne suffit pas à établir que la difficulté convient à chacune.
+
+### Contrôles et limites
+
+- Le premier relevé de 2 700 aventures donnait systématiquement la priorité au chemin de gauche en cas d’égalité. Les 900 départs intermédiaires empruntaient la salle 1c. Le pilote départage désormais les destinations de même intérêt avec un tirage indépendant par rang. Les scores et les règles de jeu sont identiques. Les départs intermédiaires se répartissent désormais entre 441 passages par 1c et 459 par 1e. La campagne du tableau remplace la première pour la copie intégrée.
+- Les contrôles de `tests/behavior_checks.gd` portent sur les informations masquées, le départage, les profils, la restauration et le décompte des interruptions. Deux exécutions de `godot --headless --script tests/behavior_sim.gd -- 1 64 intermediate rogue trace` ont produit des traces identiques à l’octet. Les 45 résultats du contrôle sur les graines 1 à 5 concordent avec la campagne complète. Aucun arrêt technique.
+- L’agent artistique a contrôlé les informations affichées par les vues de 3a.1 en lecture seule. Aucune vue modifiée et aucun nouvel essai graphique pour 3a.1b. Les poids et les indicateurs de risque restent des hypothèses. Ils ne mesurent ni le nombre d’erreurs ni le niveau d’un joueur réel.
+- Le profil intermédiaire refuse 12 offres sur 6 652, choisit systématiquement un combat au départ et signale 8 790 risques sur 135 846 décisions. Examiner ces préférences en premier avec les joueurs. Seul le Pilleur se situe dans la plage de 35 à 45 % visée pour le niveau intermédiaire. Le résultat du débutant avec cette classe mérite également une comparaison spécifique.
+- Lot 3a.1b accepté. Il reste à confronter les décisions aux parties de joueurs ayant déjà effectué environ dix essais, avant de discuter de la difficulté par classe.
+
+## 22 décembre 2026 · Lancement du lot 3a.1b
+
+Le joueur valide la [simulation comportementale](Veille-3a1b.md) et la référence intermédiaire après environ dix parties. Les résultats préalables proviennent de la copie d’intégration de 3a.1 issue de `be71b58`. Sa réception était encore ouverte au lancement. Le lot 3a.1b avait son propre suivi dans la copie `3a1b-pilote`. Le commit documentaire précède le développement. Prochaine étape, éprouver les trois profils sans modifier la difficulté.
+
 ## 22 décembre 2026 · Lot 3a.1 validé sur main
 
 [Chantier validé](Veille-3a1.md) après le commit documentaire `be71b58`. Les trois agents ont livré dans des copies séparées. La copie `3a1-abbaye/integration` réunit la [carte v3](EXPLORATION.md#nouvelle-aventure--v3), les deux vues et les contrôles de régression. Le joueur a validé ce lot et demandé son intégration locale sur main. Les réglages restent soumis à sa décision.
