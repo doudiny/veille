@@ -11,7 +11,7 @@ Les scripts sans chemin se trouvent dans `src/`. La version de référence est G
 | Démarrage et modes d’essai | `project.godot`, `src/main.gd`, `src/departure.gd`, README et paramètres utilisateur |
 | Personnages | `data/races.json`, `data/passives.json`, catalogues locaux de classes et cartes |
 | Combat et effets | `src/combat.gd`, `card_resolver.gd`, `combat_effects.gd`, `statuses.gd`, `incantations.gd`, `data/statuses.json` |
-| Rencontres | `data/enemies.json` pour les modèles, `data/encounters.json` pour les compositions |
+| Rencontres | `data/enemies.json` et `data/bestiary_v1.json` pour les modèles. `data/encounters.json` pour les groupes historiques, `data/abbey_encounters.json` pour la carte v3. Résoudre les identifiants via `Encounters.group()` |
 | Monde | `abbey.gd` pour le contenu, `abbey_routes.gd` pour les itinéraires, `journey.gd` pour la progression |
 | Visibilité | `abbey_projection.gd` filtre les données avant `abbey_view.gd`. `route_map.gd` assure le rendu de secours. |
 | Profil | `profile_store.gd` pour les versions et la reprise, `chronicle.gd` pour l’historique |

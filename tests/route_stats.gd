@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 static func compare() -> bool:
 	assert(M.Routes.valid(M.Routes.build(0,true)))
-	for version in [1,2]:
+	for version in [1,2,3]:
 		var total := {"ranks":[],"nodes":0,"out":[0,0,0,0],"merge":0,"forks":0,"false":0,
 			"shared":0,"paths":0,"min_paths":10000000,"max_paths":0,"fallback":0,"three_types":0,
 			"different":0,"choices":0.0,"exits":0.0,"triples":0.0,"events":0.0,"runs":0.0,"forced_max":0,
@@ -21,12 +21,12 @@ static func compare() -> bool:
 		for n in range(1,1001):
 			var world := M.generate(n,version)
 			assert(world == M.generate(n,version))
-			if version == 2:
+			if version >= 2:
 				assert(M.Routes.valid(world.rooms) and M.reaches_bell(world,M.WELL,[]))
 				assert(M.SECRET in M.horizon(world,M.WELL,["corde_coupee"]).back())
 				assert(M.reaches_bell(world,M.SECRET,["corde_coupee"]))
 			assert(measure(world,total,layouts))
-		print("v",version," layouts ",layouts.size()," ",total)
+		print("OK / Tracés v",version," layouts ",layouts.size()," ",total)
 	return true
 
 static func measure(world: Dictionary,t: Dictionary,layouts: Dictionary) -> bool:
@@ -56,7 +56,11 @@ static func measure(world: Dictionary,t: Dictionary,layouts: Dictionary) -> bool
 		for id in layers[d]:
 			var r: Dictionary = rooms[id]
 			assert(r.paths > 0)
-			if r.has("base"): assert(r.base in M.pool(d,r.kind))
+			if r.has("base"):
+				if world.version <= 2:
+					assert(r.base in M.pool(d,r.kind))
+				else:
+					assert(r.kind in ["combat","elite"] and not M.E.group(r.base).is_empty())
 			var k: int = r.edges.size()
 			if d > 0:
 				t.nodes += 1

@@ -18,6 +18,9 @@ const TrialActor = preload("res://veille_visuals/enemies/abbey_cycles.tscn")
 # Assurer un intervalle entre la pointe des coiffes et l'intention pendant le mouvement.
 const HEIGHT_LIMITS = {"bell_ringer":.62,"drowned_ringer":.64,"bearer":.65,
 	"great_ringer":.63,"chain_monk":.65,"undertaker":.65}
+# En formation serrée, laisser la place au museau, à la queue et à l’encensoir.
+# La petite silhouette de cire garde sa taille de duel.
+const WIDTHS = {"pit_hound":320.0,"ash_sister":270.0,"wax_child":166.0}
 const Trials = preload("res://src/encounters.gd")
 var figures := {}
 var played := {}
@@ -37,6 +40,7 @@ func restore_lineup(units: Array) -> void:
 	figures.clear()
 	played.clear()
 	delayed.clear()
+	action_seconds = 0.0
 	lineup = units
 	_refresh_slots()
 
@@ -47,7 +51,8 @@ func _refresh_slots() -> void:
 		if not trial and not ENEMIES.has(unit.model):
 			continue
 		current[unit.id] = true
-		if not figures.has(unit.id):
+		var created := not figures.has(unit.id)
+		if created:
 			var figure = TrialActor.instantiate() if trial else ENEMIES[unit.model].instantiate()
 			if trial:
 				figure.configure(unit.model)
@@ -55,11 +60,15 @@ func _refresh_slots() -> void:
 			figure.set_process(false)
 			figures[unit.id] = figure
 			played[unit.id] = unit.action
-			figure.sync_state(unit)
 		var actor = figures[unit.id]
 		actor.place(unit.slot,lineup.size())
-		if actor.scale.y > HEIGHT_LIMITS.get(unit.model,1.0):
-			actor.scale = Vector2.ONE*HEIGHT_LIMITS[unit.model]
+		# Le décalage de respiration dépend de l’emplacement, y compris à la reprise.
+		if created: actor.sync_state(unit)
+		var factor: float = minf(actor.scale.y,HEIGHT_LIMITS.get(unit.model,1.0))
+		if lineup.size() >= 4 and WIDTHS.has(unit.model):
+			factor = minf(.68,actor.targeting.size.x/WIDTHS[unit.model])
+		if not is_equal_approx(actor.scale.y,factor):
+			actor.scale = Vector2.ONE*factor
 			actor.get_node("Intent").position.y = -232/actor.scale.y
 	for id in figures.keys():
 		if not current.has(id):
@@ -80,13 +89,17 @@ func resolved_lineup(units: Array) -> void:
 		var figure = figures[id]
 		if delayed.has(id):
 			figure.sync_state(unit)
-		if impacts.any(func(h): return h.get("target_id") == id):
+		var struck := impacts.any(func(h): return h.get("target_id") == id)
+		var acted: bool = unit.action > played[id]
+		# Si sa propre action l’a achevé, laisser voir le geste avant la disparition.
+		var last_gesture: bool = acted and not struck and unit.hp <= 0 and unit.ai.intent in ["combustion","scourge"]
+		if struck:
 			delayed[id] = "death" if unit.hp <= 0 else "hurt"
 		else:
 			delayed.erase(id)
-			if unit.hp <= 0 and figure.visible and figure.clip != "death":
+			if unit.hp <= 0 and not last_gesture and figure.visible and figure.clip != "death":
 				figure.play_action("death",Vector2.ZERO,0.46)
-		if unit.action > played[id] and unit.hp > 0:
+		if acted and (unit.hp > 0 or last_gesture):
 			var key: String = unit.ai.intent
 			var aim := Vector2(325,336)
 			if key in ["rescue","mend","purify"]:
@@ -109,9 +122,17 @@ func _process(delta):
 			if figures.has(id):
 				figures[id].play_action(delayed[id],Vector2.ZERO,0.4)
 		delayed.clear()
-	for figure in figures.values():
+	for unit in lineup:
+		if not figures.has(unit.id): continue
+		var figure = figures[unit.id]
+		var fading: bool = unit.hp <= 0 and figure.clip in ["combustion","scourge"]
 		figure.motion = motion
 		figure._process(minf(delta,0.1)*speed)
+		if fading:
+			if figure.clip.is_empty():
+				figure.hide()
+			else:
+				figure.modulate.a = 1.0-smoothstep(.55,.95,figure.u)
 	captions.queue_redraw()
 
 static func center(slot: int, count: int) -> float:
@@ -125,7 +146,8 @@ func oval(x,y,w,h,col):
 	if not lineup.is_empty() and x == 965 and y == 431:
 		for unit in lineup:
 			if unit.hp > 0:
-				super.oval(center(unit.slot,lineup.size()),431,mini(94,385/lineup.size()),5,col)
+				var radius := 42 if unit.model == "wax_child" else mini(94,385/lineup.size())
+				super.oval(center(unit.slot,lineup.size()),431,radius,5,col)
 		return
 	super.oval(x,y,w,h,col)
 

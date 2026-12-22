@@ -22,7 +22,7 @@ Le 21 décembre 2026, les réponses du joueur dans le fil *Roadmap jeu vidéo ro
 
 Pour les effectifs, cette fiche remplace la cible initiale de 12 ordinaires et 3 élites. Le joueur a confirmé le 22 décembre la fusion des mini-boss avec les élites. Seules les élites figurent dans les nouvelles aventures du [lot 3a.1](Veille-3a1.md). Le nom définitif du lieu et les autres mondes sont hors de ce lot. Le prototype garde ses libellés.
 
-**Lecture.** « Aventure » désigne la carte actuelle. « Essai » désigne le [catalogue isolé des cycles](../../data/bestiary_v1.json). « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les obtenir ou les jouer relève de leur propre lot. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
+**Lecture.** « Aventure » désigne la carte actuelle. La [distribution de l’abbaye v3](../../data/abbey_encounters.json) réemploie les [modèles à cycles](../../data/bestiary_v1.json) de la galerie. « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les obtenir ou les jouer relève de leur propre lot. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
 
 ## Ennemis ordinaires
 
@@ -32,15 +32,15 @@ Les groupes et les synergies assurent la progression. Un même modèle garde ses
 |---|---|---:|---:|---|---|
 | Cimetière · 1–5 | Guetteur | 38 | 1 | Vigilance | Aventure |
 | Cimetière | Sonneur sans langue | 28 | 1 | Dernier glas | Aventure |
-| Cimetière | Chien de fosse | 20 | 1 | Instinct | Essai, seul ou par deux |
-| Cimetière | Pénitent | 32 | 1 | Détermination | Essai |
+| Cimetière | Chien de fosse | 20 | 1 | Instinct | Aventure, seul ou en groupe |
+| Cimetière | Pénitent | 32 | 1 | Détermination | Aventure |
 | Cimetière | Pleureuse | 22 | 1 | Fragilité | Fiche |
-| Cimetière | Croque-mort | 42 | 1 | Rempart | Essai |
+| Cimetière | Croque-mort | 42 | 1 | Rempart | Aventure |
 | Cloître · 6–10 | Sœur des cendres | 22 | 1 | Dernière bénédiction | Aventure |
 | Cloître | Porte-cercueil | 48 | 2 | Fardeau abandonné | Aventure |
-| Cloître | Moine aux chaînes | 36 | 1 | Souffle | Essai |
+| Cloître | Moine aux chaînes | 36 | 1 | Souffle | Aventure |
 | Cloître | Copiste aveugle | 30 | 1 | Lucidité | Fiche |
-| Cloître | Enfant de cire | 18 | 0 | Renaissance | Essai |
+| Cloître | Enfant de cire | 18 | 0 | Renaissance | Aventure |
 | Nef · 11–14 | Chevalier du chœur | 52 | 0 | Rempart | Fiche |
 | Nef | Chantre dissonant | 34 | 1 | Dernier glas | Fiche |
 | Nef | Confesseur | 40 | 1 | Souvenir | Fiche |
@@ -85,9 +85,9 @@ Entre zéro et trois élites sur un itinéraire. Jamais deux étapes consécutiv
 
 | Rencontre | Étapes | PV | Corps | Fragment | État |
 |---|---|---:|---:|---|---|
-| Bourreau du cimetière | 4–9 | 78 | 1 | Agonie | Essai |
+| Bourreau du cimetière | 4–9 | 78 | 1 | Agonie | Aventure |
 | Matrone des fosses | 5–11 | 54 et deux chiens à 20 | 3 | Instinct | Fiche |
-| Prieur aux mains liées | 6–13 | 82 | 1 | Souffle | Essai |
+| Prieur aux mains liées | 6–13 | 82 | 1 | Souffle | Aventure |
 | Dévoreur de noms | 8–14 | 88 | 0 | Lucidité | Fiche |
 | Jumeaux du dernier office | 10–14 | 48 chacun | 2 | Souvenir et Fragilité | Fiche |
 
@@ -99,7 +99,7 @@ Entre zéro et trois élites sur un itinéraire. Jamais deux étapes consécutiv
 
 ## Boss du monde 1
 
-Un seul boss par graine, trois chances égales au départ. Annoncer son identité dès l’entrée dans le monde. Isoler son tirage des autres rencontres. Une brève introduction et une entrée évolutive du Registre sont prévues. Aucun retour à la vie, aucune immunité générale aux statuts, Contrats ou critiques. Un corps et un fragment garanti par boss. Pour l’instant, les finales sur la carte restent les groupes de test historiques.
+Un seul boss par graine, trois chances égales au départ. Annoncer son identité dès l’entrée dans le monde. Isoler son tirage des autres rencontres. Une brève introduction et une entrée évolutive du Registre sont prévues. Aucun retour à la vie, aucune immunité générale aux statuts, Contrats ou critiques. Un corps et un fragment garanti par boss. Dans le lot 3a.1, le Grand Sonneur est seul disponible en aventure. Les anciennes cartes gardent leur finale historique. Les gains de boss seront traités plus tard.
 
 ### Abbé sans visage · 175 PV · fragment Souvenir · fiche
 
@@ -121,7 +121,7 @@ La chapelle des absents. Voiles de deuil, couronne de cire, longues manches et s
 4. À 60 PV ou moins ou à la destruction du dernier cierge, Le dernier deuil absorbe les cierges restants. Chaque absorption restaure 8 PV sans Rage. Selon le nombre détruit de 0 à 3, le soin vaut 24, 16, 8 ou 0 PV.
 5. Hurlement à 14 (35 %), Mains des disparus à 3 × 4 (30 %), Désespoir pour Vulnérabilité 1 (15 %) ou Cendres à 8 et 10 armure (20 %).
 
-### Grand Sonneur · 190 PV · fragment Dernier glas · essai
+### Grand Sonneur · 190 PV · fragment Dernier glas · aventure
 
 Sommet du beffroi. Masque de bronze, cloche monumentale sur les épaules, chaînes et cordes, battant utilisé comme marteau. Les fissures de la seconde phase laissent passer une lumière froide.
 
@@ -133,4 +133,4 @@ Sommet du beffroi. Masque de bronze, cloche monumentale sur les épaules, chaîn
 
 ## À préparer avant la carte définitive
 
-Distinguer les essais au deck de départ et la difficulté d’un affrontement de fin de monde avec un deck construit. La distribution, les poids non précisés des soutiens, les deux cycles des Jumeaux survivants, le scénario complet, les gains, les fragments et le Registre dépassent cette première tranche. Les interactions possibles du Battant rouillé avec le Grand Sonneur et du médaillon avec la Veuve restent des pistes narratives. Toute modification des anciennes offres, rencontres et sauvegardes doit prévoir leur relecture.
+Distinguer les essais au deck de départ et la difficulté d’un affrontement de fin de monde avec un deck construit. La distribution définitive, les poids non précisés des soutiens, les deux cycles des Jumeaux survivants, le scénario complet, les gains, les fragments et le Registre dépassent cette première tranche. Les interactions possibles du Battant rouillé avec le Grand Sonneur et du médaillon avec la Veuve restent des pistes narratives. Toute modification des anciennes offres, rencontres et sauvegardes doit prévoir leur relecture.

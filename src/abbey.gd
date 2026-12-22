@@ -1,7 +1,7 @@
 extends RefCounted
 
 const E = preload("res://src/encounters.gd")
-const VERSION = 2
+const VERSION = 3
 const Routes = preload("res://src/abbey_routes.gd")
 const START = "0a"
 const END = "15a"
@@ -40,9 +40,39 @@ static func pool(depth: int, kind: String, facts := [], category := "ordinary") 
 	var ids := E.eligible(1,area,facts,category)
 	return ids.filter(func(id): return danger(id) >= bounds[0] and danger(id) <= bounds[1])
 
+static func supports(world: Dictionary) -> bool:
+	match world.get("version"):
+		1,2: return world.get("catalog") == data.version
+		VERSION: return world.get("catalog") == E.abbey.get("version") and E.valid_abbey(E.abbey)
+	return false
+
+# Les quatre axes continus restent sans élite. Les passages du puits à la
+# sacristie et au beffroi conservent aussi leur accès. Un seul lieu par élite.
+static func _elites(n: int, rooms: Dictionary) -> Dictionary:
+	var executioner := 4 + local_seed(n,"elite_rank","executioner") % 6
+	var earliest := executioner + 2
+	var prior := earliest + local_seed(n,"elite_rank","prior") % (14 - earliest)
+	var ranks := {"executioner":executioner, "prior":prior}
+	var locations := {}
+	for model in ranks:
+		var candidates := []
+		for id in rooms:
+			var room: Dictionary = rooms[id]
+			if room.depth == ranks[model] and room.lane % 2 == 1 and id not in ["4b",SECRET,"6b"]:
+				candidates.append(id)
+		if candidates.is_empty(): return {}
+		var index := local_seed(n,"elite_site",model) % candidates.size()
+		locations[candidates[index]] = model
+	return locations
+
 static func generate(n: int, version := VERSION) -> Dictionary:
 	if version == 1:
 		return legacy(n)
+	if version not in [2,VERSION]:
+		return {"error":"Version de l’abbaye indisponible."}
+	var current := version == VERSION
+	if current and not E.valid_abbey(E.abbey):
+		return {"error":"Catalogue des rencontres de l’abbaye invalide."}
 	var seed_value := local_seed(n,"routes_v2")
 	var rooms := Routes.build(seed_value)
 	var fallback := not Routes.valid(rooms)
@@ -50,7 +80,10 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 		rooms = Routes.build(0,true)
 		if not Routes.valid(rooms):
 			return {"error":"Itinéraires de secours invalides."}
-	var boss: String = data.bosses[local_seed(n,"boss") % data.bosses.size()]
+	var boss: String = "great_ringer" if current else data.bosses[local_seed(n,"boss") % data.bosses.size()]
+	var elites := _elites(n,rooms) if current else {}
+	if current and elites.is_empty():
+		return {"error":"Aucun embranchement disponible pour les élites."}
 	var early := local_seed(n,"scene","early") % 2
 	var late := local_seed(n,"scene","late") % 2
 	var scenes := {3:["meal","vigil"][early],6:["vigil","meal"][early],
@@ -84,6 +117,23 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 					var pair: Array = RANKS[d]
 					kind = pair[(lane+shift)%2]
 				15: kind = "boss"
+		if current:
+			if elites.has(id):
+				kind = "elite"
+				r.erase("scene")
+				r.base = elites[id]
+			elif kind == "boss":
+				r.base = boss
+			elif kind in ["combat","elite","mini"]:
+				# Les anciens emplacements spéciaux rejoignent le tirage ordinaire.
+				kind = "combat"
+				if id == BELL:
+					r.base = E.abbey.belfry
+					r.variants = [{"id":"office_noye","facts":["appel_repondu"],"priority":1}]
+				else:
+					r.base = E.choose_abbey("first" if d <= 2 else segment(d),n,"abbey/"+id)
+			r.kind = kind
+			continue
 		r.kind = kind
 		if kind in ["combat","elite","mini","boss"]:
 			var category := str(d)+kind
@@ -96,7 +146,8 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 				ids = [boss] if boss in ids else []
 			if ids.is_empty(): return {"error":"Aucune rencontre autorisée pour "+id}
 			r.base = E.choose(ids,n,"abbey/"+id)
-	return {"version":VERSION,"catalog":data.version,"seed":str(n),"world":1,"boss":boss,"rooms":rooms,"fallback":fallback}
+	return {"version":version,"catalog":E.abbey.version if current else data.version,
+		"seed":str(n),"world":1,"boss":boss,"rooms":rooms,"fallback":fallback}
 
 static func legacy(n: int) -> Dictionary:
 	var rooms := {}

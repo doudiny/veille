@@ -7,6 +7,9 @@ const Rules = Store.Rules
 const C = J.C
 
 func _initialize() -> void:
+	if not OS.is_debug_build():
+		quit(1)
+		return
 	var args := OS.get_cmdline_user_args()
 	if args.size() == 2 and args[0].is_valid_int() and args[1].is_valid_int():
 		quit(0 if restart("user://tests/map_restart_"+args[0],int(args[1])) else 1)
@@ -306,6 +309,8 @@ static func independence(path: String) -> bool:
 static func projection(j: J) -> bool:
 	var before: Dictionary = j.state.duplicate(true)
 	var model := preload("res://src/abbey_projection.gd").snapshot(j.state)
+	var legacy: bool = j.state.world.version < 3
+	assert(model.legacy_mini == legacy and model.legend.has("miniboss") == legacy)
 	var shown := []
 	for rank in M.horizon(j.state.world,j.state.path.back(),j.state.facts):
 		shown.append_array(rank)
@@ -314,12 +319,15 @@ static func projection(j: J) -> bool:
 		ids.append(node.id)
 		assert(node.x >= 0 and node.x <= 1 and node.is_read_only())
 		assert((node.state == "available") == (node.id in j.exits()))
+		if node.icon == "elite":
+			assert(node.label == "Élite" and not node.has("hint"))
 		if node.id == M.END:
 			assert(node.icon == "boss" and node.label == model.boss_label)
 		elif node.id not in shown and node.id not in j.state.path:
 			assert(node.icon == "unknown" and node.label == "" and not node.has("hint"))
 		else: assert(node.icon != "unknown")
 	assert((M.SECRET in ids) == (M.SECRET in shown or M.SECRET in j.state.path))
+	assert(model.legend.has("secret") == (M.SECRET in ids))
 	for link in model.edges:
 		assert(link.from in ids and link.to in ids and link.is_read_only())
 	assert(ids.size() == j.state.world.rooms.size()-int(M.SECRET not in ids))

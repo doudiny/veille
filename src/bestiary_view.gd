@@ -334,11 +334,16 @@ static func intentions(ui, frame: Control) -> void:
 		var title: String = data.name + ("  ·  II" if unit.ai.phase == 2 else "")
 		var action_name: String = plan.get("name","Action résolue")
 		var effect := PackedStringArray()
-		var note: String = OBSERVATIONS[ui.encounter]
+		# L’aventure désigne un groupe, la fiche décrit l’adversaire qui agit.
+		var entry: String = "pit_pack" if fight.formation.encounter == "pit_pack" else unit.model
+		var note: String = OBSERVATIONS[entry].replace(". ",".\n")
 		var guide := ""
 		if plan.has("damage"):
 			effect.append(("%d × %d" % [plan.hits,plan.damage] if plan.hits > 1 else str(plan.damage))+" dégâts")
-			note += "\nPerte prévue si tu termines le tour maintenant  ·  %d PV" % settled.get("loss",0)
+			if settled.has("loss"):
+				note += "\nPerte prévue si tu termines le tour maintenant  ·  %d PV" % settled.loss
+			if settled.has("returned"):
+				note += "\nRiposte après l’action  ·  −%d PV à l’adversaire" % settled.returned
 		if plan.has("status"):
 			effect.append("%s %d" % [Field.S.catalog()[plan.status].name,plan.duration])
 		if plan.has("block"):
@@ -357,17 +362,22 @@ static func intentions(ui, frame: Control) -> void:
 			action_name = plan.name if ui.known_transformation else "???"
 			effect.append("Transformation sans attaque")
 			note += "\nLa transformation occupe toute son action."
+			if ui.known_transformation and unit.model == "great_ringer":
+				note += "\nLa Résonance se dissipe et le Grand Sonneur gagne 1 Rage."
 		if unit.model == "executioner" and unit.ai.intent in ["execute","stagger"]:
 			guide = "Interruption  ·  %d / %d PV" % [mini(unit.ai.execution_damage,data.interrupt),data.interrupt]
 		if unit.model == "wax_child":
 			guide = "Combustion ce tour" if plan.get("suicide",false) else "Combustion au tour 3"
 		if unit.model == "prior" and not fight.formation.phase:
-			guide = "Fin de tour  ·  −%d PV au Prieur" % settled.get("end_loss",0)
-			if settled.get("end_loss",0) >= unit.hp:
+			if settled.has("fatal"):
 				guide = "Fin de tour  ·  défaite du Prieur"
+			elif settled.has("end_loss"):
+				guide = "Fin de tour  ·  −%d PV au Prieur" % settled.end_loss
+			else:
+				guide = "Énergie épuisée  ·  Aucun effet sur le Prieur"
 		if unit.model == "great_ringer":
 			var bell: Dictionary = fight.next_bell(unit)
-			guide = "Résonance %d/10  ·  Glas %d" % [unit.ai.charges,bell.damage]
+			guide = "Résonance %d/%d  ·  Glas %d" % [unit.ai.charges,data.max_charges,bell.damage]
 			if plan.get("bell",false) and plan.damage != settled.get("damage",plan.damage):
 				guide += "  ·  %d si tu passes" % settled.damage
 		if plan.has("fatal") or plan.has("cancelled") or fight.outcome != Fight.Outcome.ACTIVE:
@@ -379,8 +389,9 @@ static func intentions(ui, frame: Control) -> void:
 		var area := Floor.zone(unit.slot,units.size())
 		var panel := PanelContainer.new()
 		panel.name = "Intent_"+unit.id
-		panel.position = Vector2(area.get_center().x-163,114)-ui.page.position
-		panel.size = Vector2(326,90)
+		var width := 390 if units.size() == 1 else 326
+		panel.position = Vector2(area.get_center().x-width*.5,114)-ui.page.position
+		panel.size = Vector2(width,90)
 		panel.add_theme_stylebox_override("panel",skin(Color("0a151ff4"),GOLD if unit.ai.phase == 2 else TEAL))
 		frame.add_child(panel)
 		var rows := VBoxContainer.new()
@@ -405,6 +416,8 @@ static func intentions(ui, frame: Control) -> void:
 			ui.label_at(rows,guide,13,TEAL)
 		for line in rows.get_children():
 			line.mouse_filter = MOUSE_FILTER_IGNORE
-		panel.tooltip_text = title + "  ·  " + intent + "\n" + note
+		panel.tooltip_text = title + "  ·  " + intent
 		if not guide.is_empty():
 			panel.tooltip_text += "\n" + guide
+		panel.tooltip_text += "\n" + note
+		panel.accessibility_name = panel.tooltip_text

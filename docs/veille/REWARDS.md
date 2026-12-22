@@ -6,13 +6,13 @@
 
 Le [lot 3a.1](Veille-3a1.md) conserve seulement les élites pour les nouvelles aventures. Les lignes de mini-boss restent nécessaires aux reprises v1 et v2. Le lot 3a.5 ajoutera le choix de carte de rareté améliorée et les 50 % de chance de fragment des élites.
 
-Les bornes d’or sont inclusives, avec tirage entier uniforme. La catégorie est celle du lieu de combat dans le graphe. Le même groupe peut servir à plusieurs catégories. L’office noyé remplace la composition d’une salle ordinaire. Une élite ou un mini-boss verse son or puis ramène à la carte, sans écran dédié, carte ou fragment. La finale de laboratoire conserve sa conclusion de test sans paiement de boss.
+Les bornes d’or sont inclusives, avec tirage entier uniforme. La catégorie est celle du lieu de combat dans le graphe. Le même groupe peut servir à plusieurs catégories. L’office noyé remplace la composition d’une salle ordinaire. Une élite verse son or puis ramène à la carte, sans écran dédié, carte ou fragment. La même règle s’applique aux mini-boss des cartes historiques. La victoire contre le Grand Sonneur clôt le parcours de test sans paiement de boss.
 
 | Salle | Monde 1 | Monde 2 | Monde 3 |
 | --- | ---: | ---: | ---: |
 | Ordinaire | 10–15 | 15–20 | 20–25 |
 | Élite | 20–30 | 30–40 | 40–50 |
-| Mini-boss | 30–45 | 45–60 | 60–75 |
+| Mini-boss, v1 et v2 uniquement | 30–45 | 45–60 | 60–75 |
 | Boss réel, réservé | 50–75 | 75–100 | 100–125 |
 
 Les primes déjà versées restent acquises. La salle verse une seule fois son or à la victoire. En combat ordinaire, le joueur peut prendre un exemplaire ou passer sans compensation. Le bouton Deck conserve l’offre et le focus de carte. Un double clic ou une reprise après décision ne peut plus déclencher la prise.

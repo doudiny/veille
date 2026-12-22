@@ -19,8 +19,9 @@ static func snapshot(s: Dictionary) -> Dictionary:
 	var path: Array = s.path
 	var here: String = path.back()
 	var step := path.size()-1
-	var boss: String = M.E.catalog.groups[world.boss].name
-	var model := {"nodes":[],"edges":[],"boss_label":boss,"step":step,"total_steps":15}
+	var boss: String = M.E.group(world.boss).name
+	var model := {"nodes":[],"edges":[],"boss_label":boss,"step":step,"total_steps":15,
+		"legacy_mini":world.version < 3}
 	var states := {}
 	var ranks := M.horizon(world,here,s.facts,15-step)
 	for id in world.rooms:
@@ -59,6 +60,15 @@ static func snapshot(s: Dictionary) -> Dictionary:
 			var edge := {"from":id,"to":dest,"state":status}
 			edge.make_read_only()
 			model.edges.append(edge)
+	# Les deux cartes partagent la même légende publique. Un secret invisible
+	# ne doit pas être révélé par sa présence dans la liste des symboles.
+	var legend := LEGEND.duplicate()
+	if not model.legacy_mini:
+		legend.erase("miniboss")
+	if states.has(M.SECRET):
+		legend.secret = "Sacristie"
+	legend.make_read_only()
+	model.legend = legend
 	model.nodes.make_read_only()
 	model.edges.make_read_only()
 	model.make_read_only()

@@ -1,0 +1,48 @@
+{
+  "version": 2,
+  "belfry": "belfry_vigil",
+  "groups": {
+    "watch_post": {"name":"Le Guetteur","positions":["watcher"],"category":"ordinary"},
+    "watch_dog": {"name":"La ronde des tombes","positions":["watcher","pit_hound"],"category":"ordinary"},
+    "grave_dog": {"name":"Au bord de la fosse","positions":["undertaker","pit_hound"],"category":"ordinary"},
+    "penance_bell": {"name":"L’heure du repentir","positions":["penitent","bell_ringer"],"category":"ordinary"},
+
+    "belfry_vigil": {"name":"La veille du beffroi","positions":["bell_ringer","wax_child"],"category":"ordinary"},
+    "bound_penitent": {"name":"Les chaînes du repentir","positions":["chain_monk","penitent"],"category":"ordinary"},
+    "wax_procession": {"name":"La ronde des cierges","positions":["wax_child","ash_sister","wax_child"],"category":"ordinary"},
+    "grave_watch": {"name":"La garde funèbre","positions":["undertaker","watcher"],"category":"ordinary"},
+    "censer": {"name":"L’encensoir","positions":["chain_monk","ash_sister"],"category":"ordinary"},
+    "hound_keeper": {"name":"Le chenil du cloître","positions":["pit_hound","penitent","pit_hound"],"category":"ordinary"},
+    "wax_office": {"name":"Les enfants de chœur","positions":["bell_ringer","wax_child","wax_child"],"category":"ordinary"},
+    "pallbearers": {"name":"Le convoi","positions":["bearer","wax_child"],"category":"ordinary"},
+
+    "bound_bearer": {"name":"Le cercueil enchaîné","positions":["chain_monk","bearer"],"category":"ordinary"},
+    "ash_grave": {"name":"L’urne vide","positions":["ash_sister","undertaker"],"category":"ordinary"},
+    "watch_penance": {"name":"Le parvis des pénitents","positions":["watcher","penitent"],"category":"ordinary"},
+    "bound_hounds": {"name":"La meute enchaînée","positions":["pit_hound","chain_monk","pit_hound"],"category":"ordinary"},
+    "ash_penance": {"name":"Les vœux de cendre","positions":["penitent","chain_monk","ash_sister"],"category":"ordinary"},
+    "evening_vigil": {"name":"La garde des vêpres","positions":["watcher","wax_child","bell_ringer"],"category":"ordinary"},
+    "wax_choir": {"name":"Le chœur de cire","positions":["wax_child","ash_sister","penitent","wax_child"],"category":"ordinary"},
+    "grave_pack": {"name":"La curée","positions":["pit_hound","undertaker","penitent","pit_hound"],"category":"ordinary"},
+    "bound_choir": {"name":"Les voix captives","positions":["watcher","chain_monk","penitent","wax_child"],"category":"ordinary"},
+    "last_rites": {"name":"Les derniers sacrements","positions":["pit_hound","wax_child","ash_sister","wax_child","pit_hound"],"category":"ordinary"}
+  },
+  "pools": {
+    "first": {
+      "watch_post":1, "dernier_office":1, "pit_hound":1, "penitent":1, "undertaker":1
+    },
+    "early": {
+      "watch_post":1, "dernier_office":1, "pit_hound":1, "penitent":1, "undertaker":1,
+      "pit_pack":1, "watch_dog":1, "grave_dog":1, "penance_bell":1
+    },
+    "middle": {
+      "les_fideles":1, "cortege_silencieux":1, "bound_penitent":1, "wax_procession":1,
+      "grave_watch":1, "censer":1, "hound_keeper":1, "wax_office":1, "pallbearers":1
+    },
+    "late": {
+      "bound_bearer":10, "ash_grave":10, "watch_penance":10, "derniere_procession":10,
+      "bound_hounds":10, "ash_penance":10, "evening_vigil":10, "wax_choir":10,
+      "grave_pack":10, "bound_choir":10, "last_rites":1
+    }
+  }
+}

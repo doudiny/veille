@@ -66,8 +66,8 @@ func build(owner_ui, journal := false) -> void:
 	text_at("%d / %d PV    ·    %d PO" % [s.hp,s.max_hp,s.gold],410,39,275,19,GREEN)
 	var count: int = ui.book.active.deck.instances.size() if not ui.book.active.is_empty() else j.fight.deck.instances.size()
 	text_at("%s    ·    %d cartes" % [j.run.artifact.name,count],400,75,300,15,MUTED)
-	text_at("BOSS  /  RENCONTRE TEST",780,35,340,14,GOLD)
-	text_at(M.E.catalog.groups[s.world.boss].name,780,64,340,21,PALE,true)
+	text_at("BOSS DU BEFFROI" if s.world.version >= 3 else "RENCONTRE FINALE",780,35,340,14,GOLD)
+	text_at(M.E.group(s.world.boss).name,780,64,340,21,PALE,true)
 	if journal:
 		show_log()
 		return
@@ -75,8 +75,15 @@ func build(owner_ui, journal := false) -> void:
 		"scene": show_scene()
 		"reward": show_reward()
 		"death","complete":
-			text_at("L’abbaye traversée" if s.mode == "complete" else "La veille s’achève",0,235,1120,35,GOLD,true)
-			text_at("Fin du monde de test   ·   %d étapes   ·   %d ennemis éliminés" % [depth,j.fight.metrics.kills],0,310,1120,20,PALE)
+			var won: bool = s.mode == "complete"
+			text_at("L’abbaye traversée" if won else "La veille s’achève",0,190,1120,35,GOLD,true)
+			if s.world.version >= 3:
+				var closing := "Au sommet du beffroi, la cloche s’est tue." if won else "Le glas résonne encore dans l’abbaye."
+				text_at(closing,0,254,1120,21,PALE,true)
+			var kills: int = j.fight.metrics.kills
+			var tally := "1 ennemi éliminé" if kills == 1 else "%d ennemis éliminés" % kills
+			text_at("Étape %d / 15    ·    %s" % [depth,tally],0,310,1120,19,PALE)
+			text_at("Fin du parcours de test    ·    Aucun déblocage permanent",0,350,1120,16,MUTED)
 			action("Retour aux profils",430,407,260,ui.show_classes)
 	action("Journal",0,575,170,ui.map_journal)
 	if not ui.book.active.is_empty():
@@ -97,8 +104,9 @@ func show_routes() -> void:
 	chart.call("present_map",snapshot)
 	if not use_design:
 		text_at("L’Abbaye",920,-32,280,26,GOLD,true)
-		text_at("Étape %d / 15" % snapshot.step,920,10,280,17,PALE)
-		text_at(snapshot.boss_label,920,45,280,18,PALE,true)
+		text_at("Étape %d / 15" % snapshot.step,920,6,280,17,PALE)
+		text_at("Rencontre finale" if snapshot.legacy_mini else "Boss du beffroi",920,36,280,14,MUTED)
+		text_at(snapshot.boss_label,920,56,280,18,PALE,true)
 		action("Zoom",936,94,114,func(): chart.toggle_zoom())
 		action("Légende",1060,94,124,func(): legend.visible = not legend.visible)
 		legend = Control.new()
@@ -122,9 +130,9 @@ func show_routes() -> void:
 
 func draw_legend() -> void:
 	var y := 12
-	for key in MapProjection.LEGEND:
+	for key in snapshot.legend:
 		Preview.glyph(legend,key,Vector2(12,y),GOLD)
-		legend.draw_string(FONT,Vector2(45,y+6),MapProjection.LEGEND[key],HORIZONTAL_ALIGNMENT_LEFT,150,16,PALE)
+		legend.draw_string(FONT,Vector2(45,y+6),snapshot.legend[key],HORIZONTAL_ALIGNMENT_LEFT,150,16,PALE)
 		y += 36
 
 func inspect(id: String) -> void:
@@ -220,5 +228,10 @@ func _draw() -> void:
 	draw_circle(seal,29,INK)
 	draw_arc(seal,29,0,TAU,48,GOLD,2,true)
 	draw_arc(seal,23,0,TAU,48,Color("796751"),1,true)
+	if j.state.world.version >= 3:
+		draw_set_transform(seal,0,Vector2.ONE*1.45)
+		Preview.glyph(self,"boss",Vector2.ZERO,GOLD)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var roman: String = ["I","II","III"][M.data.bosses.find(j.state.world.boss)]
 	draw_string(FONT,seal+Vector2(-21,7),roman,HORIZONTAL_ALIGNMENT_CENTER,42,20,GOLD)

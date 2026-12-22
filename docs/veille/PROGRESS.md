@@ -2,6 +2,35 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Lot 3a.1 validé sur main
+
+[Chantier validé](Veille-3a1.md) après le commit documentaire `be71b58`. Les trois agents ont livré dans des copies séparées. La copie `3a1-abbaye/integration` réunit la [carte v3](EXPLORATION.md#nouvelle-aventure--v3), les deux vues et les contrôles de régression. Le joueur a validé ce lot et demandé son intégration locale sur main. Les réglages restent soumis à sa décision.
+
+- **Nouvelles aventures.** Neuf adversaires ordinaires, deux élites sur des branches distinctes et le Grand Sonneur au sommet. Le beffroi ordinaire associe le Sonneur sans langue et l’Enfant de cire. La réponse au puits maintient le Sonneur noyé. Les groupes de cinq ont un poids d’essai de 1 sur 101 dans la Nef. Aucun changement des valeurs d’attaque ou de vie. Les offres spéciales attendent 3a.5.
+- **Génération.** [Contrôle de la v3](../../tests/abbey_world_checks.gd), graines 1 à 1 000, deux élites sur chaque carte, 14 954 745 itinéraires comptés sur les graphes avec accès conditionnel à la sacristie. Chaque carte permet d’éviter les deux élites. 10 566 279 itinéraires sans élite. Sur 6 988 salles ordinaires de fin, 79 groupes de cinq.
+- **Compatibilité.** Deux séries de 1 000 graphes v1 et v2 identiques avant et après intégration, comparées par empreinte. Sonde locale de relecture des sauvegardes du Guerrier créées sur `be71b58`, graine 2, deux parcours du sanctuaire à la finale avec la sacristie et une ancienne salle de mini-boss en v1. Comparaison des états, des intentions et des fichiers après lecture. Les tests du dépôt contrôlent aussi les anciens paiements et les trois anciennes finales sur les graines 1, 2 et 5.
+- **Interface.** `godot --fixed-fps 60 --disable-vsync --script tests/abbey_world_visuals.gd -- --test-profile` avec et sans `--fallback-map`, à 1280 × 720, 1600 × 900 et 1920 × 1080. Légende, brouillard, zoom, survol et offre figée. Dernière cible en 12a, graine 3. Bourreau 8d et Prieur 12f, graine 1. Grand Sonneur et reprise de transformation, graine 2. Les seuils sont préparés dans ces tests visuels. Vérification des captures, des 14 duels isolés et du raccord des acteurs. Sonde distincte sur deux groupes préparés de cinq acteurs pendant trois tours, avec armure de protection pour voir les gestes tardifs.
+
+- **Recette indépendante.** QA a vérifié les deux vues v3, les deux [parcours en fenêtre v2](../../tests/map_visuals.gd) et les [offres historiques](../../tests/reward_visuals.gd). Cinq exécutions sous Godot 4.8, 39 marqueurs OK, sorties 0 et aucun avertissement. Le scénario v2 reprend désormais une sauvegarde isolée de cette version.
+- **Conclusion du parcours.** Sonde locale en fenêtre sur les trois formats avec le Guerrier et la stratégie de soins décrite ci-dessous. Après quatorze étapes jouées par le pilote, rechargement depuis le disque, entrée par le sceau du boss puis résolution sans dégâts préparés. Graine 1, victoire avec 19 PV et 62 PO. Graine 2, défaite. État de fin relu sur disque, retour aux profils sans aventure active ni victoire permanente.
+
+La recette de 3a.1 a été validée le 22 décembre 2026. Les régressions de la copie d’intégration ont donné 30 marqueurs OK. Le journal de cette livraison est clos et ses copies sont conservées.
+
+### Parcours des trois classes
+
+[Simulation](../../tests/abbey_world_sim.gd) avec `godot --headless --script tests/abbey_world_sim.gd -- 100 1`. Chaque case du tableau part de 100 incarnations, graines 1 à 100, Cloche fendue, première salle 1c. Le pilote privilégie soit les soins et services, soit les élites et les combats. Il choisit l’offre la plus rare, à gauche en cas d’égalité, et vise la cible la moins protégée en comptant PV et armure. Il ne consulte pas les tirages futurs. Les combats sont joués avec le moteur normal. Aucun des 600 parcours ne s’est arrêté sur les limites de 50 tours ou 600 actions par combat.
+
+| Priorité | Classe | Arrivées au boss | Victoires | PV moyens à l’entrée | Taille moyenne du deck à l’entrée |
+|---|---|---:|---:|---:|---:|
+| Soins | Pilleur | 78 | 4 | 45,63 | 14,36 |
+| Soins | Mage | 93 | 46 | 45,53 | 14,44 |
+| Soins | Guerrier | 97 | 47 | 55,19 | 14,42 |
+| Combats | Pilleur | 44 | 4 | 43,48 | 17,64 |
+| Combats | Mage | 67 | 29 | 43,37 | 18,00 |
+| Combats | Guerrier | 74 | 30 | 51,11 | 18,00 |
+
+Le Pilleur gagne 8 fois en 122 arrivées. L’écart subsiste même en privilégiant les soins. L’heuristique valorise les dégâts et la protection immédiats, choisit selon la rareté et exploite peu les synergies du Pilleur. Ces essais ne suffisent pas à attribuer l’écart à la Résonance ou à fixer un taux de victoire humain. Comparer les décisions de jeu et les decks avant tout rééquilibrage.
+
 ## 22 décembre 2026 · Lancement du lot 3a.1
 
 Sur `3e6368e`, le joueur valide [l’abbaye et le Grand Sonneur](Veille-3a1.md) avec une catégorie unique d’élites. Contrôle préalable sur profils isolés avec Godot 4.8, `--headless --quit` et `--headless --script tests/check.gd`, sorties 0 et 28 marqueurs OK. Le commit documentaire précède la préparation des copies. Les travaux de développement restent à réceptionner.
@@ -16,7 +45,7 @@ Le joueur a validé les deux livraisons. Sur la base `6efdd20`, le premier commi
 - **Contrôle croisé.** Sonde QA locale aux trois résolutions sur les graines 9 et 19. Reprise du duel contre la meute, prime unique de 10 PO, un cadavre et Rage 1 pour le survivant. Le choix de copie de l’aventure reste en attente. Les sauvegardes du duel et de l’aventure sont indépendantes.
 - **Simulation.** `godot --headless --script tests/bestiary_sim.gd` sur les graines 1 à 100. Les 4 200 combats des quatorze compositions se terminent sans dépasser la limite de 50 tours. Les résultats du Grand Sonneur reproduisent [la mesure précédente](#simulation-des-cycles) avec les decks initiaux. La difficulté après quinze étapes reste à mesurer.
 
-Prochaine décision du joueur · préciser le périmètre du lot 3, les rencontres sur la carte et les récompenses des combats spéciaux. Les huit nouveaux modèles restent en essai isolé. Le lot 3 n’est pas lancé.
+Lors de cette intégration, les huit nouveaux modèles étaient encore en essai isolé. Le lot 3a.1 décrit plus haut les introduit en aventure.
 
 ## 22 décembre 2026 · Révision graphique du bestiaire
 

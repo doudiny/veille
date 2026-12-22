@@ -6,13 +6,14 @@ const View = preload("res://src/group_view.gd")
 static func display(ui, frame: Control) -> void:
 	var combat: Combat = ui.combat
 	var field := combat.formation
-	var plans := field.intentions(combat.player_statuses,combat.block,combat.modifiers.temporary_hp(),combat.effects.turn_state(),combat.hp)
+	var plans := combat.intentions()
 	for unit in field.units:
 		if unit.hp <= 0:
 			continue
 		var model: Dictionary = Combat.Formation.MODELS[unit.model]
 		var zone := View.zone(unit.slot,field.units.size())
 		var panel := PanelContainer.new()
+		panel.name = "Intent_" + unit.id
 		frame.add_child(panel)
 		var width := minf(zone.size.x-6,222 if unit.has("ai") else 186)
 		panel.position = Vector2(zone.get_center().x-width/2,116)-ui.page.position
@@ -40,9 +41,31 @@ static func display(ui, frame: Control) -> void:
 		elif plan.has("damage"):
 			intent = "Attaque  " + ("%d × %d" % [plan.hits,plan.damage] if plan.hits > 1 else str(plan.damage))
 			detail = " · Perte prévue après protection : %d PV" % plan.loss
+			if plan.has("status"):
+				var status: Dictionary = Combat.Statuses.catalog()[plan.status]
+				intent = "%d dégâts · %s %d" % [plan.damage,status.name,plan.duration]
+				detail += "\n" + status.description
+			if unit.model == "wax_child":
+				if plan.get("suicide",false):
+					intent = "%d dégâts · fond" % plan.damage
+					detail += "\nAprès sa frappe, l’Enfant fond sans laisser de corps."
+				else:
+					intent = "%d dégâts · fond T3" % plan.damage
+					detail += "\nCombustion au tour 3, puis disparition."
 			if plan.has("returned"):
-				intent += " · riposte KO" if plan.has("removed") else " · ↩ %d" % plan.returned
+				var counter := "riposte KO" if plan.has("removed") and not plan.get("suicide",false) else "↩ %d" % plan.returned
+				intent += " · " + counter
 				detail += "\nRiposte après l’action · −%d PV" % plan.returned
+		elif plan.get("bind",false):
+			intent = "Entrave · −1 énergie"
+			detail = "\nAu début de ton prochain tour. Plusieurs Entraves ne se cumulent pas."
+		elif plan.has("rage"):
+			intent = "Rage +%d" % plan.rage
+			if plan.has("self_loss"):
+				intent = "−%d PV · " % plan.self_loss + intent
+				detail = "\nLe Pénitent perd ses propres PV, même sous son armure."
+				if plan.has("removed"):
+					intent = "Perte de PV mortelle"
 		elif plan.has("status"):
 			intent = "%s %d" % [Combat.Statuses.catalog()[plan.status].name,plan.duration]
 			detail = "\n" + Combat.Statuses.catalog()[plan.status].description
@@ -79,6 +102,14 @@ static func display(ui, frame: Control) -> void:
 			marks.append("%s %d" % [rule.name if unit.statuses.size()==1 else rule.short,unit.statuses[key].value])
 			detail += "\n%s · %s" % [rule.name,rule.description]
 		ui.label_at(lines," · ".join(marks),13,Color("ffb9a7"))
-		for child in lines.get_children():
+		for child: Label in lines.get_children():
 			child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			# Un groupe de cinq laisse 155 px par acteur. Garder tout le détail au survol.
+			var px := child.get_theme_font_size("font_size")
+			while px > 12 and child.get_minimum_size().x > width-2:
+				px -= 1
+				child.add_theme_font_size_override("font_size",px)
+			if child.get_minimum_size().x > width-2:
+				child.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+				child.clip_text = true
 		panel.tooltip_text = caption + " · " + intent + detail

@@ -9,7 +9,7 @@
 
 ## Où retrouver une règle
 
-[Lot 3a.1 · L’abbaye et le Grand Sonneur](Veille-3a1.md) · Rencontres, fusion des élites et des mini-boss, limites et critères de réception.
+[Lot 3a.1 · L’abbaye et le Grand Sonneur](Veille-3a1.md) · [Aventure v3](EXPLORATION.md#nouvelle-aventure--v3) · [Résultats des trois classes](PROGRESS.md#parcours-des-trois-classes).
 
 | Question | Référence et contrôle |
 |---|---|

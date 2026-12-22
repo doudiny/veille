@@ -20,6 +20,7 @@ func toggle_zoom() -> void:
 	present_map(model)
 
 func present_map(value: Dictionary) -> void:
+	if hover != "": highlight("")
 	model = value
 	for child in get_children():
 		remove_child(child)
@@ -35,13 +36,15 @@ func present_map(value: Dictionary) -> void:
 	for node in model.nodes:
 		var pos := Vector2(size.x*node.x,base-pitch*node.rank)
 		locations[node.id] = pos
-		if pos.y < 20 or pos.y > size.y-20 or node.state in ["closed","fog"]: continue
+		if pos.y < 20 or pos.y > size.y-20: continue
+		if node.state in ["closed","fog"] and node.icon != "boss": continue
 		var b := Button.new()
 		b.name = "Route_"+node.id
 		b.size = Vector2(48,minf(40,pitch-1))
 		b.position = pos-b.size/2
-		b.tooltip_text = node.label + ("\n"+node.hint if node.has("hint") else "")
-		b.accessibility_name = node.label
+		var title: String = model.boss_label if node.icon == "boss" else node.label
+		b.tooltip_text = title + ("\n"+node.hint if node.has("hint") else "")
+		b.accessibility_name = title
 		for key in ["normal","focus","pressed","hover","hover_pressed","disabled"]:
 			b.add_theme_stylebox_override(key,StyleBoxEmpty.new())
 		if node.state == "available":

@@ -4,7 +4,7 @@
 
 Pour coordonner un lot, consulter le [workflow multi-agents](docs/veille/WORKFLOW.md). Depuis la racine, `node tools/veille.mjs status` affiche le travail actif. Node.js 20.10 ou supérieur sert au pilotage uniquement. Le jeu se lance toujours avec Godot.
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2c.2e — 37 récompenses du Pilleur de tombes, 29 du Mage et 24 du Guerrier dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 3a.1 — l’abbaye, ses deux élites et le Grand Sonneur. Les offres comprennent 37 récompenses du Pilleur de tombes, 29 du Mage et 24 du Guerrier dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -33,9 +33,13 @@ godot -- --test-profile --map --seed=2
 
 F5 sans arguments utilisateur suffit dans Godot. Pour imposer une autre graine, utiliser par exemple `--test-profile --map --seed=5`. Vérifier « ABBAYE » et « PROFIL DE TEST ». Choisir une classe, la Cloche fendue puis « Entrer dans l’abbaye ». Le jeu exporté garde son duel. Pour retrouver le Guetteur dans l’éditeur sur profil isolé, utiliser `--test-profile` seul. Une seule aventure est active dans `user://sandbox/map/`. Reprendre avec le même mode, même si la graine de lancement a changé.
 
-Une nouvelle aventure propose quatre départs. Une sauvegarde antérieure conserve son ancien tracé à deux départs. La carte montre toute la géographie ordinaire et la finale de test. Les icônes révèlent les catégories des trois prochains déplacements accessibles. Survoler un sceau pour lire son nom. « Agrandir » centre la vue sur le trajet et « Vue complète » rétablit le cadrage initial. Ajouter `--fallback-map` pour tester le rendu de secours. Choisir une destination éclairée, puis confirmer. La confirmation rappelle uniquement la destination et le caractère définitif du déplacement. Le journal garde la trace des découvertes du personnage. Après un combat, prendre une carte ou passer. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
+Une aventure v3 propose quatre départs et annonce le Grand Sonneur dès le sanctuaire. La carte conserve les quinze étapes. Le Bourreau et le Prieur apparaissent sur des branches facultatives. Leur sceau indique « Élite » sans dévoiler leur identité. Il n’y a plus de mini-boss. Une sauvegarde v1 ou v2 conserve son tracé, ses anciennes catégories et sa finale. Les icônes révèlent les catégories des trois prochains déplacements accessibles. Survoler un sceau pour lire son nom. « Agrandir » centre la vue sur le trajet et « Vue complète » rétablit le cadrage initial. Ajouter `--fallback-map` pour tester le rendu de secours. Choisir une destination éclairée, puis confirmer. La confirmation rappelle uniquement la destination et le caractère définitif du déplacement. Le journal garde la trace des découvertes du personnage. Après un combat ordinaire, prendre une carte ou passer. Les élites rapportent 20 à 30 PO. Le boss termine cette aventure de test sans déblocage permanent. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
 
-| Graine | Finale provisoire | Essai |
+**Parcours court sur une nouvelle partie.** Graine 2, prendre le troisième départ depuis la gauche (1e) pour rencontrer le Croque-mort. Le deuxième départ (1c) garde le Sonneur sans langue. Pour les deux variantes du beffroi, partir à gauche, passer par le puits en 2a et rejoindre 8a. Le choix au puits décide entre le Sonneur noyé et le duo du Sonneur sans langue avec l’Enfant de cire.
+
+[Distribution et compatibilité](docs/veille/EXPLORATION.md) · [Périmètre de 3a.1](docs/veille/Veille-3a1.md). Les trois lignes ci-dessous décrivent uniquement les anciennes sauvegardes et les contrôles de référence v1 et v2.
+
+| Graine | Finale historique | Essai |
 | --- | --- | --- |
 | 2 | Les fidèles | Les trois classes. Prendre le sanctuaire puis le puits. Couper la corde, rester à gauche au rang 3 puis choisir la seconde destination en partant de la gauche au rang 4 pour rejoindre la sacristie à l’étape 5 ou répondre pour affronter le Sonneur noyé au beffroi à l’étape 8. |
 | 1 | La dernière procession | Guerrier, corde coupée, sacristie et beffroi. Conserver des PV pour les trois adversaires. |
@@ -44,6 +48,10 @@ Une nouvelle aventure propose quatre départs. Une sauvegarde antérieure conser
 [Guide de l’exploration, règles et limites](docs/veille/EXPLORATION.md). Pour rejouer les tests du lot, depuis PowerShell avec Godot console et les assertions actives.
 
 ~~~powershell
+godot --headless --script tests/abbey_world_checks.gd
+godot --headless --script tests/abbey_world_sim.gd -- 100 1
+godot --fixed-fps 60 --disable-vsync --script tests/abbey_world_visuals.gd -- --test-profile
+godot --fixed-fps 60 --disable-vsync --script tests/abbey_world_visuals.gd -- --test-profile --fallback-map
 godot --headless --script tests/map_checks.gd
 godot --headless --script tests/route_stats.gd
 godot --fixed-fps 60 --script tests/map_visuals.gd -- --test-profile
@@ -54,7 +62,7 @@ foreach ($phase in 0..5) {
 }
 ~~~
 
-Vérifier « OK / Carte et reprise », neuf lignes « OK / Abbaye » et trois lignes « OK / Détour » en fenêtre et six lignes « OK / Processus » pour la reprise après fermeture. Les tests utilisent `user://tests/`.
+Pour la v3, vérifier les marqueurs « OK / Abbaye 3a.1 » pour les 1 000 graines, les reprises, les 600 parcours et les trois résolutions de chaque vue. Pour les parcours historiques, vérifier « OK / Carte et reprise », neuf lignes « OK / Abbaye » et trois lignes « OK / Détour » en fenêtre et six lignes « OK / Processus » pour la reprise après fermeture. Les tests utilisent `user://tests/`.
 
 ## Tester les récompenses
 
@@ -80,7 +88,7 @@ godot --fixed-fps 60 --script tests/map_visuals.gd -- --test-profile
 
 ## Essayer le catalogue du Guerrier
 
-Sur la graine 2, choisir le Guerrier et la Cloche fendue. Prendre la deuxième destination initiale (1c), puis toujours la première sortie accessible depuis la gauche et le premier choix des scènes. Prendre **Sentence** en 1c, **Mise en joue** en 2b, **Tenir la porte** en 3a et **Dîme du bourreau** en 4a. Essayer Provocation avant Sentence. Dîme coûte 5 PV réels et frappe tous les ennemis. Vérifier la pile Épuisées. Poursuivre avec Ralliement en 8a et un deuxième exemplaire de Sentence en 11a. Le [parcours automatique](tests/warrior_route.gd) termine les 15 étapes avec 43 PV et 120 PO. Les décisions en combat changent le bilan.
+Sur la graine 2, choisir le Guerrier et la Cloche fendue. Prendre la deuxième destination initiale (1c), puis toujours la première sortie accessible depuis la gauche et le premier choix des scènes. Prendre **Sentence** en 1c, **Mise en joue** en 2b, **Tenir la porte** en 3a et **Dîme du bourreau** en 4a. Essayer Provocation avant Sentence. Dîme coûte 5 PV réels et frappe tous les ennemis. Vérifier la pile Épuisées. Poursuivre avec Ralliement en 8a et un deuxième exemplaire de Sentence en 11a. Le [parcours automatique historique en v2](tests/warrior_route.gd) termine les 15 étapes avec 43 PV et 120 PO. Les décisions en combat changent le bilan.
 
 Pour changer de graine, terminer ou abandonner l’aventure de test en cours. Exemple pour les ripostes dans PowerShell.
 
@@ -88,7 +96,7 @@ Pour changer de graine, terminer ou abandonner l’aventure de test en cours. Ex
 godot -- --test-profile --map --seed=84
 ~~~
 
-Avec la Cloche fendue, vaincre le Sonneur en 1c puis prendre **La cloche assiégée**. Entrer en 2b, passer le premier tour et jouer la carte au deuxième. Vérifier les 15 points d’armure et le renvoi annoncé de 12. [Autres graines et synergies](docs/veille/GUERRIER.md#essais-du-lot-2c2c).
+Cet essai de riposte en graine 84 concerne les reprises v2. La nouvelle carte propose le Croque-mort en 1c et un Chien de fosse en 2b. Sur la carte historique, avec la Cloche fendue, vaincre le Sonneur en 1c puis prendre **La cloche assiégée**. Entrer en 2b, passer le premier tour et jouer la carte au deuxième. Vérifier les 15 points d’armure et le renvoi annoncé de 12. [Autres graines et synergies](docs/veille/GUERRIER.md#essais-du-lot-2c2c).
 
 ## Consulter ses cartes
 
@@ -110,7 +118,7 @@ godot --fixed-fps 60 --script tests/multi_visuals.gd -- --test-profile
 
 ## Essayer le bestiaire
 
-Depuis `main` dans Godot 4.8, appuyer sur **F5**, vérifier le bandeau **PROFIL DE TEST** puis choisir **Bestiaire** en bas de l’écran des profils. Une aventure déjà en pause conserve sa sauvegarde. Pour afficher directement le sélecteur depuis la racine du projet, utiliser la commande suivante.
+Depuis le projet ouvert dans Godot 4.8, appuyer sur **F5**, vérifier le bandeau **PROFIL DE TEST** puis choisir **Bestiaire** en bas de l’écran des profils. Une aventure déjà en pause conserve sa sauvegarde. Pour afficher directement le sélecteur depuis la racine du projet, utiliser la commande suivante.
 
 ```sh
 godot -- --test-profile --bestiary --seed=2
@@ -121,7 +129,7 @@ L’onglet **Aventure** s’ouvre sur le Guetteur. Il réunit les cinq adversair
 1. Sélectionner un adversaire à gauche. Cliquer plusieurs fois sur **Voir le geste** pour faire défiler ses mouvements, y compris les transformations. Puis cliquer sur **Choisir mon personnage**. Sélectionner la classe et l’objet, puis **Entrer en combat**. Chaque groupe conserve sa sauvegarde dans `user://sandbox/bestiary/`.
 2. Pour une première vérification rapide, essayer le Prieur. Terminer un tour avec au moins 1 énergie lui coûte 6 PV, même sous armure. Contre le Bourreau, retirer 20 PV pendant son Exécution la transforme en tour perdu.
 3. Contre le Grand Sonneur, jouer des cartes et observer l’augmentation du prochain glas. Passer sans en jouer dissipe les charges. À 95 PV ou moins, observer la transformation et le second cycle.
-4. **Retour aux profils** permet de reprendre ce duel ou de revenir au **Bestiaire** pour en essayer un autre. Dans le sélecteur, **Retour à l’aventure** restaure le profil de la carte. Les quatorze duels utilisent les decks de départ. Ils ne changent pas la distribution des affrontements de la carte.
+4. **Retour aux profils** permet de reprendre ce duel ou de revenir au **Bestiaire** pour en essayer un autre. Dans le sélecteur, **Retour à l’aventure** restaure le profil de la carte. Les quatorze duels utilisent les decks de départ. Leurs sauvegardes restent séparées de la carte, même lorsqu’un adversaire se rencontre aussi en aventure.
 
 Pour examiner les mains sans lancer de combat, sélectionner **Sonneur sans langue** puis **Voir le geste** deux fois pour le lever et le glas. Essayer ensuite le **Porte-cercueil** jusqu’à sa libération et le **Grand Sonneur** dans **Cycles**. La commande `godot --fixed-fps 60 --script tests/bestiary_motion.gd -- --test-profile` produit aussi les gros plans gauche et droite dans le dossier de test annoncé par Godot.
 

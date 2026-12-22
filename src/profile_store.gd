@@ -129,7 +129,7 @@ func _read(file: String) -> Dictionary:
 		var journey = data.active.get("journey")
 		if journey is Dictionary and journey.get("world") is Dictionary:
 			var abbey := preload("res://src/abbey.gd")
-			if journey.world.get("version") not in [1,abbey.VERSION] or journey.world.get("catalog") != abbey.data.version:
+			if not abbey.supports(journey.world):
 				return _unavailable("version de l’abbaye")
 		var deck = data.active.get("deck")
 		if not deck is Dictionary or not deck.get("catalog_version") is int:

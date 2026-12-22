@@ -112,7 +112,7 @@ static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, 
 		return mode == "map" and not v.has("offers") and not v.has("reward") and not receipt.has("fragment")
 	if not receipt.get("luck") is int or receipt.luck < 0 or not receipt.get("fragment") is bool: return false
 	if receipt.fragment != receipt.has("source"): return false
-	if receipt.fragment and receipt.source not in Encounters.catalog.groups[v.encounter].positions: return false
+	if receipt.fragment and receipt.source not in Encounters.group(v.encounter).get("positions",[]): return false
 	if not entry.get("fragment_rolls") is Dictionary or entry.fragment_rolls.get(room) != receipt.get("source",""): return false
 	if not receipt.get("slots") is Array or not v.get("offers") is Array or receipt.slots.size() != v.offers.size() or v.offers.size() > 3: return false
 	if not receipt.get("provisional") is bool: return false

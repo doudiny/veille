@@ -6,8 +6,10 @@ const STUDIES = ["watcher", "bell_ringer", "ash_sister", "bearer", "drowned_ring
 static var bestiary := read("bestiary_v1")
 static var models := read("enemies").merged(bestiary.get("models", {}))
 static var catalog := read("encounters")
-# Aucune position d'essai n'a de poids, de zone ni de place dans le tirage de l'abbaye.
 static var trials := _trials()
+# Les poids de la carte v3 référencent aussi des groupes historiques et du bestiaire.
+# Les compositions d’origine et les identifiants des duels ne changent pas.
+static var abbey := read("abbey_encounters")
 
 # Les duels isolés reprennent les modèles de l’aventure, y compris le cycle sans IA
 # du Guetteur. Leurs clés de sauvegarde restent distinctes des groupes de la carte.
@@ -20,7 +22,9 @@ static func _trials() -> Dictionary:
 	return groups
 
 static func group(id: String) -> Dictionary:
-	return catalog.groups.get(id, trials.get(id, {}))
+	if catalog.groups.has(id): return catalog.groups[id]
+	if trials.has(id): return trials[id]
+	return abbey.get("groups", {}).get(id, {})
 
 static func read(file: String) -> Dictionary:
 	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))
@@ -177,6 +181,41 @@ static func valid(data: Dictionary) -> bool:
 			return false
 	return true
 
+const CEMETERY = ["watcher","bell_ringer","pit_hound","penitent","undertaker"]
+const CLOISTER = ["ash_sister","bearer","chain_monk","wax_child"]
+const SIZES = {"first":[1,1],"early":[1,2],"middle":[2,3],"late":[2,5]}
+
+static func valid_abbey(data: Dictionary) -> bool:
+	if data.get("version") != 2 or not data.get("groups") is Dictionary or not data.get("pools") is Dictionary:
+		return false
+	for id in data.groups:
+		if not id is String or not id.is_valid_ascii_identifier() or catalog.groups.has(id) or trials.has(id):
+			return false
+		var g = data.groups[id]
+		if not g is Dictionary or g.get("category") != "ordinary" or not g.get("name") is String or g.name.is_empty():
+			return false
+		if not g.get("positions") is Array or g.positions.size() not in range(1,6):
+			return false
+		if not g.positions.all(func(key): return key in CEMETERY or key in CLOISTER):
+			return false
+	var belfry: Dictionary = data.groups.get(data.get("belfry"),{})
+	if belfry.get("positions") != ["bell_ringer","wax_child"]: return false
+	for area in SIZES:
+		var weights = data.pools.get(area)
+		if not weights is Dictionary or weights.is_empty(): return false
+		for id in weights:
+			if not id is String or not positive(weights[id]): return false
+			var g: Dictionary = data.groups.get(id, catalog.groups.get(id, trials.get(id, {})))
+			if g.get("category") != "ordinary" or not g.get("positions") is Array: return false
+			if g.positions.size() < SIZES[area][0] or g.positions.size() > SIZES[area][1]: return false
+			for model in g.positions:
+				if model != WATCHER.id and not models.has(model): return false
+				if model not in CEMETERY and not (area in ["middle","late"] and model in CLOISTER): return false
+	for id in ["executioner","prior","great_ringer"]:
+		if not models.has(id) or trials.get(id,{}).get("positions") != [id]: return false
+		if trials[id].category != ("boss" if id == "great_ringer" else "elite"): return false
+	return true
+
 static func eligible(world: int, segment: String, facts: Array, category := "ordinary", source := {}) -> Array:
 	var data := catalog if source.is_empty() else source
 	var allowed := func(area): return world in area.worlds and segment in area.segments
@@ -203,7 +242,15 @@ static func weighted(options: Array, rng: RandomNumberGenerator) -> Dictionary:
 
 static func choose(ids: Array, seed_value: int, location: String, source := {}) -> String:
 	var data := catalog if source.is_empty() else source
+	var options := ids.map(func(id): return {"id":id,"weight":data.groups[id].weight})
+	return _choose(options,seed_value,location)
+
+static func choose_abbey(area: String, seed_value: int, location: String) -> String:
+	var weights: Dictionary = abbey.pools[area]
+	var options := weights.keys().map(func(id): return {"id":id,"weight":weights[id]})
+	return _choose(options,seed_value,location)
+
+static func _choose(options: Array, seed_value: int, location: String) -> String:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("%d/encounter/%s" % [seed_value,location]).hash()
-	var options := ids.map(func(id): return {"id":id,"weight":data.groups[id].weight})
 	return weighted(options,rng).get("id","")

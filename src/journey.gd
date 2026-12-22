@@ -88,7 +88,7 @@ func travel(id: String) -> bool:
 		visit.seed = Map.local_seed(run.seed,"combat",id)
 		var departure := run.duplicate(true)
 		departure.encounter = visit.encounter
-		departure.formation = Map.E.catalog.groups[visit.encounter].positions
+		departure.formation = Map.E.group(visit.encounter).positions
 		fight = C.new(departure,visit.seed,book.active.deck)
 		fight.hp = state.hp
 		fight.gold = state.gold
@@ -217,7 +217,7 @@ func reward(card: String) -> bool:
 static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	if not s is Dictionary or not s.get("world") is Dictionary or s.world.get("seed") != entry.seed:
 		return false
-	if s.world.get("version") not in [1,Map.VERSION] or s.world.get("catalog") != Map.data.version:
+	if not Map.supports(s.world):
 		return false
 	if s.world != Map.generate(entry.seed.to_int(),s.world.version) or not s.get("path") is Array or s.path.is_empty() or s.path[0] != Map.START:
 		return false
@@ -250,9 +250,15 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 				if v.has("bounty_before") and (not v.bounty_before is int or v.bounty_before < 0 or v.bounty_before > s.bounty): return false
 				if not active.combat is Dictionary or active.combat.get("hp") != s.hp or not active.combat.get("formation") is Dictionary or active.combat.formation.get("encounter") != v.encounter:
 					return false
+				if s.world.version == Map.VERSION:
+					var formation: Dictionary = active.combat.formation
+					if formation.get("initial") != Map.E.group(v.encounter).positions: return false
 			elif v.has("loot"):
 				if not Rewards.valid(v,entry,id,r.kind,catalog,mode,s.world.world): return false
-			elif r.kind == "boss" or v.get("offers") != Map.offers(entry.seed.to_int(),id,catalog.order) or (mode == "map") != v.has("reward"):
+				if s.world.version == Map.VERSION and (v.loot.version != Rewards.rules.version or v.loot.get("provisional",false)):
+					return false
+			# La v3 exige un reçu. Seules les anciennes offres peuvent encore payer à la prise.
+			elif s.world.version == Map.VERSION or r.kind == "boss" or v.get("offers") != Map.offers(entry.seed.to_int(),id,catalog.order) or (mode == "map") != v.has("reward"):
 				return false
 			elif v.has("reward") and v.reward != "" and v.reward not in v.offers:
 				return false

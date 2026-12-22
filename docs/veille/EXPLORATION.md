@@ -10,17 +10,32 @@ Le [rapport bis](archives/rapport-2c1-bis.md) détaille les parcours en fenêtre
 
 ## Monde et visibilité
 
-[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la version 2. Le graphe sauvegardé reste la référence à la reprise.
+[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise le graphe v3 et le catalogue de rencontres 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
 
 [AbbeyRoutes](../../src/abbey_routes.gd) maintient quatre voies continues sur les colonnes 0, 2, 4 et 6 des rangs 1 à 14. Des passages latéraux ajoutent des carrefours et des convergences locales. Le rang 15 est la seule salle commune obligatoire. Les rangs pairs sont généralement les plus larges. La construction vérifie les accès, la progression, l’ordre des liens, les carrefours dans chaque segment et les séquences sans choix. Un échec déclenche une seule construction de secours à topologie fixe, également validée. Une erreur de catalogue reste explicite.
 
-[AbbeyProjection](../../src/abbey_projection.gd) construit un instantané en lecture seule. Les lieux ordinaires lointains et fermés ont une icône neutre et un nom vide. La finale de test reste publique. Les catégories accessibles sont visibles à trois déplacements, le premier seul est sélectionnable. Un secret non découvert est entièrement absent, liens compris. Le décalage horizontal est calculé par lieu indépendamment du contenu. La scène [Design](../../veille_visuals/cartography/abbey_map.tscn) et le [rendu de secours](../../src/route_map.gd) reçoivent le même modèle via `present_map`. Les signaux `node_hovered` et `node_requested` remontent au raccord. La sélection puis le déplacement sont vérifiés par le jeu. Les écrans de journal, de scène et de récompense restent distincts.
+[AbbeyProjection](../../src/abbey_projection.gd) construit un instantané en lecture seule. Les lieux ordinaires lointains et fermés ont une icône neutre et un nom vide. Le nom du Grand Sonneur est public dès le départ. La légende de la carte illustrée et du rendu de secours exclut les mini-boss en v3 et ne mentionne la sacristie que lorsqu’elle est visible. L’identité d’une élite est révélée à l’entrée en combat. Les catégories accessibles sont visibles à trois déplacements, le premier seul est sélectionnable. Un secret non découvert est entièrement absent, liens compris. Le décalage horizontal est calculé par lieu indépendamment du contenu. La scène [Design](../../veille_visuals/cartography/abbey_map.tscn) et le [rendu de secours](../../src/route_map.gd) reçoivent le même modèle via `present_map`. Les signaux `node_hovered` et `node_requested` remontent au raccord. La sélection puis le déplacement sont vérifiés par le jeu. Les écrans de journal, de scène et de récompense restent distincts.
 
 Le flux des routes porte un identifiant de version distinct. Les clés locales de contenu gardent le préfixe historique et dépendent de la graine, du monde et de la fonction, puis du lieu lorsque nécessaire. Les diagonales, positions, scènes, finale, groupes, tests, récompenses et combats disposent de tirages séparés. Le choix de groupe réutilise [Encounters](../../src/encounters.gd). La pioche et les critiques conservent les flux du moteur de combat. Les survols et le journal ne tirent rien.
 
 ## Rencontres et réglages de test
 
-La [fiche 3a.1](Veille-3a1.md) fixe la nouvelle distribution. Les budgets ci-dessous décrivent les cartes historiques v1 et v2, qui restent rechargeables.
+### Nouvelle aventure · v3
+
+Les [tables de rencontres](../../data/abbey_encounters.json) complètent les [modèles à cycles](../../data/bestiary_v1.json). Les quatre axes restent libres d’élites. Sur les branches latérales, le Bourreau du cimetière occupe une salle entre les rangs 4 et 9. Le Prieur aux mains liées arrive au moins deux rangs après, au plus tard au rang 13. Les passages de la quête restent libres. Les autres emplacements de combat spécial des cartes v2 deviennent ordinaires. Au rang 15, le Grand Sonneur attend seul au sommet du beffroi.
+
+| Étapes | Tirage de combat ordinaire |
+|---|---|
+| 1–2 | Cinq possibilités, un seul adversaire. |
+| 3–5 | Neuf possibilités, seul ou à deux. |
+| 6–10 | Neuf possibilités de deux ou trois adversaires. Au beffroi, le Sonneur sans langue et l’Enfant de cire sont remplacés par le Sonneur noyé si le joueur a répondu au puits. |
+| 11–14 | Dix groupes de deux à quatre avec un poids de 10 chacun. Les derniers sacrements, groupe de cinq, ont un poids de 1 sur 101. |
+
+Les poids sont des réglages d’essai. Garder les valeurs des adversaires. La récompense d’une élite reste de 20 à 30 PO. La [fiche de livraison](Veille-3a1.md) distingue les offres futures et les règles du parcours de test.
+
+### Anciennes aventures · v1 et v2
+
+Les budgets ci-dessous décrivent les cartes historiques v1 et v2, qui restent rechargeables.
 
 Les étapes 1–5 utilisent le début, 6–10 le milieu, 11–14 la fin. La finale de test à 15 choisit parmi trois compositions ordinaires admissibles en fin de monde. Les catégories de carte élite et mini-boss désignent aussi des groupes existants. Aucun modèle ne gagne de PV ou de dégâts en fonction du rang. Le filtre du catalogue vérifie d’abord le monde, le segment, les membres et les faits. Le budget de la salle restreint ensuite la somme des dangers et de la synergie. Une carte ne peut pas assouplir ces restrictions.
 
@@ -34,7 +49,7 @@ Le Guetteur vaut 4, les deux Sonneurs et la Sœur 3 chacun, le Porte-cercueil 5.
 
 ## La corde des absents
 
-Le puits est facultatif au rang 2. Répondre inscrit `appel_repondu`. Le beffroi 8A affiche alors une trace de corde dans l’horizon. Son combat devient `office_noye`, réservé à la quête en milieu de monde, avec un glas à deux impacts de 5. Couper inscrit `corde_coupee`. La corde nouée ouvre 5S depuis 4B en version 2 ou depuis les deux voies du rang 4 en version 1 et permet de lire le nom au beffroi ordinaire. La sacristie remplace le rang 5 et rejoint le rang 6. Écouter ou éviter le puits laisse le combat ordinaire. La victoire au beffroi apporte une révélation au journal. Si le dernier accès disparaît, seul l’état interne de la piste passe à `abandoned`. La confirmation standard reste identique sur tous les chemins. Le journal et le rappel sur la carte montrent uniquement les faits découverts par le personnage. Une annonce d’échec nécessiterait une découverte dans le récit. À la reprise des premières sauvegardes 2c.1, les anciennes indications de destination et d’échec sont retirées sans changer les choix. Aucune Malédiction automatique.
+Le puits est facultatif au rang 2. Répondre inscrit `appel_repondu`. Le beffroi 8A affiche alors une trace de corde dans l’horizon. Son combat devient `office_noye`, réservé à la quête en milieu de monde, avec un glas à deux impacts de 5. Couper inscrit `corde_coupee`. La corde nouée ouvre 5S depuis 4B en versions 2 et 3 ou depuis les deux voies du rang 4 en version 1 et permet de lire le nom au beffroi ordinaire. La sacristie remplace le rang 5 et rejoint le rang 6. Écouter ou éviter le puits laisse le combat ordinaire. La victoire au beffroi apporte une révélation au journal. Si le dernier accès disparaît, seul l’état interne de la piste passe à `abandoned`. La confirmation standard reste identique sur tous les chemins. Le journal et le rappel sur la carte montrent uniquement les faits découverts par le personnage. Une annonce d’échec nécessiterait une découverte dans le récit. À la reprise des premières sauvegardes 2c.1, les anciennes indications de destination et d’échec sont retirées sans changer les choix. Aucune Malédiction automatique.
 
 À la stèle **Le nom effacé**, une nouvelle visite propose trois choix aux trois classes. Les deux premiers conservent leurs effets, récupérer 10 PV ou recevoir 10 PO. Le dernier donne **30 PO et Souvenir noyé** ensemble, une fois. Une visite ancienne déjà enregistrée conserve ses deux options. Sur la carte de révision 2, graine 2, la suite `0a → 1a → 2a → 3a → 4a → 5a → 6a → 7a → 8a → 9a` mène à la stèle.
 
@@ -49,6 +64,8 @@ Les cinq autres scènes courtes sont la veillée, le repas, la stèle, le colpor
 Un nouveau combat utilise la vie, la bourse, les primes et les métriques cumulées du parcours, avec des piles et effets de combat neufs. Les 40 PO du Gobelin pilleur sont accordées une fois. Les [récompenses 2c.2b](REWARDS.md) créditent l’or de salle à la victoire. Un combat ordinaire propose aussi une carte facultative parmi trois et un tirage de fragment. Seules les offres historiques encore en attente conservent les 5 PO à la décision. La finale clôt l’entrée avec `world_test`, sans victoire complète, déblocage, Registre ni progression du Fossoyeur.
 
 ## Contrôles
+
+[Contrôles des trois versions](../../tests/abbey_world_checks.gd) · [Nouvelles fenêtres](../../tests/abbey_world_visuals.gd) · [Simulation des itinéraires](../../tests/abbey_world_sim.gd). Les parcours historiques suivants ouvrent leurs versions d’origine.
 
 [Tests de génération et de continuité](../../tests/map_checks.gd) et [parcours en fenêtre](../../tests/map_visuals.gd). Le chiffre historique de 4,947 événements en v1 pondère chaque graine également, puis chaque chemin complet également, y compris les chemins secrets passant par le puits.
 

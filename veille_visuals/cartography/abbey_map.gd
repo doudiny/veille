@@ -19,7 +19,10 @@ const ICONS = {
     "secret": preload("icons/secret.svg"),
     "unknown": preload("icons/unknown.svg"),
 }
-const NAMES = ["Départ","Combat","Événement","Élite","Mini-boss","Forge","Marchand","Halte","Sanctuaire","Boss","Secret","Inconnu"]
+# Les maquettes autonomes antérieures ne fournissent pas de légende.
+const NAMES = {"start":"Départ","combat":"Combat","event":"Événement","elite":"Élite",
+    "miniboss":"Mini-boss","forge":"Forge","shop":"Marchand","rest":"Halte",
+    "shrine":"Sanctuaire","boss":"Boss","secret":"Sacristie","unknown":"Brume"}
 const INK = Color("101c24")
 const WAX = Color("ffca73")
 const BONE = Color("f0e5ca")
@@ -85,6 +88,10 @@ func present_map(snapshot: Dictionary) -> void:
     targets.clear()
     places.clear()
     model = snapshot.duplicate(true)
+    if not model.has("legend"):
+        model.legend = NAMES.duplicate()
+        if not model.get("legacy_mini",false): model.legend.erase("miniboss")
+        if not model.get("nodes",[]).any(func(n): return n.icon=="secret"): model.legend.erase("secret")
     for n in model.get("nodes",[]):
         var id := str(n.id)
         if n.state in ["fog","closed"] and n.icon!="boss":
@@ -113,7 +120,7 @@ func present_map(snapshot: Dictionary) -> void:
 
 func _caption(n:Dictionary) -> String:
     if n.icon=="boss": return model.get("boss_label",n.label)
-    return n.label if n.label!="" else NAMES[maxi(0,ICONS.keys().find(n.icon))]
+    return n.label if n.label!="" else model.legend.get(n.icon,"")
 
 func _request(id:String):
     if places.has(id) and places[id].state=="available":
@@ -276,7 +283,7 @@ func _draw():
     draw_line(Vector2(field,0),Vector2(field,h),border,2)
     _text("L’ABBAYE",field,h*.067,panel,23,WAX,HORIZONTAL_ALIGNMENT_CENTER)
     _text("Étape %02d   /   %02d"%[model.step,model.total_steps],field,h*.118,panel,17,BONE,HORIZONTAL_ALIGNMENT_CENTER)
-    _text("Rencontre finale",field,h*.171,panel,13,DIM,HORIZONTAL_ALIGNMENT_CENTER)
+    _text("Rencontre finale" if model.get("legacy_mini",false) else "Boss du beffroi",field,h*.171,panel,13,DIM,HORIZONTAL_ALIGNMENT_CENTER)
     var name_px:=clampi(int((panel-22)*16/maxf(1,FONT.get_string_size(model.boss_label,0,-1,16).x)),11,17)
     _text(model.boss_label,field,h*.217,panel,name_px,BONE,HORIZONTAL_ALIGNMENT_CENTER)
     for b in [toggle,loupe]:
@@ -284,13 +291,14 @@ func _draw():
         draw_rect(b.get_rect(),WAX if b.has_focus() or b.is_hovered() else border,false,1)
     if legend:
         var top:=toggle.position.y+45
-        var pitch:=(h-top-66)/12
-        for i in 12:
-            if i==10 and not places.values().any(func(n): return n.icon=="secret"): continue
-            var y:=top+pitch*(i+.5)
-            var d:=minf(24,pitch*.87)
-            draw_texture_rect(ICONS.values()[i],Rect2(x-70,y-d*.5,d,d),false,WAX if i==9 else BONE)
-            _text(NAMES[i],x-32,y+5,120,clampi(int(pitch*.7),12,16),BONE)
+        var pitch:=(h-top-66)/maxi(1,model.legend.size())
+        var y:=top+pitch*.5
+        for key in model.legend:
+            var d:=minf(26,pitch*.87)
+            var tint:=WAX if key=="boss" else BONE
+            draw_texture_rect(ICONS[key],Rect2(x-70,y-d*.5,d,d),false,tint)
+            _text(model.legend[key],x-32,y+5,120,clampi(int(pitch*.7),12,16),tint)
+            y+=pitch
     if hot!="" and places.has(hot) and targets[hot].visible:
         var title:=_caption(places[hot])
         var w:=minf(field-24,FONT.get_string_size(title,0,-1,16).x+32)

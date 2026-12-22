@@ -730,7 +730,11 @@ func show_combat() -> void:
 	row.add_child(middle)
 	label_at(middle, "Ton blocage   %d" % combat.block, 18, PALE)
 	if combat.group:
-		if Encounters.bestiary.groups.has(encounter):
+		# En aventure, la formation sauvegardée détermine les gestes à annoncer.
+		# Le sélecteur du bestiaire ne décrit que les duels d’essai.
+		var units := combat.formation.units
+		var solo_cycle: bool = units.size() == 1 and Encounters.bestiary.models.has(units[0].model)
+		if solo_cycle or Encounters.bestiary.groups.has(encounter):
 			BestiaryView.intentions(self,frame)
 		else:
 			preload("res://src/intentions.gd").display(self,frame)

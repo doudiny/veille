@@ -14,10 +14,16 @@ func click(label: String) -> void:
 	await layout()
 	assert(button(label) and point(button(label),true),label)
 
-func open_map(hero: int, resume := false, seed_value := 2) -> void:
+func open_map(hero: int, resume := false, seed_value := 2, version := 2) -> void:
 	if is_instance_valid(scene): scene.free()
 	scene = load("res://main.tscn").instantiate()
 	scene.store = Store.new(folder.path_join("%s_%s" % [hero,root.size.x]))
+	# Les trajets de référence et leurs offres ont été établis sur la v2.
+	# Reprendre une vraie sauvegarde de cette version, sans option de jeu cachée.
+	if not resume and version == 2:
+		var legacy := Tests.start(seed_value,hero,2)
+		assert(scene.store.save(legacy.book))
+		resume = true
 	scene.map_mode = true
 	scene.sandbox = true
 	scene.run_seed = seed_value
@@ -30,6 +36,7 @@ func open_map(hero: int, resume := false, seed_value := 2) -> void:
 		scene.confirm(scene.options.artifacts[1])
 		await click("Entrer dans l’abbaye")
 	await layout()
+	assert(scene.journey.state.world.version == version)
 
 func route(hero: int, bypass := false) -> void:
 	await open_map(hero)
