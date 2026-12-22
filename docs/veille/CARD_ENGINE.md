@@ -63,6 +63,16 @@ La [révision 3](../../data/cards/prototype_v3.json) contient cinq modèles de c
 - `active.combat.casting` est facultatif dans le profil v2. Il contient les entrées ordonnées (`instance_id`, `remaining`, `target`), le choix et la pioche en attente. Chaque exemplaire doit apparaître exactement une fois parmi main, pioche, défausse, épuisement et file. Les contrôles de reprise valident les références, les délais et la cohérence du choix.
 - Le Gobelin utilise un tirage distinct dérivé de la graine du combat et du numéro de tour. L’identifiant remisé est sauvegardé dans `passive_state`. Le tirage ne décale ni mélange ni critique. Une carte défaussée perd sa remise.
 
+## Pilleur et paiements · 2c.2e
+
+[Le catalogue](../../data/cards/rogue_general_v1.json) complète la révision 4 sans changer l’ordre du départ. La rareté provient du modèle et non du préfixe de sa clé. [La projection](../../src/rogue_plan.gd) lit le solde et les valeurs de combat. Un aperçu n’engage aucun dé. La pioche, les critiques, le D20 et les autres tirages du Pilleur conservent leurs états distincts.
+
+[Les actions](../../src/rogue_actions.gd) proposent les choix avant le paiement. Un choix de D20 conserve les deux faces déjà tirées et ne peut être annulé. [La validation](../../src/rogue_state.gd) vérifie les choix, les coûts, les sources des copies et les états aléatoires. Les deux entrées facultatives `rogue` et `rogue_choice` sont absentes des anciens combats. Le mot-clé `exhaust` de `rogue.r21` envoie la créatrice dans la pile des cartes épuisées à la confirmation. La copie temporaire suit son propre Épuisement à l’utilisation. Les exemplaires temporaires disparaissent avec les effets de combat. La bourse peut être inférieure au cumul des primes après une dépense.
+
+Pour une mise de protection, le [plan](../../src/rogue_plan.gd) indique la somme remboursable sous condition dans `insurance`. Avec paiement partiel ou intégral en PV, ou gratuité, ce montant vaut zéro. La perte de PV fait aussi tomber les remboursements en attente. L’aperçu ne modifie aucun solde. À la reprise, un paiement en attente applique la nouvelle règle à sa confirmation. Une mise déjà résolue avant le correctif conserve son remboursement en attente, car le format sauvegardé ne contient pas le mode de paiement de cette mise. Toute nouvelle perte de PV l’annule normalement.
+
+[Les effets déclenchés](../../src/rogue_effects.gd) couvrent les Contrats, l’or et les modificateurs. Quand une prime déclenche une pioche en phase ennemie, conserver ces cartes en main et créditer l’énergie au début du prochain tour. [Scénarios de reprise](../../tests/rogue_save_checks.gd).
+
 ## Incantations et exemplaires du Mage · 2c.2d
 
 [Les 29 récompenses](../../data/cards/mage_general_v1.json) complètent les définitions de révision 3 sans modifier le deck de départ. [Souvenir noyé](../../data/cards/curses_v1.json) est accessible aux révisions 2, 3 et 4 uniquement par le marché de la stèle.

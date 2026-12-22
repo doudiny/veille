@@ -1,6 +1,26 @@
 # Veille · Suivi des lots
 
-État local au 21 décembre 2026 · Godot 4.8 stable
+État local au 22 décembre 2026 · Godot 4.8 stable
+
+## 22 décembre 2026 · Pilleur de tombes 2c.2e · Épuisement et mises
+
+Le joueur a validé [deux corrections](DECISIONS.md#catalogue-du-pilleur) dans la copie `2c2e-pilleur/integration`, base `6efdd20`. Le [catalogue](../../data/cards/rogue_general_v1.json) conserve ses 37 modèles, leur ordre, leurs clés et la révision 4. L’exemplaire qui crée une copie s’épuise dès la résolution, même gratuit. La cible reste en main et la copie s’épuise à son utilisation. Le [plan de paiement](../../src/rogue_plan.gd) transmet le même montant à l’aperçu et à la résolution. Un sacrifice initial empêche tout remboursement de cette mise. [Compatibilité des sauvegardes](CARD_ENGINE.md#pilleur-et-paiements--2c2e).
+
+- Régression Godot 4.8 sur profils isolés · `--headless --quit` et `--headless --script tests/check.gd` avant et après les corrections. 1 000 graines, reprises, offres historiques et 27 ordres de raretés. Les [cas de paiement](../../tests/rogue_economy_checks.gd) couvrent 16 combinaisons avec sacrifice, avec ou sans créance antérieure, au tour suivant et à la victoire, ainsi que la gratuité et le risque mortel.
+- [Rejeu de la graine 19](../../tests/rogue_route.gd) et [simulation sur 1 000 graines](../../tests/rogue_stats.gd) avec `godot --headless --script`. Le premier parcours de contrôle attendait une offre en 7c. La salle verse seulement le butin. Après correction du test, le second usage est refusé au tour 3 de la salle 11b, même après reprise. Une seule copie dans les essais bornés, contre 100 avec la gratuité avant correction. Le témoin à deux exemplaires permanents de la pioche gratuite reste distinct. Voir les [résultats détaillés](PILLEUR.md#observations-du-lot-2c2e).
+- [Interface du Pilleur](../../tests/rogue_general_visuals.gd) et [cadres des cartes](../../tests/folio_visuals.gd) · `godot --fixed-fps 60 --script <script> -- --test-profile`. Offres des graines 1, 2, 4 et 7. Coût mixte, absence de remboursement, alerte mortelle, annulation et reprise contrôlés à 1280 × 720, 1600 × 900 et 1920 × 1080. Le bandeau explique l’Épuisement de la copie, qui garde son visuel habituel en main. Un essai automatisé local a couvert les soldes de 0 à 15 PO sur sept formats et la restitution unique d’une ancienne créance simulée.
+- Réception du 22 décembre · le joueur valide le lot 2c.2e corrigé et demande son intégration sur `main` dans un commit propre au Pilleur. La livraison du bestiaire fait l’objet d’un second commit.
+
+## 21 décembre 2026 · Pilleur de tombes 2c.2e en essai
+
+Le lot `2c2e-pilleur` est jouable dans sa copie d’intégration, sur la base documentaire `6efdd20`. La réception du joueur reste ouverte. [Parcours d’essai](../../README.md#essayer-les-récompenses-du-pilleur) et [observations d’équilibrage](PILLEUR.md#observations-du-lot-2c2e).
+
+- **Développement** — [37 modèles](../../data/cards/rogue_general_v1.json) dont 16 communes, 16 rares et 5 légendaires. Contrats, dépenses, mises, sacrifices, cadavres, Fouiller, D20, copies et trois Malédictions temporaires. Le départ et les identifiants historiques sont conservés. Les nouvelles offres portent `pool_version = 1`. La reprise préserve les offres provisoires, les décisions en attente et les tirages.
+- **Atelier** — [Six motifs provisoires](ART_DIRECTION.md#motifs-du-pilleur), médaillon des Malédictions et indication des cartes injouables. Le joueur doit encore apprécier la lisibilité. Les illustrations de départ restent en place.
+- **Régression** — Godot 4.8 standard, profils isolés. Démarrage sans fenêtre et [suite générale](../../tests/check.gd) réussis avant et après raccord. Marqueurs des 1 000 graines, des 37 modèles et des 27 ordres de raretés. Un type de test a été précisé après un premier échec de compilation. Un essai du Guerrier a signalé une réduction de coût indue dans les offres. L’aperçu hors combat a été corrigé et retesté.
+- **Fenêtres** — Les neuf suites du duel, du départ du Pilleur, des rencontres, du deck, des récompenses, des trois catalogues généraux et du Reliquaire ont réussi en 1280 × 720, 1600 × 900 et 1920 × 1080. Les [choix du Pilleur](../../tests/rogue_general_visuals.gd) utilisent des mains préparées et des offres tirées en aventure. Le [Reliquaire](../../tests/folio_visuals.gd) couvre 112 modèles sur sept formats et le duel historique.
+- **Mesures** — Les 37 modèles sont apparus dans chacun des trois mondes simulés sur [900 000 emplacements](REWARDS.md), sans substitution. [Économie](../../tests/rogue_stats.gd) sur 1 000 graines et essais bornés sur les copies. Une sonde locale a confirmé sur la graine 19 une boucle de pioche à coût nul, +300 avant modificateurs en 100 répétitions. Une seconde sonde a vérifié le défilement et les clics nécessaires avec 11 cartes en main. Les sondes et leurs traces restent dans le dossier local du lot.
+- **Décisions du 22 décembre** — Les deux questions soulevées par les essais du 21 décembre sont [tranchées](DECISIONS.md#catalogue-du-pilleur). Les hypothèses et le parcours de reproduction figurent dans la [fiche du Pilleur](PILLEUR.md#observations-du-lot-2c2e). Les spécialisations, la forge et les reliques restent hors du lot.
 
 ## 21 décembre 2026 · Conception du Pilleur validée
 

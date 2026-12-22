@@ -32,7 +32,7 @@ Pour le Guerrier, une spécialisation donne un passif et ouvre cinq cartes exclu
 
 ## Pilleur de tombes
 
-Le [Pilleur de tombes](PILLEUR.md) conserve `rogue`. Le [départ de dix cartes](PILLEUR.md#duel-2b6), le Contrat et la bourse sont jouables. Le lot 2c.2e prévoit l’Avarice, les mises, les D20 de combat, l’action Fouiller et les cadavres.
+Le [Pilleur de tombes](PILLEUR.md) conserve `rogue`. Le [départ de dix cartes](PILLEUR.md#duel-2b6), le Contrat et la bourse sont jouables. Le [lot 2c.2e](../../README.md#essayer-les-récompenses-du-pilleur) ajoute l’Avarice, les mises, les D20 de combat, l’action Fouiller et les cadavres.
 
 ## Guerrier · Deck de départ
 
@@ -153,7 +153,7 @@ La [fiche de carte v2](Veille-2c1-v2.md) prévoit à terme 12 ennemis ordinaires
 | 2b.9 · Équilibrage | Simulations automatiques et essais comparatifs des trois classes. | Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 2c.2c · Guerrier | [24 récompenses générales](Veille-2c2c.md), ripostes et compteurs de tour. Tirages communs de salle v2. | Vérifier [les trois raretés en aventure](GUERRIER.md#essais-du-lot-2c2c), les reprises et les offres historiques. |
 | 2c.2d · Mage validé | [29 récompenses générales et Souvenir noyé](MAGE.md#règles-des-rares-du-lot-2c2d). | Contrôler les tirages, les reprises, les choix de carte, le paiement unique à la stèle et la neutralisation. |
-| 2c.2e · Pilleur | [Conception validée](PILLEUR.md#arbitrages-du-lot-2c2e) pour 16 communes, 16 rares et 5 légendaires. | Simuler l’économie et les boucles. Vérifier les restrictions de distribution, les révisions, les exemplaires et la reprise des anciennes offres provisoires. |
+| 2c.2e · Pilleur validé | [Catalogue jouable](PILLEUR.md#arbitrages-du-lot-2c2e) de 16 communes, 16 rares et 5 légendaires. | [Corrections validées le 22 décembre](DECISIONS.md#catalogue-du-pilleur) pour l’Épuisement et les mises avec sacrifice. Contrôler les reprises, les offres provisoires et le scénario de la graine 19. |
 | 3 · Premier monde | Deux combats, un embranchement repos ou mini-boss, un boss. Ajouter le tirage de récompenses décrit ci-dessous. Après un combat ordinaire, prendre une carte parmi trois ou passer. | Les PV et le deck persistent. Les effets temporaires expirent. Reprendre après fermeture entre deux salles. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |

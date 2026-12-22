@@ -167,7 +167,7 @@ func record() -> bool:
 	if fight.outcome == C.Outcome.DEFEAT:
 		state.mode = "death"
 		return true
-	# Le dernier instantané pouvait contenir des exemplaires temporaires du Grimoire.
+	# Le moteur a retiré les copies et les Malédictions temporaires de combat.
 	book.active.deck = fight.deck.duplicate(true)
 	book.active.erase("combat")
 	book._fight = null
@@ -278,5 +278,5 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 				if event.choices.any(func(o): return o.has("test")) and v.get("roll") != Map.local_seed(entry.seed.to_int(),"event",id)%6+1:
 					return false
 	if cursed != ("souvenir_noye" in s.facts): return false
-	var copies: Array = active.deck.instances.filter(func(item): return item.card_id == "curse.drowned")
+	var copies: Array = active.deck.instances.filter(func(item): return item.card_id == "curse.drowned" and not item.get("temporary",false))
 	return copies.size() == int(cursed)

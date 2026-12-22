@@ -181,6 +181,8 @@ static func turn(f: C) -> bool:
 	var id: String = f.living_targets().front()
 	for unit in f.formation.units:
 		if unit.hp > 0 and unit.model == "ash_sister": id = unit.id
+	if not f.choice.is_empty():
+		return f.choose_rogue(f.choice.options.back())
 	if not f.casting.choice.is_empty():
 		match f.casting.choice.kind:
 			"target": return f.choose_target(id)

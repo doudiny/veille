@@ -7,6 +7,9 @@ const Resolver = preload("res://src/card_resolver.gd")
 const Data = preload("res://data/duel.gd")
 const Passives = preload("res://src/passives.gd")
 const Effects = preload("res://src/combat_effects.gd")
+const Rogue = preload("res://src/rogue_state.gd")
+const RogueActions = preload("res://src/rogue_actions.gd")
+const RogueEffects = preload("res://src/rogue_effects.gd")
 enum Outcome { ACTIVE, VICTORY, DEFEAT }
 
 var catalog: Dictionary
@@ -45,6 +48,8 @@ var last_damage := {}
 # Impact de l'attaque seule, même si le poison produit ensuite un autre impact.
 var last_enemy_hit := {}
 var energy: int
+var rogue := Rogue.fresh()
+var choice := {}
 var gold := 0
 var bounty_gold := 0
 var energy_credit := 0
@@ -58,7 +63,36 @@ var casting := preload("res://src/incantations.gd").new()
 var modifiers := preload("res://src/stat_modifiers.gd").new()
 
 func stats() -> Dictionary:
-	return modifiers.effective(_start.hero.stats)
+	var base: Dictionary = _start.hero.stats
+	if deck.deck_id == Catalog.ROGUE_DECK:
+		base = RogueEffects.adjusted_stats(self, base)
+	return modifiers.effective(base)
+
+func show_fouille() -> bool:
+	return RogueActions.show_fouille(self)
+
+func can_fouille() -> bool:
+	return RogueActions.ready(self) and choice.is_empty() and not rogue.searched and rogue.corpses == 0 and energy > 0 and show_fouille()
+
+func fouille() -> bool:
+	if not can_fouille(): return false
+	energy -= 1
+	rogue.searched = true
+	rogue.corpses += 1
+	resolved_hits.clear()
+	return true
+
+func rogue_preview(id: int) -> Dictionary:
+	return RogueActions.preview(self, id)
+
+func choose_rogue(id: int) -> bool:
+	return RogueActions.choose(self, id)
+
+func _bodies_released(actor: String, count: int) -> void:
+	if deck.deck_id != Catalog.ROGUE_DECK: return
+	var unit := formation.find(actor)
+	if not unit.is_empty() and unit.summoned_by.is_empty():
+		rogue.corpses += count
 
 func max_hp() -> int:
 	return modifiers.max_hp(_start.max_hp)
@@ -75,6 +109,9 @@ func steal(stat: String, amount: int, owner: String, ability: String) -> int:
 	return taken
 
 func finish_effects() -> void:
+	if outcome == Outcome.VICTORY: RogueEffects.reimburse(self, true)
+	rogue = Rogue.fresh()
+	choice.clear()
 	formation.phase = false
 	formation.pending.clear()
 	energy_credit = 0
@@ -107,6 +144,7 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 		passive_id = departure.passive_id
 	else:
 		passive_id = Passives.for_hero(departure.hero).get("id", "")
+	formation.bodies_released.connect(_bodies_released)
 	formation.encounter = departure.get("encounter","")
 	formation.initial = departure.get("formation", []).duplicate()
 	_seed = combat_seed
@@ -116,6 +154,8 @@ func restart(initial := false) -> void:
 	# À la construction les temporaires sauvegardées seront reprises par restore().
 	if not initial:
 		mage.cleanup(deck, [draw_pile, hand, discard, exhausted], casting.entries)
+	rogue = Rogue.fresh()
+	choice.clear()
 	mage.restore(_seed, {})
 	casting.restore({})
 	effects = Effects.new(Passives.catalog().get(passive_id, {}))
@@ -158,6 +198,7 @@ func _shuffle() -> void:
 
 func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 	turn += 1
+	if deck.deck_id == Catalog.ROGUE_DECK: RogueEffects.begin(self)
 	mage.launched = false
 	mage.grimoire(deck, catalog, hand, effects.total("grimoire"))
 	for pact in effects.pacts:
@@ -196,7 +237,7 @@ func _draw_one() -> bool:
 	hand.append(card)
 	var model := model_for(card)
 	if model.get("curse", false):
-		modifiers.curse(model, card)
+		RogueEffects.curse_drawn(self, card, model)
 		casting.tick(effects.total("catalyst"))
 	return true
 
@@ -230,13 +271,15 @@ func model_for(card: int) -> Dictionary:
 
 func _base_cost(model: Dictionary, card: int) -> int:
 	if card in mage.memory: return 0
+	if deck.deck_id == Catalog.ROGUE_DECK:
+		return Rogue.copy_cost(rogue, card, model.cost)
 	return maxi(0, model.cost - int(Instance.find(deck, card).get("temporary", false)))
 
 func _plan(card: int, resolving := false, target := "") -> Dictionary:
 	return plan_instance(model_for(card),card,resolving,target)
 
 # Même calcul pour une carte en main et pour les exemplaires consultés dans les piles.
-func plan_instance(model: Dictionary, card: int, resolving := false, target := "", natural_die := 0) -> Dictionary:
+func plan_instance(model: Dictionary, card: int, resolving := false, target := "", natural_die := 0, selected := -1) -> Dictionary:
 	if resolving: model = Resolver.delayed(model)
 	var spell := casting.find(card)
 	var item := Instance.find(deck, card)
@@ -245,6 +288,10 @@ func plan_instance(model: Dictionary, card: int, resolving := false, target := "
 		"exhaust":item.get("temporary", false) or card in mage.memory or spell.get("exhaust", false),
 		"amplified":spell.get("amplified", false)
 	}
+	if deck.deck_id == Catalog.ROGUE_DECK:
+		context.gold = gold
+		context.rogue = rogue
+		if selected >= 0: context.selected = selected
 	if natural_die > 0: context.die = natural_die
 	var states := enemy_statuses
 	if group:
@@ -264,11 +311,13 @@ func preview(card: int, target := "") -> Dictionary:
 	if group and target.is_empty() and living_targets().size() == 1:
 		target = living_targets()[0]
 	var result := _plan(card,false,target)
+	if deck.deck_id == Catalog.ROGUE_DECK:
+		RogueActions.check_hand(self, model_for(card), card, result)
 	if formation.phase:
 		result.reason = "Phase ennemie"
 	elif outcome != Outcome.ACTIVE:
 		result.reason = "Combat terminé"
-	elif not casting.choice.is_empty():
+	elif not casting.choice.is_empty() or not choice.is_empty():
 		result.reason = "Choix en attente"
 	elif result.id == "mage.r12" and discard.is_empty():
 		result.reason = "Défausse vide"
@@ -308,6 +357,8 @@ func play(card: int, target := "") -> bool:
 	var effect := preview(card,target)
 	if effect.is_empty() or not effect.reason.is_empty():
 		return false
+	if deck.deck_id == Catalog.ROGUE_DECK and RogueActions.request(self, card, model, effect, target):
+		return true
 	if model.has("duality"):
 		casting.choice = {"kind":"duality","card":card,"target":target}
 		return true
@@ -341,6 +392,8 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 	mage.memory.erase(card)
 	modifiers.consume(model)
 	energy -= effect.cost
+	if deck.deck_id == Catalog.ROGUE_DECK:
+		RogueActions.pay(self, effect)
 	hand.erase(card)
 	resolved_hits.clear()
 	metrics.cards_played += 1
@@ -375,6 +428,9 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 		effects.pacts.append(Effects.pact_source(model_for(card), card))
 		if effect.pact.has("stat"):
 			modifiers.pact(model, card)
+		elif effect.pact.trigger == "interest":
+			@warning_ignore("integer_division")
+			rogue.interest = gold * effect.pact.amount / 100
 		elif effect.pact.trigger == "knowledge":
 			modifiers.knowledge(model, card)
 			hp = mini(hp, max_hp())
@@ -404,7 +460,11 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 				var spell := casting.find(selected)
 				if not spell.is_empty():
 					spell.remaining = 0 if step.op == "resolve_spell" else maxi(0, spell.remaining - step.amount)
-			"energy": energy += step.amount
+			"energy":
+				energy += step.amount
+				if effect.id == "rogue.c17": rogue.extra_energy += step.amount
+			"break_block", "debt", "free", "corpses", "loot", "insurance", "mercenary", "copy", "heritage":
+				RogueActions.step(self, card, step, selected, effect)
 			"reaction":
 				var reaction := {"card":card,"mode":step.mode,"amount":step.amount}
 				if step.mode != "blocked_draw" or reaction not in effects.reactions:
@@ -436,7 +496,9 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String, wave := false) -> void:
 	var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
 	var value: int = step.critical_damage if critical else step.amount
+	var payout: int = effect.get("payout", 0) if not is_summoned() else 0
 	_hit(Statuses.ENEMY,value,Statuses.CARD,Statuses.PLAYER,card,false,wave)
+	gold += payout if enemy_hp == 0 else step.get("steal", 0)
 	if enemy_hp == 0: energy += step.get("kill_energy",0)
 	if not target_id.is_empty():
 		last_damage.target_id = target_id
@@ -445,6 +507,8 @@ func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String,
 	if effect.has("die"): last_damage.die = effect.die
 	if critical:
 		block += effects.total("critical_hit")
+		if deck.deck_id == Catalog.ROGUE_DECK and outcome == Outcome.ACTIVE:
+			RogueEffects.critical(self)
 
 # Un plan par cible avant paiement. Le premier coup de chaque plan porte Feinte.
 func _wave(card: int, index: int, projections: Dictionary) -> void:
@@ -469,6 +533,10 @@ func _close_wave() -> void:
 	finish_effects()
 
 func cancel_choice() -> bool:
+	if not choice.is_empty():
+		if choice.kind == "die": return false
+		choice.clear()
+		return true
 	if casting.choice.get("kind") not in ["accelerate","duality","memory"]:
 		return false
 	casting.choice.clear()
@@ -590,6 +658,7 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 						block += floori(stats().vitality * pact.amount / 100.0)
 			effects.sacrificed += loss
 		hp -= loss
+		if loss > 0: rogue.insurance = 0
 		metrics.blocked += absorbed
 		metrics.damage_taken += loss
 		if hp == 0:
@@ -606,6 +675,9 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 		metrics.largest_hit = maxi(metrics.largest_hit, loss)
 		if enemy_hp == 0 and loss > 0:
 			metrics.kills += 1
+			# Les rencontres déclarées émettent déjà le nombre exact de corps.
+			if deck.deck_id == Catalog.ROGUE_DECK and not is_summoned() and (not group or formation.encounter.is_empty()):
+				rogue.corpses += 1
 			settle_contract(enemy_statuses, is_summoned(), enemy_phase)
 			if group:
 				modifiers.release(focus.id)
@@ -631,6 +703,7 @@ func settle_contract(states: Dictionary, summoned: bool, enemy_phase: bool) -> v
 	var prize := effects.contract_gold()
 	gold += prize
 	bounty_gold += prize
+	RogueEffects.honored(self)
 	if enemy_phase:
 		energy_credit += 1
 	else:
@@ -656,7 +729,7 @@ func _respond(total: int, absorbed: int, loss: int) -> void:
 		resolved_hits.append(last_damage)
 
 func end_turn() -> bool:
-	if formation.phase or outcome != Outcome.ACTIVE or not casting.choice.is_empty():
+	if formation.phase or outcome != Outcome.ACTIVE or not casting.choice.is_empty() or not choice.is_empty():
 		return false
 	resolved_hits.clear()
 	last_enemy_hit = {}
@@ -665,6 +738,9 @@ func end_turn() -> bool:
 	discard.append_array(hand)
 	hand.clear()
 	Statuses.expire(player_statuses, "action_end")
+	if deck.deck_id == Catalog.ROGUE_DECK:
+		RogueEffects.end_player(self)
+		if outcome != Outcome.ACTIVE: return true
 	if group:
 		formation.pending = living_targets()
 		formation.phase = true
@@ -680,7 +756,8 @@ func end_turn() -> bool:
 	if outcome != Outcome.ACTIVE:
 		return true
 	Statuses.expire(enemy_statuses, "action_end")
-	Statuses.expire(enemy_statuses, "enemy_end")
+	RogueEffects.expire(self, focus)
+	if outcome != Outcome.ACTIVE: return true
 	if _start_phase(Statuses.PLAYER, player_statuses):
 		modifiers.next_turn()
 		_begin_turn(block, hp == previous_hp)
@@ -696,7 +773,8 @@ func advance_enemy() -> bool:
 		formation.phase = false
 		for unit in formation.units:
 			if unit.hp > 0:
-				Statuses.expire(unit.statuses,"enemy_end")
+				RogueEffects.expire(self, unit)
+				if outcome != Outcome.ACTIVE: return true
 		if _start_phase(Statuses.PLAYER,player_statuses):
 			modifiers.next_turn()
 			formation.announce()
@@ -743,6 +821,7 @@ func snapshot() -> Dictionary:
 		state.bounty_gold = bounty_gold
 		state.energy_credit = energy_credit
 		state.next_attack = effects.next_attack
+		Rogue.save_into(state, rogue, choice)
 	if group:
 		state.formation = formation.snapshot()
 		state.erase("enemy_hp")
@@ -768,6 +847,8 @@ func snapshot() -> Dictionary:
 	return state
 
 func restore(state: Dictionary, counters: Dictionary) -> void:
+	rogue = Rogue.restore(state)
+	choice = state.get("rogue_choice", {}).duplicate(true)
 	gold = state.get("gold", 0)
 	bounty_gold = state.get("bounty_gold", 0)
 	energy_credit = state.get("energy_credit", 0)

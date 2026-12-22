@@ -19,7 +19,7 @@ var in_combat := false
 var multi := false
 
 # Chaque ligne possède sa projection. Aucun tableau de pile du combat ne sort de ce constructeur.
-func _init(deck: Dictionary, hero: Dictionary, fight: C = null) -> void:
+func _init(deck: Dictionary, hero: Dictionary, fight: C = null, gold := 0) -> void:
 	in_combat = fight != null
 	stats = fight.stats() if fight else hero.stats.duplicate()
 	var catalog := fight.catalog if fight else C.Catalog.revision(deck.catalog_version)
@@ -53,13 +53,13 @@ func _init(deck: Dictionary, hero: Dictionary, fight: C = null) -> void:
 		elif fight and active.has(id):
 			plan = fight.plan_instance(model,id,false,single)
 		else:
-			plan = C.Resolver.plan(model,stats,armor,effects)
+			plan = C.Resolver.plan(model,stats,armor,effects,{},{},false,id,false,false,{"gold":gold})
 		var row := {"number":id,"name":model.name,"cost":plan.cost,"type":TYPES.get(model.type,model.type),
 			"plan":plan,"model":model,"temporary":not owned.has(id) or item.get("temporary",false)}
 		if model.get("curse",false):
 			row.curse = true
 			row.type = "Malédiction"
-			row.origin = "Stèle"
+			row.origin = "Combat" if row.temporary else "Stèle"
 		if model.has("class_id"): row.origin = CLASSES[model.class_id]
 		for race in catalog.race_cards:
 			if catalog.race_cards[race] == model.id and races.has(race): row.origin = races[race].name
@@ -115,7 +115,13 @@ func details(row: Dictionary) -> String:
 	if row.temporary: lines.append("Temporaire · ce combat seulement")
 	if row.has("spell") and m.has("duality"):
 		m = C.Resolver.delayed(m)
-	lines.append("%d énergie   ·   %s" % [p.cost,TARGETS.get(m.target,m.target)])
+	if m.get("unplayable",false):
+		lines.append("Injouable")
+	else:
+		lines.append("%d énergie   ·   %s" % [p.cost,TARGETS.get(m.target,m.target)])
+	if p.has("gold_cost"): lines.append("Coût actuel   ·   %d PO" % p.gold_cost)
+	if p.has("chance_d20") and m.id != "rogue.c07":
+		lines.append("D20 ≥ 11   ·   %d %% par dé" % p.chance_d20)
 	if p.get("sacrifice",0) > 0 and not row.has("spell"):
 		lines.append("Sacrifice   ·   %d PV" % p.sacrifice)
 	if p.discount: lines.append("Réduction actuelle de %d énergie" % p.discount)
@@ -168,5 +174,6 @@ func details(row: Dictionary) -> String:
 		else:
 			lines.append("Aperçu   ·   %d dégâts avant absorption" % p.damage)
 		if multi and not row.has("spell"): lines.append("Hors statuts propres à chaque cible.")
-	if p.block: lines.append("Armure obtenue   +%d" % p.block)
+	if p.has("block_min"): lines.append("Armure obtenue   +%d ou +%d" % [p.block_min,p.block_max])
+	elif p.block: lines.append("Armure obtenue   +%d" % p.block)
 	return "\n".join(lines)

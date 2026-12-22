@@ -57,7 +57,7 @@ Pour les [37 récompenses du lot 2c.2e](PILLEUR.md#arbitrages-du-lot-2c2e), le j
 | Cadavres | Crâne |
 | Techniques | Dague |
 
-Vérifier en main et dans les offres que les six silhouettes se distinguent à la taille de jeu. Les illustrations définitives restent à définir.
+Les [six dessins](../../veille_visuals/folio/rogue_motifs.gd) sont tracés en GDScript. Les mises et dépenses utilisent les pièces, les effets liés à la réserve d’or le coffre. Les trois Malédictions de combat reprennent le médaillon existant. Les [essais en fenêtre](../../tests/rogue_general_visuals.gd) couvrent les six dessins en main et dans les offres des graines 1, 2, 4 et 7. La lisibilité en partie attend le retour du joueur. Les illustrations définitives restent à définir.
 
 ## Passage de Design au jeu
 

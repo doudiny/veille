@@ -2,6 +2,7 @@ extends RefCounted
 
 # Vignettes provisoires dans un carré local de 100 unités. Les coordonnées,
 # reflets et éclats sont fixes, y compris après reprise.
+const Rogue = preload("rogue_motifs.gd")
 const INK = Color("1e1730")
 const GOLD = Color("d99b53")
 const SHADE = Color("834331")
@@ -14,7 +15,8 @@ static func paint(c: Control, rect: Rect2, kind: String, rarity: int) -> void:
 	match kind:
 		"reliquaire": _shrine(c,rarity)
 		"souvenir": _drowned(c)
-		_: _star(c,Vector2(50,50),31,IVORY)
+		"fallback": _star(c,Vector2(50,50),31,IVORY)
+		_: Rogue.paint(c,kind)
 	c.draw_set_transform(Vector2.ZERO)
 
 static func _facet(c: Control, points: Array, tint: Color) -> void:

@@ -93,20 +93,21 @@ static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> b
 				occurrences += state.get(pile, []).count(id)
 			if occurrences != 1: return false
 	var temporary := false
-	var curses := []
+	var curses := {}
+	var curse_stats := {"curse.drowned":"intelligence","curse.numb":"dexterity","curse.omen":"luck"}
 	for item in deck.instances:
 		if not item.get("temporary", false) is bool: return false
-		if item.get("temporary", false):
+		if item.get("temporary", false) and catalog.deck_id != "prototype.rogue":
 			var model: Dictionary = catalog.models[item.card_id]
 			if not catalog.has("general") or model not in catalog.general or model.get("class_id") != "mage" or model.id == "mage.l06":
 				return false
 			temporary = true
-		if item.card_id == "curse.drowned":
-			curses.append(item.instance_id)
+		if curse_stats.has(item.card_id):
+			curses[item.instance_id] = curse_stats[item.card_id]
 	if temporary != saved.has("grimoire_state"): return false
 	for source in state.get("modifiers", {}).get("sources", []):
 		if source.has("curse_id"):
-			if source.curse_id not in curses or source.curse_id in state.get("exhausted", []):
+			if source.curse_id not in curses or source.get("stat") != curses[source.curse_id] or source.curse_id in state.get("exhausted", []):
 				return false
 			curses.erase(source.curse_id)
 	return true

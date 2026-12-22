@@ -46,7 +46,8 @@ func knowledge(model: Dictionary, id: int) -> void:
 
 func curse(model: Dictionary, id: int) -> void:
 	if not sources.any(func(s): return s.get("curse_id") == id):
-		add("intelligence", -model.effects[0].value.base, "combat", model.name).curse_id = id
+		var stat: String = {"curse.numb":"dexterity", "curse.omen":"luck"}.get(model.id, "intelligence")
+		add(stat, -model.effects[0].value.base, "combat", model.name).curse_id = id
 
 func neutralize(id: int) -> void:
 	sources = sources.filter(func(s): return s.get("curse_id") != id)
@@ -182,7 +183,7 @@ static func valid(state: Variant, pacts: Array, turn: int) -> bool:
 			parts.erase(s.stat)
 			if parts.is_empty(): knowledge_sources.erase(s.knowledge_id)
 		if s.has("curse_id"):
-			if not s.curse_id is int or s.curse_id in curses or s.duration != "combat" or s.stat != "intelligence" or delta(s) != -2 or s.has("owner") or s.has("instance_id"):
+			if not s.curse_id is int or s.curse_id in curses or s.duration != "combat" or s.stat not in ["intelligence", "dexterity", "luck"] or delta(s) != -2 or s.has("owner") or s.has("instance_id"):
 				return false
 			curses.append(s.curse_id)
 		if s.has("instance_id"):

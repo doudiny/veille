@@ -33,9 +33,11 @@ Exemple de la transmission — au monde 1, CHC 12 déplace 180 unités des commu
 
 Un modèle de classe éligible est tiré uniformément dans son rang par identifiant trié, sans doublon. Si besoin, chercher d’abord les rangs inférieurs du plus proche au plus éloigné puis les supérieurs. Épuisement du vivier possible, même avec zéro carte le joueur peut passer. Les candidats sont indépendants des cartes possédées. Les cartes neutres, de peuple, funéraires et les sorts interdits sont exclus.
 
-Le Guerrier v2 tire exclusivement parmi ses 12 communes, 8 rares et 4 légendaires. Le Mage v3 tire parmi ses [12 communes, 12 rares et 5 légendaires](MAGE.md#suite-de-la-conception). Seuls le Pilleur et le prototype historique v1 utilisent encore des communes provisoires pour les nouvelles offres. Souvenir noyé provient uniquement du marché de la stèle.
+Le Guerrier v2 tire exclusivement parmi ses 12 communes, 8 rares et 4 légendaires. Le Mage v3 tire parmi ses [12 communes, 12 rares et 5 légendaires](MAGE.md#suite-de-la-conception). La révision 4 du Pilleur tire parmi ses [16 communes, 16 rares et 5 légendaires](PILLEUR.md#récompenses-générales). Le prototype historique v1 garde ses communes provisoires. Les Malédictions sont exclues des tirages.
 
 **Reprise du Mage.** Les nouvelles offres ordinaires du Mage portent `pool_version = 1` dans le reçu v2. Les anciens reçus provisoires sans ce champ conservent leurs trois modèles de départ. [Les contrôles de reprise](../../tests/mage_reward_checks.gd) couvrent les offres en attente, prises et passées ainsi que les salles quittées, sur les deux révisions de la carte. Une reprise conserve le paiement et l’ordre affiché.
+
+**Reprise du Pilleur.** Le reçu v2 des nouvelles offres porte aussi `pool_version = 1`. Les modèles de départ restent utilisables pour [relire les offres provisoires](../../tests/rogue_reward_checks.gd). Ne jamais recomposer une offre déjà enregistrée. Les dépenses en combat modifient le solde, sans soustraire les primes de l’historique. Une copie du combat ne constitue pas une acquisition permanente.
 
 ## Résultats statistiques
 
@@ -47,16 +49,16 @@ Le Guerrier v2 tire exclusivement parmi ses 12 communes, 8 rares et 4 légendair
 | 2 | 64,989 % / 65 % | 30,952 % / 31 % | 4,059 % / 4 % | 11,679 % / 11,5264 % | 29,997 % | 17,508 |
 | 3 | 54,940 % / 55 % | 38,053 % / 38 % | 7,007 % / 7 % | 19,574 % / 19,5643 % | 29,902 % | 22,507 |
 
-Les taux par rareté du tableau sont identiques après sélection pour le Guerrier et le Mage. Les 24 modèles du Guerrier et les 29 du Mage sont apparus dans chaque monde. Aucune substitution pour le Guerrier, le Mage et le catalogue de test.
+Les taux par rareté du tableau sont identiques après sélection pour les trois classes. Les 24 modèles du Guerrier, les 29 du Mage et les 37 du Pilleur sont apparus dans chaque monde. Aucune substitution sur les trois catalogues actuels ni sur le catalogue de test.
 
-| Monde simulé | Communes du Mage | Rares | Légendaires | Offres avec au moins une légendaire |
+| Monde simulé | Communes par classe | Rares | Légendaires | Offres avec au moins une légendaire |
 |---|---:|---:|---:|---:|
 | 1 | 225 225 | 68 664 | 6 111 | 5 999 |
 | 2 | 194 968 | 92 855 | 12 177 | 11 679 |
 | 3 | 164 821 | 114 159 | 21 020 | 19 574 |
 
-Ces mesures couvrent la distribution des 900 000 emplacements du Mage. La puissance des cartes en combat reste à évaluer.
+Chaque classe a reçu 900 000 emplacements sur les trois mondes. La distribution seule ne mesure pas la puissance en combat. Voir aussi les [essais économiques du Pilleur](PILLEUR.md#observations-du-lot-2c2e).
 
-Le Pilleur conserve 100 % de communes provisoires, avec 74 775, 105 032 et 135 179 substitutions sur 300 000 emplacements par monde. Les diagnostics distinguent `rolled` et `rank`.
+Le témoin historique du Pilleur utilise 100 % de communes provisoires, avec 74 775, 105 032 et 135 179 substitutions sur 300 000 emplacements par monde. Les diagnostics distinguent `rolled` et `rank`.
 
 [Tests métier](../../tests/reward_checks.gd) et [contrôles en fenêtre](../../tests/reward_visuals.gd). Voir le [guide de test](../../README.md#tester-les-récompenses).

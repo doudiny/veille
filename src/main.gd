@@ -6,6 +6,7 @@ const Rules = preload("res://src/departure.gd")
 const Combat = preload("res://src/combat.gd")
 const CardButton = preload("res://src/card_button.gd")
 const DeckView = preload("res://src/deck_view.gd")
+const RogueView = preload("res://src/rogue_view.gd")
 const MageView = preload("res://src/mage_view.gd")
 const Chronicle = preload("res://src/chronicle.gd")
 const Store = preload("res://src/profile_store.gd")
@@ -430,7 +431,8 @@ func browse_cards(key := "deck") -> void:
 	var deck: Dictionary = book.active.deck if book.active.has("deck") else combat.deck
 	var fight := combat if stage.visible or (journey != null and journey.state.mode == "combat") else null
 	var browser := DeckView.new()
-	browser.open(self,DeckView.Index.new(deck,hero,fight),key)
+	var gold: int = journey.state.gold if journey != null else 0
+	browser.open(self,DeckView.Index.new(deck,hero,fight,gold),key)
 	var screen := page.get_child(0)
 	if screen is AbbeyView and screen.focused_offer != null:
 		browser.previous_focus = screen.focused_offer
@@ -597,14 +599,25 @@ func cancel_choice() -> void:
 	if combat.cancel_choice():
 		after_action()
 
+func choose_rogue(value: int) -> void:
+	var before := combat.block
+	if combat.choose_rogue(value):
+		after_action()
+		if combat.choice.is_empty(): stage.present(combat,before,false)
+
+func fouille() -> void:
+	if combat.fouille():
+		after_action()
+
 func show_purse(top: Control, active: bool) -> void:
 	var row := centered_row(top)
 	label_at(row, "Bourse · %d PO" % combat.gold, 15, GOLD)
 	if active:
 		var prize := "Prime · %d PO et 1 énergie" % combat.effects.contract_gold()
 		label_at(row, prize, 14, PALE)
+		RogueView.purse(self,row,combat)
 		if combat.effects.next_attack > 0:
-			label_at(row, "Feinte · +%d à la prochaine attaque ce tour" % combat.effects.next_attack, 14, Color("84dfd0"))
+			label_at(row, "Feinte · +%d à la prochaine attaque" % combat.effects.next_attack, 14, Color("84dfd0"))
 	else:
 		label_at(row, "Primes reçues · +%d PO" % combat.bounty_gold, 15, PALE)
 
@@ -621,7 +634,7 @@ func show_combat() -> void:
 	var gauges := duel_band(frame, 48, 63, Color("0b1420df"))
 	var bottom := duel_band(frame, 437, 283, Color("0b1420e6"))
 	bottom.add_theme_constant_override("separation", 4)
-	var choice: String = combat.casting.choice.get("kind", "")
+	var choice: String = combat.choice.get("kind",combat.casting.choice.get("kind",""))
 	var active := combat.outcome == Combat.Outcome.ACTIVE
 	var title := ("Combat" if combat.group else "Duel") + "   ·   Tour %d" % combat.turn
 	var hint := "%s   ·   Le blocage expire au début de ton prochain tour." % run.artifact.name
@@ -641,16 +654,25 @@ func show_combat() -> void:
 		hint += "   ·   Critique ! %s dégâts" % " + ".join(amounts)
 	if active and not combat.group and not combat.effects.pacts.is_empty() and combat.effects.effect == "debuff_damage" and not scenario.has("theft_attack"):
 		hint += "   ·   +%d actif" % combat.effects.amount if Combat.Statuses.negative(combat.enemy_statuses) else "   ·   Cible sans malus"
-	if active and combat.modifiers.sources.any(func(s): return s.has("curse_id")):
-		hint += "   ·   Souvenir noyé  −2 INT"
+	if active:
+		var penalties := {}
+		for source in combat.modifiers.sources:
+			if source.has("curse_id"):
+				penalties[source.stat] = penalties.get(source.stat,0) - Modifiers.delta(source)
+		for stat in penalties:
+			hint += "   ·   %s −%d %s" % ["Souvenir noyé" if stat == "intelligence" else "Malédiction",penalties[stat],Modifiers.SHORT[stat]]
 	var headline := centered_row(top)
 	var compact_banner := banner_text().replace("     /     ", " · ").replace("V E I L L E", "VEILLE")
 	label_at(headline, compact_banner, 13, GOLD)
 	label_at(headline, title, 18, PALE)
 	var summary := label_at(headline, hint.replace("    ·    ", " · "), 14, MUTED)
+	if hero.id == "rogue":
+		summary.clip_text = true
+		summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if hero.id in ["mage", "rogue"] and not definition.is_empty():
 		summary.mouse_filter = Control.MOUSE_FILTER_STOP
-		summary.tooltip_text = Passives.description(definition)
+		summary.tooltip_text = hint + "\n" + Passives.description(definition)
 	if hero.id == "rogue" and not active:
 		show_purse(top, false)
 	var row := centered_row(gauges)
@@ -699,13 +721,16 @@ func show_combat() -> void:
 				description += "   ·   Serments +%d sur la prochaine attaque" % bonus
 			label_at(top, description, 14, PALE)
 		var status := centered_row(bottom)
-		if not choice.is_empty():
+		if not combat.choice.is_empty():
+			RogueView.choices(self,status,combat)
+		elif not choice.is_empty():
 			choice_controls(status, choice)
 		else:
 			DeckView.shortcut(status,"Pioche · %d" % combat.draw_pile.size(),browse_cards.bind("draw"))
 			label_at(status, "Énergie   %d / 3" % combat.energy, 22, GOLD)
 			DeckView.shortcut(status,"Défausse · %d" % combat.discard.size(),browse_cards.bind("discard"))
 			DeckView.shortcut(status,"Épuisées · %d" % combat.exhausted.size(),show_exhausted)
+			if hero.id == "rogue": RogueView.search(self,status,combat)
 			if sandbox and scenario.get("deck_id") == "test.modifiers":
 				lab_controls(status)
 		var hand_parent: Control = bottom
@@ -721,12 +746,23 @@ func show_combat() -> void:
 		cards.add_theme_constant_override("separation", 6 if compact else 10)
 		for card in combat.hand:
 			var plan := combat.preview(card)
+			var pick: bool = choice in ["copy","heritage"] and card in combat.choice.options
+			if pick: plan.reason = ""
 			if choice == "discard":
 				plan.reason = ""
 				plan.discard_choice = true
 			var enemy_label: String = "Cible" if map_mode or not encounter.is_empty() else Combat.Data.WATCHER.name
 			var button := CardButton.new(plan, compact, enemy_label, combat.hand.size(), combat.model_for(card))
-			button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
+			if pick:
+				button.name = "RogueOption_%d" % card
+				var preview := combat.rogue_preview(card)
+				if preview.has("selected_cost"):
+					var action := "Copie temporaire" if choice == "copy" else "Pour le combat"
+					button.tooltip_text = "%s · %d énergie\n%s" % [action,preview.selected_cost,button.tooltip_text]
+					button.accessibility_description = button.tooltip_text
+				button.pressed.connect(choose_rogue.bind(card))
+			else:
+				button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
 			cards.add_child(button)
 			if choice.is_empty():
 				aim.buttons[card] = button
@@ -735,7 +771,7 @@ func show_combat() -> void:
 	deck_button(actions)
 	if active and choice.is_empty():
 		button_at(actions, "Terminer le tour", end_turn)
-	elif choice in ["accelerate","duality","memory"]:
+	elif choice in ["accelerate","duality","memory","copy","heritage","corpses","debt"]:
 		button_at(actions, "Annuler le choix", cancel_choice)
 	if map_mode:
 		button_at(actions, "Journal", map_journal)
@@ -758,7 +794,7 @@ func play_card(card: int, target := "") -> void:
 	var before := combat.block
 	if combat.play(card,target):
 		after_action()
-		if combat.casting.choice.is_empty():
+		if combat.casting.choice.is_empty() and combat.choice.is_empty():
 			stage.present(combat, before, false)
 
 func end_turn() -> void:

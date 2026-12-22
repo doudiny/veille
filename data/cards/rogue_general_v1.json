@@ -1,0 +1,891 @@
+{
+  "schema_version": 1,
+  "catalog_version": 4,
+  "cards": [
+    {
+      "id": "rogue.c01",
+      "name": "Mise à prix",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 0,
+      "target": "single_enemy",
+      "hint": "Contrat · 2 tours",
+      "description": "Applique Contrat pendant 2 tours. Une mort sous Contrat rapporte une prime et 1 énergie, sauf pour les invocations.",
+      "effects": [
+        {
+          "op": "apply_status",
+          "value": {
+            "base": 2
+          },
+          "status_id": "contract"
+        }
+      ]
+    },
+    {
+      "id": "rogue.c02",
+      "name": "Exécuteur",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "×2 sous Contrat",
+      "description": "Inflige 7 dégâts, doublés si la cible est sous Contrat.",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 7
+          },
+          "double_if": "contract"
+        }
+      ]
+    },
+    {
+      "id": "rogue.c03",
+      "name": "Lame dorée",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 2,
+      "target": "single_enemy",
+      "hint": "+1 par 20 PO",
+      "description": "Inflige 10 dégâts, plus 1 par tranche entière de 20 PO disponibles.",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 10
+          },
+          "gold_step": 20
+        }
+      ]
+    },
+    {
+      "id": "rogue.c04",
+      "name": "Armure d’apparat",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "defense",
+      "cost": 1,
+      "target": "self",
+      "hint": "+1 par 30 PO",
+      "description": "Gagne 4 armure, plus 1 par tranche entière de 30 PO disponibles.",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 4
+          },
+          "gold_step": 30
+        }
+      ]
+    },
+    {
+      "id": "rogue.c05",
+      "name": "Pari sanglant",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Mise de 10 PO",
+      "description": "Mise 10 PO. Inflige 10 dégâts. Reçois 25 PO si ce coup tue un ennemi non invoqué. Si la mise est gratuite, reçois 15 PO à la place.",
+      "gold_cost": 10,
+      "payout": 25,
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.c13",
+      "name": "Poudre aveuglante",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "defense",
+      "cost": 0,
+      "target": "self",
+      "hint": "Dépense 10 PO",
+      "description": "Dépense 10 PO. Gagne 8 armure et pioche 1 carte.",
+      "gold_cost": 10,
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 8
+          }
+        },
+        {
+          "op": "draw",
+          "value": {
+            "base": 1
+          },
+          "before_discard": true
+        }
+      ]
+    },
+    {
+      "id": "rogue.c07",
+      "name": "Jet de fortune",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "1D20 dégâts",
+      "description": "Lance un D20 et inflige autant de dégâts que le résultat ajusté par la Chance.",
+      "d20": "damage",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.c08",
+      "name": "Protection incertaine",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "defense",
+      "cost": 1,
+      "target": "self",
+      "hint": "13 si D20 ≥ 11",
+      "description": "Gagne 5 armure, ou 13 si le D20 ajusté par la Chance atteint 11.",
+      "d20": "block",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 5
+          },
+          "high": 13
+        }
+      ]
+    },
+    {
+      "id": "rogue.c09",
+      "name": "Exhumation",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "+2 cadavres",
+      "description": "Crée 2 cadavres. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "corpses",
+          "value": {
+            "base": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.c10",
+      "name": "Bouclier de fortune",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "defense",
+      "cost": 1,
+      "target": "self",
+      "hint": "+8 avec 1 corps",
+      "description": "Gagne 6 armure. Tu peux consommer 1 cadavre pour gagner 8 armure de plus.",
+      "consumption": "optional",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 6
+          },
+          "corpse_bonus": 8
+        }
+      ]
+    },
+    {
+      "id": "rogue.c11",
+      "name": "Pointe d’argent",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Critique · pioche",
+      "description": "Inflige 2 + 25 % DEX dégâts. Critique de base 30 %. Sur un critique, pioche 1 carte.",
+      "critical": {
+        "base_chance": 30,
+        "use_luck": true
+      },
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 2,
+            "source": "stat",
+            "key": "dexterity",
+            "factor": 25,
+            "divisor": 100
+          }
+        },
+        {
+          "op": "draw",
+          "value": {
+            "base": 1
+          },
+          "when": "critical",
+          "before_discard": true
+        }
+      ]
+    },
+    {
+      "id": "rogue.c14",
+      "name": "Pas de côté",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "defense",
+      "cost": 1,
+      "target": "self",
+      "hint": "Après attaque",
+      "description": "Gagne 50 % DEX en armure. Si tu as déjà joué une attaque ce tour, pioche 1 carte.",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 0,
+            "source": "stat",
+            "key": "dexterity",
+            "factor": 50,
+            "divisor": 100
+          }
+        },
+        {
+          "op": "draw",
+          "value": {
+            "base": 1
+          },
+          "when": "after_attack",
+          "before_discard": true
+        }
+      ]
+    },
+    {
+      "id": "rogue.c15",
+      "name": "Pied-de-biche",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 2,
+      "target": "single_enemy",
+      "hint": "Détruit 5 armure",
+      "description": "Détruit 5 armure de la cible, puis inflige 10 + Force dégâts.",
+      "effects": [
+        {
+          "op": "break_block",
+          "value": {
+            "base": 5
+          }
+        },
+        {
+          "op": "damage",
+          "value": {
+            "base": 10,
+            "source": "stat",
+            "key": "strength",
+            "factor": 100,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.c16",
+      "name": "Coup bas",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Si malus · Faiblesse",
+      "description": "Inflige 3 + 25 % DEX dégâts. Si la cible a un statut négatif, applique Faiblesse pendant 1 tour.",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 3,
+            "source": "stat",
+            "key": "dexterity",
+            "factor": 25,
+            "divisor": 100
+          }
+        },
+        {
+          "op": "apply_status",
+          "value": {
+            "base": 1
+          },
+          "status_id": "weakness",
+          "when": "negative"
+        }
+      ]
+    },
+    {
+      "id": "rogue.c17",
+      "name": "Fouille rapide",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 0,
+      "target": "self",
+      "hint": "1 cadavre",
+      "description": "Consomme 1 cadavre. Pioche 1 carte et gagne 1 énergie.",
+      "consumption": "one",
+      "effects": [
+        {
+          "op": "draw",
+          "value": {
+            "base": 1
+          },
+          "before_discard": true
+        },
+        {
+          "op": "energy",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.c18",
+      "name": "Menaces",
+      "class_id": "rogue",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "Seuil 12 CHA",
+      "description": "Applique Faiblesse pendant 1 tour. À partir de 12 CHA, applique aussi Vulnérabilité pendant 1 tour.",
+      "effects": [
+        {
+          "op": "apply_status",
+          "value": {
+            "base": 1
+          },
+          "status_id": "weakness"
+        },
+        {
+          "op": "apply_status",
+          "value": {
+            "base": 1
+          },
+          "status_id": "vulnerable",
+          "when": "charisma"
+        }
+      ]
+    },
+    {
+      "id": "rogue.l04",
+      "name": "Le registre noir",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "hint": "Par Contrat",
+      "description": "Pacte. Par Contrat honoré, pioche 2 cartes et gagne 5 armure.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "ledger",
+        "amount": 5
+      },
+      "effects": []
+    },
+    {
+      "id": "rogue.r09",
+      "name": "Le poids de l’or",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "hint": "+1 FOR / 100 PO",
+      "description": "Pacte. Gagne 1 FOR par tranche entière de 100 PO disponibles. Le bonus suit le solde.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "wealth",
+        "amount": 100
+      },
+      "effects": []
+    },
+    {
+      "id": "rogue.r10",
+      "name": "Intérêts composés",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "power",
+      "cost": 2,
+      "target": "self",
+      "hint": "5 % à la victoire",
+      "description": "Pacte unique. Mémorise 5 % de l’or disponible à l’activation. Reçois cette somme à la victoire.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "interest",
+        "amount": 5,
+        "mode": "unique"
+      },
+      "effects": []
+    },
+    {
+      "id": "rogue.r11",
+      "name": "Bourse percée",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "hint": "+1 DEX par achat",
+      "description": "Pacte. Chaque transaction réellement payée en or, mises comprises, donne 1 DEX pour le combat.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "purse",
+        "amount": 1
+      },
+      "effects": []
+    },
+    {
+      "id": "rogue.r12",
+      "name": "Danse des lames",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "attack",
+      "cost": 2,
+      "target": "single_enemy",
+      "hint": "3 coups",
+      "description": "Frappe 3 fois pour 2 + 20 % DEX dégâts par coup. Critique de base 15 % par coup.",
+      "critical": {
+        "base_chance": 15,
+        "use_luck": true
+      },
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 2,
+            "source": "stat",
+            "key": "dexterity",
+            "factor": 20,
+            "divisor": 100
+          }
+        },
+        {
+          "op": "damage",
+          "value": {
+            "base": 2,
+            "source": "stat",
+            "key": "dexterity",
+            "factor": 20,
+            "divisor": 100
+          }
+        },
+        {
+          "op": "damage",
+          "value": {
+            "base": 2,
+            "source": "stat",
+            "key": "dexterity",
+            "factor": 20,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.r13",
+      "name": "Réflexes surnaturels",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "power",
+      "cost": 2,
+      "target": "self",
+      "hint": "Premier critique",
+      "description": "Pacte. Le premier critique de chaque tour donne 50 % DEX en armure.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "reflex",
+        "amount": 50
+      },
+      "effects": []
+    },
+    {
+      "id": "rogue.c06",
+      "name": "Assurance",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "defense",
+      "cost": 1,
+      "target": "self",
+      "hint": "Mise de 15 PO",
+      "description": "Mise 15 PO. Gagne 12 armure. Récupère 15 PO si tu ne perds aucun PV avant ton prochain tour ou la victoire. Aucun remboursement si la mise est gratuite ou payée, même en partie, en PV.",
+      "gold_cost": 15,
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 12
+          }
+        },
+        {
+          "op": "insurance",
+          "value": {
+            "base": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.r14",
+      "name": "Mercenaire",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Dépense 30 PO",
+      "description": "Dépense 30 PO. Inflige 8 dégâts à tous les ennemis à chacune des trois prochaines fins de ton tour. Épuisement.",
+      "gold_cost": 30,
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "mercenary",
+          "value": {
+            "base": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.r15",
+      "name": "Les poches du défunt",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 0,
+      "target": "self",
+      "hint": "10 à 30 PO",
+      "description": "Consomme 1 cadavre. Gagne de 10 à 30 PO et pioche 1 carte. Épuisement.",
+      "consumption": "one",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "loot",
+          "value": {
+            "base": 10
+          },
+          "maximum": 30
+        },
+        {
+          "op": "draw",
+          "value": {
+            "base": 1
+          },
+          "before_discard": true
+        }
+      ]
+    },
+    {
+      "id": "rogue.r16",
+      "name": "Derniers préparatifs",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "defense",
+      "cost": 1,
+      "target": "self",
+      "hint": "1 à 3 cadavres",
+      "description": "Consomme de 1 à 3 cadavres au choix. Par cadavre, gagne 4 armure et pioche 1 carte.",
+      "consumption": "choice",
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 4
+          }
+        },
+        {
+          "op": "draw",
+          "value": {
+            "base": 1
+          },
+          "before_discard": true
+        }
+      ]
+    },
+    {
+      "id": "rogue.r04",
+      "name": "Double ou rien",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "20 si D20 ≥ 11",
+      "description": "Inflige 5 dégâts, ou 20 si le D20 ajusté par la Chance atteint 11.",
+      "d20": "threshold",
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 5
+          },
+          "high": 20
+        }
+      ]
+    },
+    {
+      "id": "rogue.r17",
+      "name": "Vol à la tire",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "attack",
+      "cost": 1,
+      "target": "single_enemy",
+      "hint": "15 PO si survie",
+      "description": "Inflige 4 + 40 % DEX dégâts. Si la cible survit, gagne 15 PO. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 4,
+            "source": "stat",
+            "key": "dexterity",
+            "factor": 40,
+            "divisor": 100
+          },
+          "steal": 15
+        }
+      ]
+    },
+    {
+      "id": "rogue.r18",
+      "name": "Mauvais payeur",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "power",
+      "cost": 1,
+      "target": "self",
+      "hint": "À l’expiration",
+      "description": "Pacte. Lorsqu’un Contrat expire, inflige 12 dégâts à la cible.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "overdue",
+        "amount": 12
+      },
+      "effects": []
+    },
+    {
+      "id": "rogue.r19",
+      "name": "Dette de sang",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 0,
+      "target": "self",
+      "hint": "Prochaine carte",
+      "description": "Pour la prochaine carte ce tour, utilise les PO disponibles puis propose de sacrifier 1 PV par tranche entamée de 5 PO manquantes. Ce sacrifice peut tuer.",
+      "effects": [
+        {
+          "op": "debt",
+          "value": {
+            "base": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.r20",
+      "name": "Dos au mur",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "power",
+      "cost": 2,
+      "target": "self",
+      "hint": "Sous 30 % PV",
+      "description": "Pacte. Tant qu’il te reste moins de 30 % de tes PV maximum, gagne 5 DEX et 5 CHC.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "cornered",
+        "amount": 5
+      },
+      "effects": []
+    },
+    {
+      "id": "rogue.r21",
+      "name": "Contrefaçon",
+      "class_id": "rogue",
+      "rarity": "rare",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Copie · coût −1",
+      "description": "Copie une carte en main hors Contrefaçon. La copie temporaire coûte 1 énergie de moins, minimum 0, et s’épuise après utilisation. Contrefaçon s’épuise dès la création de la copie.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "copy",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.l05",
+      "name": "Le dernier contrat",
+      "class_id": "rogue",
+      "rarity": "legendary",
+      "type": "power",
+      "cost": 2,
+      "target": "self",
+      "hint": "Contrat par tour",
+      "description": "Pacte unique. Au début du tour, applique Contrat à un ennemi aléatoire sans Contrat. Gagne 1 DEX par Contrat honoré.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "last_contract",
+        "amount": 1,
+        "mode": "unique"
+      },
+      "effects": []
+    },
+    {
+      "id": "rogue.l06",
+      "name": "La grande arnaque",
+      "class_id": "rogue",
+      "rarity": "legendary",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Dépenses offertes",
+      "description": "Les dépenses en or sont gratuites ce tour. Une mise gagnante rapporte uniquement le bénéfice net. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "free",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.l07",
+      "name": "Danse macabre",
+      "class_id": "rogue",
+      "rarity": "legendary",
+      "type": "attack",
+      "cost": 2,
+      "target": "random_enemy",
+      "hint": "Tous les corps",
+      "description": "Consomme tous les cadavres, minimum 1. Par cadavre, inflige 5 + 30 % DEX dégâts à un ennemi aléatoire. Critique de base 20 % par coup. Épuisement.",
+      "consumption": "all",
+      "critical": {
+        "base_chance": 20,
+        "use_luck": true
+      },
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 5,
+            "source": "stat",
+            "key": "dexterity",
+            "factor": 30,
+            "divisor": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.l08",
+      "name": "Le dé du destin",
+      "class_id": "rogue",
+      "rarity": "legendary",
+      "type": "power",
+      "cost": 2,
+      "target": "self",
+      "hint": "Choix du D20",
+      "description": "Pacte unique. Pour chaque D20 de combat, lance deux dés et choisis le résultat.",
+      "keywords": [
+        "pact"
+      ],
+      "pact": {
+        "trigger": "fate",
+        "amount": 2,
+        "mode": "unique"
+      },
+      "effects": []
+    },
+    {
+      "id": "rogue.l09",
+      "name": "L’héritage du pendu",
+      "class_id": "rogue",
+      "rarity": "legendary",
+      "type": "skill",
+      "cost": 0,
+      "target": "self",
+      "hint": "Coût nul + malus",
+      "description": "Une carte au choix en main devient gratuite en énergie pour le combat. Ajoute une Malédiction temporaire aléatoire à la défausse. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "heritage",
+          "value": {
+            "base": 1
+          }
+        }
+      ]
+    }
+  ]
+}

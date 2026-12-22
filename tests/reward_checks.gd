@@ -71,15 +71,17 @@ static func eligibility() -> bool:
 	for hero in ["warrior","mage","rogue"]:
 		var live := T.C.Catalog.starting(hero)
 		var pool := R.new(live,hero)
-		if hero in ["warrior","mage"]:
-			var expected := [12,8,4] if hero == "warrior" else [12,12,5]
-			assert(not pool.provisional and pool.pools.map(func(p): return p.size())==expected)
-			for group in pool.pools:
-				for id in group: assert(id not in live.order and id not in live.race_cards.values())
-			continue
-		assert(pool.provisional and pool.pools[0].size()>=3)
-		for id in pool.pools[0]:
-			assert(id in live.order and id not in live.race_cards.values() and live.models[id].class_id==hero)
+		var expected: Array = {"warrior":[12,8,4],"mage":[12,12,5],"rogue":[16,16,5]}[hero]
+		assert(not pool.provisional and pool.pools.map(func(p): return p.size())==expected)
+		for group in pool.pools:
+			for id in group: assert(id not in live.order and id not in live.race_cards.values())
+		if hero == "rogue":
+			var old := live.duplicate(true)
+			old.erase("general")
+			var fallback := R.new(old,hero)
+			assert(fallback.provisional and fallback.pools[0].size()>=3)
+			for id in fallback.pools[0]:
+				assert(id in live.order and id not in live.race_cards.values() and live.models[id].class_id==hero)
 	return true
 
 static func payment(path: String, seed_value: int, pass_card: bool) -> bool:
@@ -111,7 +113,8 @@ static func payment(path: String, seed_value: int, pass_card: bool) -> bool:
 	assert(j.book.active.deck.instances.size()==10+int(not pass_card))
 	if not pass_card:
 		var added: Dictionary = j.book.active.deck.instances.back()
-		assert(added.card_id==id and original.any(func(card): return card.card_id==id and card.instance_id!=added.instance_id))
+		assert(added.card_id==id and id not in T.C.Catalog.revision(4).order)
+		assert(original.all(func(card): return card.instance_id!=added.instance_id and card.card_id!=id))
 	return true
 
 static func legacy(path: String, version: int) -> bool:

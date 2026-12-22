@@ -7,6 +7,14 @@ const MAGE_VERSION = 3
 const MAGE_DECK = "prototype.mage"
 const ROGUE_VERSION = 4
 const ROGUE_DECK = "prototype.rogue"
+const COMBAT_CURSES := ["curse.numb","curse.omen","curse.greed"]
+const ROGUE_RANKS := {
+	"common":"c01 c02 c03 c04 c05 c13 c07 c08 c09 c10 c11 c14 c15 c16 c17 c18",
+	"rare":"l04 r09 r10 r11 r12 r13 c06 r14 r15 r16 r04 r17 r18 r19 r20 r21",
+	"legendary":"l05 l06 l07 l08 l09"
+}
+const ROGUE_PACTS := {"l04":"ledger","r09":"wealth","r10":"interest","r11":"purse",
+	"r13":"reflex","r18":"overdue","r20":"cornered","l05":"last_contract","l08":"fate"}
 const DECK_CLASSES = {DECK_ID:"warrior", MAGE_DECK:"mage", ROGUE_DECK:"rogue"}
 static var _cache := {}
 
@@ -48,13 +56,21 @@ static func revision(version: int) -> Dictionary:
 	# Les événements peuvent ajouter une Malédiction aux trois classes, jamais au départ.
 	if version in [2, MAGE_VERSION, ROGUE_VERSION]:
 		var curses = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/curses_v1.json"))
-		if not _fields(curses, ["schema_version","cards"]) or curses.schema_version != 1 or not curses.cards is Array or curses.cards.size() != 1 or not curses.cards[0] is Dictionary or curses.cards[0].get("id") != "curse.drowned":
+		if not _fields(curses, ["schema_version","cards"]) or curses.schema_version != 1 or not curses.cards is Array or curses.cards.size() != COMBAT_CURSES.size() + 1:
 			push_error("Catalogue des Malédictions invalide")
 			return {}
-		documents[0].cards.append_array(curses.cards)
+		var missing := COMBAT_CURSES.duplicate()
+		missing.append("curse.drowned")
+		for curse in curses.cards:
+			if not curse is Dictionary or curse.get("id") not in missing:
+				push_error("Malédiction inconnue ou en double")
+				return {}
+			missing.erase(curse.id)
+			if version == ROGUE_VERSION or curse.id == "curse.drowned":
+				documents[0].cards.append(curse)
 	# Extensions additives. Les anciens decks et les offres déjà payées gardent leur révision.
 	var general := []
-	if version in [2, MAGE_VERSION]:
+	if version in [2, MAGE_VERSION, ROGUE_VERSION]:
 		var path := "res://data/cards/%s_general_v1.json" % DECK_CLASSES[deck_id]
 		var extension = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if not _fields(extension,["schema_version","catalog_version","cards"]) or extension.schema_version != 1 or extension.catalog_version != version or not extension.cards is Array:
@@ -66,7 +82,7 @@ static func revision(version: int) -> Dictionary:
 	if result.has("error"):
 		push_error("prototype_v%d.json — %s" % [version, result.error])
 		return {}
-	if version in [2, MAGE_VERSION]:
+	if version in [2, MAGE_VERSION, ROGUE_VERSION]:
 		result.general = []
 		var counts := {"common":0, "rare":0, "legendary":0}
 		for item in general:
@@ -78,6 +94,9 @@ static func revision(version: int) -> Dictionary:
 			result.general.append(model)
 		if version == MAGE_VERSION and counts != {"common":12, "rare":12, "legendary":5}:
 			push_error("Répartition des cartes générales du Mage invalide")
+			return {}
+		if version == ROGUE_VERSION and counts != {"common":16, "rare":16, "legendary":5}:
+			push_error("Répartition des cartes générales du Pilleur invalide")
 			return {}
 	_freeze(result)
 	_cache[version] = result
@@ -125,8 +144,28 @@ static func _formula(v: Variant) -> bool:
 	if v.has("cap") and not _number(v,"cap",1): return false
 	return (v.source == "stat" and v.key in Rules.STAT_KEYS) or (v.source == "state" and v.key in ["block","attacks","sacrificed"])
 
+# Les anciens identifiants restent réservés, même si le rang change.
+static func _rogue_error(card: Dictionary) -> String:
+	var key: String = card.id.trim_prefix("rogue.")
+	if key not in ROGUE_RANKS[card.rarity].split(" ") or not card.id.begins_with("rogue."):
+		return "identifiant ou rareté du Pilleur"
+	if card.has("pact") != ROGUE_PACTS.has(key): return "pact"
+	if card.has("pact"):
+		if not card.pact is Dictionary or card.pact.get("trigger") != ROGUE_PACTS[key]:
+			return "pact.trigger"
+		if (card.pact.get("mode") == "unique") != (key in ["r10","l05","l08"]): return "pact.mode"
+	if card.has("gold_cost") != (key in ["c05","c13","c06","r14"]): return "gold_cost"
+	if card.has("payout") != (key == "c05"): return "payout"
+	for field in ["gold_cost","payout"]:
+		if card.has(field) and not _number(card,field,1): return field
+	var dice := {"c07":"damage","c08":"block","r04":"threshold"}
+	var bodies := {"c10":"optional","c17":"one","r15":"one","r16":"choice","l07":"all"}
+	if dice.get(key) != card.get("d20"): return "d20"
+	if bodies.get(key) != card.get("consumption"): return "consumption"
+	return ""
+
 static func _card_error(card: Dictionary) -> String:
-	if not _fields(card, ["id", "name", "type", "cost", "target", "effects"], ["class_id", "hint", "icon", "critical", "keywords", "pact", "delay", "rarity", "description", "duality", "overload", "paid_bonus", "critical_advance", "pending_bonus", "die", "curse"]):
+	if not _fields(card, ["id", "name", "type", "cost", "target", "effects"], ["class_id", "hint", "icon", "critical", "keywords", "pact", "delay", "rarity", "description", "duality", "overload", "paid_bonus", "critical_advance", "pending_bonus", "die", "curse", "gold_cost", "payout", "consumption", "d20", "unplayable"]):
 		return "champs manquants ou inconnus"
 	if not card.name is String or card.name.strip_edges().is_empty() or not card.get("hint", "") is String:
 		return "name/hint"
@@ -143,9 +182,22 @@ static func _card_error(card: Dictionary) -> String:
 	var mage: bool = card.get("class_id") == "mage" and card.has("rarity")
 	if mage and card.id in ["mage.c01","mage.r05","mage.l03"]:
 		return "identifiant historique réservé"
-	if card.has("curse") or card.id == "curse.drowned":
-		if card.id != "curse.drowned" or card.get("curse") != true or card.has("class_id") or card.has("rarity") or card.type != "skill" or card.target != "self" or card.get("keywords") != ["exhaust"]:
+	var rogue: bool = card.get("class_id") == "rogue" and card.has("rarity")
+	if rogue:
+		var problem := _rogue_error(card)
+		if not problem.is_empty(): return problem
+	else:
+		for field in ["gold_cost","payout","consumption","d20"]:
+			if card.has(field): return field
+	if card.has("unplayable") and card.id != "curse.greed": return "unplayable"
+	if card.has("curse") or card.id.begins_with("curse."):
+		if card.id != "curse.drowned" and card.id not in COMBAT_CURSES: return "curse.id"
+		if card.get("curse") != true or card.has("class_id") or card.has("rarity") or card.type != "skill" or card.target != "self":
 			return "curse"
+		if not card.effects is Array or card.effects.size() != 1 or not card.effects[0] is Dictionary: return "curse.effects"
+		if card.id == "curse.greed":
+			if card.cost != 0 or card.get("unplayable") != true or card.effects[0].get("op") != "gold_loss": return "curse.greed"
+		elif card.cost != 1 or card.get("keywords") != ["exhaust"] or card.effects[0].get("op") != "neutralize": return "curse.neutralize"
 	for flag in ["die","critical_advance","overload","duality","pending_bonus","paid_bonus"]:
 		if card.has(flag) and not mage:
 			return "extension du Mage"
@@ -192,6 +244,7 @@ static func _card_error(card: Dictionary) -> String:
 		if not _fields(pact, ["trigger", "amount"], ["mode"]) or not _number(pact, "amount", 1):
 			return "pact.amount"
 		var triggers := ["turn_started", "critical_hit", "attack_bonus"]
+		if rogue: triggers.append_array(ROGUE_PACTS.values())
 		if mage:
 			triggers.append_array(["knowledge","catalyst","cathedral","clock","grimoire"])
 		if pact.get("mode", "stack") not in ["stack", "unique"] or pact.trigger not in triggers:
@@ -203,9 +256,14 @@ static func _card_error(card: Dictionary) -> String:
 	var has_support := false
 	for i in card.effects.size():
 		var effect = card.effects[i]
-		if effect is Dictionary and effect.get("op") == "apply_status":
+		if not effect is Dictionary or not effect.get("op") is String: return "effects[%d].op" % i
+		if rogue:
+			for field in ["gold_step","high","steal","corpse_bonus","maximum"]:
+				if effect.has(field) and not _number(effect, field, 1): return field
+		if effect.op == "apply_status":
 			has_support = true
-			if effect.has("when") and (not mage or effect.when != "weak"): return "apply_status.when"
+			if effect.has("when") and not (mage and effect.when == "weak"):
+				if not rogue or effect.when not in ["negative","charisma"]: return "apply_status.when"
 			if not _fields(effect, ["op", "value", "status_id"], ["target","when"]) or not Statuses.catalog().has(effect.status_id):
 				return "effects[%d].status_id" % i
 			if effect.get("target", card.target) not in ["self", "single_enemy", "all_enemies"]:
@@ -219,13 +277,24 @@ static func _card_error(card: Dictionary) -> String:
 			if effect.get("when") not in [null,"after_attack","any_weak"] and (effect.when != "critical" or not card.has("critical") or i == 0 or card.effects[i-1].op != "damage"):
 				return "effects[%d].when" % i
 		elif effect is Dictionary and effect.get("op") == "damage":
-			if not _fields(effect, ["op", "value"], ["unarmored_bonus","kill_energy","double_if"]):
+			var extras := ["unarmored_bonus","kill_energy","double_if"]
+			if rogue: extras.append_array(["gold_step","high","steal"])
+			if not _fields(effect, ["op", "value"], extras):
 				return "effects[%d].damage" % i
 			if effect.has("kill_energy") and not _number(effect,"kill_energy",1): return "kill_energy"
 			if effect.has("double_if") and not Statuses.catalog().has(effect.double_if): return "double_if"
 			if effect.has("unarmored_bonus") and not _number(effect, "unarmored_bonus", 1):
 				return "effects[%d].unarmored_bonus" % i
-		elif effect is Dictionary and effect.get("op") in ["sacrifice","energy","attack_boost","reaction"]:
+		elif effect.op == "gold_loss":
+			if card.id != "curse.greed" or not _fields(effect,["op","value"]): return "gold_loss"
+			has_support = true
+		elif rogue and effect.op in ["corpses","break_block","insurance","mercenary","loot","debt","copy","free","heritage"]:
+			if not _fields(effect,["op","value"],["maximum"] if effect.op == "loot" else []): return effect.op
+			if effect.op == "loot" and not effect.has("maximum"): return "loot.maximum"
+			has_support = true
+		elif rogue and effect.op == "gain_block":
+			if not _fields(effect,["op","value"],["gold_step","high","corpse_bonus"]): return "gain_block"
+		elif effect.op in ["sacrifice","energy","attack_boost","reaction"]:
 			has_support = true
 			if effect.op == "reaction":
 				if not _fields(effect,["op","value","mode"]) or effect.mode not in ["next","wounded","each","reflect","blocked_draw"]: return "reaction"

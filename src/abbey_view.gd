@@ -182,7 +182,9 @@ func show_reward() -> void:
 	for i in j.visit.offers.size():
 		var key: String = j.visit.offers[i]
 		var model: Dictionary = catalog.models[key]
-		var plan := J.C.Resolver.plan(model,j.run.hero.stats,0,J.C.Effects.new({}))
+		# Une offre a un prix de base, hors remises limitées au combat.
+		var effects := J.C.Effects.new({})
+		var plan := J.C.Resolver.plan(model,j.run.hero.stats,0,effects,{},{},false,-1,false,false,{"gold":j.state.gold})
 		var b := Card.new(plan,false,"Cible",0,model)
 		b.name = "Offer"+str(i)
 		b.focus_entered.connect(func(): focused_offer = b)

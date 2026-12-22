@@ -21,6 +21,67 @@
           }
         }
       ]
+    },
+    {
+      "id": "curse.numb",
+      "name": "Membres engourdis",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Neutraliser · −2 DEX",
+      "description": "Malédiction temporaire. Première pioche du combat, −2 DEX. Jouer pour neutraliser et épuiser.",
+      "curse": true,
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "neutralize",
+          "value": {
+            "base": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "curse.omen",
+      "name": "Mauvais présage",
+      "type": "skill",
+      "cost": 1,
+      "target": "self",
+      "hint": "Neutraliser · −2 CHC",
+      "description": "Malédiction temporaire. Première pioche du combat, −2 CHC. Jouer pour neutraliser et épuiser.",
+      "curse": true,
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "neutralize",
+          "value": {
+            "base": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "curse.greed",
+      "name": "Cupidité maladive",
+      "type": "skill",
+      "cost": 0,
+      "target": "self",
+      "hint": "Injouable · −5 PO",
+      "description": "Malédiction temporaire. Première pioche du combat, −5 PO. Injouable.",
+      "curse": true,
+      "unplayable": true,
+      "effects": [
+        {
+          "op": "gold_loss",
+          "value": {
+            "base": 5
+          }
+        }
+      ]
     }
   ]
 }

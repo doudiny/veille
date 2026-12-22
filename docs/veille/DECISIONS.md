@@ -37,6 +37,13 @@ Le 21 décembre 2026, après essai dans Godot, le joueur a validé le lot graphi
 
 ## Catalogue du Pilleur
 
+**Réception du 22 décembre 2026.** Le joueur valide le lot 2c.2e avec les deux corrections ci-dessous. Le catalogue et ses règles s’appliquent aux nouvelles offres. Les anciennes offres déjà tirées sont conservées.
+
+**22 décembre 2026 · Deux corrections du lot 2c.2e validées par le joueur.** Les [essais de la graine 19 et des mises](PILLEUR.md#observations-du-lot-2c2e) ont montré une pioche répétable à énergie constante et un gain d’or à partir d’une bourse vide.
+
+- **Contrefaçon** (1 énergie) copie une carte en main, hors tout exemplaire de son propre modèle. La copie temporaire coûte 1 énergie de moins, minimum 0. La carte qui crée la copie s’épuise dès la résolution, même rendue gratuite. La copie s’épuise quand on la joue. La cible reste en main. Ce choix empêche de repiocher la créatrice en boucle et conserve les cibles existantes.
+- **Assurance** (1 énergie, mise de 15 PO) donne 12 armure et restitue 15 PO si aucun PV n’est perdu du paiement jusqu’au prochain tour ou à la victoire. Le sacrifice initial compte, même pour compléter une seule pièce. La mise gratuite ne rapporte rien. Cette règle empêche de convertir les PV de la mise en or.
+
 **21 décembre 2026 · Conception du lot 2c.2e.** Le joueur valide les [37 récompenses et leurs interactions](PILLEUR.md#arbitrages-du-lot-2c2e) et [six motifs provisoires](ART_DIRECTION.md#motifs-du-pilleur) pour mieux différencier les cartes. Il maintient la règle de copie de la main à −1 énergie avec Épuisement et la seule exclusion déjà inscrite dans la v2. Si les essais révèlent un problème, rediscuter le remplacement de cette carte avant de multiplier les exceptions.
 
 Conserver le départ, les clés historiques et les anciennes offres. Vérifier les paiements mixtes, les mises gratuites, les dépenses de cadavres, les impacts multiples et les Malédictions temporaires après reprise. Contrôler les gains d’or répétables et les boucles avant de fixer l’équilibrage. Les voies et la forge suivent leurs propres lots.

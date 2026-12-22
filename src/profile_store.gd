@@ -151,7 +151,14 @@ func _read(file: String) -> Dictionary:
 		if not Instance.valid(deck, catalog):
 			return {}
 		for item in deck.instances:
-			if item.has("temporary") and (item.temporary != true or not data.active.has("combat") or catalog.deck_id != Catalog.MAGE_DECK or not catalog.models[item.card_id].has("rarity") or item.card_id == "mage.l06"):
+			if not item.has("temporary"):
+				if item.card_id in Catalog.COMBAT_CURSES: return {}
+				continue
+			if item.temporary != true or not data.active.has("combat"):
+				return {}
+			if catalog.deck_id == Catalog.ROGUE_DECK:
+				if item.card_id == "rogue.r21": return {}
+			elif catalog.deck_id != Catalog.MAGE_DECK or not catalog.models[item.card_id].has("rarity") or item.card_id == "mage.l06":
 				return {}
 		if data.active.has("combat") and not _valid_powers(combat, deck, catalog):
 			return {}
@@ -212,7 +219,7 @@ static func _valid(data: Dictionary) -> bool:
 		if not entry.get("stats") is Dictionary or not entry.get("metrics") is Dictionary or not entry.get("death_cause") is String:
 			return false
 		if entry.has("gold") or entry.has("bounty_gold"):
-			if not entry.get("gold") is int or not entry.get("bounty_gold") is int or entry.gold < (0 if entry.get("adventure") == true else entry.bounty_gold) or entry.bounty_gold < 0:
+			if not entry.get("gold") is int or not entry.get("bounty_gold") is int or entry.gold < (0 if entry.get("adventure") == true or entry.class_id == "rogue" else entry.bounty_gold) or entry.bounty_gold < 0:
 				return false
 		if entry.has("passive_id"):
 			if not entry.get("race_id") is String or entry.passive_id != entry.class_id + "." + entry.race_id:
@@ -265,6 +272,8 @@ static func _valid(data: Dictionary) -> bool:
 		return false
 	var state: Dictionary = data.active.combat
 	if deck_id == Catalog.ROGUE_DECK:
+		if not preload("res://src/rogue_state.gd").valid(state, data.active.deck, Catalog.revision(Catalog.ROGUE_VERSION)):
+			return false
 		for key in ["gold", "bounty_gold", "next_attack", "energy_credit"]:
 			if not state.get(key) is int or state[key] < 0:
 				return false
@@ -272,7 +281,7 @@ static func _valid(data: Dictionary) -> bool:
 			return false
 		if state.get("enemy_statuses", {}).get("contract", {}).get("value", 0) > 2:
 			return false
-	elif state.has("bounty_gold") or state.has("gold") or state.has("next_attack") or state.has("energy_credit"):
+	elif state.has("rogue") or state.has("rogue_choice") or state.has("bounty_gold") or state.has("gold") or state.has("next_attack") or state.has("energy_credit"):
 		return false
 	if not last.has("passive_id"):
 		return not state.has("passive_state")
@@ -319,6 +328,10 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 			if catalog.deck_id != Catalog.MAGE_DECK or id not in mage.get("spent",[]):
 				return false
 	if not state.get("energy") is int: return false
+	if catalog.deck_id == Catalog.ROGUE_DECK:
+		var rogue = state.get("rogue",{})
+		if not rogue is Dictionary or not rogue.get("extra_energy",0) is int or rogue.get("extra_energy",0) < 0: return false
+		credits += rogue.get("extra_energy",0)
 	if state.energy > 3 + credits and (not state.get("bounty_gold") is int or state.bounty_gold < (state.energy - 3 - credits) * 10):
 		return false
 	if expected != state.get("pacts", []) or not state.get("turn") is int:
@@ -351,8 +364,15 @@ static func _valid_combat(state: Variant, instances: Array) -> bool:
 	if state.has("formation"):
 		if not Chronicle.Combat.Formation.valid(state.formation):
 			return false
-		if state.formation.phase and (state.get("hand") != [] or state.get("casting",{}).get("choice",{}) != {}):
-			return false
+		if state.formation.phase:
+			if not state.get("hand") is Array or state.get("casting",{}).get("choice",{}) != {}: return false
+			# Après défausse, une prime gagnée pendant la phase ennemie peut refaire la main.
+			if not state.hand.is_empty():
+				var ledgers := 0
+				for pact in state.get("pacts",[]):
+					if pact.trigger == "ledger": ledgers += 1
+				var paid = state.get("energy_credit")
+				if not paid is int or paid < 1 or state.hand.size() > 2 * ledgers * paid: return false
 	elif not state.get("enemy_hp") is int or state.enemy_hp < 1:
 		return false
 	for field in ["hp", "turn", "energy", "block"]:

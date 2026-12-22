@@ -8,6 +8,14 @@ const MageTests = preload("res://tests/mage_general_checks.gd")
 const WarriorTests = preload("res://tests/general_checks.gd")
 const STATS = {"strength":13,"dexterity":14,"vitality":12,"intelligence":15,"luck":10,"charisma":11}
 const ORIGINS = {"warrior":"Guerrier","rogue":"Pilleur","mage":"Mage","race":"Peuple","curse":"Malédiction"}
+const MOTIFS = {
+	"scroll":["c01","c02","l04","r18","l05"],
+	"chest":["c03","c04","r09","r10"],
+	"coins":["c05","c06","c13","r11","r14","r19","l06"],
+	"d20":["c07","c08","r04","l08"],
+	"skull":["c09","c10","c17","r15","r16","l07"],
+	"dagger":["c11","c14","c15","c16","c18","r12","r13","r17","r20","r21","l09"]
+}
 const RANKS = {"common":1,"rare":2,"legendary":3}
 
 # Les cartes de peuple et Souvenir noyé apparaissent dans les trois catalogues.
@@ -20,11 +28,15 @@ static func models() -> Dictionary:
 				assert(id in catalog.race_cards.values() or id == "curse.drowned")
 				assert(all[id] == catalog.models[id])
 			all[id] = catalog.models[id]
-	assert(all.size() == 72)
+	assert(all.size() == 112)
 	return all
 
 static func kind(model: Dictionary) -> String:
-	if model.id == "curse.drowned": return "souvenir"
+	if model.id.begins_with("curse."): return "souvenir"
+	if model.get("class_id") == "rogue" and model.has("rarity"):
+		for motif in MOTIFS:
+			if model.id.trim_prefix("rogue.") in MOTIFS[motif]: return motif
+		assert(false,model.id)
 	if model.has("rarity"): return "guerrier" if model.class_id == "warrior" else "reliquaire"
 	if model.id in ["bash","guard","counter"]: return "fallback"
 	return "depart"
@@ -38,9 +50,11 @@ static func project(model: Dictionary) -> Dictionary:
 	assert(data.cost is int and data.cost == model.cost,model.id)
 	var origin: String = ORIGINS.get(model.id.get_slice(".",0),"Guerrier")
 	assert(data.source == origin,model.id)
-	var rarity: int = 0 if model.id == "curse.drowned" else RANKS[model.get("rarity","common")]
+	var rarity: int = 0 if model.id.begins_with("curse.") else RANKS[model.get("rarity","common")]
 	assert(data.rarity == rarity and data.rarity is int,model.id)
-	assert(data.disabled is bool and not data.disabled and data.upgraded is bool and not data.upgraded,model.id)
+	assert(data.disabled is bool and data.disabled == (not plan.reason.is_empty()) and data.upgraded is bool and not data.upgraded,model.id)
+	assert(data.cost_label == ("—" if model.id == "curse.greed" else str(model.cost)),model.id)
+	if model.id == "curse.greed": assert(data.disabled and data.reason == "Injouable")
 	assert(data.value is String and not data.value.strip_edges().is_empty(),model.id)
 	assert(data.hint is String and data.extra is String,model.id)
 	return data
@@ -80,6 +94,7 @@ static func costs() -> bool:
 
 static func check() -> bool:
 	var counts := {"depart":0,"guerrier":0,"reliquaire":0,"souvenir":0}
+	for motif in MOTIFS: counts[motif] = 0
 	var all := models()
 	for model in all.values():
 		var data := project(model)
@@ -88,11 +103,12 @@ static func check() -> bool:
 		if group in ["depart","guerrier"]:
 			var image: Texture2D = Starts.IMAGES[data.id] if group == "depart" else Warrior.illustration(data.id)
 			assert(image.resource_path == "res://veille_visuals/folio/%s/%s.png" % [group,data.id],data.id)
-	assert(counts == {"depart":18,"guerrier":24,"reliquaire":29,"souvenir":1})
+	assert(counts == {"depart":18,"guerrier":24,"reliquaire":29,"souvenir":4,
+		"scroll":5,"chest":4,"coins":7,"d20":4,"skull":6,"dagger":11})
 	assert(Starts.IMAGES.size() == 18 and Warrior.IMAGES.size() == 24)
 	assert(Warrior.illustration("warrior.unknown") == Warrior.FALLBACK and Warrior.illustration("mage.unknown") == null)
 	assert(not all.has("warrior.fallback"))
 	for old in C.Catalog.revision(1).models.values(): project(old)
 	assert(costs())
-	print("OK / Reliquaire · 72 modèles, 42 illustrations, trois cartes historiques, coûts et projections")
+	print("OK / Reliquaire · 112 modèles, 42 illustrations, trois cartes historiques, coûts et projections")
 	return true

@@ -2,7 +2,7 @@
 
 « Ah, un collègue. Nous travaillons généralement dans des directions opposées. » — Le Fossoyeur
 
-Cette classe remplace le Voleur. La [conception v2](PILLEUR-v2.md) prévaut sur les anciennes propositions. Le départ du [duel 2b.6](Veille-2b6.md) est aussi jouable en [groupe](Veille-2b7.md) et dans [l’abbaye de test](EXPLORATION.md). Les offres de cartes utilisent encore les modèles de départ. Le [catalogue général, les voies](INVENTAIRE.md#pilleur-de-tombes) et les améliorations de forge restent à développer.
+Cette classe remplace le Voleur. La [conception v2](PILLEUR-v2.md) prévaut sur les anciennes propositions. Le départ du [duel 2b.6](Veille-2b6.md) est aussi jouable en [groupe](Veille-2b7.md) et dans [l’abbaye de test](EXPLORATION.md). Les nouvelles offres puisent dans les [37 récompenses générales](../../data/cards/rogue_general_v1.json). Les anciens choix restent figés à la reprise. Les [voies](#spécialisations-futures) et les améliorations de forge restent à développer. Voir le [parcours de test](../../README.md#essayer-les-récompenses-du-pilleur).
 
 ## Duel 2b.6
 
@@ -45,7 +45,7 @@ En [combat multiple](COMBAT.md), les Contrats restent indépendants et couvrent 
 - Avarice utilise l’or disponible à la résolution, par tranches entières, sans plafond. Recalculer après chaque transaction.
 - Mise X prélève X PO à la confirmation. Si le solde est insuffisant, bloquer avant paiement sauf [gratuité ou sacrifice accepté](#arbitrages-du-lot-2c2e). Le versement annoncé inclut la mise. Payer 10 et recevoir 25 donne +15 net. Une relance ne paie ni ne prélève deux fois. Une dépense réellement payée puis remboursée déclenche une seule fois le gain de 1 DEX de Bourse percée. Une gratuité ne le déclenche pas.
 - D20 de combat distinct des critiques. Valeurs de travail issues du prototype pour les tranches de CHC 0–5, 6–11, 12–15, 16–19, 20–23, 24 et plus, respectivement −1, 0, +1, +2, +3, +4. Borner le résultat à 1–20. Parité sur face naturelle. Afficher les probabilités sans consommer de tirage.
-- Les cadavres sont réservés au Pilleur et au Nécromancien. Une mort ennemie ordinaire en laisse un. Plusieurs uniquement si la créature le justifie, par exemple un assemblage de corps. Les invocations n’en laissent aucun. Réserve sans plafond, conservée entre les tours et vidée en fin de combat sauf Sac mortuaire. À réserve vide, Fouiller coûte 1 énergie une fois par tour, même face à un boss. Cette action ne joue aucune carte et ne provoque aucune Malédiction. L’afficher au Pilleur lorsqu’il possède une carte de consommation ou le passif du Profanateur.
+- Les cadavres sont réservés au Pilleur et au Nécromancien. Une mort ennemie ordinaire en laisse un. Plusieurs uniquement si la créature le justifie, par exemple un assemblage de corps. Les invocations n’en laissent aucun. Réserve sans plafond, conservée entre les tours et vidée en fin de combat sauf Sac mortuaire. À réserve vide, Fouiller crée un cadavre pour 1 énergie une fois par tour, même face à un boss. Cette action ne joue aucune carte et ne provoque aucune Malédiction. L’afficher au Pilleur lorsqu’il possède une carte de consommation ou le passif du Profanateur.
 - Le Poison reste hors des récompenses de classe. Les Malédictions restent accessibles aux autres classes. Une expertise du Pilleur peut ouvrir une option d’événement pour une serrure, un tombeau ou une estimation. Le jeu normal du Pilleur n’entraîne pas de Malédiction automatique.
 - À conditions et version identiques, une même graine reproduit routes et offres par emplacement. Aucune pondération selon les synergies du deck. Séparer les tirages de combat, de pioche et de récompense pour qu’un tour supplémentaire ne modifie pas le futur butin. Conserver les paramètres d’éligibilité du partage. Statistiques distinctes et aucun déblocage permanent en partie personnalisée, y compris pour le Fossoyeur.
 
@@ -84,7 +84,7 @@ Les coûts sont en énergie. La forge indique uniquement ce qui change. Les Pact
 | Bourse percée | 1 | Pacte. +1 DEX pour le combat par transaction payée, mises et relances incluses. | +2 armure également. |
 | Danse des lames | 2 | 3 coups de 2 + 20 % DEX. Critique de base 15 % par coup. | 4 coups. |
 | Réflexes surnaturels | 2 | Pacte. Le premier critique du tour donne 50 % DEX en armure. | Coût 1. |
-| Assurance | 1 | Mise 15. Gagne 12 armure. Récupère 15 PO sans perte de PV avant le tour suivant ou la victoire. | 16 armure. |
+| Assurance | 1 | Mise 15 PO. Gagne 12 armure. Récupère 15 PO si tu ne perds aucun PV dès le paiement et jusqu’au prochain tour ou à la victoire. Aucun remboursement si la mise est gratuite ou complétée en PV. | 16 armure. |
 | Mercenaire | 1 | Dépense 30 PO. 8 dégâts à tous aux trois prochaines fins de tour du joueur. Épuisement. | 11 dégâts. |
 | Les poches du défunt | 0 | Consomme 1 cadavre. Gagne 10 à 30 PO et pioche 1. Épuisement. | 20 à 40 PO. |
 | Derniers préparatifs | 1 | Choisis et consomme de 1 à 3 cadavres disponibles. Par cadavre, 4 armure et pioche 1. Injouable à réserve vide. | 6 armure. |
@@ -93,7 +93,7 @@ Les coûts sont en énergie. La forge indique uniquement ce qui change. Les Pact
 | Mauvais payeur | 1 | Pacte. Chaque expiration de Contrat inflige 12 dégâts à la cible. | 18 dégâts. |
 | Dette de sang | 0 | Pour la prochaine carte ce tour, utilise les PO disponibles et propose de sacrifier 1 PV par tranche entamée de 5 PO manquantes. | Par 10 PO. |
 | Dos au mur | 2 | Pacte. Sous 30 % des PV maximum, +5 DEX et +5 CHC. Retirer les bonus dès que la condition cesse. | Seuil 40 %. |
-| Contrefaçon | 1 | Copie une carte de la main hors Contrefaçon. Copie temporaire à −1 énergie, minimum 0, avec Épuisement. | Copie gratuite. |
+| Contrefaçon | 1 | Copie une carte en main, sauf un exemplaire de ce modèle, puis s’épuise. La copie temporaire coûte 1 énergie de moins, minimum 0, et s’épuise à son utilisation. | Copie gratuite. |
 
 ### 5 légendaires
 
@@ -111,20 +111,22 @@ Le joueur a validé la conception des 37 récompenses générales le 21 décembr
 
 ### Or et sacrifices
 
-**Dette de sang** (0 énergie) permet de compléter le paiement de la prochaine carte du tour avec des PV. Calculer la part en or en premier, puis afficher le sacrifice et demander confirmation avant tout débit. Prévenir du risque mortel sans interdire le choix. Avec 4 PO pour une dépense de 10 PO, le joueur peut payer 4 PO et 2 PV. **Bourse percée** (1 énergie) donne 1 DEX pour le combat par transaction réellement payée en or. Le paiement mixte déclenche le Pacte une fois, un paiement intégral en PV ne le déclenche pas.
+**Assurance** (1 énergie, mise de 15 PO) donne 12 armure. Le remboursement de 15 PO au tour suivant ou à la victoire exige de ne perdre aucun PV dès le paiement. Depuis la décision du 22 décembre, sacrifier des PV pour compléter la mise annule le remboursement intégralement. Une perte de PV annule aussi les remboursements déjà en attente. Un sacrifice mortel interrompt la résolution avant le gain d’armure.
+
+**Dette de sang** (0 énergie) permet de compléter le paiement de la prochaine carte du tour à raison de 1 PV par tranche entamée de 5 PO manquantes. Calculer la part en or en premier, puis afficher le sacrifice et demander confirmation avant tout débit. Prévenir du risque mortel sans interdire le choix. Avec 4 PO pour une dépense de 10 PO, le joueur peut payer 4 PO et 2 PV. **Bourse percée** (1 énergie) donne 1 DEX pour le combat par transaction réellement payée en or. Le paiement mixte déclenche le Pacte une fois, un paiement intégral en PV ne le déclenche pas.
 
 **La grande arnaque** (1 énergie, Épuisement) rend les dépenses en PO gratuites ce tour. Une mise gagnante rapporte uniquement son bénéfice net. La gratuité ne déclenche aucun bonus de dépense.
 
 | Carte et effet habituel | Pendant la gratuité |
 |---|---|
 | Pari sanglant · 1 énergie, mise de 10 PO, 10 dégâts, versement de 25 PO si le coup tue un ennemi non invoqué | +15 PO en cas de succès, sinon 0. La prime de Contrat reste indépendante. |
-| Assurance · 1 énergie, mise de 15 PO, 12 armure, remboursement sans perte de PV avant le prochain tour ou la victoire | 12 armure, aucun remboursement. |
+| Assurance · 1 énergie, mise de 15 PO, 12 armure, remboursement de 15 PO sans perte de PV dès le paiement jusqu’au prochain tour ou à la victoire | 12 armure, aucun remboursement. |
 | Mercenaire · 1 énergie, 30 PO, 8 dégâts à tous aux trois prochaines fins de tour du joueur, Épuisement | Même effet sans les 30 PO. |
 | Poudre aveuglante · 0 énergie, 10 PO, 8 armure et pioche 1 | Même effet sans les 10 PO. |
 
 ### Copies, cadavres et attaques
 
-- **Contrefaçon** (1 énergie) conserve sa règle actuelle. Copier une carte de la main hors Contrefaçon. La copie temporaire coûte 1 énergie de moins, minimum 0, et s’épuise après utilisation. Ne pas ajouter d’exclusion pour les Malédictions ou les copies temporaires. Si les essais révèlent un problème, rediscuter le remplacement de cette carte avec le joueur.
+- **Contrefaçon** (1 énergie) copie une carte en main, sauf un exemplaire du même modèle. Le 22 décembre, le joueur a validé l’Épuisement de la carte créatrice dès la résolution, même si son coût a été réduit à 0. L’exemplaire choisi reste en main et garde son coût. La copie temporaire coûte 1 énergie de moins que le coût actuel de la cible, minimum 0, et s’épuise à son utilisation. Les Malédictions et les copies temporaires restent éligibles. Annuler le choix ne dépense rien et n’épuise rien.
 - **Derniers préparatifs** (1 énergie) laisse choisir de 1 à 3 cadavres dans la limite de la réserve. Chaque corps donne 4 armure et fait piocher 1. À zéro, bloquer la carte. **Bouclier de fortune** (1 énergie) donne toujours 6 armure et permet de consommer 1 cadavre pour 8 armure supplémentaires.
 - **Feinte** (0 énergie) fait piocher 1 et ajoute 3 dégâts avant critique à la prochaine attaque du tour. Le bonus cumulable touche le premier impact, ou chaque cible de la première vague d’une attaque de zone. **Danse macabre** (2 énergies, Épuisement) consomme tous les cadavres, minimum 1. Chaque corps inflige 5 + 30 % DEX à un ennemi aléatoire avec 20 % de critique de base. Seul le premier impact reçoit le bonus, même si les suivants changent de cible.
 
@@ -140,7 +142,28 @@ Le joueur a validé la conception des 37 récompenses générales le 21 décembr
 
 ### Périmètre et vérification
 
-Prévoir [six motifs provisoires](ART_DIRECTION.md#motifs-du-pilleur), les simulations économiques et la recherche de boucles de pioche, de copies ou de gains d’or. Vérifier les coûts avant et après reprise, les anciens exemplaires et les offres provisoires déjà tirées. Les spécialisations, la relance payante du Flambeur, la forge, les reliques, les objets funéraires maudits et le transport de cadavres restent hors du lot.
+La copie d’intégration contient les [six motifs provisoires](ART_DIRECTION.md#motifs-du-pilleur). Les [essais de reprise](../../tests/rogue_save_checks.gd) et [de récompenses](../../tests/rogue_reward_checks.gd) couvrent les choix, les anciens exemplaires et les offres provisoires déjà tirées. Les spécialisations, la relance payante du Flambeur, la forge, les reliques, les objets funéraires maudits et le transport de cadavres restent hors du lot.
+
+### Observations du lot 2c.2e
+
+Les [deux corrections du 22 décembre](DECISIONS.md#catalogue-du-pilleur) répondent aux essais ci-dessous. Les résultats de la première version sont conservés pour permettre la comparaison.
+
+**Avant correction · copie et pioche.** Une copie temporaire part du coût actuel de l’exemplaire ciblé, réduit de 1, minimum 0. Il est possible de copier une autre copie. Une main obtenue en aventure permet de répéter une pioche gratuite avec un bonus cumulatif. Reproduction sur la graine 19, Pilleur humain et Cloche fendue, en choisissant la première option des scènes.
+
+1. Suivre `1a → 2a → 3a → 4a → 5a → 6b → 7c → 8c → 9c → 10b → 11b`. Passer les offres sauf les trois suivantes.
+2. En 5a, prendre **Le registre noir** (1 énergie, Pacte, pioche 2 et gagne 5 armure à chaque Contrat honoré). En 8c, prendre **Contrefaçon** (1 énergie, copie une autre carte en main à −1 énergie, minimum 0, avec Épuisement). En 10b, prendre **L’héritage du pendu** (0 énergie, rend une carte gratuite pour le combat, ajoute une Malédiction temporaire à la défausse et s’épuise).
+3. En 11b, jouer une copie du Pacte aux tours 2, 3, 5 et 8, puis l’original au tour 8. Rendre gratuite la carte de copie au tour 10. Neutraliser la Malédiction et poser le Contrat au tour 12. Éliminer la Sœur sous Contrat au tour 13 pour piocher dix cartes. La séquence observée atteint le tour 13 avec 14 PV, 2 énergies et 11 cartes en main. La pioche et la défausse sont vides.
+4. Copier **Feinte** (0 énergie, pioche 1 et ajoute 3 dégâts à la prochaine attaque du tour). Jouer la copie repioche immédiatement la carte qui l’a créée. Cent cycles dans le moteur donnent +300 avant les modificateurs et laissent 2 énergies. Reprises réussies aux choix 0 et 50, après 100 répétitions et après la victoire. En fenêtre, deux cycles par résolution ont donné +6 à énergie constante. La situation exige plusieurs conditions. Ces essais ne mesurent pas sa fréquence.
+
+**Avant correction · mise et sacrifice.** La première version surveillait les pertes de PV à partir de la fin du paiement. **Dette de sang** (0 énergie, la prochaine carte du tour peut compléter l’or à raison de 1 PV par tranche entamée de 5 PO manquantes) permet donc de payer **Assurance** (1 énergie, mise de 15 PO, 12 armure, récupère 15 PO sans perte de PV avant le prochain tour ou la victoire) avec 3 PV si la bourse est vide. Sans autre perte, le solde passe à 15 PO. Avec 4 PO ou 14 PO au départ, le gain net atteint respectivement 11 ou 1 PO. En rejouant la mise pendant six tours préparés sans élimination, le solde reste à 15 PO après le premier remboursement.
+
+**Après correction · 22 décembre.** Le [rejeu sur la graine 19](../../tests/rogue_route.gd) reprend les mêmes salles et les mêmes récompenses. Dans la salle 11b, l’exemplaire qui crée la copie du Pacte s’épuise au tour 2. La seconde utilisation au tour 3 est impossible après reprise. La boucle du tour 13 ne peut donc plus se construire par cette route. Dans une main préparée avec pioche et défausse vides, le [test borné](../../tests/rogue_stats.gd) obtient une seule copie sur 100 tentatives possibles, soit +3 dégâts, avec ou sans remise totale.
+
+Un témoin différent ajoute artificiellement un second exemplaire permanent de **Feinte** (0 énergie, pioche 1 et ajoute 3 dégâts à la prochaine attaque du tour). Les deux exemplaires peuvent encore alterner si les autres piles sont vides. Le [départ](../../data/decks/prototype_v4.json) n’en donne qu’un et les [37 récompenses actuelles](../../data/cards/rogue_general_v1.json) n’en ajoutent pas. Garder ce témoin pour les anciens decks et les futurs effets de duplication.
+
+**Après correction · restitution de la mise.** Avec 0, 4 ou 14 PO au départ, la dépense complète la mise avec 3, 3 ou 1 PV respectivement. Le solde reste à 0 PO au tour suivant comme à la victoire. Avec 15 PO et aucune perte de PV, la mise est restituée une fois. En cas de défaite par sacrifice, la résolution s’arrête avant l’armure. Voir les [essais de paiement et de reprise](../../tests/rogue_economy_checks.gd).
+
+**Autres mesures.** Sur [1 000 graines](../../tests/rogue_stats.gd), **Les poches du défunt** (0 énergie, consomme 1 cadavre, donne 10 à 30 PO, pioche 1 et s’épuise) rapporte en moyenne 19,724 PO, ou 39,81 PO au total avec une copie et deux corps. Le D20 donne en moyenne 10,545 à 10 CHC. La perte de 5 PO de **Cupidité maladive** (injouable, perte à la première pioche) est limitée au solde disponible.
 
 ## Spécialisations futures
 

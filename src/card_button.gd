@@ -19,11 +19,13 @@ static func pact_text(pact: Dictionary) -> String:
 		"cathedral": return "%d %% VIT en armure" % pact.amount
 		"clock": return "Premier sort −%d tour" % pact.amount
 		"grimoire": return "+%d carte par tour" % pact.amount
-	return ""
+	return " · ".join(Summary.Rogue.pact(pact))
 
 # Coût réellement projeté, réductions et éventuelle Surcharge déjà appliquées.
 static func payment(effect: Dictionary) -> String:
+	if effect.get("id") == "curse.greed": return "Injouable"
 	var text := "%d ÉNERGIE" % effect.cost
+	if effect.has("gold_cost"): text += " + %d PO" % effect.gold_cost
 	if effect.get("sacrifice", 0) > 0:
 		text += " + %d PV" % effect.sacrifice
 	return text
@@ -55,8 +57,12 @@ func _details(effect: Dictionary, enemy_label: String) -> String:
 		lines.append(effect.reason)
 	if effect.get("sacrifice",0) > 0:
 		lines.append(payment(effect) + " · Sacrifice de PV réels, potentiellement mortel.")
+	elif effect.has("gold_cost"):
+		lines.append(payment(effect))
 	if effect.has("description"):
 		lines.append(effect.description.replace(". ", ".\n"))
+	if effect.has("chance_d20") and effect.id != "rogue.c07":
+		lines.append("D20 ≥ 11 · %d %% par dé" % effect.chance_d20)
 	for step in effect.steps:
 		if step.op == "apply_status":
 			var rule: Dictionary = Statuses.catalog()[step.status_id]
@@ -79,6 +85,6 @@ func _details(effect: Dictionary, enemy_label: String) -> String:
 		lines.append("Bonus +%d inclus" % effect.bonus_damage)
 	if effect.discount > 0:
 		lines.append("Coût réduit de %d" % effect.discount)
-	if not effect.hint.is_empty() and effect.hint not in "\n".join(lines):
+	if not effect.has("insurance") and not effect.hint.is_empty() and effect.hint not in "\n".join(lines):
 		lines.append(effect.hint)
 	return "\n".join(lines)

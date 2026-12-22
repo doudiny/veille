@@ -60,8 +60,10 @@ func present_card(snapshot: Dictionary, variant: int = 1, selected := false) -> 
 	var texture: Texture2D = Depart.IMAGES.get(key)
 	if texture != null:
 		art_kind = "depart"
-	elif key == "curse.drowned":
+	elif key in ["curse.drowned", "curse.numb", "curse.omen", "curse.greed"]:
 		art_kind = "souvenir"
+	elif Motifs.Rogue.KINDS.has(key):
+		art_kind = Motifs.Rogue.KINDS[key]
 	elif key.begins_with("mage."):
 		art_kind = "reliquaire"
 	else:
@@ -189,7 +191,7 @@ func seal() -> void:
 	poly(letters,[x-a,y-a,x+a,y-a,x+a,y+.36*a,x,y+1.15*a,x-a,y+.36*a],GOLD)
 	a -= 2*u
 	poly(letters,[x-a,y-a,x+a,y-a,x+a,y+.31*a,x,y+a,x-a,y+.31*a],NAVY)
-	label(str(model.cost),0,y-1.3*u,x*2,23*u,LIGHT)
+	label(str(model.get("cost_label",model.cost)),0,y-1.3*u,x*2,23*u,LIGHT)
 	if model.upgraded:
 		var rad := 13*u
 		var cx := w-rad-4*u

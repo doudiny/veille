@@ -132,7 +132,8 @@ func reward(hero: int) -> void:
 	for i in 3:
 		var offer: Button = scene.page.get_child(0).get_node("Offer"+str(i))
 		var model: Dictionary = catalogue.models[frozen.offers[i]]
-		var plan := Tests.C.Resolver.plan(model,j.run.hero.stats,0,Tests.C.Effects.new({}))
+		var plan := Tests.C.Resolver.plan(model,j.run.hero.stats,0,Tests.C.Effects.new({}),
+			{},{},false,-1,false,false,{"gold":wallet})
 		assert(check_button(offer,model,plan) and point(offer))
 		assert(offer.get_node("Folio").model.rarity == 1+frozen.loot.slots[i].rank)
 		assert(Tests.J.Rewards.LABELS[frozen.loot.slots[i].rank] in offer.tooltip_text)
@@ -193,5 +194,5 @@ func check() -> void:
 		for hero in 3: await reward(hero)
 		await overload()
 		scene.free()
-		print("OK / Reliquaire ",size," · 72 modèles et duel historique, sept formats, trois classes, reprises et Surcharge")
+		print("OK / Reliquaire ",size," · 112 modèles et duel historique, sept formats, trois classes, reprises et Surcharge")
 	quit()

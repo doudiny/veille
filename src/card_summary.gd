@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Présentation seule : le résolveur a déjà appliqué réductions, bonus et statuts.
+const Rogue = preload("res://src/rogue_summary.gd")
 const Statuses = preload("res://src/statuses.gd")
 const Modifiers = preload("res://src/stat_modifiers.gd")
 const SOURCES = {"warrior":"Guerrier", "mage":"Mage", "rogue":"Pilleur", "race":"Peuple",
@@ -28,7 +29,10 @@ static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 	else:
 		if not reason.is_empty(): lines.insert(1, REFUSALS.get(reason, reason))
 		if sacrifice > 0:
-			lines.insert(1, ("Surcharge −%d PV" if model.get("overload", false) else "Sacrifice %d PV") % sacrifice)
+			var payment := ("Surcharge −%d PV" if model.get("overload", false) else "Sacrifice %d PV") % sacrifice
+			if effect.has("insurance"):
+				payment = "%d PO + %d PV" % [effect.gold_cost, sacrifice]
+			lines.insert(1, payment)
 	var hint: String = effect.get("hint", "")
 	if effect.get("target") == "all_enemies" and hint == "Tous les ennemis": hint = ""
 	if lines.size() == 1 and not hint.is_empty() and hint.length() <= 16 and hint != lines[0]:
@@ -36,6 +40,7 @@ static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 	return {
 		"id":id, "title":effect.get("name", model.get("name", "")),
 		"cost":int(effect.get("cost", model.get("cost", 0))),
+		"cost_label":"—" if model.get("unplayable",false) else str(effect.get("cost",model.get("cost",0))),
 		"value":lines[0], "hint":lines[1] if lines.size() > 1 else "",
 		"extra":lines[2] if lines.size() > 2 else "",
 		"source":SOURCES.get(origin, "Neutre"), "rarity":0 if curse else RARITIES.get(rank, 1),
@@ -44,6 +49,8 @@ static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 	}
 
 static func _summary(e: Dictionary, model: Dictionary) -> Array:
+	if (model.get("class_id") == "rogue" and model.has("rarity")) or model.get("id") in ["curse.numb","curse.omen","curse.greed"]:
+		return Rogue.lines(e,model)
 	var lines := []
 	var steps: Array = e.get("steps", [])
 	var id: String = e.get("id", "")

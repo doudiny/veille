@@ -2,6 +2,7 @@ extends RefCounted
 
 const Statuses = preload("res://src/statuses.gd")
 const Effects = preload("res://src/combat_effects.gd")
+const Rogue = preload("res://src/rogue_plan.gd")
 
 static func amount(formula: Dictionary, stats: Dictionary, block: int, effects: Effects = null) -> int:
 	if not formula.has("source"):
@@ -25,8 +26,7 @@ static func delayed(model: Dictionary) -> Dictionary:
 	return spell
 
 static func die_value(natural: int, luck: int) -> int:
-	var adjustment := -1 if luck < 6 else clampi(floori(luck / 4.0) - 2, 0, 4)
-	return clampi(natural + adjustment, 1, 20)
+	return Rogue.die_value(natural, luck)
 
 # Projection locale. Le bonus de série ne porte que sur le premier coup de la carte.
 static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effects,
@@ -68,8 +68,12 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 		result.critical = Effects.critical(model.critical, stats.luck, effects.critical_bonus(), effects.critical_ratio())
 		result.critical_damage = 0
 	var first := true
-	for effect in model.effects:
+	var specialized: bool = (model.get("class_id") == "rogue" and model.has("rarity")) or model.get("unplayable", false)
+	var steps: Array = Rogue.prepare(result, model, stats, context) if specialized else model.effects
+	for effect in steps:
 		var value := amount(effect.value, stats, block, effects)
+		if specialized:
+			value = Rogue.amount(effect, value, result, context, model)
 		match effect.op:
 			"reaction","attack_boost":
 				var step := {"op":effect.op,"amount":value}
@@ -96,10 +100,15 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 			"gain_block":
 				if effect.get("when") == "casting" and not casting:
 					continue
+				if effect.has("high") and not context.has("die"):
+					result.block_min = value
+					result.block_max = effect.high
 				block += value
 				result.block += value
 			"apply_status":
 				if effect.get("when") == "weak" and not target.has("weakness"): continue
+				if effect.get("when") == "negative" and not Statuses.negative(target): continue
+				if effect.get("when") == "charisma" and stats.charisma < 12: continue
 				var recipient: String = effect.get("target", model.target)
 				Statuses.apply(own if recipient == "self" else target, effect.status_id, value, Statuses.PLAYER)
 				result.steps.append({"op": effect.op, "status_id": effect.status_id, "amount": value, "target": recipient})
@@ -111,6 +120,11 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 				if result.get("sacrifice", 0) > 0:
 					value += model.get("paid_bonus", 0)
 				var spread := 0
+				if model.get("d20") == "damage":
+					value += result.get("die", die_value(1, stats.luck))
+					if not context.has("die"): spread = die_value(20, stats.luck) - value
+				elif effect.has("high") and not context.has("die"):
+					spread = effect.high - value
 				if model.get("die", false):
 					var roll := die_value(context.get("die", 1), stats.luck)
 					value += roll >> 1
@@ -134,6 +148,7 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 					result.damage_min = hit.amount
 					result.damage_max = Statuses.damage(value + spread, Statuses.CARD, own, target)
 				if effect.has("kill_energy"): hit.kill_energy = effect.kill_energy
+				if effect.has("steal"): hit.steal = effect.steal
 				if result.has("critical"):
 					var crit: Dictionary = result.critical
 					hit.critical_damage = Statuses.damage(value, Statuses.CARD, own, target, crit.factor, crit.divisor)
@@ -141,10 +156,16 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 				result.damage += hit.amount
 				result.steps.append(hit)
 				continue
+			"loot":
+				result.steps.append({"op":effect.op,"amount":value,"maximum":effect.maximum})
+				continue
 		result.steps.append({"op": effect.op, "amount": value})
 	var extra := 0 if resolving else effects.after_card_block(bonus.cost)
 	result.on_play_block = extra
 	if extra > 0:
 		result.block += extra
+		if result.has("block_min"):
+			result.block_min += extra
+			result.block_max += extra
 		result.steps.append({"op": "gain_block", "amount": extra})
 	return result

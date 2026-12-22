@@ -4,7 +4,7 @@
 
 Pour coordonner un lot, consulter le [workflow multi-agents](docs/veille/WORKFLOW.md). Depuis la racine, `node tools/veille.mjs status` affiche le travail actif. Node.js 20.10 ou supérieur sert au pilotage uniquement. Le jeu se lance toujours avec Godot.
 
-Prototype de roguelike de cartes, nom provisoire. Lot 2c.2d — 29 récompenses du Mage, 24 du Guerrier et marché de Souvenir noyé dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. Lot 2c.2e — 37 récompenses du Pilleur de tombes, 29 du Mage et 24 du Guerrier dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -66,7 +66,7 @@ Avec F5, commencer une nouvelle aventure sur la graine 2, choisir la Cloche fend
 | Mage | 14 PO | Aucun | Geste vif, Mémoire fragmentée, Aiguilles de verre |
 | Guerrier | 14 PO | Aucun | Mise en joue, Sentence, Pommeau |
 
-Ouvrir le deck, fermer avec Échap, revenir aux profils puis reprendre l’aventure. Comparer les trois propositions et la bourse. Cliquer sur une carte pour passer de 10 à 11 exemplaires, ou sur **Passer** pour rester à 10. L’or et le fragment restent acquis. Les fragments ne sont pas utilisables à ce stade. Seul le Pilleur utilise encore des communes provisoires parmi les trois classes. Le Guerrier et le Mage reçoivent leurs modèles généraux dans les nouvelles offres. Voir les [règles et mesures](docs/veille/REWARDS.md).
+Ouvrir le deck, fermer avec Échap, revenir aux profils puis reprendre l’aventure. Comparer les trois propositions et la bourse. Cliquer sur une carte pour passer de 10 à 11 exemplaires, ou sur **Passer** pour rester à 10. L’or et le fragment restent acquis. Les fragments ne sont pas utilisables à ce stade. Les trois classes reçoivent maintenant leurs modèles généraux. Les offres sauvegardées avant cette évolution restent identiques. Voir les [règles et mesures](docs/veille/REWARDS.md).
 
 ~~~powershell
 godot --headless --script tests/check.gd
@@ -211,6 +211,26 @@ Le [tirage des races](src/races.gd) utilise un générateur distinct. Les identi
 Chacun des quinze couples initiaux a un passif fixe. Son nom, son effet et sa disponibilité figurent sur la sélection, le récapitulatif et dans l’historique des nouvelles incarnations. « Prévu » indique la mécanique attendue. Quatorze passifs sont actifs. Seul Négociateur du Pilleur humain attend le marchand. Combat déloyal du Gobelin exige une cible avec un statut négatif, notamment après Provocation ou dès le coup de Poussière aux yeux.
 
 Le [catalogue](data/passives.json) associe un identifiant `classe.race` à un effet, à ses valeurs et à un texte paramétré. [Passives](src/passives.gd) vérifie les références et les couples. [CombatEffects](src/combat_effects.gd) ajuste les aperçus, enregistre les cartes réellement jouées et applique les transitions de tour. Garde et Provocation interrompent une série d’attaques.
+
+## Essayer les récompenses du Pilleur
+
+Dans Godot 4.8, lancer **F5** depuis la racine du projet. Vérifier « PROFIL DE TEST ». Le départ reste identique. Les nouvelles cartes arrivent en récompense de combat. S’il y a déjà une aventure en pause, la reprendre pour préserver sa progression.
+
+1. Graine 2, choisir le Pilleur, la Cloche fendue puis l’abbaye. Entrer en 1c, deuxième destination depuis la gauche. Après la victoire, vérifier les trois propositions. À gauche, **Mise à prix** coûte 0 énergie et pose Contrat pour deux tours. Au centre, **Intérêts composés** coûte 2 énergies, mémorise 5 % de l’or à l’activation et verse cette somme à la victoire. À droite, **Pied-de-biche** coûte 2 énergies, détruit 5 armure et inflige 10 + FOR dégâts.
+2. Sur une nouvelle aventure, essayer aussi la graine 1 avec `godot -- --test-profile --map --seed=1`. Même trajet. À gauche, **Derniers préparatifs** coûte 1 énergie et donne 4 armure et une pioche par cadavre choisi, de 1 à 3. Au combat suivant, **Fouiller** crée un cadavre pour 1 énergie si la réserve est vide, une fois par tour. Annuler un choix ne consomme rien.
+3. Graine 4, même trajet. À gauche, **Le dé du destin** coûte 2 énergies et permet de choisir entre deux jets pour chaque D20 de combat. Le choix engagé survit au retour aux profils. Il faut aussi une carte qui lance un D20 pour observer cet effet.
+
+**Contrôles du 22 décembre.** Après une copie, la carte qui l’a créée doit être épuisée et la cible doit rester en main. Jouer la copie l’épuise à son tour. Une mise de 15 PO complétée en PV donne toujours 12 armure si le joueur survit, sans restitution d’or. Le [scénario de la graine 19](docs/veille/PILLEUR.md#observations-du-lot-2c2e) décrit la boucle de la première version.
+
+[Catalogue et règles](docs/veille/PILLEUR.md#récompenses-générales) · [Résultats et limites](docs/veille/PROGRESS.md). Les scénarios ci-dessous utilisent des profils isolés. Les essais en fenêtre associent des mains préparées et des offres issues de vraies victoires.
+
+~~~sh
+godot --headless --script tests/rogue_route.gd
+godot --headless --script tests/rogue_stats.gd
+godot --headless --script tests/reward_stats.gd
+godot --fixed-fps 60 --script tests/rogue_general_visuals.gd -- --test-profile
+godot --fixed-fps 60 --script tests/folio_visuals.gd -- --test-profile
+~~~
 
 ## Essayer le Pilleur de tombes
 
@@ -422,4 +442,4 @@ Le [préréglage Windows](export_presets.cfg) inclut les JSON lus directement, d
 
 Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Le [catalogue](data/cards/prototype_v2.json) définit les modèles et le [deck](data/decks/prototype_v2.json) définit leur ordre initial. Chaque exemplaire garde son identifiant en changeant de pile. Le [guide technique](docs/veille/CARD_ENGINE.md) décrit l’ajout de cartes en JSON et le versionnement. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
 
-Le mode duel se termine après le Guetteur. Dans [l’abbaye](docs/veille/EXPLORATION.md), l’aventure de test dure 15 étapes. Les primes de Contrat sont distinctes des [récompenses ordinaires](docs/veille/REWARDS.md). Le Guerrier dispose de 24 modèles généraux, le Mage de 29. Le Pilleur utilise provisoirement ses cartes de départ. Les pouvoirs de fragments et les déblocages narratifs restent à développer. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).
+Le mode duel se termine après le Guetteur. Dans [l’abbaye](docs/veille/EXPLORATION.md), l’aventure de test dure 15 étapes. Les primes de Contrat sont distinctes des [récompenses ordinaires](docs/veille/REWARDS.md). Le Guerrier dispose de 24 modèles généraux, le Mage de 29 et le Pilleur de 37. Les pouvoirs de fragments et les déblocages narratifs restent à développer. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).
