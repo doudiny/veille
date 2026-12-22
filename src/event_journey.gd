@@ -4,7 +4,8 @@ const Map = preload("res://src/abbey.gd")
 const Rules = preload("res://src/departure.gd")
 const Instance = preload("res://src/card_instance.gd")
 const SCENES = ["confessional","votive"]
-const FRAGMENTS = {"drowned_bell":"Écho des profondeurs", "faceless_brother":"Souvenir", "last_faithful":"Dernière bénédiction"}
+const FRAGMENTS = {"drowned_bell":"Écho des profondeurs", "faceless_brother":"Souvenir", "last_faithful":"Dernière bénédiction",
+	"great_ringer":"Dernier glas", "faceless_abbot":"Souvenir", "candle_widow":"Dernière bénédiction"}
 const OBJECTS = {"drowned_bell":"Battant rouillé", "faceless_brother":"Visage de cire", "last_faithful":"La dernière flamme"}
 const FACTS = {"drowned_bell":"rusty_clapper", "faceless_brother":"wax_face", "last_faithful":"last_flame"}
 const CHECKS = {
@@ -26,6 +27,8 @@ const EFFECTS = {
 }
 const CANDLES = "« Trois pour la nef. Comme chaque matin. Il faudra bien qu’un jour quelqu’un lui dise. »"
 const BELL = "« Où avez-vous trouvé cela ? Je lui avais pourtant ordonné de ne jamais répondre. »"
+const ABBOT = "« Ah. Vous avez retrouvé l’un de vos visages. »\n« Nous en conservons encore beaucoup d’autres. »"
+const WIDOW = "« Cette flamme… Il a donc trouvé le chemin du retour. »"
 const PEACE = "« Vous êtes le premier à donner quelque chose depuis que les cloches se sont tues. »\nIl détache de sa poitrine une petite lanterne. « Prenez-la. Je crois que je peux rentrer maintenant. »"
 const PEDDLER = "Qui apporte les cierges ? « Le même homme depuis trois cents ans. Il refuse toujours que je le paie. »"
 
@@ -136,12 +139,28 @@ static func choose(j, index: int) -> bool:
 static func met_peddler(s: Dictionary) -> bool:
 	return "feu" in s.facts or "suif" in s.facts
 
+static func recognize(j) -> void:
+	var s: Dictionary = j.state
+	match s.world.boss:
+		"great_ringer":
+			if "rusty_clapper" not in s.facts: return
+			j.visit.result_text = BELL
+			s.journal.append("Le Grand Sonneur reconnaît le battant. "+BELL)
+		"faceless_abbot":
+			if "wax_face" not in s.facts: return
+			j.visit.result_text = ABBOT
+			s.journal.append("L’Abbé reconnaît le Visage de cire. "+ABBOT)
+		"candle_widow":
+			if "last_flame" not in s.facts: return
+			j.visit.result_text = WIDOW
+			s.journal.append("La Veuve reconnaît La dernière flamme. "+WIDOW)
+
 static func grant(j, source: String) -> void:
 	var s: Dictionary = j.state
 	var id: String = s.path.back()
 	if s.fragments.has(id): return
 	s.fragments[id] = source
-	s.facts.append(FACTS[source])
+	if FACTS.has(source): s.facts.append(FACTS[source])
 	var entry: Dictionary = j.book.history.back()
 	entry.fragments = s.fragments.duplicate()
 	match source:
@@ -168,7 +187,7 @@ static func mask(history: Array) -> String:
 static func victory(j) -> void:
 	var s: Dictionary = j.state
 	var v: Dictionary = j.visit
-	if FRAGMENTS.has(v.encounter):
+	if FACTS.has(v.encounter) or (s.world.version >= 6 and v.encounter == s.world.boss):
 		grant(j,v.encounter)
 		s.journal.append("Fragment reçu · "+FRAGMENTS[v.encounter])
 		if v.encounter == "drowned_bell" and j.fight.heard_knocks():

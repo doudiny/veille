@@ -28,6 +28,7 @@ static func recipients(u: Dictionary, actors: Array, support: String) -> Array:
 			"allies": return other.id != u.id
 			"twins": return other.model in ["scribe","eraser"]
 			"dogs": return other.model == "pit_hound"
+			"widow": return other.id == u.summoned_by and other.model == "candle_widow"
 		return false)
 
 static func available(u: Dictionary, actors: Array, models: Dictionary, action: Dictionary) -> bool:
@@ -35,7 +36,7 @@ static func available(u: Dictionary, actors: Array, models: Dictionary, action: 
 		return u.hp < models[u.model].max_hp
 	if not action.has("support"): return true
 	var targets := recipients(u,actors,action.support)
-	if action.has("heal"):
+	if action.has("heal") and action.support != "widow":
 		return targets.any(func(t): return t.hp < models[t.model].max_hp)
 	return not targets.is_empty()
 
@@ -83,7 +84,7 @@ static func valid_support(u: Dictionary, state: Dictionary) -> bool:
 	if u.has("support_block"):
 		if not state.phase or u.id not in state.pending or not u.support_block is int or u.support_block <= 0 or u.support_block > u.block:
 			return false
-		if not state.units.any(func(t): return t.slot < u.slot and t.model in ["matron","dissonant_cantor","scribe"]):
+		if not state.units.any(func(t): return t.slot < u.slot and t.model in ["matron","dissonant_cantor","scribe","candle_widow"]):
 			return false
 	if u.get("ai",{}).has("matron_rage"):
 		if u.model != "pit_hound" or not state.initial.has("matron"): return false

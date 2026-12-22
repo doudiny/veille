@@ -10,6 +10,7 @@ const Encounters = Behavior.E
 const Cycles = Behavior.Cycles
 const Abbey = Behavior.Abbey
 const Events = Behavior.Events
+const Finals = Behavior.Finals
 const Theft = preload("res://src/enemy_theft.gd")
 signal bodies_released(actor: String, count: int)
 var encounter := ""
@@ -68,7 +69,7 @@ func remember(event: String, actor := "") -> void:
 			elif event == "death":
 				unit.ai.ally_dead = true
 
-func damaged(unit: Dictionary, player_loss := 0) -> void:
+func damaged(unit: Dictionary, player_loss := 0, wave := false) -> void:
 	if unit.hp == 0:
 		remember("death",unit.id)
 		Cycles.died(unit, MODELS[unit.model], units)
@@ -83,7 +84,10 @@ func damaged(unit: Dictionary, player_loss := 0) -> void:
 			bodies_released.emit(unit.id,bodies)
 	elif unit.has("ai"):
 		Cycles.wounded(unit, MODELS[unit.model], player_loss)
-		Behavior.threshold(unit)
+		if not wave or unit.model != Finals.WIDOW: Behavior.threshold(unit)
+
+func close_wave() -> void:
+	if encounter == Finals.WIDOW: Finals.count_losses(units,MODELS[Finals.WIDOW])
 
 func spawn(model: String, summoned_by := "") -> Dictionary:
 	if not MODELS.has(model):
@@ -126,6 +130,12 @@ func resolve(unit: Dictionary, player: Dictionary, actors: Array, projecting := 
 	if unit.has("ai"):
 		var before: int = unit.ai.released
 		plan = Behavior.resolve(unit,actors,MODELS)
+		if not projecting:
+			# La file de la phase en cours reste figée avant l’invocation.
+			for model in plan.get("summon",[]):
+				var candle := spawn(model,unit.id)
+				Behavior.announce(candle,units,MODELS)
+			for id in plan.get("absorb",[]): pending.erase(id)
 		if not projecting and unit.ai.released > before:
 			bodies_released.emit(unit.id,unit.ai.released-before)
 	else:
@@ -296,7 +306,7 @@ static func valid(state: Variant) -> bool:
 	if state.has("encounter"):
 		if not state.encounter is String or state.initial != Encounters.group(state.encounter).get("positions"):
 			return false
-		if state.units.map(func(u): return u.model) != state.initial:
+		if state.encounter != Finals.WIDOW and state.units.map(func(u): return u.model) != state.initial:
 			return false
 	var binds := false
 	for unit in state.units:
@@ -328,6 +338,7 @@ static func valid(state: Variant) -> bool:
 		elif unit.has("ai"):
 			return false
 		if not Abbey.valid_support(unit,state): return false
+	if Encounters.finals.groups.has(state.get("encounter")) and not Finals.valid(state,MODELS): return false
 	if not state.get("bound", false) is bool or state.get("bound", false) != binds: return false
 	var previous := -1
 	for id in state.pending:

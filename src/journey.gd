@@ -34,6 +34,7 @@ func start(departure: Dictionary, version := Map.VERSION) -> bool:
 		state.relics = []
 	book.active.erase("combat")
 	book.history.back().adventure = true
+	if version >= 6: book.history.back().adventure_version = version
 	sync_wallet()
 	return true
 
@@ -88,9 +89,7 @@ func travel(id: String) -> bool:
 	state.visits[id] = {}
 	sync_wallet()
 	if room.has("base"):
-		if id == Map.END and "rusty_clapper" in state.facts:
-			visit.result_text = Events.BELL
-			state.journal.append("Le Grand Sonneur reconnaît le battant. "+Events.BELL)
+		if id == Map.END: Events.recognize(self)
 		return begin_encounter(Map.encounter(room,state.facts))
 	state.mode = "scene"
 	if room.get("scene") in Events.SCENES:
@@ -129,7 +128,7 @@ func begin_encounter(key: String) -> bool:
 	fight.gold = state.gold
 	fight.bounty_gold = state.bounty
 	fight.metrics = book.history.back().metrics.duplicate()
-	if Events.FRAGMENTS.has(key):
+	if Events.FACTS.has(key):
 		fight.configure_event({"known_secret":book.profile.events.get("knocks",false),
 			"reduced_theft":key == "faceless_brother" and visit.get("success",false),
 			"extra_energy":key == "last_faithful" and visit.get("success",false)})
@@ -300,7 +299,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 					if formation.get("initial") != Map.E.group(v.encounter).positions: return false
 			elif v.has("loot"):
 				if not Rewards.valid(v,entry,id,"combat" if special else r.kind,catalog,mode,s.world.world): return false
-				if Events.FRAGMENTS.has(v.encounter): grants[id] = v.encounter
+				if Events.FACTS.has(v.encounter): grants[id] = v.encounter
 				if v.has("flame_heal"):
 					if spent or "last_faithful" not in grants.values() or not v.flame_heal is int or v.flame_heal not in range(1,16): return false
 					spent = true
@@ -335,6 +334,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	if cursed != ("souvenir_noye" in s.facts): return false
 	if not s.get("relics", []) is Array or not entry.get("relics", []) is Array: return false
 	if relics != s.get("relics", []) or relics != entry.get("relics", []): return false
+	if s.world.version >= 6 and entry.get("adventure_version") != s.world.version: return false
 	if s.world.version >= 5:
 		if grants != s.get("fragments") or grants != entry.get("fragments",{}): return false
 		if purified != ("purified" in s.facts) or spent != ("flame_spent" in s.facts): return false

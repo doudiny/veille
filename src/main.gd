@@ -23,6 +23,10 @@ const Journey = preload("res://src/journey.gd")
 const AbbeyView = preload("res://src/abbey_view.gd")
 const CombatResult = preload("res://src/combat_result_view.gd")
 const BestiaryView = preload("res://src/bestiary_view.gd")
+const BossView = preload("res://src/boss_view.gd")
+const RegisterView = preload("res://src/boss_register_view.gd")
+var intro_pending := ""
+var just_traveled := false
 var map_store: Store
 var map_seed := 2
 var trial_picker := false
@@ -220,6 +224,7 @@ func passive_at(box: Control, definition: Dictionary) -> void:
 	text.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 func show_classes() -> void:
+	intro_pending = ""
 	finishing = false
 	journey = null
 	combat = null
@@ -298,7 +303,7 @@ func show_classes() -> void:
 func show_bestiary() -> void:
 	if not sandbox or map_store == null:
 		return
-	if not Encounters.valid_trials(Encounters.bestiary) or not Encounters.valid_choir(Encounters.choir) or not Encounters.valid_events(Encounters.events):
+	if not Encounters.valid_trials(Encounters.bestiary) or not Encounters.valid_choir(Encounters.choir) or not Encounters.valid_events(Encounters.events) or not Encounters.valid_finals(Encounters.finals):
 		header("Bestiaire indisponible","Vérifier le catalogue des rencontres de test.")
 		button_at(page,"Retour aux profils",show_classes)
 		return
@@ -394,14 +399,26 @@ func show_journey() -> void:
 func map_journal() -> void:
 	AbbeyView.new().build(self,true)
 
+func _input(event: InputEvent) -> void:
+	# Absorber le second appui d'un double clic de voyage, même si le nouvel
+	# écran a déjà remplacé la carte sous la souris. Un nouveau clic reste libre.
+	if just_traveled and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		just_traveled = false
+		if event.double_click: get_viewport().set_input_as_handled()
+
 func map_action(kind: String, arg: Variant) -> void:
 	var changed := false
 	match kind:
-		"travel": changed = journey.travel(arg.selected)
+		"travel":
+			changed = journey.travel(arg)
+			if changed:
+				just_traveled = true
+				if arg == Journey.Map.END and journey.state.world.version >= 6:
+					intro_pending = journey.state.world.boss
 		"choice": changed = journey.choose(arg)
 		"reward": changed = journey.reward(arg)
 	if changed:
-		var story: bool = kind in ["choice","travel"] and journey.visit.has("result_text")
+		var story: bool = intro_pending.is_empty() and kind in ["choice","travel"] and journey.visit.has("result_text")
 		save_progress(story)
 
 func enter_combat() -> void:
@@ -416,6 +433,7 @@ func enter_combat() -> void:
 	if not book.begin(run, fight):
 		return
 	combat = fight
+	if encounter in BossView.BOSSES: intro_pending = encounter
 	save_progress()
 
 func resume_combat() -> void:
@@ -675,6 +693,9 @@ func show_casts(top: Control) -> void:
 		label_at(row, "Aucun sort en attente", 14, MUTED)
 
 func choice_controls(row: Control, kind: String) -> void:
+	if kind == "oblivion":
+		label_at(row, "Oubli  ·  0 énergie  ·  Défausse une autre carte pour épuiser celle-ci",16,GOLD)
+		return
 	if kind == "memory":
 		MageView.choices(self,row,combat,kind)
 		return
@@ -761,6 +782,12 @@ func show_combat() -> void:
 	if not stage.visible:
 		stage.sync(combat, hero.get("race_id", ""), hero.get("id", ""))
 	clear_page()
+	# L’arrivée est purement visuelle. L’état a déjà été sauvé avant l’entrée.
+	if not intro_pending.is_empty():
+		var key := intro_pending
+		intro_pending = ""
+		BossView.new().open(self,key,journey.visit.get("result_text","") if journey else "")
+		return
 	var frame := Control.new()
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(frame)
@@ -824,10 +851,13 @@ func show_combat() -> void:
 		var units := combat.formation.units
 		var solo_cycle: bool = units.size() == 1 and (Encounters.bestiary.models.has(units[0].model) \
 			or Encounters.choir.models.has(units[0].model))
-		if solo_cycle or Encounters.bestiary.groups.has(encounter) or Encounters.choir.groups.has(encounter):
+		var finale: bool = units[0].model in BossView.BOSSES
+		if finale or solo_cycle or Encounters.bestiary.groups.has(encounter) or Encounters.choir.groups.has(encounter):
 			BestiaryView.intentions(self,frame)
 		else:
 			preload("res://src/intentions.gd").display(self,frame)
+		if units[0].model == "faceless_abbot":
+			RegisterView.new().open(self,frame,units[0])
 		var action := "Clic ou glisser-déposer" if active else "Combat terminé"
 		if active and units.size() == 1 and units[0].get("ai",{}).get("pending",false):
 			match units[0].model:
@@ -838,7 +868,7 @@ func show_combat() -> void:
 		elif active and combat.guilt_loss() > 0:
 			action = "Fin de tour · −%d PV hors armure" % combat.guilt_hp_loss()
 		var occupied: bool = combat.formation.phase or not choice.is_empty() or (hero.id == "rogue" and combat.show_fouille())
-		if choice != "duality":
+		if choice not in ["duality","oblivion"]:
 			var notice := centered_row(duel_band(frame, 91 if occupied else 56, 35, Color.TRANSPARENT))
 			label_at(notice,action,16,GOLD)
 			CombatHud.counters(notice)
@@ -928,7 +958,8 @@ func show_combat() -> void:
 			var plan := combat.preview(card)
 			var pick: bool = choice in ["copy","heritage"] and card in combat.choice.options
 			if pick: plan.reason = ""
-			if choice == "discard":
+			var discarding: bool = choice == "discard" or (choice == "oblivion" and card != combat.casting.choice.card)
+			if discarding:
 				plan.reason = ""
 				plan.discard_choice = true
 			var enemy_label: String = "Cible" if map_mode or not encounter.is_empty() else Combat.Data.WATCHER.name
@@ -942,7 +973,7 @@ func show_combat() -> void:
 					button.accessibility_description = button.tooltip_text
 				button.pressed.connect(choose_rogue.bind(card))
 			else:
-				button.pressed.connect(choose_card.bind(card) if choice == "discard" else play_card.bind(card))
+				button.pressed.connect(choose_card.bind(card) if discarding else play_card.bind(card))
 			fan.add_card(card,button)
 			if choice.is_empty():
 				aim.buttons[card] = button
@@ -953,7 +984,7 @@ func show_combat() -> void:
 		deck_button(actions)
 	if active and choice.is_empty():
 		button_at(actions, "Terminer le tour", end_turn)
-	elif choice in ["accelerate","memory","copy","heritage","corpses","debt"]:
+	elif choice in ["accelerate","memory","oblivion","copy","heritage","corpses","debt"]:
 		button_at(actions, "Annuler le choix", cancel_choice)
 	if map_mode:
 		button_at(actions, "Journal", map_journal)

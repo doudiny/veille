@@ -27,9 +27,7 @@ func check() -> void:
 		await capture("detail")
 		panel.close()
 		await layout()
-		var board: Board = scene.page.get_child(0)
-		assert(point(board.chart.targets["2b"],true))
-		await click("Confirmer le déplacement")
+		assert(take_exit("2b"))
 		var f := j.fight
 		assert(f and f.deck.instances[10].card_id=="warrior.l01")
 		if 10 not in f.hand:

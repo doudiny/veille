@@ -66,9 +66,13 @@ func press(key: String) -> void:
 func enter(id: String) -> void:
 	var board: Board = scene.page.get_child(0)
 	var before: Dictionary = scene.book.document().duplicate(true)
-	assert(point(board.chart.targets[id],true) and board.selected == id)
+	assert(point(board.chart.targets[id]))
+	if id == Map.BELL and "appel_repondu" in scene.journey.state.facts:
+		var promise := visible_label("Beffroi  ·  "+Board.Ritual.promise("drowned_bell"))
+		assert(promise and promise.get_visible_line_count() == promise.get_line_count())
+		await capture("promesse")
 	assert(scene.book.document() == before)
-	await click("Confirmer le déplacement")
+	assert(take_exit(id))
 	await layout()
 	assert(scene.journey.state.path.back() == id)
 

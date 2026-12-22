@@ -84,6 +84,10 @@ static func _pending(f, profile: String, context: Dictionary) -> Dictionary:
 			return _action("choice", spell.instance_id, "Avancer le sort le plus proche.", context)
 		"discard":
 			return _action("choice", _pick_card(f, f.hand, source), "Défausser une option secondaire.", context)
+		"oblivion":
+			var others: Array = f.hand.duplicate()
+			others.erase(f.casting.choice.card)
+			return _action("choice", _pick_card(f, others, "discard"), "Défausser une autre carte pour épuiser la Malédiction.", context)
 		"memory":
 			return _action("choice", _pick_card(f, f.discard, source), "Reprendre une carte de la défausse.", context)
 	return {}

@@ -7,6 +7,8 @@
 3. Comparer les fiches du domaine aux catalogues et aux [tests](../../tests/check.gd). Le comportement livré se vérifie dans les sources. La cible suit les décisions validées du domaine. Une règle future peut être validée sans être encore jouable.
 4. Pour lancer ou reprendre un lot validé, suivre le [workflow multi-agents](WORKFLOW.md). Le journal local permet de retrouver les tâches et les worktrees après interruption.
 
+[Finales et déplacement direct · 3a.4 validé sur main](Veille-3a4.md) décrit les trois boss, la carte v6, les reprises et la recette.
+
 [Combats facultatifs et dernière action · 3a.3b validé sur main](Veille-3a3b.md) rassemble les gains exclusifs, les effets et les dialogues de fin de combat.
 
 [Rencontres événementielles · 3a.3 validé sur `main`](Veille-3a3.md) indique comment essayer les duels, les choix de l’abbaye v5 et les reprises.

@@ -19,7 +19,7 @@ func sample(view: Node2D, ids: Array) -> void:
 	race = view.race
 	actor_id = view.actor_id
 	impacts = view.impacts
-	if not is_same(source_lineup, view.lineup):
+	if not is_same(source_lineup, view.lineup) or figures.size() != view.figures.size():
 		source_lineup = view.lineup
 		restore_lineup(view.lineup)
 	if "self" in ids:

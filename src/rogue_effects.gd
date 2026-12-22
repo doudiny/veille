@@ -20,7 +20,7 @@ static func adjusted_stats(f, base: Dictionary, life := -1, maximum := -1) -> Di
 	return stats
 
 static func curse_drawn(f, card: int, model: Dictionary) -> void:
-	if model.id == "curse.guilt": return
+	if model.id in State.Instance.Catalog.ENEMY_CURSES: return
 	if model.id != "curse.greed":
 		f.modifiers.curse(model, card)
 	elif card not in f.rogue.greed:

@@ -4,6 +4,10 @@ Le [bestiaire](BESTIAIRE.md) détaille les cycles et les cas particuliers des é
 
 Complément à ROADMAP.md. Préserver le duel déjà réalisé dans le dépôt local. Les décisions ci-dessous remplacent les anciennes pistes de combat contradictoires.
 
+## Finales · 3a.4
+
+Les [règles du bestiaire](BESTIAIRE.md#arbitrages-des-finales--3a4) sont jouables dans les duels et la v6. L’Abbé retire les exemplaires du circuit jusqu’à restitution en main par tranche de 25 PV perdus, déchirure du registre ou fin de combat. **Oubli** coûte 0 énergie et exige de défausser une autre carte au choix avant de s’épuiser. La demande peut être annulée ou reprise. La Veuve et les trois cierges ont des intentions séparées. Toute attaque de zone se termine avant le décompte des pertes. Voir [la recette et les limites du lot](Veille-3a4.md).
+
 ## Dernière action et reliques · 3a.3b
 
 Les [reliques de victoire](Veille-3a3b.md) appartiennent à l’incarnation. Les [usages en combat](../../src/event_relics.gd) survivent à la reprise. Le [raccord visuel](../../src/impact_bridge.gd) observe les frappes résolues et les variations d’état. Il ne lance aucun dé. Le profil est enregistré avant la chute du vaincu. Le [dialogue de résultat](../../src/combat_result_view.gd) attend la fin des gestes et conserve la scène derrière le panneau. La reprise d’une offre reconstruit directement le dialogue, sans rejouer la dernière attaque.

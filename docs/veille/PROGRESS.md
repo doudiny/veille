@@ -2,6 +2,37 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Lot 3a.4 validé et intégré sur `main`
+
+Le joueur valide les corrections de 3a.3b. Le transfert sur `main` aboutit au commit `2da9dd0`, avec 38 marqueurs de succès sur la suite générale et sans envoi distant. Le joueur demande ensuite [les trois finales et le déplacement en un clic](Veille-3a4.md) avec les trois agents. Les copies de `3a4-finales` partent de cette même révision. La nouvelle aventure utilise la carte v6 et le catalogue 5. Les cartes v1 à v5 restent jouables selon leurs versions.
+
+- Moteur dans `src/`, dont `abbey.gd`, `combat.gd`, `boss_register.gd`, `finale_ai.gd`, `journey.gd` et `profile_store.gd`. Les catalogues ajoutés sont [les finales](../../data/bestiary_v4.json) et [la Malédiction temporaire](../../data/cards/oblivion_v1.json).
+- Graphisme sous [veille_visuals/enemies](../../veille_visuals/enemies/FINALES.md), carte et raccords dans `abbey_view.gd`, `abbey_map.gd`, `boss_view.gd`, `boss_register_view.gd`, `group_view.gd`, `bestiary_view.gd` et `main.gd`. Contrôle graphique de 341 poses par l’atelier. La galerie propose 28 essais.
+- Contrôle indépendant sous `tests/`. `godot --headless --script tests/finale_checks.gd` a vérifié les trois reconnaissances, les reprises du registre et des cierges, les gains et la compatibilité. Sur les graines 1 à 1 000, 331 Grands Sonneurs, 353 Abbés et 316 Veuves pour un tiers attendu chacun. Les salles jusqu’au rang 14 sont identiques à la v5 pour chaque graine.
+
+### Simulation intermédiaire
+
+Godot 4.8 standard, `--headless --script tests/behavior_sim.gd -- 300 1 intermediate all summary 6`. Cloche fendue, mêmes graines 1 à 300 pour chaque classe. Aucune limite atteinte, aucune partie invalide. Les trois dernières colonnes mesurent les victoires parmi les arrivées devant chaque boss.
+
+| Classe | Victoires sur 300 départs | Grand Sonneur | Abbé sans visage | Veuve aux cent cierges |
+| --- | --- | --- | --- | --- |
+| Pilleur de tombes | 104 · 34,7 % | 30/98 | 49/80 | 25/86 |
+| Mage | 151 · 50,3 % | 55/98 | 52/80 | 44/88 |
+| Guerrier | 178 · 59,3 % | 63/108 | 72/85 | 43/94 |
+| Ensemble | 433/900 · 48,1 % | 148/304 | 173/245 | 112/268 |
+
+Le taux de victoire dépasse la cible indicative de 40 % avec une dizaine de parties d’expérience. La v5 donnait 397/900 sur ces graines. Les graines de chaque boss et les états d’arrivée diffèrent. Les écarts observés appellent un essai humain avant tout réglage. Les tests n’ont donné lieu à aucun changement d’équilibrage.
+
+### Recette de l’interface
+
+Le 22 décembre, en fenêtre sur profil isolé à 1280 × 720, 1600 × 900 et 1920 × 1080, les deux rendus de `tests/finale_visuals.gd` passent sur les graines 1, 2 et 10. Le survol et la consultation du deck préservent la position. Un clic engage un seul trajet. Un double clic ne choisit aucune option sur la scène suivante. Les reprises restituent l’intention du boss, les exemplaires effacés, le choix de défausse en cours et les cierges en vie. La vérification a conduit à corriger le retour à la ligne de la réplique du Grand Sonneur, le changement rapide d’aperçu, la lisibilité sur le fond de lune et l’annonce de l’absorption.
+
+QA a également contrôlé `tests/behavior_checks.gd`, `tests/deck_visuals.gd` et `tests/event_visuals.gd` (graines 1, 2, 3 et 14 pour les événements). `tests/abbey_world_visuals.gd` couvre les v3 et v4 aux trois résolutions après extension à 120 s du délai global des trois parcours réunis. Les délais par action sont conservés. La galerie des trois boss passe également dans les trois tailles. Contrôles complémentaires sans fenêtre de `map_visuals.gd`, `reward_visuals.gd` et `general_visuals.gd`, dont les quinze étapes de la v2 sur trois classes et un détour. Les commandes des finales sont dans le [guide](Veille-3a4.md#reproduire-les-contrôles). Le journal du pilote conserve l’empreinte et le résultat de la régression générale.
+
+**Réception.** Le joueur valide 3a.4 le 22 décembre 2026. La régression de la livraison comporte 42 marqueurs de succès. Les 86 fichiers transférés ont été vérifiés à l’identique avant actualisation des mentions de réception. Le signalement sur les parchemins du Dévoreur de noms concerne le Chœur et sera traité séparément.
+
+**Prochaine étape** — Arbitrer les offres spéciales et le protocole d’équilibrage de 3a.5. Les valeurs des trois finales et la durée de Vulnérabilité restent inchangées à la réception.
+
 ## 22 décembre 2026 · Lot 3a.3b validé et intégré sur `main`
 
 Base documentaire `30b101c`. Les trois agents ont livré les reliques d’événement, les effets de contact et les contrôles. Le [guide d’essai](Veille-3a3b.md#essai-du-22-décembre-2026) détaille les parcours, les scripts et les précisions de règle à apprécier en jeu. Le résultat est enregistré avant l’animation. Le dialogue laisse le vainqueur visible et la reprise retrouve le choix enregistré.

@@ -4,6 +4,12 @@
 
 Les scripts sans chemin se trouvent dans `src/`. La version de référence est Godot 4.8, avec scripts GDScript et catalogues JSON.
 
+## Finales et trajet · 3a.4
+
+`abbey.gd` sépare la v6 du catalogue de monde 5 et de la [ressource du bestiaire](../../data/bestiary_v4.json). Le tirage local du boss initialise le sommet et le modèle de carte. L’affichage lit cette identité sans tirage. [La vue de carte](../../src/abbey_view.gd) distingue la consultation de l’activation. Le trajet repasse par les sorties autorisées et `Journey.travel`. L’introduction est un état d’affichage à l’entrée, indépendant du combat déjà sauvegardé.
+
+[FinaleAI](../../src/finale_ai.gd) traite les invocations et les contrôles d’état. [BossRegister](../../src/boss_register.gd) déplace les identifiants d’exemplaire entre les piles et le registre. Les données de reprise comprennent les compteurs d’effacement, les choix en cours et la phase ennemie par acteur. Les aperçus restent hors des flux du jeu. Voir les [scénarios de recette](Veille-3a4.md).
+
 ## Où chercher
 
 | Besoin | Points d’entrée à contrôler |

@@ -157,7 +157,7 @@ func _read(file: String) -> Dictionary:
 				continue
 			if item.temporary != true or not data.active.has("combat"):
 				return {}
-			if item.card_id == "curse.guilt": continue
+			if item.card_id in Catalog.ENEMY_CURSES: continue
 			if catalog.deck_id == Catalog.ROGUE_DECK:
 				if item.card_id == "rogue.r21": return {}
 			elif catalog.deck_id != Catalog.MAGE_DECK or not catalog.models[item.card_id].has("rarity") or item.card_id == "mage.l06":
@@ -220,6 +220,7 @@ static func _valid(data: Dictionary) -> bool:
 		if not _integer_string(entry.get("seed")):
 			return false
 		if not Chronicle.Combat.Relics.valid_history(entry): return false
+		if not _valid_final_fragment(entry): return false
 		if not entry.get("stats") is Dictionary or not entry.get("metrics") is Dictionary or not entry.get("death_cause") is String:
 			return false
 		if entry.has("gold") or entry.has("bounty_gold"):
@@ -308,6 +309,16 @@ static func _valid(data: Dictionary) -> bool:
 	var discount = state.passive_state.get("discounted")
 	return discount == null or discount in state.hand
 
+static func _valid_final_fragment(entry: Dictionary) -> bool:
+	var abbey := preload("res://src/abbey.gd")
+	var fragments = entry.get("fragments",{})
+	if not fragments is Dictionary: return false
+	if not entry.has("adventure_version"):
+		return not fragments.has(abbey.END)
+	if entry.adventure_version != 6 or entry.get("adventure") != true: return false
+	if entry.get("result") != "world_test": return not fragments.has(abbey.END)
+	return fragments.get(abbey.END) == abbey.final_boss(entry.seed.to_int())
+
 static func _integer_string(value: Variant) -> bool:
 	return value is String and value.is_valid_int() and str(value.to_int()) == value
 
@@ -315,19 +326,28 @@ static func _integer_string(value: Variant) -> bool:
 # Les copies du Pilleur sont contrôlées séparément par RogueState.
 static func _valid_abbey_effects(state: Dictionary, deck: Dictionary) -> bool:
 	var remaining := 0
+	var oblivion := 0
 	if state.has("formation"):
 		if not Chronicle.Combat.Formation.Theft.valid(state,Chronicle.Combat.Formation.MODELS): return false
 		for unit in state.formation.units:
 			if unit.model in ["confessor","scribe","faceless_brother"]:
 				remaining += unit.ai.accusations
+			if unit.model == "faceless_abbot":
+				var model: Dictionary = Chronicle.Combat.Formation.MODELS[unit.model]
+				oblivion = unit.ai.parasites * model.actions.parasites.oblivion
+				var catalog := Catalog.for_combat(Catalog.revision(deck.catalog_version))
+				for id in unit.ai.erased:
+					var item := Instance.find(deck,id)
+					if not Chronicle.Combat.Register.eligible(item,catalog.models[item.card_id]): return false
 	var rogue = state.get("rogue",{})
 	if not rogue is Dictionary or not rogue.get("copies",[]) is Array: return false
 	for item in deck.instances:
-		if item.card_id != "curse.guilt": continue
+		if item.card_id not in Catalog.ENEMY_CURSES: continue
 		if not item.get("temporary",false): return false
 		if not rogue.get("copies",[]).any(func(row): return row is Dictionary and row.get("id") == item.instance_id):
-			remaining -= 1
-	return remaining == 0
+			if item.card_id == "curse.guilt": remaining -= 1
+			else: oblivion -= 1
+	return remaining == 0 and oblivion == 0
 
 # Vérifier les sources d'après la révision sauvegardée sans déclencher leurs effets.
 static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary) -> bool:
@@ -407,8 +427,10 @@ static func _valid_combat(state: Variant, instances: Array) -> bool:
 			return false
 		if state.formation.phase:
 			if not state.get("hand") is Array or state.get("casting",{}).get("choice",{}) != {}: return false
-			# Après défausse, une prime gagnée pendant la phase ennemie peut refaire la main.
-			if not state.hand.is_empty():
+			# Une restitution due au poison ou à une riposte précède la prochaine pioche.
+			if state.formation.get("encounter") == "faceless_abbot":
+				if state.hand.size() != state.formation.units.front().ai.returned: return false
+			elif not state.hand.is_empty():
 				var ledgers := 0
 				for pact in state.get("pacts",[]):
 					if pact.trigger == "ledger": ledgers += 1
@@ -422,6 +444,8 @@ static func _valid_combat(state: Variant, instances: Array) -> bool:
 	if state.hp < 1 or state.turn < 1 or state.energy < 0:
 		return false
 	var cards: Array = state.get("exhausted", []).duplicate()
+	if state.get("formation",{}).get("encounter") == "faceless_abbot":
+		cards.append_array(state.formation.units.front().ai.erased)
 	for spell in state.get("casting", {}).get("entries", []):
 		cards.append(spell.instance_id)
 	for pile in ["hand", "draw_pile", "discard"]:

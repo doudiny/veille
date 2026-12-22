@@ -4,6 +4,14 @@
 
 ## Décisions à conserver
 
+### Réception des finales · 22 décembre 2026
+
+Le joueur valide [3a.4](Veille-3a4.md), demande son intégration sur `main` et un commit. Le déplacement direct et les trois boss sont reçus ensemble. Les mesures du [simulateur](PROGRESS.md#simulation-intermédiaire) alimentent la discussion de 3a.5. Aucun réglage ni démarrage de ce lot n’est demandé.
+
+### Déplacement direct · 22 décembre 2026
+
+Le joueur demande qu’un seul clic sur une destination accessible suffise. Supprimer la confirmation de voyage pour éviter une seconde action systématique. Le survol et le focus gardent leur rôle de consultation. Avant le clic, le bas de la carte rappelle que le trajet est définitif ou, si le combat du beffroi est proposé, affiche sa récompense. Les choix d’événement, d’achat et d’abandon restent distincts. Cette correction accompagne le lancement demandé de [3a.4](Veille-3a4.md).
+
 ### Réception de 3a.3b
 
 Le 22 décembre 2026, le joueur confirme les corrections de choix et de lisibilité du Mage et valide l’intégration de 3a.3b sur `main`. Les effets et les coûts sont conservés.

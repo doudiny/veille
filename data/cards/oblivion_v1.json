@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "cards": [
+    {
+      "id":"curse.oblivion",
+      "name":"Oubli",
+      "type":"skill",
+      "cost":0,
+      "target":"self",
+      "hint":"Défaussez une autre carte au choix",
+      "description":"Malédiction temporaire. Pour 0 énergie, défaussez une autre carte de votre main au choix, puis épuisez cet exemplaire. Injouable seul. Disparaît à la fin du combat.",
+      "curse":true,
+      "keywords":["exhaust"],
+      "effects":[{"op":"discard_other","value":{"base":1}}]
+    }
+  ]
+}

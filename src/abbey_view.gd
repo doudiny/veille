@@ -2,6 +2,7 @@ extends Control
 
 const J = preload("res://src/journey.gd")
 const Ritual = preload("res://src/event_view.gd")
+const BossView = preload("res://src/boss_view.gd")
 const M = J.Map
 const Card = preload("res://src/card_button.gd")
 const INK = Color("0e1b26")
@@ -20,17 +21,8 @@ var snapshot := {}
 var hover_label: Label
 var route_note := ""
 var legend: Control
-var selected := ""
+var traveling := false
 var focused_offer: Button
-var confirmation: Label
-var confirm: Button
-var bell_promise: Label
-var wallet_label: Label
-
-func caption(id: String) -> String:
-	for node in snapshot.nodes:
-		if node.id == id: return node.label
-	return ""
 
 func text_at(value: String, x: float, y: float, width: float, size_px: int, tint: Color, serif := false) -> Label:
 	var item: Label = ui.label_at(self,value,size_px,tint)
@@ -69,7 +61,7 @@ func build(owner_ui, journal := false, story := false) -> void:
 	text_at("%d / %d PV    ·    %d PO" % [s.hp,s.max_hp,s.gold],410,39,275,19,GREEN)
 	var count: int = ui.book.active.deck.instances.size() if not ui.book.active.is_empty() else j.fight.deck.instances.size()
 	text_at("%s    ·    %d cartes" % [j.run.artifact.name,count],400,75,300,15,MUTED)
-	text_at("BOSS DU BEFFROI" if s.world.version >= 3 else "RENCONTRE FINALE",780,35,340,14,GOLD)
+	text_at("BOSS DE L’ABBAYE" if s.world.version >= 3 else "RENCONTRE FINALE",780,35,340,14,GOLD)
 	text_at(M.E.group(s.world.boss).name,780,64,340,21,PALE,true)
 	if journal:
 		show_log()
@@ -92,23 +84,27 @@ func show_routes() -> void:
 	chart.size = Vector2(1280 if use_design else 1000,625)
 	chart.position = -ui.page.position
 	chart.clip_contents = true
-	chart.connect("node_requested",select)
+	chart.connect("node_requested",travel)
 	chart.connect("node_hovered",inspect)
 	chart.call("present_map",snapshot)
+	var finale := snapshot.has("boss_id")
+	if finale:
+		BossView.portrait(self,snapshot.boss_id,1076 if use_design else 1060)
 	if not use_design:
 		text_at("L’Abbaye",920,-32,280,26,GOLD,true)
 		text_at("Étape %d / 15" % snapshot.step,920,6,280,17,PALE)
-		text_at("Rencontre finale" if snapshot.legacy_mini else "Boss du beffroi",920,36,280,14,MUTED)
+		text_at("Rencontre finale" if snapshot.legacy_mini else "Boss de l’abbaye",920,36,280,14,MUTED)
 		text_at(snapshot.boss_label,920,56,280,18,PALE,true)
-		action("Zoom",936,94,114,func(): chart.toggle_zoom())
-		action("Légende",1060,94,124,func(): legend.visible = not legend.visible)
+		var tools_y := 250 if finale else 94
+		action("Zoom",936,tools_y,114,func(): chart.toggle_zoom())
+		action("Légende",1060,tools_y,124,func(): legend.visible = not legend.visible)
 		legend = Control.new()
-		legend.position = Vector2(975,160)
-		legend.size = Vector2(200,380)
+		legend.position = Vector2(975,tools_y+54)
+		legend.size = Vector2(200,560-legend.position.y)
 		add_child(legend)
 		legend.draw.connect(draw_legend)
 	var s := j.state
-	wallet_label = text_at("TEST  ·  Graine %s   /   %s    ·    %d/%d PV    ·    %d PO    ·    %d cartes" % [
+	text_at("TEST  ·  Graine %s   /   %s    ·    %d/%d PV    ·    %d PO    ·    %d cartes" % [
 		s.world.seed,j.run.hero.name,s.hp,s.max_hp,s.gold,ui.book.active.deck.instances.size()],-68,588,570,15,GREEN)
 	if s.path.size() > 1 and j.visit.has("loot") and j.visit.loot.category != "ordinary":
 		route_note = "Salle  +%d PO    ·    Primes déjà reçues  +%d PO" % [j.visit.loot.gold,j.visit.loot.bounty]
@@ -116,12 +112,13 @@ func show_routes() -> void:
 		route_note = Ritual.lantern(s)
 	hover_label = text_at(route_note,515,588,520,15,GOLD)
 	ui.deck_button(self).position = Vector2(1058,581)
-	confirmation = text_at("Sélectionne un sceau doré.",-64,630,385,16,PALE)
-	confirm = action("Confirmer le déplacement",326,620,263,ui.map_action.bind("travel",self))
-	confirm.disabled = true
 	if s.world.version >= 5 and M.BELL in j.exits() and "appel_repondu" in s.facts:
-		bell_promise = text_at(Ritual.promise("drowned_bell"),-58,583,1080,16,GOLD)
-		bell_promise.hide()
+		var promise := text_at("Beffroi  ·  " + Ritual.promise("drowned_bell"),-64,618,660,14,GOLD)
+		promise.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		promise.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		promise.size.y = 44
+	else:
+		text_at("Clique sur un sceau doré pour avancer. Aucun retour possible.",-64,630,660,16,PALE)
 	action("Journal",612,620,145,ui.map_journal)
 	action("Retour aux profils",769,620,205,ui.show_classes)
 	action("Abandonner",986,620,190,ui.confirm_abandon)
@@ -131,7 +128,7 @@ func draw_legend() -> void:
 	for key in snapshot.legend:
 		Preview.glyph(legend,key,Vector2(12,y),GOLD)
 		legend.draw_string(FONT,Vector2(45,y+6),snapshot.legend[key],HORIZONTAL_ALIGNMENT_LEFT,150,16,PALE)
-		y += 36
+		y += mini(36,int(legend.size.y/snapshot.legend.size()))
 
 func inspect(id: String) -> void:
 	if not is_instance_valid(hover_label): return
@@ -141,15 +138,12 @@ func inspect(id: String) -> void:
 			hover_label.text = node.label + ("   ·   "+node.hint if node.has("hint") else "")
 			break
 
-func select(id: String) -> void:
-	if id not in j.exits(): return
-	selected = id
-	if bell_promise:
-		bell_promise.visible = selected == M.BELL
-		hover_label.visible = not bell_promise.visible
-		wallet_label.visible = not bell_promise.visible
-	confirm.disabled = false
-	confirmation.text = caption(id)+"    ·    Aucun retour possible"
+func travel(id: String) -> void:
+	# Une ancienne vue ne peut plus valider une destination du nouvel écran.
+	if traveling or not is_inside_tree() or j.state.mode != "map" or id not in j.exits(): return
+	traveling = true
+	ui.map_action("travel",id)
+	if is_inside_tree(): traveling = false
 
 func show_scene() -> void:
 	if j.room.get("scene") in J.Events.SCENES:

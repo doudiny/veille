@@ -9,7 +9,8 @@ const HISTORY = ["study_watcher","study_bell_ringer","study_ash_sister","study_b
 const ORDER = ["pit_hound","pit_pack","penitent","undertaker","chain_monk","wax_child","executioner","prior","great_ringer"]
 const CHOIR = ["mourner","blind_copyist","choir_knight","dissonant_cantor","confessor","headless_saint","matron","name_devourer","twins"]
 const EVENTS = ["drowned_bell","faceless_brother","last_faithful"]
-const PAGES = [HISTORY,ORDER,CHOIR,EVENTS]
+const FINALES = ["faceless_abbot","candle_widow"]
+const PAGES = [HISTORY,ORDER,CHOIR,EVENTS,FINALES]
 const GOLD = Color("edc07b")
 const INK = Color("0b1620")
 const WHITE = Color("edf4ec")
@@ -20,6 +21,11 @@ const LORA = preload("res://veille_visuals/Lora_700Bold.ttf")
 
 const GUILT = "Une Malédiction temporaire rejoint la défausse. Épuise-la pour 1 énergie. Chaque exemplaire en main en fin de tour te coûte 3 PV, même sous armure."
 const OBSERVATIONS = {
+	"faceless_abbot":"Il efface jusqu’à trois cartes. Retire-lui 25 PV pour récupérer la plus ancienne. À 87 PV, il déchire son registre et gagne 2 Rage.",
+	"candle_widow":"Elle commence seule. Chaque cierge détruit lui donne 1 Rage. À 60 PV ou sans cierge, elle absorbe ceux qui restent et récupère 8 PV par flamme.",
+	"candle_father":"Il donne 6 armure à la Veuve avant que la Mère agisse.",
+	"candle_mother":"Elle rend 4 PV à la Veuve avant que l’Enfant agisse.",
+	"candle_child":"Il frappe en dernier et inflige 4 dégâts.",
 	"drowned_bell":"Au fond du puits, on a frappé trois fois. Le Sonneur répète son cycle. Chaque charge de Rage ajoute 1 dégât à chacun des quatre impacts du glas.",
 	"faceless_brother":"À 32 PV, il emprunte ton visage et attaque selon ta classe. Puis il alterne garde et attaque. Le vol initial est réduit si tu réussis le test au confessionnal.",
 	"last_faithful":"À 38 PV, il éteint sa lanterne et gagne 3 Rage. Il ne peut plus se soigner. Ses trois attaques infligent alors 15, 3 × 6 ou 11 dégâts avec 8 armure.",
@@ -72,7 +78,7 @@ var move_index := 0
 var details := Control.new()
 const PORTRAIT_ORIGIN := Vector2(314,75)
 var page_index := 0
-var last_seen := [HISTORY[0], ORDER[0], CHOIR[0], EVENTS[0]]
+var last_seen := [HISTORY[0], ORDER[0], CHOIR[0], EVENTS[0], FINALES[0]]
 var lead := 0
 var gesture_actors := []
 var gesture_phases := []
@@ -185,10 +191,13 @@ func build(previous: String, choose: Callable) -> void:
 	action("Retour à l’aventure",Rect2(878,14,218,42),choose.bind(""))
 	var modes := ButtonGroup.new()
 	var group := ButtonGroup.new()
+	var x := 353
 	for page in PAGES.size():
 		var history := page == 0
-		var tab := action(["Aventure","Cycles","Chœur","Événements"][page],Rect2(390+111*page,15,137 if page == 3 else 106,40),switch_to.bind(page))
-		tab.name = "Tab_"+["history","cycles","choir","events"][page]
+		var width: int = [104,87,88,132,74][page]
+		var tab := action(["Aventure","Cycles","Chœur","Événements","Boss"][page],Rect2(x,15,width,40),switch_to.bind(page))
+		x += width+6
+		tab.name = "Tab_"+["history","cycles","choir","events","boss"][page]
 		tab.add_theme_font_size_override("font_size",15)
 		tab.toggle_mode = true
 		tab.button_group = modes
@@ -197,6 +206,7 @@ func build(previous: String, choose: Callable) -> void:
 		var y := 140
 		for key in PAGES[page]:
 			var kinds := {"study_watcher":"ADVERSAIRES","study_drowned_ringer":"PUITS · ANCIENNE VERSION",
+				"faceless_abbot":"SALLE DES NOMS","candle_widow":"CHAPELLE DES ABSENTS",
 				"drowned_bell":"LE BEFFROI","faceless_brother":"LE CONFESSIONNAL","last_faithful":"LES TROIS CIERGES",
 				"pit_hound":"ADVERSAIRES","executioner":"ÉLITES","great_ringer":"BOSS",
 				"mourner":"ADVERSAIRES","matron":"ÉLITES"}
@@ -204,14 +214,18 @@ func build(previous: String, choose: Callable) -> void:
 				headings[page].append(text_at(self,kinds[key],Rect2(24,y,286,26),13,GOLD))
 				y += 33 if history else 27
 			var encounter: Dictionary = Field.Encounters.trials[key]
-			var row := Rect2(60,y,250,50) if history else Rect2(24,y,286,50 if page == 3 else 35)
+			var row := Rect2(60,y,250,50) if history else Rect2(24,y,286,50 if page >= 3 else 35)
 			var b := action(encounter.name,row,inspect.bind(key))
 			b.name = "Trial_"+key
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.toggle_mode = true
 			b.button_group = group
 			buttons[key] = b
-			y += 76 if page == 3 else 61 if history else 41
+			y += 76 if page >= 3 else 61 if history else 41
+	headings[4].append(text_at(self,"SOMMET DU BEFFROI",Rect2(24,346,286,26),13,GOLD))
+	headings[4].append(action("Grand Sonneur   ›   Cycles",Rect2(24,373,286,50),func():
+		last_seen[1] = "great_ringer"
+		switch_to(1)))
 	var hint := text_at(self,"Retrouve les élites dans Cycles et Chœur, le Grand Sonneur dans Cycles.",Rect2(24,532,282,70),15,GREY)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	headings[0].append(hint)
@@ -266,6 +280,7 @@ func inspect(key: String) -> void:
 	var model: Dictionary = Field.MODELS[actor]
 	# Pieds et échelle fixes, y compris lors d'une attaque. Les effets s'arrêtent au cadre.
 	var scales := {"watcher":1.06,"bell_ringer":1.00,"drowned_ringer":1.00,
+		"faceless_abbot":1.0,"candle_widow":1.0,
 		"drowned_bell":.83,"faceless_brother":.83,"last_faithful":.83,
 		"ash_sister":1.21,"bearer":1.08,"pit_hound":1.04,"wax_child":1.31,"penitent":1.02,
 		"chain_monk":.99,"executioner":1.02,"great_ringer":.97,"prior":1.09,"headless_saint":1.08,
@@ -318,7 +333,13 @@ func inspect(key: String) -> void:
 			lines.append("Attaque   ·   %d dégâts" % amount)
 	else:
 		moves = performers[lead].actions.duplicate()
-		if key in EVENTS:
+		if key == "faceless_abbot":
+			title = "LE REGISTRE   ·   AVANT LA DÉCHIRURE"
+			lines = ["Lecture · 12 armure","Rature · Efface une carte et frappe à 6","Plume acérée · 5 × 3 dégâts","Correction · 8 armure et Faiblesse 1"]
+		elif key == "candle_widow":
+			title = "LES TROIS CIERGES   ·   14 PV CHACUN"
+			lines = ["Tour 1 · Invoque les trois cierges","Tour 2 · Étreinte, 10 dégâts","Père · 6 armure à la Veuve","Mère · 4 PV à la Veuve","Enfant · 4 dégâts"]
+		elif key in EVENTS:
 			match key:
 				"drowned_bell":
 					moves = ["flow","inhale","toll","reflux","listen"]
@@ -358,7 +379,7 @@ func inspect(key: String) -> void:
 	_update_button()
 	text_at(details,title,Rect2(747,252,340,30),13,GOLD)
 	for i in lines.size():
-		var marker := "•" if CHOIR_SECTIONS.has(key) or key in EVENTS else "%02d" % (i+1)
+		var marker := "•" if CHOIR_SECTIONS.has(key) or key in EVENTS or key in FINALES else "%02d" % (i+1)
 		text_at(details,marker,Rect2(747,289+32*i,36,28),15,TEAL)
 		text_at(details,lines[i],Rect2(785,289+32*i,310,28),15 if lines[i].length() > 35 else 16,WHITE)
 
@@ -455,6 +476,7 @@ func play_next() -> void:
 	var second := key in ["claws","frenzy","howl","volley","second_bell","swing_ii","last_bell"]
 	if not gesture_phases.is_empty(): second = gesture_phases[move_index] == 2
 	if selected in EVENTS: second = key in ["warrior","defend","mage","rogue","despair","frenzy","oath"]
+	if selected in FINALES: second = key in ["parasites","ink","tear","last_correction","howl","hands","despair","ashes"]
 	if selected in ["matron","twins"]:
 		survivor = second or key in ["rip","mourn"]
 		queue_redraw()
@@ -493,6 +515,8 @@ static func intentions(ui, frame: Control) -> void:
 		var settled: Dictionary = ending.get(unit.id,{})
 		var title: String = data.name + ("  ·  II" if unit.ai.phase == 2 else "")
 		var action_name: String = plan.get("name","Action résolue")
+		if unit.id in plans.get(units[0].id,{}).get("absorb",[]):
+			action_name = "Absorption"
 		var effect := PackedStringArray()
 		# L’aventure désigne un groupe, la fiche décrit l’adversaire qui agit.
 		var entry: String = "pit_pack" if fight.formation.encounter == "pit_pack" else unit.model
@@ -529,7 +553,8 @@ static func intentions(ui, frame: Control) -> void:
 		if plan.has("heal"):
 			effect.append("+%d PV" % plan.heal)
 		if plan.has("support"):
-			guide = {"dogs":"Chiens","allies":"Alliés","twins":"Jumeaux"}[plan.support]
+			guide = {"dogs":"Chiens","allies":"Alliés","twins":"Jumeaux","widow":"Pour la Veuve"}[plan.support]
+			if unit.model == "candle_widow": guide = "Pour les cierges"
 			if plan.get("failed",false):
 				effect.clear()
 				guide = "Cibles perdues"
@@ -541,12 +566,24 @@ static func intentions(ui, frame: Control) -> void:
 			effect.append("puis fond")
 		if plan.has("effects"):
 			action_name = plan.name if ui.known_transformation else "???"
-			effect.append("Transformation sans attaque")
+			if not plan.has("absorb"):
+				effect.append("Transformation sans attaque")
 			note += "\nLa transformation occupe toute son action."
 			if ui.known_transformation and unit.model == "great_ringer":
 				note += "\nLa Résonance se dissipe et le Grand Sonneur gagne 1 Rage."
 			if ui.known_transformation and unit.model in ["scribe","eraser"]:
 				note += "\nLe survivant gagne 2 Rage et 10 armure."
+		if plan.get("erase",false):
+			guide = "Efface une carte si possible"
+		if plan.has("oblivion"):
+			guide = "%d Malédictions temporaires" % plan.oblivion
+			note += "\nOubli · 0 énergie. Défausse une autre carte puis épuise cet exemplaire. Impossible sans autre carte."
+		if plan.has("summon"): guide = "3 cierges à 14 PV"
+		if plan.has("absorb"):
+			var count: int = plan.absorb.size()
+			guide = "Aucun cierge" if count == 0 else "1 cierge absorbé" if count == 1 else "%d cierges absorbés" % count
+		if unit.model == "candle_widow" and unit.ai.get("pending_rage",0) > 0:
+			note += "\nÀ la prochaine intention, +%d Rage." % unit.ai.pending_rage
 		if unit.model == "name_devourer":
 			note += "\nDans %d PV retirés, restitution du plus ancien vol actif." % [data.release_every-unit.ai.theft_loss]
 		if unit.model in ["blind_copyist","name_devourer","eraser"]:

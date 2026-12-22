@@ -181,7 +181,7 @@ func _layout():
     toggle.text = "Légende    −" if legend else "Légende    +"
     loupe.text = "Vue complète" if zoom else "Agrandir"
     for b in [toggle,loupe]:
-        b.position=Vector2(field+18, h-52 if b==loupe else h*.254)
+        b.position=Vector2(field+18, h-52 if b==loupe else h*(.47 if model.has("boss_id") else .254))
         b.size=Vector2(panel-36,35)
     queue_redraw()
 
@@ -283,7 +283,7 @@ func _draw():
     draw_line(Vector2(field,0),Vector2(field,h),border,2)
     _text("L’ABBAYE",field,h*.067,panel,23,WAX,HORIZONTAL_ALIGNMENT_CENTER)
     _text("Étape %02d   /   %02d"%[model.step,model.total_steps],field,h*.118,panel,17,BONE,HORIZONTAL_ALIGNMENT_CENTER)
-    _text("Rencontre finale" if model.get("legacy_mini",false) else "Boss du beffroi",field,h*.171,panel,13,DIM,HORIZONTAL_ALIGNMENT_CENTER)
+    _text("Rencontre finale" if model.get("legacy_mini",false) else "Boss de l’abbaye",field,h*.171,panel,13,DIM,HORIZONTAL_ALIGNMENT_CENTER)
     var name_px:=clampi(int((panel-22)*16/maxf(1,FONT.get_string_size(model.boss_label,0,-1,16).x)),11,17)
     _text(model.boss_label,field,h*.217,panel,name_px,BONE,HORIZONTAL_ALIGNMENT_CENTER)
     for b in [toggle,loupe]:

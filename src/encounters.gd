@@ -7,7 +7,8 @@ const STUDIES = ["watcher", "bell_ringer", "ash_sister", "bearer", "drowned_ring
 static var bestiary := read("bestiary_v1")
 static var choir := read("bestiary_v2")
 static var events := read("bestiary_v3")
-static var models := read("enemies").merged(bestiary.get("models", {})).merged(choir.get("models", {})).merged(events.get("models", {}))
+static var finals := read("bestiary_v4")
+static var models := read("enemies").merged(bestiary.get("models", {})).merged(choir.get("models", {})).merged(events.get("models", {})).merged(finals.get("models", {}))
 static var catalog := read("encounters")
 static var trials := _trials()
 # Les poids de la carte v3 référencent aussi des groupes historiques et du bestiaire.
@@ -24,6 +25,7 @@ static func _trials() -> Dictionary:
 			"category":"quest" if id == "drowned_ringer" else "ordinary"}
 	groups.merge(choir.get("groups", {}))
 	groups.merge(events.get("groups", {}))
+	groups.merge(finals.get("groups", {}))
 	return groups
 
 static func group(id: String) -> Dictionary:
@@ -60,8 +62,8 @@ static func valid_action(a: Variant) -> bool:
 	for flag in ["bell", "suicide"]:
 		if a.has(flag) and (a[flag] != true or not a.has("damage")): return false
 	if a.has("support"):
-		if a.support not in ["allies","dogs","twins"] or a.get("target") != "self": return false
-		if not (a.has("rage") or a.has("block") or (a.has("heal") and a.support == "dogs")): return false
+		if a.support not in ["allies","dogs","twins","widow"] or a.get("target") != "self": return false
+		if not (a.has("rage") or a.has("block") or (a.has("heal") and a.support in ["dogs","widow"])): return false
 	if a.has("steal_gold") and (not a.has("damage") or not positive(a.steal_gold)): return false
 	if a.has("cleanse") and (a.cleanse != true or not a.has("block")): return false
 	if a.has("reduced") and (not positive(a.reduced) or not positive(a.get("steal")) or a.reduced > a.steal): return false
@@ -69,16 +71,20 @@ static func valid_action(a: Variant) -> bool:
 		if not a.has("block") or not positive(a.get("first_rage")) or not positive(a.get("later_rage")): return false
 	if a.has("restore") and (a.restore != true or not a.has("damage")): return false
 	if a.has("resistance") and (not positive(a.resistance) or not a.has("block")): return false
-	var ops := ["steal","guilt","damage","block","pass","status","remove","heal","effects","rage","bind"].filter(func(k): return a.has(k))
+	if a.has("erase") and (a["erase"] != true or not a.has("damage")): return false
+	if a.has("heal_per_candle") and (not a.has("effects") or not positive(a.heal_per_candle)): return false
+	var ops := ["steal","guilt","damage","block","pass","status","remove","heal","effects","rage","bind","oblivion","summon"].filter(func(k): return a.has(k))
 	if a.has("damage") and a.has("status"):
 		if not S.catalog().has(a.status) or not positive(a.get("duration")): return false
 		ops.erase("status")
-	if a.has("damage") and a.has("block"):
+	if (a.has("damage") or a.has("status")) and a.has("block"):
 		if not positive(a.block): return false
 		ops.erase("block")
 	if ops.size() != 1:
 		return false
 	match ops[0]:
+		"summon": return a.get("target") == "self" and a.summon == ["candle_father","candle_mother","candle_child"]
+		"oblivion": return a.get("target") == "player" and positive(a.oblivion)
 		"steal": return a.get("target") == "player" and positive(a.steal)
 		"guilt": return a.get("target") == "player" and a.guilt == true
 		"rage": return a.get("target") == "self" and positive(a.rage)
@@ -127,6 +133,9 @@ static func valid_model(m: Variant) -> bool:
 		if not phase is Dictionary:
 			return false
 		var fixed := []
+		if phase.has("script"):
+			if not phase.script is Array or phase.script.is_empty() or not phase.has("weighted"): return false
+			fixed.append_array(phase.script)
 		if phase.has("opening"):
 			fixed.append(phase.opening)
 		if phase.has("cycle"):
@@ -248,8 +257,41 @@ static func valid_events(data: Dictionary) -> bool:
 		and knight.actions.prayer.has("heal") and knight.actions.prayer.target == "self" \
 		and knight.phases.all(func(p): return p.get("weighted",[]).size() == 3)
 
+static func valid_finals(data: Dictionary) -> bool:
+	if data.get("schema_version") != 4 or not data.get("models") is Dictionary or not data.get("groups") is Dictionary:
+		return false
+	var required := {
+		"faceless_abbot":[["read","erase","quill","correction"],["erase","quill","sentence","correction"],["parasites","ink","tear","last_correction"]],
+		"candle_widow":[["light","embrace"],["embrace","tears","protect","lament"],["howl","hands","despair","ashes"]]
+	}
+	var candles := {"candle_father":"shield","candle_mother":"mend","candle_child":"strike"}
+	if data.models.size() != 5 or data.groups.size() != 2: return false
+	for id in required:
+		var m = data.models.get(id)
+		var group_data = data.groups.get(id)
+		if not valid_model(m) or m.get("bodies") != 1 or not m.has("transition") or not m.transition.has("hp"): return false
+		if not group_data is Dictionary or group_data.get("positions") != [id] or group_data.get("category") != "boss" or group_data.get("name") != m.name: return false
+		if m.phases[0].get("script") != required[id][0] or m.phases[1].has("script"): return false
+		for i in 2:
+			var options: Array = m.phases[i].get("weighted",[])
+			if options.map(func(row): return row.action) != required[id][i+1]: return false
+			if options.reduce(func(total,row): return total + row.weight,0) != 100: return false
+	for id in candles:
+		var m = data.models.get(id)
+		if not valid_model(m) or m.get("bodies") != 0 or m.has("transition") or m.phases[0].get("cycle") != [candles[id]]: return false
+		if m.max_hp != 14 or m.actions.size() != 1: return false
+	var abbot: Dictionary = data.models.faceless_abbot
+	var widow: Dictionary = data.models.candle_widow
+	return abbot.get("capacity") == 3 and abbot.get("return_every") == 25 and abbot.transition.action == "missing_page" \
+		and abbot.actions["erase"].get("erase") == true and abbot.actions.parasites.get("oblivion") == 2 \
+		and widow.transition.action == "last_grief" and widow.actions.light.get("summon") == candles.keys() \
+		and widow.actions.last_grief.has("heal_per_candle") and widow.actions.protect.get("support") == "allies" \
+		and data.models.candle_father.actions.shield.get("support") == "widow" \
+		and data.models.candle_father.actions.shield.has("block") and data.models.candle_child.actions.strike.has("damage") \
+		and data.models.candle_mother.actions.mend.get("support") == "widow" and data.models.candle_mother.actions.mend.has("heal")
+
 static func valid(data: Dictionary) -> bool:
-	if not valid_trials(bestiary) or not valid_choir(choir) or not valid_events(events): return false
+	if not valid_trials(bestiary) or not valid_choir(choir) or not valid_events(events) or not valid_finals(finals): return false
 	if not data.get("limits") is Dictionary or not data.get("groups") is Dictionary or data.groups.is_empty():
 		return false
 	for id in models:

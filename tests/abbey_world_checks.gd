@@ -23,7 +23,7 @@ func _initialize() -> void:
 	quit(0 if check("user://tests/abbey_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]) else 1)
 
 static func check(directory: String) -> bool:
-	assert(M.VERSION == 5 and graphs())
+	assert(M.VERSION == 6 and graphs())
 	var path := directory.path_join("reprise")
 	for version in [1,2]:
 		assert(legacy(version,path))
@@ -92,7 +92,8 @@ static func composition(id: String, room: Dictionary, totals: Dictionary, versio
 		assert(d >= table[key][0] and d <= table[key][1])
 		totals.elites[key] = totals.elites.get(key,0)+1
 	elif room.kind == "boss":
-		assert(id == M.END and d == 15 and key == BOSS and pos == [BOSS])
+		assert(id == M.END and d == 15 and pos == [key])
+		assert(key in M.BOSSES if version == 6 else key == BOSS)
 	else:
 		assert(room.kind == "combat" and d in range(1,15))
 		var area := M.segment(d)
@@ -107,18 +108,32 @@ static func composition(id: String, room: Dictionary, totals: Dictionary, versio
 			totals.models[area][model] = totals.models[area].get(model,0)+1
 		if id == M.BELL:
 			assert(pos.size() == 2 and "bell_ringer" in pos)
-			assert(M.encounter(room,["appel_repondu"]) == ("drowned_bell" if version == 5 else "office_noye"))
+			assert(M.encounter(room,["appel_repondu"]) == ("drowned_bell" if version >= 5 else "office_noye"))
 			assert(M.encounter(room,["corde_coupee"]) == key)
 		else:
 			assert(M.encounter(room,["appel_repondu"]) == key)
 	return true
 
 static func graphs(version := 3) -> bool:
+	var bosses := {}
+	var rng := RandomNumberGenerator.new()
 	var totals := {"models":{"early":{},"middle":{},"late":{}},"elites":{},"routes":0,"safe":0,
 		"sizes":{"early":[0,0,0,0,0,0],"middle":[0,0,0,0,0,0],"late":[0,0,0,0,0,0]}}
 	for n in range(1,1001):
 		var w := M.generate(n) if version == M.VERSION else M.generate(n,version)
-		assert(not w.has("error") and w.version == version and w.catalog == version-1 and w.boss == BOSS,str(n))
+		assert(not w.has("error") and w.version == version and w.catalog == version-1,str(n))
+		assert(w.boss == w.rooms[M.END].base)
+		if version == 6:
+			rng.seed = M.local_seed(n,"final_v6")
+			assert(w.boss == M.BOSSES[rng.randi_range(0,2)],str(n))
+			bosses[w.boss] = bosses.get(w.boss,0)+1
+			# Même graphe, mêmes événements, mêmes adversaires jusqu’au sommet.
+			var previous := M.generate(n,5)
+			assert(previous.boss == BOSS and previous.rooms[M.END].base == BOSS)
+			previous.rooms[M.END].base = w.boss
+			assert(previous.rooms == w.rooms,str(n))
+		else:
+			assert(w.boss == BOSS,str(n))
 		assert(w == M.generate(n,version) and M.Routes.valid(w.rooms),str(n))
 		assert(w.rooms[M.START].edges == ["1a","1c","1e","1g"])
 		assert(M.reaches_bell(w,M.WELL,[]) and M.reaches_bell(w,M.SECRET,["corde_coupee"]))
@@ -128,7 +143,8 @@ static func graphs(version := 3) -> bool:
 		# Toutes les voies sont ouvertes depuis le départ. Seuls les trois
 		# premiers rangs et le sommet peuvent divulguer une destination.
 		var snapshot := MapProjection.snapshot({"world":w,"path":[M.START],"facts":[]})
-		assert("Grand Sonneur" in snapshot.boss_label and not snapshot.legacy_mini)
+		assert(snapshot.boss_label == M.E.group(w.boss).name and not snapshot.legacy_mini)
+		if version < 6: assert("Grand Sonneur" in snapshot.boss_label)
 		assert(not snapshot.legend.has("miniboss") and not snapshot.legend.has("secret"))
 		for node in snapshot.nodes:
 			assert(node.id != M.SECRET and node.icon != "miniboss")
@@ -144,7 +160,10 @@ static func graphs(version := 3) -> bool:
 		for model in NEW_MODELS:
 			assert(totals.models[M.segment(NEW_MODELS[model])].has(model),model)
 		assert(totals.elites.has_all(ELITES_V4.keys()))
-	print("OK / Abbaye ",{3:"3a.1",4:"3a.2",5:"3a.3"}[version]," · graines 1–1000 · groupes par effectif de 0 à 5 et chemins ",totals)
+	if version == 6:
+		assert(bosses.size() == 3 and bosses.has_all(M.BOSSES))
+		print("Finales v6 · graines 1–1000 · 1/3 attendu par boss · observé ",bosses)
+	print("OK / Abbaye ",{3:"3a.1",4:"3a.2",5:"3a.3",6:"3a.4"}[version]," · graines 1–1000 · groupes par effectif de 0 à 5 et chemins ",totals)
 	return true
 
 # Les préparations de seuil et de reprise accélèrent seulement les combats

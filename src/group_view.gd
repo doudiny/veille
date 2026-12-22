@@ -21,6 +21,7 @@ const ENEMIES = {
 const TrialActor = preload("res://veille_visuals/enemies/abbey_cycles.tscn")
 # Assurer un intervalle entre la pointe des coiffes et l'intention pendant le mouvement.
 const HEIGHT_LIMITS = {"bell_ringer":.62,"drowned_ringer":.64,"bearer":.65,
+	"faceless_abbot":.62,"candle_widow":.62,
 	"drowned_bell":.62,"faceless_brother":.62,"last_faithful":.62,
 	"great_ringer":.63,"chain_monk":.65,"undertaker":.65,
 	"choir_knight":.62,"headless_saint":.64,"name_devourer":.62,"dissonant_cantor":.63,
@@ -28,6 +29,7 @@ const HEIGHT_LIMITS = {"bell_ringer":.62,"drowned_ringer":.64,"bearer":.65,
 # En formation serrée, laisser la place au museau, à la queue et à l’encensoir.
 # La petite silhouette de cire garde sa taille de duel.
 const WIDTHS = {"pit_hound":320.0,"ash_sister":270.0,"wax_child":166.0,
+	"candle_widow":315.0,"candle_father":180.0,"candle_mother":180.0,"candle_child":150.0,
 	"choir_knight":303.0,"headless_saint":309.0,"dissonant_cantor":292.0,"confessor":302.0}
 const Cycles = preload("res://veille_visuals/enemies/abbey_cycles.gd")
 var figures := {}
@@ -36,6 +38,8 @@ var action_seconds := 0.0
 var delayed := {}
 const WATCHER_FALL := .64
 var watcher_falls := {}
+var living_candles := {}
+const CANDLES := ["candle_father","candle_mother","candle_child"]
 var captions := Node2D.new()
 
 func _ready() -> void:
@@ -51,7 +55,9 @@ func restore_lineup(units: Array) -> void:
 	played.clear()
 	delayed.clear()
 	watcher_falls.clear()
+	living_candles.clear()
 	for unit in units:
+		if unit.model in CANDLES and unit.hp > 0: living_candles[unit.id] = true
 		if unit.hp <= 0: watcher_falls[unit.id] = 1.0
 	action_seconds = 0.0
 	lineup = units
@@ -99,6 +105,9 @@ func resolved_lineup(units: Array) -> void:
 	action_seconds = 0.0
 	lineup = units
 	_refresh_slots()
+	# Les emplacements restent stables après l’invocation. Une seule réaction
+	# pour tous les cierges touchés par une même attaque de zone.
+	var loss: bool = not lineup.is_empty() and lineup[0].model == "candle_widow" and _candles(lineup[0])
 	for unit in lineup:
 		var id: String = unit.id
 		var struck := impacts.any(func(h): return h.get("target_id") == id)
@@ -119,23 +128,47 @@ func resolved_lineup(units: Array) -> void:
 			delayed[id] = "death" if unit.hp <= 0 else "hurt"
 		else:
 			delayed.erase(id)
-			if unit.hp <= 0 and not last_gesture and figure.visible and figure.clip != "death":
+			if unit.hp <= 0 and not last_gesture and figure.visible and figure.clip not in ["death","absorb"]:
 				figure.play_action("death",Vector2.ZERO,0.46)
 		if acted and (unit.hp > 0 or last_gesture):
 			var key: String = unit.ai.intent
 			var aim := Vector2(325,336)
-			if key in ["rescue","mend","purify"]:
+			if unit.model in ["candle_father","candle_mother"]:
+				aim = Vector2(center(0,lineup.size()),337)
+			elif key in ["rescue","mend","purify"]:
 				var allies := lineup.filter(func(a): return a.id == unit.ai.target and a.hp > 0)
 				if allies.is_empty():
 					played[id] = unit.action
 					continue
 				aim = Vector2(center(allies[0].slot,lineup.size()),335)
 			# Les transformations terminent leur mouvement avant l'intention suivante.
-			var duration := 1.08 if actor_id == id else .96 if key in ["free","cracked","command","mourn","rip","imitate","extinguish"] else .72
+			var duration := 1.08 if actor_id == id else .96 if key in ["free","cracked","command","mourn","rip","imitate","extinguish","missing_page","last_grief","light"] else .72
 			if figure.play_action(key,aim,duration):
 				action_seconds = maxf(action_seconds,duration)
 		played[id] = unit.action
+	if loss:
+		var widow_id: String = lineup[0].id
+		if impacts.is_empty():
+			figures[widow_id].play_action("loss",Vector2.ZERO,.4)
+		else:
+			delayed[widow_id] = "loss"
 	captions.queue_redraw()
+
+func _candles(widow: Dictionary) -> bool:
+	var mourning: bool = widow.ai.intent == "last_grief" and widow.action > played.get(widow.id,0)
+	var lost := false
+	var heart := Vector2(center(0,lineup.size()),337)
+	for unit in lineup:
+		if unit.model not in CANDLES or not figures.has(unit.id): continue
+		if unit.hp > 0 and not living_candles.has(unit.id):
+			living_candles[unit.id] = true
+			figures[unit.id].play_action("appear",heart,.82)
+		elif unit.hp == 0 and living_candles.erase(unit.id):
+			if mourning:
+				figures[unit.id].play_action("absorb",heart,.85)
+			elif widow.hp > 0:
+				lost = true
+	return lost and figures.has(widow.id)
 
 func _process(delta):
 	super._process(delta)

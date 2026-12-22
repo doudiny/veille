@@ -25,6 +25,7 @@ static func snapshot(s: Dictionary) -> Dictionary:
 	var boss: String = M.E.group(world.boss).name
 	var model := {"nodes":[],"edges":[],"boss_label":boss,"step":step,"total_steps":15,
 		"legacy_mini":world.version < 3}
+	if world.version >= 6: model.boss_id = world.boss
 	var states := {}
 	var ranks := M.horizon(world,here,s.facts,15-step)
 	for id in world.rooms:

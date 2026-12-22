@@ -58,6 +58,8 @@ func render(actor: Node2D, model: String):
 	key = a.clip
 	# Poids et tension propres à chaque acteur.
 	var rhythm: float = {"drowned_bell":1.59, "faceless_brother":1.16, "last_faithful":1.42,
+		"faceless_abbot":1.27, "candle_widow":1.52, "candle_father":1.75,
+		"candle_mother":2.09, "candle_child":2.81,
 		"pit_hound":3.7, "penitent":2.1, "undertaker":1.52,
 		"chain_monk":1.77, "wax_child":2.96, "executioner":1.62,
 		"prior":1.41, "great_ringer":1.25,

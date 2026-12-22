@@ -111,6 +111,8 @@ static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> b
 	var model: Dictionary = catalog.models[origin.card_id]
 	var focus: bool = model.effects.any(func(e): return e.op == "focus")
 	match pending.get("kind"):
+		"oblivion":
+			return model.id == "curse.oblivion" and pending.card in state.hand and state.hand.size() > 1 and pending.size() == 2
 		"duality":
 			return model.has("duality") and pending.card in state.hand and pending.get("target") is String
 		"memory":

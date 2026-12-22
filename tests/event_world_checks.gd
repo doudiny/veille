@@ -49,7 +49,7 @@ static func advance(j: J, id: String, cursed := false) -> bool:
 static func prepare(target: String, n: int, hero: int, artifact := 1, cursed := false, enter := true) -> J:
 	var options := T.Rules.generate(n)
 	var j := J.new(T.Store.Chronicle.new())
-	assert(j.start(T.Rules.start(n,options.classes[hero],options.artifacts[artifact])))
+	assert(j.start(T.Rules.start(n,options.classes[hero],options.artifacts[artifact]),5))
 	var id := room_id(j.state.world,target)
 	var r: Dictionary = j.state.world.rooms[id]
 	assert(j.state.world.version == 5 and r.depth == (10 if target == "confessional" else 14))
@@ -64,7 +64,7 @@ static func sample(action: String, score: int, artifact := 1, even_quarter := fa
 	var stat: String = {"listen":"intelligence","confess":"charisma","inspect":"intelligence",
 		"offer":"charisma","snuff":"dexterity"}[action]
 	for n in range(1,251):
-		var world := M.generate(n)
+		var world := M.generate(n,5)
 		var id := room_id(world,scene)
 		var lane: int = world.rooms[id].lane
 		if action == "confess" and world.rooms[M.Routes.key(9,lane)].get("scene") != "stone": continue

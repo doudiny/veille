@@ -5,6 +5,7 @@ const S = E.S
 const Abbey = preload("res://src/abbey_ai.gd")
 const Events = preload("res://src/event_ai.gd")
 const Cycles = preload("res://src/enemy_cycles.gd")
+const Finals = preload("res://src/finale_ai.gd")
 
 static func initialize(unit: Dictionary, seed_value: int, encounter: String) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -14,6 +15,7 @@ static func initialize(unit: Dictionary, seed_value: int, encounter: String) -> 
 	Cycles.initialize(unit)
 	Abbey.initialize(unit)
 	Events.initialize(unit)
+	Finals.initialize(unit)
 
 static func carried(model: Dictionary) -> int:
 	if not model.has("transition"):
@@ -74,6 +76,7 @@ static func candidate(rule: Dictionary, u: Dictionary, units: Array, models: Dic
 		"three_attacks":
 			if ai.attacks < 3: return {}
 	var action: Dictionary = models[u.model].actions[rule.action]
+	if action.has("erase") and ai.erased.size() >= models[u.model].capacity: return {}
 	if not Abbey.available(u,units,models,action): return {}
 	var target: String = u.id if action.target == "self" else S.PLAYER
 	if action.target == "ally":
@@ -93,6 +96,7 @@ static func candidate(rule: Dictionary, u: Dictionary, units: Array, models: Dic
 
 static func announce(u: Dictionary, units: Array, models: Dictionary) -> void:
 	Cycles.announce(u)
+	Finals.announce(u)
 	if u.model == "drowned_bell": u.ai.knocks = 0
 	threshold(u)
 	var ai: Dictionary = u.ai
@@ -100,6 +104,8 @@ static func announce(u: Dictionary, units: Array, models: Dictionary) -> void:
 		return
 	var phase: Dictionary = models[u.model].phases[ai.phase-1]
 	var chosen := {}
+	if u.action < phase.get("script",[]).size():
+		chosen = candidate({"action":phase.script[u.action]},u,units,models)
 	if u.action == 0 and phase.has("opening"):
 		chosen = candidate({"action":phase.opening},u,units,models)
 	for rule in phase.get("priority",[]):
@@ -165,4 +171,5 @@ static func resolve(u: Dictionary, units: Array, models: Dictionary) -> Dictiona
 			ai.phase = step.phase
 			ai.pending = false
 			ai.cursor = 0
+	if E.finals.models.has(u.model): Finals.resolve(u,units,plan,models[u.model])
 	return plan

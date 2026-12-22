@@ -7,9 +7,7 @@ func check() -> void:
 		if windowed: root.size = size
 		for hero in 3:
 			await open_map(hero)
-			var board: Board = scene.page.get_child(0)
-			assert(point(board.chart.targets["1c"],true))
-			await click("Confirmer le déplacement")
+			assert(take_exit("1c"))
 			var j: Tests.J = scene.journey
 			assert(Tests.finish_room(j))
 			scene.save_progress()

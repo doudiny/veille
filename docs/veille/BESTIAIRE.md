@@ -4,7 +4,7 @@
 
 ## Galerie de test du 22 décembre
 
-Les [vingt-six entrées](../../src/bestiary_view.gd) incluent désormais **Chœur** avec six ordinaires et trois élites. La Matrone arrive avec ses chiens et les Jumeaux se combattent ensemble. Dans **Aventure**, on peut désormais essayer seul le Guetteur, le Sonneur sans langue, la Sœur des cendres, le Porte-cercueil ou le Sonneur noyé. Ce dernier conserve ses 28 PV. **Événements** réunit les trois [duels de la carte v5](Veille-3a3.md), dont le Sonneur noyé à 58 PV. La Sœur attaque seule pour 5 dégâts. Pour voir ses soins en situation, lancer la rencontre de groupe `derniere_procession`. **Cycles** conserve les neuf essais de la première version avec leurs identifiants et leurs sauvegardes.
+La galerie compte [vingt-huit entrées](../../src/bestiary_view.gd), essais historiques inclus. **Boss** permet d’affronter les deux nouvelles finales et de rejoindre la fiche du Grand Sonneur dans **Cycles**. **Chœur** rassemble six ordinaires et trois élites. La Matrone arrive avec ses chiens et les Jumeaux se combattent ensemble. Dans **Aventure**, on peut désormais essayer seul le Guetteur, le Sonneur sans langue, la Sœur des cendres, le Porte-cercueil ou le Sonneur noyé. Ce dernier conserve ses 28 PV. **Événements** réunit les trois [duels de la carte v5](Veille-3a3.md), dont le Sonneur noyé à 58 PV. La Sœur attaque seule pour 5 dégâts. Pour voir ses soins en situation, lancer la rencontre de groupe `derniere_procession`. **Cycles** conserve les neuf essais de la première version avec leurs identifiants et leurs sauvegardes.
 
 **Voir le geste** parcourt les animations, y compris celles qui demandent normalement un allié, un seuil de vie ou un autre état. Leur ordre dans l’aperçu ne détermine pas les intentions du combat. La fiche précise le premier cycle ou les priorités, selon le modèle. Le retour depuis un duel rouvre sa fiche. La galerie ne révèle aucune identité avant un combat sur la carte.
 
@@ -22,7 +22,7 @@ Le 21 décembre 2026, les réponses du joueur dans le fil *Roadmap jeu vidéo ro
 
 Pour les effectifs, cette fiche remplace la cible initiale de 12 ordinaires et 3 élites. Le joueur a confirmé le 22 décembre la fusion des mini-boss avec les élites. Seules les élites figurent dans les nouvelles aventures du [lot 3a.1](Veille-3a1.md). Le nom définitif du lieu et les autres mondes sont hors de ce lot. Le prototype garde ses libellés.
 
-**Lecture.** « Aventure » désigne la carte actuelle. La carte v5 ajoute les [rencontres événementielles](../../data/bestiary_v3.json). La [distribution v4](../../src/abbey_roster.gd) associe le [chœur](../../data/bestiary_v2.json) aux [cycles existants](../../data/bestiary_v1.json). Les sauvegardes v3 gardent leur [distribution d’origine](../../data/abbey_encounters.json). « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les trois gains événementiels sont enregistrés. Leur activation est prévue en 3b. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
+**Lecture.** « Aventure » désigne la carte actuelle. La [v6](Veille-3a4.md) ajoute les deux finales à la distribution de la v5. La carte v5 ajoute les [rencontres événementielles](../../data/bestiary_v3.json). La [distribution v4](../../src/abbey_roster.gd) associe le [chœur](../../data/bestiary_v2.json) aux [cycles existants](../../data/bestiary_v1.json). Les sauvegardes v3 gardent leur [distribution d’origine](../../data/abbey_encounters.json). « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les trois gains événementiels sont enregistrés. Leur activation est prévue en 3b. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
 
 ## Lot 3a.2
 
@@ -128,7 +128,7 @@ Si le joueur porte le Battant rouillé, le Grand Sonneur le reconnaît avant le 
 
 ### Frère sans visage
 
-**Conception validée le 22 décembre 2026 pour 3a.3.** Le Frère sans visage, 64 PV et un corps, se rencontre au [confessionnal du cloître](#le-confessionnal) au rang 10 de la v5. Son duel est aussi disponible dans Événements. Le Frère imite le corps actuel. Le masque qu’il laisse à sa mort rappelle une incarnation passée. L’[Abbé sans visage](#abbé-sans-visage--175-pv--fragment-souvenir--fiche) est un boss distinct prévu en 3a.4.
+**Conception validée le 22 décembre 2026 pour 3a.3.** Le Frère sans visage, 64 PV et un corps, se rencontre au [confessionnal du cloître](#le-confessionnal) au rang 10 de la v5. Son duel est aussi disponible dans Événements. Le Frère imite le corps actuel. Le masque qu’il laisse à sa mort rappelle une incarnation passée. L’[Abbé sans visage](#abbé-sans-visage--175-pv--fragment-souvenir--fiche) est un boss distinct, jouable dans la v6.
 
 #### Le confessionnal
 
@@ -263,9 +263,11 @@ Après cette action de transition, le survivant répète le cycle suivant. Les v
 
 ## Boss du monde 1
 
-Un seul boss par graine, trois chances égales au départ. Annoncer son identité dès l’entrée dans le monde. Isoler son tirage des autres rencontres. Une brève introduction et une entrée évolutive du Registre sont prévues. Aucun retour à la vie, aucune immunité générale aux statuts, Contrats ou critiques. Un corps et un fragment garanti par boss. De la v3 à la v5, le Grand Sonneur est la seule finale des nouvelles aventures. Le tirage des trois boss est prévu en 3a.4. Les anciennes cartes gardent leur finale historique. Les gains de boss seront traités plus tard.
+Un seul boss par graine, trois chances égales au départ. Annoncer son identité dès l’entrée dans le monde. Isoler son tirage des autres rencontres. Une brève introduction et une entrée évolutive du Registre sont prévues. Aucun retour à la vie, aucune immunité générale aux statuts, Contrats ou critiques. Un corps et un fragment garanti par boss. De la v3 à la v5, le Grand Sonneur est la seule finale des nouvelles aventures. Le tirage des trois boss est jouable en v6. Les anciennes cartes gardent leur finale historique. La victoire consigne le fragment. Le choix de récompense attend 3a.5.
 
 ### Abbé sans visage · 175 PV · fragment Souvenir · fiche
+
+Disponible en aventure v6 et dans le bestiaire.
 
 La salle des noms. Mitre très haute, robe noire brodée d’or usé, visage vide, parchemins aux manches, registre tenu par des mains d’encre et plume démesurée.
 
@@ -276,6 +278,8 @@ La salle des noms. Mitre très haute, robe noire brodée d’or usé, visage vid
 5. Souvenirs parasites (20 %) ajoute à la défausse deux **Oublis** (Malédictions temporaires, 0 énergie, défausser une autre carte au choix puis épuiser cet exemplaire). Encre noire (30 %) inflige 4 × 4, Déchirement (30 %) inflige 18 et Dernière correction (20 %) donne 10 armure et Vulnérabilité 1.
 
 ### Veuve aux cent cierges · 145 PV · fragment Dernière bénédiction · fiche
+
+Disponible en aventure v6 et dans le bestiaire.
 
 La chapelle des absents. Voiles de deuil, couronne de cire, longues manches et silhouettes spectrales dans les plis. Distinguer les petites flammes des trois invocations ciblables.
 
@@ -297,7 +301,7 @@ Sommet du beffroi. Masque de bronze, cloche monumentale sur les épaules, chaîn
 
 ## Arbitrages des finales · 3a.4
 
-Les treize recommandations sont validées le 22 décembre 2026. La réalisation des deux nouvelles finales reste réservée à 3a.4.
+Les treize recommandations sont validées le 22 décembre 2026. Les deux nouvelles finales et le tirage sont jouables sur `main` depuis [3a.4](Veille-3a4.md).
 
 1. L’Abbé efface au hasard un exemplaire admissible de la défausse, puis de la pioche si nécessaire. Respecter les exclusions de sa fiche.
 2. Montrer trois emplacements au-dessus du registre, consultables au survol, et les dégâts restants avant restitution.

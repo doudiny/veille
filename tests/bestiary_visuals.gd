@@ -4,11 +4,13 @@ const TrialsQA = preload("res://tests/bestiary_checks.gd")
 const Choir = preload("res://tests/choir_checks.gd")
 const MapQA = preload("res://tests/map_checks.gd")
 const EVENTS = {"drowned_bell":58,"faceless_brother":64,"last_faithful":76}
+const FINALS = {"faceless_abbot":175,"candle_widow":145}
 const TRIAL_IDS = ["study_watcher","study_bell_ringer","study_ash_sister","study_bearer","study_drowned_ringer",
 	"pit_hound","pit_pack","penitent","undertaker","chain_monk",
-	"wax_child","executioner","prior","great_ringer"] + Choir.TRIALS + ["drowned_bell","faceless_brother","last_faithful"]
+	"wax_child","executioner","prior","great_ringer"] + Choir.TRIALS + ["drowned_bell","faceless_brother","last_faithful",
+	"faceless_abbot","candle_widow"]
 
-# La galerie joue les 26 aperçus, entre en combat et reprend les 5 duels historiques.
+# La galerie joue les 28 aperçus, entre en combat et reprend les 5 duels historiques.
 func _initialize() -> void:
 	if not OS.is_debug_build() or not windowed or "--test-profile" not in OS.get_cmdline_user_args():
 		quit(1)
@@ -29,6 +31,7 @@ func shows(panel: Node, text: String) -> bool:
 	return false
 
 func section(id: String) -> String:
+	if id in FINALS: return "Tab_boss"
 	if id in EVENTS: return "Tab_events"
 	if id.begins_with("study_"): return "Tab_history"
 	return "Tab_choir" if id in Choir.TRIALS else "Tab_cycles"
@@ -67,7 +70,7 @@ func inspect_trial(id: String) -> void:
 	var group: Dictionary = TrialsQA.E.trials[id]
 	assert(shows(panel.preview,group.name))
 	var historical := id.begins_with("study_")
-	var health := TrialsQA.HISTORY if historical else TrialsQA.LIFE.merged(Choir.LIFE).merged(EVENTS)
+	var health := TrialsQA.HISTORY if historical else TrialsQA.LIFE.merged(Choir.LIFE).merged(EVENTS).merged(FINALS)
 	var hp := "%d PV" % health[group.positions[0]]
 	if id in ["pit_pack","twins"]: hp = "2 × "+hp
 	if id == "matron": hp = "54 PV  ·  2 chiens à 20 PV"
@@ -98,6 +101,12 @@ func inspect_trial(id: String) -> void:
 	await click_label("Emporter",1)
 	assert(shows(scene.page,group.name))
 	await click_label("Entrer en combat")
+	if id in MapQA.M.BOSSES:
+		var skip := scene.find_child("SkipIntro",true,false) as Button
+		var opening: Dictionary = scene.combat.snapshot().duplicate(true)
+		assert(skip and skip.is_visible_in_tree() and skip.text == "Passer" and point(skip,true),id)
+		await layout()
+		assert(scene.combat.snapshot() == opening and not scene.find_child("BossIntro",true,false))
 	view = scene.stage.view
 	assert(scene.stage.visible and scene.combat.formation.units.size() == group.positions.size())
 	assert(view.lineup.size() == group.positions.size())
@@ -216,14 +225,17 @@ func visit_all() -> void:
 	await layout()
 	assert(button("Reprendre l’aventure") and not scene.store.locked)
 	var events_only := "--events-only" in OS.get_cmdline_user_args()
+	var boss_only := "--boss-only" in OS.get_cmdline_user_args()
+	assert(not (events_only and boss_only))
 	for id in TRIAL_IDS:
 		if events_only and id not in EVENTS: continue
+		if boss_only and id not in MapQA.M.BOSSES: continue
 		await inspect_trial(id)
 		if id == "prior": await prior_effect()
 		if id == "great_ringer": await resonance()
 		await click_label("Retour aux profils")
 		assert(button("Reprendre le duel") and FileAccess.get_file_as_bytes(path) == bytes)
-	if not events_only: await prior_last_turn()
+	if not events_only and not boss_only: await prior_last_turn()
 	await click_label("Bestiaire")
 	await click_label("Retour à l’aventure")
 	assert(scene.map_mode and scene.store.path == path and scene.run_seed == 2)
@@ -244,5 +256,8 @@ func check() -> void:
 		if "--events-only" in OS.get_cmdline_user_args():
 			print("OK / Bestiaire 3a.3 ",size," · trois fiches, animations et combats, aventure préservée")
 			continue
-		print("OK / Bestiaire ",size," · 26 fiches, 26 animations, 26 combats, 5 reprises historiques, Prieur, Résonance, reprise et aventure préservée")
+		if "--boss-only" in OS.get_cmdline_user_args():
+			print("OK / Bestiaire 3a.4 ",size," · trois boss, gestes, introductions, Résonance et aventure préservée")
+			continue
+		print("OK / Bestiaire ",size," · 28 fiches, 28 animations, 28 combats, 5 reprises historiques, Prieur, Résonance, reprise et aventure préservée")
 	quit()

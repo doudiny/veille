@@ -6,6 +6,15 @@ const C = Tests.C
 
 var fallback := "--fallback-map" in OS.get_cmdline_user_args()
 
+func _initialize() -> void:
+	if not OS.is_debug_build():
+		quit(1)
+		return
+	# Les trois résolutions et leurs reprises dépassent ensemble les 60 s
+	# du duel. Les délais par action restent vérifiés dans chaque scénario.
+	create_timer(120).timeout.connect(func(): quit(1))
+	call_deferred("check")
+
 func check() -> void:
 	if not windowed or "--test-profile" not in OS.get_cmdline_user_args():
 		printerr("Utiliser une fenêtre et --test-profile pour les contrôles de l’abbaye.")
@@ -43,18 +52,16 @@ func check() -> void:
 			" · v3 et v4, survol, légende, zoom, offre, cible 5, cinq élites, transformation et reprises")
 	quit(0)
 
-# Le survol, l'examen d'une destination et la sélection ne déplacent pas le héros.
+# Le survol ne déplace pas le héros et ne dévoile pas l’identité d’une élite.
 func enter(id: String, expected: String) -> bool:
 	var board: Board = scene.page.get_child(0)
 	var before: Dictionary = scene.book.document().duplicate(true)
 	var hit: Button = board.chart.targets[id]
 	assert(hit.focus_mode != Control.FOCUS_NONE and hit.accessibility_name == expected)
 	assert(point(hit) and board.hover_label.text.begins_with(expected))
-	assert(board.confirm.disabled and point(hit,true))
-	assert(board.selected == id and board.confirmation.text == expected+"    ·    Aucun retour possible")
-	assert(not board.confirm.disabled and scene.book.document() == before)
+	assert(scene.book.document() == before)
 	if expected == "Élite": await capture("categorie")
-	await click("Confirmer le déplacement")
+	assert(take_exit(id))
 	await layout()
 	assert(scene.journey.state.path.back() == id and scene.stage.visible)
 	return true
@@ -69,7 +76,7 @@ func introduction() -> bool:
 	assert(board.snapshot.boss_label == "Grand Sonneur" and not board.snapshot.legend.has("miniboss"))
 	var summit: Button = board.chart.targets[Map.END]
 	assert(summit.accessibility_name == "Grand Sonneur" and summit.focus_mode == Control.FOCUS_NONE)
-	assert(point(summit,true) and board.hover_label.text == "Grand Sonneur" and board.selected == "")
+	assert(point(summit,true) and board.hover_label.text == "Grand Sonneur" and j.book.document() == before)
 	await capture("annonce")
 	await click("Légende" if fallback else "Légende    −")
 	assert(not (board.legend.visible if fallback else board.chart.legend))

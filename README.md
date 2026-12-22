@@ -4,7 +4,7 @@
 
 Pour coordonner un lot, consulter le [workflow multi-agents](docs/veille/WORKFLOW.md). Depuis la racine, `node tools/veille.mjs status` affiche le travail actif. Node.js 20.10 ou supérieur sert au pilotage uniquement. Le jeu se lance toujours avec Godot.
 
-Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b](docs/veille/Veille-3a2b.md) est intégrée sur `main`. L’abbaye propose quinze adversaires ordinaires, [trois rencontres événementielles](docs/veille/Veille-3a3.md), trois élites parmi cinq par aventure et le Grand Sonneur. Les offres comprennent 37 récompenses du Pilleur de tombes, 29 du Mage et 24 du Guerrier dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b](docs/veille/Veille-3a2b.md) est intégrée sur `main`. L’abbaye propose quinze adversaires ordinaires, [trois rencontres événementielles](docs/veille/Veille-3a3.md), trois élites parmi cinq par aventure et [un boss parmi trois](docs/veille/Veille-3a4.md). Les offres comprennent 37 récompenses du Pilleur de tombes, 29 du Mage et 24 du Guerrier dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -13,11 +13,17 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Essayer le lot 3a.4
+
+Sur `main`, **F5 → Bestiaire → Boss** donne accès aux finales. Essayer l’Abbé sans visage et terminer deux tours pour consulter son registre. Contre la Veuve aux cent cierges, terminer le premier tour pour faire apparaître les trois cibles. À l’entrée, « Passer » ou Échap abrège la présentation.
+
+En **nouvelle aventure**, repérer le portrait, le nom et l’indice du boss dès le sanctuaire. Survoler un lieu pour le lire. **Un clic sur une destination accessible engage le déplacement**. La reprise conserve le boss de la sauvegarde. Voir le [guide des finales](docs/veille/Veille-3a4.md).
+
 ## Essayer le lot 3a.3b
 
 Avec F5 sur le profil de test, ouvrir **Bestiaire → Événements**, choisir un adversaire puis **Choisir mon personnage**. En combat, **Effets réduits** désactive les secousses et allège les éclats pour la session. À la fin, le champ de bataille reste derrière le dialogue. Les duels sont indépendants de l’aventure.
 
-Pour les reliques, lancer une aventure v5. Avec la graine 2, répondre par trois coups au puits 2a, rejoindre le beffroi 8a et vaincre le Sonneur noyé. L’offre de cartes et la relique sont déjà sauvées pendant la chute. Consulter le Journal ou survoler **Reliques** au combat suivant pour relire les effets. [Règles, commandes et contrôles](docs/veille/Veille-3a3b.md).
+Pour les reliques, lancer une aventure v6 ou reprendre une v5. Avec la graine 2, répondre par trois coups au puits 2a, rejoindre le beffroi 8a et vaincre le Sonneur noyé. L’offre de cartes et la relique sont déjà sauvées pendant la chute. Consulter le Journal ou survoler **Reliques** au combat suivant pour relire les effets. [Règles, commandes et contrôles](docs/veille/Veille-3a3b.md).
 
 Le [parcours du Mage](docs/veille/Veille-3a3b.md#vérifier-le-choix-du-mage) permet de tester les deux grandes cartes de Dualité dès la graine 3 et le D20 automatique à la graine 5.
 
@@ -25,7 +31,7 @@ Le [parcours du Mage](docs/veille/Veille-3a3b.md#vérifier-le-choix-du-mage) per
 
 **F5 → Bestiaire → Événements** donne accès aux trois nouveaux duels sur profil de test. Choisir un adversaire, puis **Voir le geste** pour les animations ou **Choisir mon personnage** pour le combat. Le Sonneur noyé de l’onglet Aventure conserve ses 28 PV pour les essais historiques. Celui d’Événements a 58 PV.
 
-Pour les choix narratifs, commencer une aventure v5. Les sauvegardes v1 à v4 continuent sur leur carte initiale. Le [guide de la recette](docs/veille/Veille-3a3.md) donne les graines et les parcours de test.
+Pour les choix narratifs, commencer une aventure v6 ou reprendre une v5. Les sauvegardes v1 à v4 continuent sur leur carte initiale. Le [guide de la recette](docs/veille/Veille-3a3.md) donne les graines et les parcours de test.
 
 ## Essayer l’interface de combat 3a.2b
 
@@ -68,7 +74,7 @@ godot -- --test-profile --map --seed=2
 
 F5 sans arguments utilisateur suffit dans Godot. Pour imposer une autre graine, utiliser par exemple `--test-profile --map --seed=5`. Vérifier « ABBAYE » et « PROFIL DE TEST ». Choisir une classe, la Cloche fendue puis « Entrer dans l’abbaye ». Le jeu exporté garde son duel. Pour retrouver le Guetteur dans l’éditeur sur profil isolé, utiliser `--test-profile` seul. Une seule aventure est active dans `user://sandbox/map/`. Reprendre avec le même mode, même si la graine de lancement a changé.
 
-Une nouvelle aventure v5 propose quatre départs et annonce le Grand Sonneur dès le sanctuaire. La carte conserve les quinze étapes. Trois des cinq élites apparaissent sur des branches facultatives, à des étapes non consécutives. Une sauvegarde v3 conserve le Bourreau et le Prieur. Leur sceau indique « Élite » sans dévoiler leur identité. Il n’y a plus de mini-boss. Une sauvegarde v1 ou v2 conserve son tracé, ses anciennes catégories et sa finale. Les icônes révèlent les catégories des trois prochains déplacements accessibles. Survoler un sceau pour lire son nom. « Agrandir » centre la vue sur le trajet et « Vue complète » rétablit le cadrage initial. Ajouter `--fallback-map` pour tester le rendu de secours. Choisir une destination éclairée, puis confirmer. La confirmation rappelle uniquement la destination et le caractère définitif du déplacement. Le journal garde la trace des découvertes du personnage. Après un combat ordinaire, prendre une carte ou passer. Les élites rapportent 20 à 30 PO. Le boss termine cette aventure de test sans déblocage permanent. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
+Une nouvelle aventure v6 propose quatre départs et annonce le boss tiré pour le monde dès le sanctuaire. La carte conserve les quinze étapes. Trois des cinq élites apparaissent sur des branches facultatives, à des étapes non consécutives. Une sauvegarde v3 conserve le Bourreau et le Prieur. Leur sceau indique « Élite » sans dévoiler leur identité. Il n’y a plus de mini-boss. Une sauvegarde v1 ou v2 conserve son tracé, ses anciennes catégories et sa finale. Les icônes révèlent les catégories des trois prochains déplacements accessibles. Survoler un sceau pour lire son nom. « Agrandir » centre la vue sur le trajet et « Vue complète » rétablit le cadrage initial. Ajouter `--fallback-map` pour tester le rendu de secours. Cliquer sur une destination éclairée pour avancer définitivement. Le journal garde la trace des découvertes du personnage. Après un combat ordinaire, prendre une carte ou passer. Les élites rapportent 20 à 30 PO. Le boss termine cette aventure de test sans déblocage permanent. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
 
 **Parcours court sur une nouvelle partie.** Graine 2, prendre le troisième départ depuis la gauche (1e) pour rencontrer le Croque-mort. Le deuxième départ (1c) garde le Sonneur sans langue. Pour les deux variantes du beffroi, partir à gauche, passer par le puits en 2a et rejoindre 8a. Le choix au puits décide entre le Sonneur noyé et le duo du Sonneur sans langue avec l’Enfant de cire.
 
@@ -139,8 +145,8 @@ Cet essai de riposte en graine 84 concerne les reprises v2. La nouvelle carte pr
 
 Avec F5 et la graine 2, choisir une classe et la Cloche fendue. Sur la carte, le bouton **Deck · 10** se trouve en bas à droite. Pendant les événements et les récompenses, le chercher en haut à droite. En combat, il se trouve dans la barre des actions. Pioche, Défausse et Épuisées sont aussi des raccourcis directs.
 
-1. Sélectionner une destination sans confirmer. Ouvrir le deck, chercher un nom ou saisir `#0` pour le premier exemplaire. Filtrer par coût, type ou origine, inverser le tri et cliquer sur une carte pour lire sa fiche. La grille et la fiche défilent séparément.
-2. Fermer avec Échap ou **Fermer**. La destination doit rester sélectionnée. Passer par le sanctuaire de gauche puis le puits pour vérifier la consultation en plein événement.
+1. Survoler une destination sans cliquer. Ouvrir le deck, chercher un nom ou saisir `#0` pour le premier exemplaire. Filtrer par coût, type ou origine, inverser le tri et cliquer sur une carte pour lire sa fiche. La grille et la fiche défilent séparément.
+2. Fermer avec Échap ou **Fermer**. Le personnage doit être au même endroit. Passer par le sanctuaire de gauche puis le puits pour vérifier la consultation en plein événement.
 3. En combat, inspecter les six onglets. La pioche est classée par nom à l’ouverture. Vérifier qu’un choix de cible, de défausse ou d’accélération reste disponible après fermeture. Avec le Mage, jouer Explosion arcanique puis consulter Incantations avant la résolution.
 4. Ouvrir le deck devant une récompense. Le total augmente uniquement après avoir pris une carte. Passer conserve le total.
 5. Pour les Pactes, lancer `godot -- --test-profile --powers` et suivre le scénario de la graine 4 décrit plus bas. Les deux Remparts ont chacun un numéro. Leurs sources apparaissent dans Pactes et leurs cartes dans Épuisées.
@@ -161,12 +167,12 @@ Depuis le projet ouvert dans Godot 4.8, appuyer sur **F5**, vérifier le bandeau
 godot -- --test-profile --bestiary --seed=2
 ```
 
-L’onglet **Aventure** s’ouvre sur le Guetteur. Il réunit les cinq adversaires déjà rencontrés sur la carte. **Cycles** regroupe les huit autres modèles et la meute. **Chœur** donne accès aux six nouveaux adversaires ordinaires et aux trois nouvelles élites. Pour vérifier les transformations, essayer le Saint décapité ou les Jumeaux du dernier office.
+L’onglet **Aventure** s’ouvre sur le Guetteur. Il réunit les cinq adversaires déjà rencontrés sur la carte. **Cycles** regroupe les huit autres modèles et la meute. **Chœur** donne accès aux six nouveaux adversaires ordinaires et aux trois nouvelles élites. Pour vérifier les transformations, essayer le Saint décapité ou les Jumeaux du dernier office. **Événements** donne accès aux trois duels facultatifs. **Boss** ouvre les deux nouveaux duels et un raccourci vers le Grand Sonneur.
 
 1. Sélectionner un adversaire à gauche. Cliquer plusieurs fois sur **Voir le geste** pour faire défiler ses mouvements, y compris les transformations. Puis cliquer sur **Choisir mon personnage**. Sélectionner la classe et l’objet, puis **Entrer en combat**. Chaque groupe conserve sa sauvegarde dans `user://sandbox/bestiary/`.
 2. Pour une première vérification rapide, essayer le Prieur. Terminer un tour avec au moins 1 énergie lui coûte 6 PV, même sous armure. Contre le Bourreau, retirer 20 PV pendant son Exécution la transforme en tour perdu.
 3. Contre le Grand Sonneur, jouer des cartes et observer l’augmentation du prochain glas. Passer sans en jouer dissipe les charges. À 95 PV ou moins, observer la transformation et le second cycle.
-4. **Retour aux profils** permet de reprendre ce duel ou de revenir au **Bestiaire** pour en essayer un autre. Dans le sélecteur, **Retour à l’aventure** restaure le profil de la carte. Les vingt-six duels utilisent les decks de départ. Leurs sauvegardes restent séparées de la carte, même lorsqu’un adversaire se rencontre aussi en aventure.
+4. **Retour aux profils** permet de reprendre ce duel ou de revenir au **Bestiaire** pour en essayer un autre. Dans le sélecteur, **Retour à l’aventure** restaure le profil de la carte. Les vingt-huit duels utilisent les decks de départ. Leurs sauvegardes restent séparées de la carte, même lorsqu’un adversaire se rencontre aussi en aventure.
 
 Pour examiner les mains sans lancer de combat, sélectionner **Sonneur sans langue** puis **Voir le geste** deux fois pour le lever et le glas. Essayer ensuite le **Porte-cercueil** jusqu’à sa libération et le **Grand Sonneur** dans **Cycles**. La commande `godot --fixed-fps 60 --script tests/bestiary_motion.gd -- --test-profile` produit aussi les gros plans gauche et droite dans le dossier de test annoncé par Godot.
 

@@ -66,7 +66,10 @@ func summary() -> void:
 		var loot: Dictionary = j.visit.loot
 		headline = "Or acquis   +%d PO    ·    Primes déjà reçues   +%d PO" % [loot.gold,loot.bounty]
 	elif world_end:
-		headline = "Au sommet du beffroi, la cloche s’est tue." if j.state.world.version >= 3 else "Fin du parcours de test"
+		if j.state.world.version >= 6:
+			headline = "Fragment reçu   ·   " + J.Events.FRAGMENTS[j.state.world.boss]
+		else:
+			headline = "Au sommet du beffroi, la cloche s’est tue." if j.state.world.version >= 3 else "Fin du parcours de test"
 	if j != null and j.visit.has("flame_heal"): headline += "    ·    +%d PV" % j.visit.flame_heal
 	text_at(headline,x,254,680,19,accent,true)
 	var details: Dictionary = fight.metrics

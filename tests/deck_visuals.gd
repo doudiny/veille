@@ -54,10 +54,10 @@ func browse(count: int, tab := "deck", capture_key := "") -> void:
 
 func travel(id: String) -> void:
 	var board: Board = scene.page.get_child(0)
-	assert(point(board.chart.targets[id],true))
+	var before: Dictionary = scene.book.document().duplicate(true)
+	assert(point(board.chart.targets[id]))
 	await browse(10)
-	assert(board.selected == id)
-	await click("Confirmer le déplacement")
+	assert(scene.book.document() == before and take_exit(id))
 
 func check() -> void:
 	folder = "user://tests/deck_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]

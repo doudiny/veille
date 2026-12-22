@@ -8,7 +8,8 @@ const MAGE_DECK = "prototype.mage"
 const ROGUE_VERSION = 4
 const ROGUE_DECK = "prototype.rogue"
 const ROGUE_CURSES := ["curse.numb","curse.omen","curse.greed"]
-const COMBAT_CURSES := ROGUE_CURSES + ["curse.guilt"]
+const ENEMY_CURSES := ["curse.guilt","curse.oblivion"]
+const COMBAT_CURSES := ROGUE_CURSES + ENEMY_CURSES
 const ROGUE_RANKS := {
 	"common":"c01 c02 c03 c04 c05 c13 c07 c08 c09 c10 c11 c14 c15 c16 c17 c18",
 	"rare":"l04 r09 r10 r11 r12 r13 c06 r14 r15 r16 r04 r17 r18 r19 r20 r21",
@@ -69,15 +70,16 @@ static func revision(version: int) -> Dictionary:
 			missing.erase(curse.id)
 			if version == ROGUE_VERSION or curse.id == "curse.drowned":
 				documents[0].cards.append(curse)
-		# Le Confesseur et le Scribe visent les trois classes. La pioche aléatoire
-		# du Pilleur et les anciennes offres conservent leur liste d’origine.
-		var guilt = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/guilt_v1.json"))
-		if not _fields(guilt, ["schema_version","cards"]) or guilt.schema_version != 1 \
-				or not guilt.cards is Array or guilt.cards.size() != 1 \
-				or not guilt.cards[0] is Dictionary or guilt.cards[0].get("id") != "curse.guilt":
-			push_error("Malédiction du chœur invalide")
-			return {}
-		documents[0].cards.append(guilt.cards[0])
+		# La pioche aléatoire du Pilleur et les offres gardent leur liste d’origine.
+		for id in ENEMY_CURSES:
+			var path := "res://data/cards/%s_v1.json" % id.trim_prefix("curse.")
+			var enemy = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if not _fields(enemy, ["schema_version","cards"]) or enemy.schema_version != 1 \
+					or not enemy.cards is Array or enemy.cards.size() != 1 \
+					or not enemy.cards[0] is Dictionary or enemy.cards[0].get("id") != id:
+				push_error("Malédiction ennemie invalide · "+id)
+				return {}
+			documents[0].cards.append(enemy.cards[0])
 	# Extensions additives. Les anciens decks et les offres déjà payées gardent leur révision.
 	var general := []
 	if version in [2, MAGE_VERSION, ROGUE_VERSION]:
@@ -113,7 +115,7 @@ static func revision(version: int) -> Dictionary:
 	if result.models.has("curse.guilt"):
 		var combat := result.duplicate()
 		combat.models = result.models.duplicate()
-		result.models.erase("curse.guilt")
+		for id in ENEMY_CURSES: result.models.erase(id)
 		_freeze(combat)
 		_cache["combat_%d" % version] = combat
 	_freeze(result)
@@ -220,6 +222,8 @@ static func _card_error(card: Dictionary) -> String:
 		if not card.effects is Array or card.effects.size() != 1 or not card.effects[0] is Dictionary: return "curse.effects"
 		if card.id == "curse.greed":
 			if card.cost != 0 or card.get("unplayable") != true or card.effects[0].get("op") != "gold_loss": return "curse.greed"
+		elif card.id == "curse.oblivion":
+			if card.cost != 0 or card.get("keywords") != ["exhaust"] or card.effects[0].get("op") != "discard_other": return "curse.oblivion"
 		elif card.cost != 1 or card.get("keywords") != ["exhaust"] or card.effects[0].get("op") != "neutralize": return "curse.neutralize"
 	for flag in ["die","critical_advance","overload","duality","pending_bonus","paid_bonus"]:
 		if card.has(flag) and not mage:
@@ -308,6 +312,9 @@ static func _card_error(card: Dictionary) -> String:
 			if effect.has("double_if") and not Statuses.catalog().has(effect.double_if): return "double_if"
 			if effect.has("unarmored_bonus") and not _number(effect, "unarmored_bonus", 1):
 				return "effects[%d].unarmored_bonus" % i
+		elif effect.op == "discard_other":
+			if card.id != "curse.oblivion" or not _fields(effect,["op","value"]) or not _fields(effect.value,["base"]) or effect.value.base != 1: return "discard_other"
+			has_support = true
 		elif effect.op == "gold_loss":
 			if card.id != "curse.greed" or not _fields(effect,["op","value"]): return "gold_loss"
 			has_support = true

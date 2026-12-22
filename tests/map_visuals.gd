@@ -19,9 +19,9 @@ func open_map(hero: int, resume := false, seed_value := 2, version := 2) -> void
 	if is_instance_valid(scene): scene.free()
 	scene = load("res://main.tscn").instantiate()
 	scene.store = Store.new(folder.path_join("%s_%s" % [hero,root.size.x]))
-	# Les trajets de référence et leurs offres ont été établis sur les v2 et v3.
+	# Rejouer chaque trajet de référence et ses offres sur leur version.
 	# Reprendre une vraie sauvegarde de cette version, sans option de jeu cachée.
-	if not resume and version in [2,3]:
+	if not resume and version < Map.VERSION:
 		var legacy := Tests.start(seed_value,hero,version)
 		assert(scene.store.save(legacy.book))
 		resume = true
@@ -39,6 +39,21 @@ func open_map(hero: int, resume := false, seed_value := 2, version := 2) -> void
 	await layout()
 	assert(scene.journey.state.world.version == version)
 
+# Le survol ne fait que renseigner. Un seul clic doit suffire, et un nouvel
+# envoi de la même demande ne doit ni franchir une autre étape ni repayer.
+func take_exit(id: String) -> bool:
+	var board: Board = scene.page.get_child(0)
+	var j: Tests.J = scene.journey
+	var before: Dictionary = scene.book.document().duplicate(true)
+	var path: Array = j.state.path.duplicate()
+	var hit: Button = board.chart.targets[id]
+	assert(id in j.exits() and not hit.disabled and point(hit))
+	assert(scene.book.document() == before and not button("Confirmer le déplacement"))
+	assert(point(hit,true) and j.state.path == path+[id] and j.state.mode in ["scene","combat"])
+	var after: Dictionary = scene.book.document().duplicate(true)
+	assert(not j.travel(id) and scene.book.document() == after)
+	return true
+
 func route(hero: int, bypass := false) -> void:
 	await open_map(hero)
 	for depth in range(1,16):
@@ -47,6 +62,7 @@ func route(hero: int, bypass := false) -> void:
 		assert(j.state.mode == "map")
 		assert(Tests.projection(j))
 		if hero == 1 and depth == 8:
+			var before: Dictionary = scene.book.document().duplicate(true)
 			var zoom_button: Button = button("Zoom") if button("Zoom") else button("Agrandir")
 			assert(point(zoom_button,true))
 			await layout()
@@ -54,7 +70,7 @@ func route(hero: int, bypass := false) -> void:
 			await capture("zoom")
 			assert(point(zoom_button,true))
 			await layout()
-			assert(not board.chart.zoom and board.selected == "")
+			assert(not board.chart.zoom and scene.book.document() == before)
 		var hits := []
 		for node in board.snapshot.nodes:
 			var hit: Button = board.chart.targets.get(node.id)
@@ -70,12 +86,7 @@ func route(hero: int, bypass := false) -> void:
 		if hero == 1 and depth in [1,2,3,8,13,15]: await capture("carte%d" % depth)
 		var dest := Tests.target(j,3 if bypass else hero)
 		var known: Array = j.state.journal.duplicate()
-		var route_button: Button = board.chart.targets[dest]
-		assert(point(route_button,true))
-		assert(board.selected == dest and not board.confirm.disabled)
-		assert(board.confirmation.text == board.caption(dest)+"    ·    Aucun retour possible")
-		await click("Confirmer le déplacement")
-		assert(j.state.path.back() == dest)
+		assert(take_exit(dest))
 		if j.state.mode == "scene":
 			if hero == 1 and depth == 2: await capture("puits")
 			await click(j.visit.options[hero if depth == 2 and not bypass else 0].label)

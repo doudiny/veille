@@ -101,10 +101,10 @@ static func _valid_instances(rogue: Dictionary, deck: Dictionary, catalog: Dicti
 		copies.append(row.id)
 	for item in deck.instances:
 		if item.get("temporary", false):
-			if item.card_id == "curse.guilt": continue
+			if item.card_id in Instance.Catalog.ENEMY_CURSES: continue
 			if item.instance_id not in copies and (item.card_id not in CURSES or rogue.random_state.is_empty()):
 				return false
-		elif item.card_id in CURSES or item.card_id == "curse.guilt":
+		elif item.card_id in Instance.Catalog.COMBAT_CURSES:
 			return false
 	return true
 

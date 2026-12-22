@@ -33,7 +33,12 @@ static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 		lines.insert(1, "+%d sur le 1er" % effect.bronze_wave)
 	if lines.is_empty(): lines.append("Technique")
 	# Le coût en PV et le motif de refus restent visibles même sur trois lignes.
-	if discard:
+	if id == "curse.oblivion" and (discard or not reason.is_empty()):
+		# Les deux lignes de la consigne doivent rester consécutives.
+		var status: String = "Défausser" if discard else REFUSALS.get(reason,reason)
+		if reason == "Aucune autre carte à défausser": status = "Injouable seule"
+		lines.push_front(status)
+	elif discard:
 		lines.insert(1, "Défausser")
 	else:
 		if not reason.is_empty(): lines.insert(1, REFUSALS.get(reason, reason))
@@ -58,6 +63,8 @@ static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 	}
 
 static func _summary(e: Dictionary, model: Dictionary) -> Array:
+	if e.get("id", model.get("id")) == "curse.oblivion":
+		return ["Défausse", "une autre carte", "Puis épuisement"]
 	if e.get("id", model.get("id")) == "mage.c10" and e.has("damage_min"):
 		var delay: int = e.get("cast_delay", e.get("delay", 1))
 		var timing := "Immédiat" if delay == 0 else "Dans 1 tour" if delay == 1 else "Dans %d tours" % delay

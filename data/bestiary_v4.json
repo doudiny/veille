@@ -1,0 +1,76 @@
+{
+  "schema_version": 4,
+  "models": {
+    "faceless_abbot": {
+      "name":"Abbé sans visage","max_hp":175,"bodies":1,"capacity":3,"return_every":25,
+      "actions":{
+        "read":{"name":"Lecture du registre","target":"self","block":12},
+        "erase":{"name":"Rature","target":"player","erase":true,"damage":6},
+        "quill":{"name":"Plume acérée","target":"player","damage":3,"hits":5},
+        "correction":{"name":"Correction","target":"player","block":8,"status":"weakness","duration":1},
+        "sentence":{"name":"Sentence","target":"player","damage":16},
+        "missing_page":{"name":"Une page manquante","target":"self","effects":[{"status":"rage","amount":2},{"phase":2}]},
+        "parasites":{"name":"Souvenirs parasites","target":"player","oblivion":2},
+        "ink":{"name":"Encre noire","target":"player","damage":4,"hits":4},
+        "tear":{"name":"Déchirement","target":"player","damage":18},
+        "last_correction":{"name":"Dernière correction","target":"player","block":10,"status":"vulnerable","duration":1}
+      },
+      "transition":{"hp":87,"action":"missing_page"},
+      "phases":[
+        {"script":["read","erase","quill","correction"],"fallback":"quill","weighted":[
+          {"action":"erase","weight":30},{"action":"quill","weight":30},
+          {"action":"sentence","weight":25},{"action":"correction","weight":15}
+        ]},
+        {"fallback":"tear","weighted":[
+          {"action":"parasites","weight":20},{"action":"ink","weight":30},
+          {"action":"tear","weight":30},{"action":"last_correction","weight":20}
+        ]}
+      ]
+    },
+    "candle_widow": {
+      "name":"Veuve aux cent cierges","max_hp":145,"bodies":1,
+      "actions":{
+        "light":{"name":"Allumer les derniers cierges","target":"self","summon":["candle_father","candle_mother","candle_child"]},
+        "embrace":{"name":"Étreinte","target":"player","damage":10},
+        "tears":{"name":"Larmes brûlantes","target":"player","damage":3,"hits":3},
+        "protect":{"name":"Protection maternelle","target":"self","block":6,"support":"allies"},
+        "lament":{"name":"Lamentation","target":"player","block":8,"status":"weakness","duration":1},
+        "last_grief":{"name":"Le dernier deuil","target":"self","heal_per_candle":8,"effects":[{"phase":2}]},
+        "howl":{"name":"Hurlement","target":"player","damage":14},
+        "hands":{"name":"Mains des disparus","target":"player","damage":4,"hits":3},
+        "despair":{"name":"Désespoir","target":"player","status":"vulnerable","duration":1},
+        "ashes":{"name":"Cendres","target":"player","damage":8,"block":10}
+      },
+      "transition":{"hp":60,"action":"last_grief"},
+      "phases":[
+        {"script":["light","embrace"],"fallback":"embrace","weighted":[
+          {"action":"embrace","weight":35},{"action":"tears","weight":30},
+          {"action":"protect","weight":15},{"action":"lament","weight":20}
+        ]},
+        {"fallback":"howl","weighted":[
+          {"action":"howl","weight":35},{"action":"hands","weight":30},
+          {"action":"despair","weight":15},{"action":"ashes","weight":20}
+        ]}
+      ]
+    },
+    "candle_father": {
+      "name":"Le Père","max_hp":14,"bodies":0,
+      "actions":{"shield":{"name":"Veille du Père","target":"self","block":6,"support":"widow"}},
+      "phases":[{"cycle":["shield"]}]
+    },
+    "candle_mother": {
+      "name":"La Mère","max_hp":14,"bodies":0,
+      "actions":{"mend":{"name":"Soin de la Mère","target":"self","heal":4,"support":"widow"}},
+      "phases":[{"cycle":["mend"]}]
+    },
+    "candle_child": {
+      "name":"L’Enfant","max_hp":14,"bodies":0,
+      "actions":{"strike":{"name":"Appel de l’Enfant","target":"player","damage":4}},
+      "phases":[{"cycle":["strike"]}]
+    }
+  },
+  "groups": {
+    "faceless_abbot":{"name":"Abbé sans visage","category":"boss","positions":["faceless_abbot"]},
+    "candle_widow":{"name":"Veuve aux cent cierges","category":"boss","positions":["candle_widow"]}
+  }
+}

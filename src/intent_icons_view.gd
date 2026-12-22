@@ -21,7 +21,8 @@ static func key(intent: String, plan: Dictionary) -> String:
 	if plan.has("effects"): return "change"
 	if plan.has("steal"): return "theft"
 	if plan.get("bind", false): return "bind"
-	if plan.has("status") or plan.get("guilt", false): return "curse"
+	if plan.has("status") or plan.get("guilt", false) or plan.has("oblivion"): return "curse"
+	if plan.has("summon"): return "change"
 	return "wait"
 
 func _draw() -> void:

@@ -4,6 +4,10 @@
 
 Ce guide donne les intentions visuelles et les critères de contrôle. Le brief historique ne commande aucune nouvelle livraison.
 
+## Les trois finales · 3a.4
+
+[Planches et raccords](../../veille_visuals/enemies/FINALES.md) validés le 22 décembre 2026. Le portrait, l’entrée animée, la galerie et le combat utilisent les mêmes figures. Vérifier la continuité des poignets de l’Abbé sur le livre et la plume, les mains de la Veuve à l’invocation et la lisibilité des trois cierges sous leurs intentions. Le blason bleu, la fleur verte et l’éclair orange identifient leurs rôles.
+
 ## Impacts et chute du vaincu · 3a.3b
 
 Suivre la [direction validée](Veille-3a3b.md#lire-chaque-impact). Raccorder les effets aux gestes et aux cibles réelles des deux camps. Garder le décor et les survivants visibles derrière les dialogues. Vérifier les jauges, les mains, la chronologie et la réduction des effets. Les [dix effets](../../veille_visuals/IMPACTS.md) sont tracés dans Godot. Le panneau laisse le héros à gauche en victoire et découvre le vainqueur à droite en défaite.

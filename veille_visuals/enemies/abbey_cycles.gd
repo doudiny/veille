@@ -9,7 +9,17 @@ const ChoirElites = preload("choir_elites.gd")
 const Ringer = preload("event_ringer.gd")
 const Brother = preload("event_brother.gd")
 const Faithful = preload("event_knight.gd")
+const Abbot = preload("finale_abbot.gd")
+const Widow = preload("finale_widow.gd")
+const Candles = preload("finale_candles.gd")
 const CLIPS = {
+	"faceless_abbot": ["read","erase","quill","correction","sentence","missing_page",
+		"parasites","ink","tear","last_correction"],
+	"candle_widow": ["light","embrace","tears","protect","lament","last_grief",
+		"howl","hands","despair","ashes"],
+	"candle_father": ["shield"],
+	"candle_mother": ["mend"],
+	"candle_child": ["strike"],
 	"drowned_bell": ["flow","inhale","toll","reflux","listen"],
 	"faceless_brother": ["confess","judgement","testimony","absolve","imitate","warrior","mage","rogue","defend"],
 	"last_faithful": ["rampart","lance","prayer","extinguish","despair","frenzy","oath"],
@@ -34,6 +44,17 @@ const CLIPS = {
 		"second_bell", "swing_ii", "last_bell"]
 }
 
+# Gestes de mise en scène absents du catalogue et de la liste d’intentions.
+const EXTRAS = {
+	"great_ringer": ["entrance"],
+	"faceless_abbot": ["entrance"],
+	"candle_widow": ["entrance","loss"],
+	"candle_father": ["appear","absorb"],
+	"candle_mother": ["appear","absorb"],
+	"candle_child": ["appear","absorb"]
+}
+const TRANSITIONS = ["cracked","command","mourn","rip","extinguish","imitate","missing_page","last_grief"]
+
 var model_id := ""
 var painter: RefCounted
 
@@ -42,6 +63,9 @@ func configure(id: String) -> void:
 	model_id = id
 	actions = CLIPS[id].duplicate()
 	match id:
+		"faceless_abbot": painter = Abbot.new()
+		"candle_widow": painter = Widow.new()
+		"candle_father","candle_mother","candle_child": painter = Candles.new()
 		"drowned_bell": painter = Ringer.new()
 		"faceless_brother": painter = Brother.new()
 		"last_faithful": painter = Faithful.new()
@@ -54,8 +78,9 @@ func configure(id: String) -> void:
 	sync_state({})
 
 func seek_action(elapsed: float):
-	if clip in ["cracked","command","mourn","rip","extinguish","imitate"] and elapsed >= length:
-		phase = 2
+	if elapsed >= length:
+		if clip in TRANSITIONS: phase = 2
+		if clip == "absorb": hide()
 	super.seek_action(elapsed)
 
 func _draw():
@@ -78,10 +103,17 @@ func event_state(ai: Dictionary, audible := true):
 	queue_redraw()
 
 func play_action(key: String, destination := Vector2(325,336), duration := 1.08) -> bool:
-	if clip in ["imitate","extinguish"] and key != clip:
+	if clip in TRANSITIONS and key != clip:
 		seek_action(length)
 	if model_id == "faceless_brother" and key in ["warrior","mage","rogue"]:
 		stance = key
+	if key in EXTRAS.get(model_id,[]):
+		if not visible: return false
+		goal = transform.affine_inverse()*destination
+		clip = key
+		length = maxf(.001,duration)
+		seek_action(0)
+		return true
 	return super.play_action(key,destination,duration)
 
 # Trois résonances étouffées, sans ressource ni tirage partagé avec le jeu.

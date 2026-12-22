@@ -16,10 +16,13 @@ static func check(directory: String) -> bool:
 	for bad in [["0"],["1","-1"],["1","1","other"],["1","1","all","rogue","no"]]:
 		assert(Sim.parse(PackedStringArray(bad)).is_empty())
 	assert(Sim.parse(PackedStringArray()).version == 4)
+	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","6"])).version == 6)
+	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","7"])).is_empty())
 	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","5"])).version == 5)
 	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","3"])).version == 3)
 	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","2"])).is_empty())
 	assert(visible_information() and opening() and accounting(3) and accounting(4))
+	assert(accounting(5) and accounting(6))
 	for hero in Sim.HEROES.size():
 		assert(replay(hero,directory.path_join(Sim.HEROES[hero])))
 	print("OK / 3a.1b · trois profils, choix visibles, reprise des trois classes et décompte des arrêts")
@@ -170,4 +173,5 @@ static func accounting(version: int) -> bool:
 	Sim.add_result(stats,row)
 	assert(stats.starts == 3 and stats.half == 2+int(limited.depth >= 8))
 	assert(stats.arrivals == 1+int(limited.depth == 15) and stats.wins == 1 and stats.deaths == {8:1})
+	assert(stats.finals == {limited.boss:{"starts":3,"arrivals":stats.arrivals,"wins":1}})
 	return true

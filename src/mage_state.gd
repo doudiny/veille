@@ -98,7 +98,7 @@ static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> b
 	for item in deck.instances:
 		if not item.get("temporary", false) is bool: return false
 		# Une Malédiction ennemie ne déclenche aucune génération du Grimoire.
-		if item.card_id == "curse.guilt":
+		if item.card_id in Instance.Catalog.ENEMY_CURSES:
 			if not item.get("temporary", false): return false
 			continue
 		if item.get("temporary", false) and catalog.deck_id != "prototype.rogue":

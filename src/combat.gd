@@ -33,6 +33,7 @@ var hand: Array[int] = []
 var discard: Array[int] = []
 var hp: int
 const Formation = preload("res://src/formation.gd")
+const Register = preload("res://src/boss_register.gd")
 var formation := Formation.new()
 var _event_options := {}
 var focus := {"hp":0, "block":0, "statuses":{}}
@@ -120,6 +121,9 @@ func steal(stat: String, amount: int, owner: String, ability: String) -> int:
 	return taken
 
 func finish_effects() -> void:
+	if formation.encounter == Formation.Finals.ABBOT:
+		Register.release(formation.units.front().ai,discard)
+		if casting.choice.get("kind") == "oblivion": casting.choice.clear()
 	if outcome == Outcome.VICTORY: RogueEffects.reimburse(self, true)
 	rogue = Rogue.fresh()
 	choice.clear()
@@ -217,6 +221,11 @@ func configure_event(options: Dictionary) -> void:
 
 func heard_knocks() -> bool:
 	return focus.get("model") == "drowned_bell" and focus.ai.heard
+
+func register_remaining() -> int:
+	if formation.encounter != Formation.Finals.ABBOT: return 0
+	var ai: Dictionary = formation.units.front().ai
+	return 0 if ai.erased.is_empty() else Formation.MODELS.faceless_abbot.return_every-ai.progress
 
 func _shuffle() -> void:
 	# Array.shuffle() utiliserait le générateur global.
@@ -336,7 +345,7 @@ func _base_cost(model: Dictionary, card: int) -> int:
 	if deck.deck_id == Catalog.ROGUE_DECK:
 		return Rogue.copy_cost(rogue, card, model.cost)
 	# Seules les créations du Grimoire bénéficient de la remise des temporaires.
-	if model.id == "curse.guilt": return model.cost
+	if model.id in Catalog.ENEMY_CURSES: return model.cost
 	return maxi(0, model.cost - int(Instance.find(deck, card).get("temporary", false)))
 
 func _plan(card: int, resolving := false, target := "") -> Dictionary:
@@ -405,6 +414,8 @@ func preview(card: int, target := "") -> Dictionary:
 		result.reason = "Combat terminé"
 	elif not casting.choice.is_empty() or not choice.is_empty():
 		result.reason = "Choix en attente"
+	elif result.id == "curse.oblivion" and hand.size() < 2:
+		result.reason = "Aucune autre carte à défausser"
 	elif result.id == "mage.r12" and discard.is_empty():
 		result.reason = "Défausse vide"
 	elif result.id == "mage.r08" and casting.entries.is_empty():
@@ -443,6 +454,9 @@ func play(card: int, target := "") -> bool:
 	var effect := preview(card,target)
 	if effect.is_empty() or not effect.reason.is_empty():
 		return false
+	if model.id == "curse.oblivion":
+		casting.choice = {"kind":"oblivion","card":card}
+		return true
 	if deck.deck_id == Catalog.ROGUE_DECK and RogueActions.request(self, card, model, effect, target):
 		return true
 	if model.has("duality"):
@@ -541,6 +555,7 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 		match step.op:
 			"sacrifice": sacrifice(step.amount)
 			"neutralize": modifiers.neutralize(card)
+			"discard_other": _discard_choice(selected)
 			"memory":
 				discard.erase(selected)
 				hand.append(selected)
@@ -588,6 +603,8 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 				if check_knock and enemy_hp > 0 and enemy_hp + enemy_block < before:
 					Formation.Events.knock(focus, Formation.MODELS.drowned_bell)
 					check_knock = false
+	if not projections.is_empty() and outcome == Outcome.ACTIVE:
+		formation.close_wave()
 
 func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String, wave := false) -> void:
 	var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
@@ -595,7 +612,8 @@ func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String,
 	var payout: int = effect.get("payout", 0) if not is_summoned() else 0
 	_hit(Statuses.ENEMY,value,Statuses.CARD,Statuses.PLAYER,card,false,wave,critical)
 	gold += payout if enemy_hp == 0 else step.get("steal", 0)
-	if enemy_hp == 0: energy += step.get("kill_energy",0)
+	if enemy_hp == 0 and not (formation.encounter == Formation.Finals.WIDOW and is_summoned()):
+		energy += step.get("kill_energy",0)
 	if not target_id.is_empty():
 		last_damage.target_id = target_id
 	last_damage.critical = critical
@@ -615,10 +633,11 @@ func _wave(card: int, index: int, projections: Dictionary) -> void:
 		focus = formation.find(id)
 		var plan: Dictionary = projections[id]
 		_impact(card,plan.steps[index],plan,id,true)
-	_close_wave()
+	if not formation.has_natural(): _close_wave()
 
 func _close_wave() -> void:
 	if formation.has_natural():
+		formation.close_wave()
 		return
 	for unit in formation.units:
 		if unit.hp > 0:
@@ -633,15 +652,29 @@ func cancel_choice() -> bool:
 		if choice.kind == "die": return false
 		choice.clear()
 		return true
-	if casting.choice.get("kind") not in ["accelerate","duality","memory"]:
+	if casting.choice.get("kind") not in ["accelerate","duality","memory","oblivion"]:
 		return false
 	casting.choice.clear()
 	return true
+
+func _discard_choice(id: int) -> void:
+	hand.erase(id)
+	discard.append(id)
+	if effects.discounted == id:
+		effects.discounted = null
 
 func choose_card(id: int) -> bool:
 	if outcome != Outcome.ACTIVE:
 		return false
 	match casting.choice.get("kind"):
+		"oblivion":
+			var card: int = casting.choice.card
+			if card == id or card not in hand or id not in hand or formation.phase: return false
+			var plan := _plan(card)
+			if plan.id != "curse.oblivion" or plan.cost > energy: return false
+			casting.choice.clear()
+			_commit(card,plan,"",id)
+			return true
 		"duality":
 			var plan := duality_preview(id)
 			if plan.is_empty() or not plan.reason.is_empty(): return false
@@ -662,10 +695,7 @@ func choose_card(id: int) -> bool:
 		"discard":
 			if id not in hand:
 				return false
-			hand.erase(id)
-			discard.append(id)
-			if effects.discounted == id:
-				effects.discounted = null
+			_discard_choice(id)
 			casting.choice.clear()
 			return true
 		"accelerate":
@@ -790,7 +820,9 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 		enemy_hp -= loss
 		if group and loss > 0:
 			var player_loss := loss if source == Statuses.PLAYER and not formation.phase else 0
-			formation.damaged(focus, player_loss)
+			formation.damaged(focus, player_loss, wave)
+			if focus.model == Formation.Finals.ABBOT:
+				Register.wounded(self,focus.ai,loss,Formation.MODELS[focus.model].return_every)
 			if source == Statuses.PLAYER and focus.model == "name_devourer":
 				Formation.Theft.wounded(focus,Formation.MODELS[focus.model],loss,modifiers)
 		if kind != Statuses.SELF_LOSS:
@@ -871,6 +903,8 @@ func end_turn() -> bool:
 		if outcome != Outcome.ACTIVE: return true
 	discard.append_array(hand)
 	hand.clear()
+	if Formation.Encounters.finals.groups.has(formation.encounter):
+		effects.discounted = null
 	Statuses.expire(player_statuses, "action_end")
 	if deck.deck_id == Catalog.ROGUE_DECK:
 		RogueEffects.end_player(self)
@@ -931,6 +965,9 @@ func advance_enemy() -> bool:
 		return true
 	var plan := formation.resolve(focus,player_statuses,formation.units)
 	focus.action += 1
+	if focus.model == Formation.Finals.ABBOT:
+		Register.resolve(self,focus,Formation.MODELS[focus.model],plan)
+	for absorbed in plan.get("absorb",[]): modifiers.release(absorbed)
 	if plan.has("self_loss"):
 		_hit(Statuses.ENEMY, plan.self_loss, Statuses.SELF_LOSS, Statuses.ENEMY, -1, true)
 		if enemy_hp == 0 or outcome != Outcome.ACTIVE: return true
@@ -1037,6 +1074,8 @@ func restore(state: Dictionary, counters: Dictionary) -> void:
 	player_statuses = state.get("player_statuses", {}).duplicate(true)
 	if state.has("formation"):
 		formation.restore(state.formation)
+		# Une reprise avant l'invocation doit redonner aux cierges le même flux.
+		formation.combat_seed = _seed
 		focus = formation.find(formation.living().front())
 		if Formation.Encounters.events.models.has(focus.model):
 			_event_options = {

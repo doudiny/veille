@@ -1,7 +1,8 @@
 extends RefCounted
 
 const E = preload("res://src/encounters.gd")
-const VERSION = 5
+const VERSION = 6
+const BOSSES = ["great_ringer","faceless_abbot","candle_widow"]
 const Roster = preload("res://src/abbey_roster.gd")
 const Routes = preload("res://src/abbey_routes.gd")
 const START = "0a"
@@ -46,7 +47,8 @@ static func supports(world: Dictionary) -> bool:
 		1,2: return world.get("catalog") == data.version
 		3: return world.get("catalog") == E.abbey.get("version") and E.valid_abbey(E.abbey)
 		4: return world.get("catalog") == Roster.VERSION and E.valid_abbey(E.abbey) and Roster.valid(E)
-		VERSION: return world.get("catalog") == 4 and E.valid_abbey(E.abbey) and Roster.valid(E) and E.valid_events(E.events)
+		5: return world.get("catalog") == 4 and E.valid_abbey(E.abbey) and Roster.valid(E) and E.valid_events(E.events)
+		6: return world.get("catalog") == 5 and supports({"version":5,"catalog":4}) and E.valid_finals(E.finals)
 	return false
 
 # Les quatre axes continus restent sans élite. Les passages du puits à la
@@ -71,14 +73,19 @@ static func _elites(n: int, rooms: Dictionary, version: int) -> Dictionary:
 		locations[candidates[index]] = model
 	return locations
 
+static func final_boss(n: int) -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = local_seed(n,"final_v6")
+	return BOSSES[rng.randi_range(0, BOSSES.size()-1)]
+
 static func generate(n: int, version := VERSION) -> Dictionary:
 	if version == 1:
 		return legacy(n)
-	if version not in [2,3,4,VERSION]:
+	if version not in [2,3,4,5,6]:
 		return {"error":"Version de l’abbaye indisponible."}
 	var current := version >= 3
 	var catalog: int = Roster.VERSION if version >= 4 else E.abbey.get("version",0) if current else data.version
-	if version == VERSION: catalog = 4
+	if version >= 5: catalog = version - 1
 	if not supports({"version":version,"catalog":catalog}):
 		return {"error":"Catalogue des rencontres de l’abbaye invalide."}
 	var seed_value := local_seed(n,"routes_v2")
@@ -89,6 +96,7 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 		if not Routes.valid(rooms):
 			return {"error":"Itinéraires de secours invalides."}
 	var boss: String = "great_ringer" if current else data.bosses[local_seed(n,"boss") % data.bosses.size()]
+	if version == 6: boss = final_boss(n)
 	var elites := _elites(n,rooms,version) if current else {}
 	if current and elites.is_empty():
 		return {"error":"Aucun embranchement disponible pour les élites."}
@@ -100,7 +108,7 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 	# Un axe accessible depuis la scène précédente, sans prendre une place d’élite.
 	# Les passages de la stèle au confessionnal et du colporteur à la nef restent possibles.
 	var rituals := {}
-	if version == VERSION:
+	if version >= 5:
 		for rank in [10,14]:
 			var from_rank := 9 if rank == 10 else 12
 			var axis := (local_seed(n,"category",str(from_rank)) + 1 + local_seed(n,"ritual",str(rank))%3)%4
@@ -148,7 +156,7 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 				kind = "combat"
 				if id == BELL:
 					r.base = E.abbey.belfry
-					r.variants = [{"id":"drowned_bell" if version == VERSION else "office_noye","facts":["appel_repondu"],"priority":1}]
+					r.variants = [{"id":"drowned_bell" if version >= 5 else "office_noye","facts":["appel_repondu"],"priority":1}]
 				else:
 					var area := "first" if d <= 2 else segment(d)
 					var extra: Dictionary = Roster.EXTRA[area] if version >= 4 else {}

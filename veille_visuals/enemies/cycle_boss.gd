@@ -12,10 +12,17 @@ func paint(_model: String):
 	var hush := wave if key == "silence" else 0.0
 	var brace := wave if key in ["swing","swing_ii"] else 0.0
 	var toll := wave if key in ["first_bell","second_bell","last_bell","volley"] else 0.0
+	# Le bronze part de l’épaule basse. Le masque se redresse avant
+	# l'oscillation du joug et la dernière résonance.
+	var bow := 1.0-smoothstep(.14,.56,a.u) if key == "entrance" else 0.0
+	if key == "entrance":
+		brace = bow
+		toll = a.pulse(.36,.56,.99)
 	var crack := float(a.phase==2)
 	if key == "cracked": crack = smoothstep(.14,.63,a.u)
 	var ring_out := sin((a.u-.24)*TAU*5.2)*toll if key=="volley" else 0.0
 	var breast := Vector2(-2-23*blow+18*hit+9*wind,-207+4*breathe+13*hush+24*blow+16*toll+89*drop+12*brace)
+	breast += Vector2(-14,24)*bow
 	var head := breast+Vector2(-35,-2+6*follow-3*toll+2*drag)
 	var grip := breast+Vector2(-45+4*wind-28*blow,108-2*wind-7*toll-30*drop+14*brace+12*hush)
 	var angle := -.761+.12*wind-.87*blow-.1*toll-.41*brace+.034*drag-.31*hush-.36*drop
@@ -34,6 +41,7 @@ func paint(_model: String):
 	var back_joint := sleeve(false,breast+Vector2(-29,9),breast+Vector2(-78-20*blow,32-4*wind+7*drop),far,27,SHADE,BRASS,1.26)
 	chain(breast+Vector2(28,28),breast+Vector2(72+16*drag+24*follow,136-27*drop),breast+Vector2(-12,148-drop*47),15,BRASS,4.2)
 	var pitch := -.06+.16*hit-.17*blow+.12*toll-.31*drop+.033*drag-.28*hush
+	pitch -= .34*bow
 	mask(RINGER,head,119,pitch)
 	if crack>0:
 		at(head,pitch)

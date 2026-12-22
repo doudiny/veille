@@ -1,6 +1,6 @@
 extends SceneTree
 
-# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4|5]
+# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4|5|6]
 # Un départ par graine et par cellule, toujours en mémoire. Les profils
 # partagent des graines. Ne pas les compter comme des échantillons indépendants.
 const Pilot = preload("res://src/behavior_pilot.gd")
@@ -15,7 +15,7 @@ func _initialize() -> void:
 	if not OS.is_debug_build() or options.is_empty():
 		printerr("Godot avec assertions requis. Arguments attendus : ",
 			"[nombre > 0] [première graine > 0] [all|beginner|intermediate|experienced] ",
-			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4|5]")
+			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4|5|6]")
 		quit(1)
 		return
 	print("Abbaye v",options.version," · Cloche fendue · graines ",options.first," à ",options.first+options.count-1,
@@ -47,7 +47,7 @@ func _initialize() -> void:
 		printerr(interrupted," arrêt(s) technique(s) sur ",departures," départs. Campagne incomplète.")
 		quit(1)
 		return
-	print("OK / Abbaye ",{3:"3a.1b",4:"3a.2",5:"3a.3"}[options.version]," · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
+	print("OK / Abbaye ",{3:"3a.1b",4:"3a.2",5:"3a.3",6:"3a.4"}[options.version]," · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
 	quit(0)
 
 static func parse(args: PackedStringArray) -> Dictionary:
@@ -62,13 +62,13 @@ static func parse(args: PackedStringArray) -> Dictionary:
 	if defaults[2] != "all" and defaults[2] not in Pilot.PROFILES: return {}
 	if defaults[3] != "all" and defaults[3] not in HEROES: return {}
 	if defaults[4] not in ["summary","runs","trace"]: return {}
-	if defaults[5] not in ["3","4","5"]: return {}
+	if defaults[5] not in ["3","4","5","6"]: return {}
 	return {"count":count,"first":first,"profile":defaults[2],"hero":defaults[3],"output":defaults[4],
 		"version":int(defaults[5])}
 
 static func cohort(profile: String, hero: String) -> Dictionary:
 	var totals := {"profile":profile,"hero":hero,"starts":0,"half":0,"arrivals":0,
-		"wins":0,"deaths":{},"limits":0,"invalid":0}
+		"wins":0,"deaths":{},"limits":0,"invalid":0,"finals":{}}
 	for field in COUNTERS: totals[field] = 0
 	return totals
 
@@ -76,6 +76,12 @@ static func add_result(totals: Dictionary, row: Dictionary) -> void:
 	totals.starts += 1
 	totals.half += int(row.depth >= 8)
 	totals.arrivals += int(row.depth == 15)
+	if not totals.finals.has(row.boss):
+		totals.finals[row.boss] = {"starts":0,"arrivals":0,"wins":0}
+	var counts: Dictionary = totals.finals[row.boss]
+	counts.starts += 1
+	counts.arrivals += int(row.depth == 15)
+	counts.wins += int(row.result == "complete")
 	for field in COUNTERS: totals[field] += row[field]
 	match row.result:
 		"complete": totals.wins += 1
@@ -103,7 +109,7 @@ static func run_one(n: int, hero: int, profile: String, trace := false,
 	var j := T.start(n,hero,version)
 	var pilot := Pilot.new(profile,n)
 	var row := {"seed":n,"hero":HEROES[hero],"profile":profile,"depth":0,"path":[],
-		"hp":j.state.hp,"boss_hp":0,"boss_deck":0,"won":false,"result":"invalid"}
+		"hp":j.state.hp,"boss":j.state.world.boss,"boss_hp":0,"boss_deck":0,"won":false,"result":"invalid"}
 	for field in COUNTERS: row[field] = 0
 	if j.run.hero.id != HEROES[hero] or j.run.artifact.id != "bell":
 		return stop(row,"Départ inattendu")
@@ -129,7 +135,8 @@ static func run_one(n: int, hero: int, profile: String, trace := false,
 		row.fights += 1
 		row.elites += int(j.room.kind == "elite")
 		if depth == 15:
-			if j.visit.encounter != "great_ringer": return stop(row,"Boss inattendu")
+			if row.boss not in T.M.BOSSES or (version < 6 and row.boss != "great_ringer") or j.visit.encounter != row.boss:
+				return stop(row,"Boss inattendu")
 			row.boss_hp = f.hp
 			row.boss_deck = f.deck.instances.size()
 		for action in action_limit:
