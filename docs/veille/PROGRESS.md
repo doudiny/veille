@@ -9,7 +9,7 @@
 - **Régression sur profils isolés.** Sous Godot 4.8 standard, `godot --headless --quit` et `godot --headless --script tests/check.gd` passent avant et après transfert, avec 42 marqueurs de succès et le contrôle des 1 000 graines. Import après transfert avec `godot --headless --import`. Codes de sortie 0.
 - **Profondeur en fenêtre.** Le [test du Dévoreur](../../tests/devourer_visuals.gd) échoue comme attendu sur la version précédente, avec zéro parchemin derrière la robe. Après correction, `godot --fixed-fps 60 --disable-vsync --script tests/devourer_visuals.gd -- --test-profile` passe à 1280 × 720, 1600 × 900 et 1920 × 1080. Cinq dessins par pose sur 144 poses, répartition avant et arrière vérifiée au repos. Contrôle visuel des captures de repos, vol et restitution. Horloge imposée, aucun tirage de jeu.
 
-**Suite en conception.** Les [six arbitrages](Veille-3a5.md) incluent la relique unique proposée par chaque élite et la Spécialisation dès la fin du premier monde. Choisir ensemble les douze reliques, puis préciser le tirage d’élite et le traitement des doublons. Aucune modification des récompenses ou de l’équilibrage dans cette intégration.
+**Suite validée le 22 décembre 2026.** Après les douze reliques, le joueur tranche les [six derniers points de 3a.5a](Veille-3a5.md). Il demande le commit des décisions puis la mise en chantier des récompenses spéciales avec les trois agents. Base de conception `345bd8e`. Le développement et sa recette se font sur les copies isolées du lot.
 
 ## 22 décembre 2026 · Lot 3a.4 validé et intégré sur `main`
 

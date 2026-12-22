@@ -4,6 +4,49 @@
 
 ## Décisions à conserver
 
+### Lancement de 3a.5a · 22 décembre 2026
+
+Le joueur valide les [six arbitrages des récompenses spéciales](Veille-3a5.md), le commit documentaire et le développement local par les trois agents.
+
+1. La relique unique d’élite suit la répartition 65/33/2 à 10 en Chance. Chaque point transfère −1 / +0,90 / +0,10 point pour récompenser la prise de risque.
+2. Une relique par modèle, collection sans plafond. Une offre refusée peut revenir. Écarter les doublons déjà possédés ou proposés ensemble.
+3. Appliquer les replis de rareté de la fiche. Le joueur prévoit de nombreuses reliques, donc l’épuisement total reste un cas défensif. Le secours de 30 PO ou d’une caractéristique ne doit pas intervenir tant qu’un modèle reste disponible.
+4. Évaluer ensemble les conditions des soins sur les PV avant tout gain pour que l’ordre d’acquisition ne pénalise jamais le joueur.
+5. L’Obole rapporte 4 PO dès son acquisition en cas de refus des trois cartes. Présenter les choix ensemble avec une seule confirmation et préserver les offres figées.
+6. Garder la Spécialisation pour les voies complètes au lot 4, dès la première fin de monde. Séparer les mesures et les éventuels ajustements de 3a.5b.
+
+### Balancier du beffroi · 22 décembre 2026
+
+Le joueur choisit l’option A pour la [seconde relique légendaire](Veille-3a5.md#légendaires-validées) et réduit le bonus proposé de 2 à **1 énergie au début de chaque tour pair**. Le cycle recommence au tour 1 de chaque combat. Ce réglage conserve l’alternance entre préparation et offensive. Avec une énergie reportée par le Sablier des vêpres et sans autre effet, le tour 2 commence à 5 énergies.
+
+Les douze modèles de 3a.5a sont validés en conception. Le développement reste à lancer.
+
+### Cinq reliques rares · 22 décembre 2026
+
+Le joueur valide les [cinq rares de 3a.5a](Veille-3a5.md#rares-validées). Le Croc du limier donne +4 dégâts une fois par tour contre une cible à mi-vie ou moins. La Gargouille de chevet donne 5 de blocage en fin de tour sans attaque jouée. Le Missel raturé ajoute une pioche au tour suivant après deux cartes jouées ou moins. Le Sablier des vêpres conserve au plus une énergie inutilisée pour le prochain tour.
+
+Pour le **Calice de l’hospice**, le joueur choisit l’option A. Récupérer **5 PV au début de chaque combat contre une élite ou un boss**. Ce montant fixe permet d’anticiper le soin avant de choisir son chemin. Il remplace les deux propositions de soin proportionnel aux pertes, jugées trop généreuses ou difficiles à calculer.
+
+À cette étape, onze reliques sur douze étaient choisies. Seule la légendaire liée à l’énergie restait à définir.
+
+### Reliques passives · 22 décembre 2026
+
+Le joueur souhaite éviter les artefacts à activer manuellement. Une fois acquises, les reliques produisent leur effet automatiquement lorsque leurs conditions sont remplies. Cette règle laisse au joueur le choix de prendre ou de laisser une relique.
+
+Pour les [rares de 3a.5a](Veille-3a5.md#4-douze-reliques-pour-les-trois-classes), écarter le remplacement manuel de cartes du Missel raturé. Revoir aussi le Calice de l’hospice, dont le soin de 50 % des PV perdus sur les attaques ennemies, jusqu’à 5 PV par victoire, paraît trop généreux au joueur. Ces propositions ont ensuite été remplacées par les [effets validés](Veille-3a5.md#rares-validées).
+
+### Cinq reliques communes · 22 décembre 2026
+
+Le joueur valide les [cinq communes de 3a.5a](Veille-3a5.md#communes-validées) avec leurs valeurs et leurs conditions. Le Clou de cercueil récompense la répartition des attaques, la Boucle du portier laisse choisir quand se défendre et le Signet du copiste favorise les petits decks. Le Pain du pèlerin soutient les départs de combat à faible vie. L’Obole du quêteur récompense le refus d’une offre de cartes et peut faire franchir un palier du Trésor des rois morts.
+
+À cette étape, six modèles sur douze étaient retenus. Le choix des cinq rares et de la seconde légendaire restait ouvert.
+
+### Première relique légendaire et répartition des douze · 22 décembre 2026
+
+Le joueur valide [la répartition des douze reliques](Veille-3a5.md) et retient **Le Trésor des rois morts** en première légendaire. Chaque tranche complète de 100 PO possédées donne +1 DEX et +1 CHC sans plafond, même hors combat. Dépenser peut donc coûter un palier de bonus. Garder les synergies de Malédictions et de cadavres pour des catalogues dédiés afin que chaque classe puisse profiter de l’offre unique des élites.
+
+Le rapprochement avec la fiche de la forge rétablit le Marteau des trois serments parmi les vingt concepts futurs. Les cinq communes et les cinq rares étaient alors en discussion.
+
 ### Dévoreur de noms et récompenses du premier monde · 22 décembre 2026
 
 Le joueur valide la correction de profondeur des cinq parchemins et demande son intégration sur `main`. L’arrière de l’orbite passe derrière la silhouette. Aucun changement du combat.

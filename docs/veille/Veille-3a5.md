@@ -1,6 +1,6 @@
 # Récompenses spéciales et équilibrage · 3a.5
 
-**Conception du 22 décembre 2026.** Le joueur valide les six orientations et précise les récompenses d’élite et la Spécialisation. Le développement reste à lancer. La [version jouable 3a.4](REWARDS.md) paie seulement l’or des élites et clôt le test après le boss en enregistrant son fragment.
+**Lot 3a.5a validé pour développement le 22 décembre 2026.** Le joueur demande le lancement avec les trois agents. La [version de départ 3a.4](REWARDS.md) paie seulement l’or des élites et clôt le test après le boss en enregistrant son fragment. Les réglages de 3a.5b restent hors périmètre.
 
 ## 3a.5a · Récompenses du premier monde
 
@@ -9,9 +9,9 @@
 Chaque victoire donne 20 à 30 PO et une chance sur deux de recevoir un fragment. Deux décisions indépendantes suivent.
 
 - **Carte** — en prendre une parmi trois distinctes ou passer. À 10 en Chance, chaque emplacement a 45 % de chances de proposer une commune, 50 % une rare et 5 % une légendaire. En salle ordinaire, ces taux restent de 75 %, 23 % et 2 %. Appliquer aux cartes le même transfert qu’en salle ordinaire par point de Chance au-dessus de 10, soit −0,90 point de commune, +0,75 de rare et +0,15 de légendaire. Inverser sous 10 et borner le transfert.
-- **Relique** — présenter systématiquement **un seul artefact** avec son effet et deux actions, **Prendre** et **Laisser**. Il s’ajoute à l’artefact de départ. Aucune sélection entre plusieurs reliques, aucune relance. La répartition des raretés de cette relique reste à décider.
+- **Relique** — présenter systématiquement **un seul artefact** avec son effet et deux actions, **Prendre** et **Laisser**. Il s’ajoute à l’artefact de départ. Aucune sélection entre plusieurs reliques, aucune relance. À 10 en Chance, tirer 65 % de communes, 33 % de rares et 2 % de légendaires. Chaque point de Chance au-dessus de 10 déplace 1 point de commune vers les rares (+0,90) et les légendaires (+0,10). Inverser sous 10 et borner le transfert pour éviter tout poids négatif.
 
-Accepter les deux gains, un seul ou aucun conserve l’or et le résultat du tirage de fragment. Il n’existe qu’une catégorie d’élites. Conserver le traitement des anciennes salles de mini-boss pour les reprises historiques.
+Accepter les deux gains, un seul ou aucun conserve l’or et le résultat du tirage de fragment. Il n’existe qu’une catégorie d’élites. Conserver le traitement des anciennes salles de mini-boss pour les reprises historiques. Présenter carte et relique ensemble, avec deux décisions modifiables, l’or actualisé et une confirmation unique. Accepter l’Obole du quêteur et passer les cartes de la même victoire rapporte immédiatement 4 PO. Les choix, les variations d’or et les paliers du Trésor ne changent jamais les offres déjà tirées.
 
 ### 2. Boss et Spécialisation
 
@@ -19,7 +19,7 @@ Après la victoire, rétablir tous les PV et garantir 50 à 75 PO ainsi que le f
 
 **Dès la fin du monde 1**, puis à la fin du monde 2 si le personnage est toujours éligible, proposer **Spécialisation** en quatrième option. Consulter les voies et revenir conserve les trois propositions. Confirmer une voie remplace le choix parmi les trois et conserve les gains garantis. La voie est facultative, unique et définitive pour l’incarnation. Masquer l’option si une voie est déjà acquise, y compris par événement.
 
-La disponibilité en cours de partie est décidée. La [feuille de route](ROADMAP.md) situe encore le développement complet des voies au lot 4. Prévoir le retour aux offres et l’état de la voie dès 3a.5a. Préciser le périmètre jouable des voies avant production pour éviter de proposer une option sans effet.
+**Calendrier validé, option A.** En 3a.5a, afficher seulement les trois propositions jouables. Le lot 4 ajoutera la quatrième option avec les voies complètes, accessible dès la fin du premier monde. Aucun bouton de spécialisation inactif.
 
 ### 3. Effet de la Chance sur les offres de boss
 
@@ -37,9 +37,56 @@ Inverser les transferts sous 10. Les borner séparément pour conserver des poid
 
 ### 4. Douze reliques pour les trois classes
 
-**5 communes, 5 rares, 2 légendaires.** Le choix de chaque modèle reste ouvert. Garder à part les objets de départ, les exclusivités événementielles et les reliques maudites. Voir [les modèles déjà conçus](#reliques-déjà-conçues).
+**Déclenchement passif.** Une fois la relique acceptée, son effet s’applique automatiquement dès que ses conditions sont remplies. Le joueur n’a pas à l’activer en combat. Voir le [journal des décisions](DECISIONS.md#reliques-passives--22-décembre-2026).
 
-Avant de figer le catalogue, décider de la place des effets conditionnels, des poids de la relique d’élite, du traitement d’une relique déjà portée et de la solution en cas de rareté épuisée. Par exemple, trois tirages légendaires ne peuvent fournir trois reliques différentes avec seulement deux modèles.
+**5 communes, 5 rares, 2 légendaires.** Les douze modèles sont validés pour les trois classes. Leur mise en jeu reste à développer. Pour qu’une offre unique d’élite soit utile aux trois classes, garder les synergies de Malédictions et les effets liés aux cadavres dans des catalogues dédiés. Les artefacts de départ, les exclusivités événementielles et les reliques maudites restent à part.
+
+| Rareté | Répartition retenue | Modèles validés |
+| --- | --- | ---: |
+| Commune | Attaque, défense, pioche, soins, économie | 5 |
+| Rare | Attaque, défense, pioche, soins, énergie | 5 |
+| Légendaire | Économie (Trésor), énergie (Balancier) | 2 |
+
+**Unicité.** Aucune limite de collection, un exemplaire par modèle pour l’incarnation. Exclure les reliques déjà possédées et celles déjà proposées dans la même offre. Une relique refusée reste disponible dans les offres ultérieures.
+
+**Réserve par rareté.** Si un rang n’a plus de modèle admissible, conserver l’offre de relique. Pour une légendaire, essayer rare puis commune. Pour une rare, essayer commune puis légendaire. Pour une commune, essayer rare puis légendaire. Aucun nouveau jet de rareté. L’extension prévue du catalogue rend l’épuisement total irréaliste en jeu. À titre défensif uniquement, si aucun modèle n’est disponible dans aucun rang, donner 30 PO supplémentaires pour l’élite ou proposer une caractéristique distincte pour l’emplacement de boss. Ne pas construire de mécanique de progression autour de ce cas.
+
+#### Communes validées
+
+Le 22 décembre 2026, le joueur valide ces cinq effets pour les trois classes. Ils ne sont pas encore jouables.
+
+| N° | Relique | Effet validé | Cas de contrôle |
+| --- | --- | --- | --- |
+| C01 | **Clou de cercueil** · attaque | La première attaque contre chaque ennemi présent au début du combat inflige **2 dégâts supplémentaires** sur son premier impact. Exclure les invocations. | Une attaque de zone peut appliquer le bonus à chaque cible initiale encore éligible. Une frappe multiple ne l’applique qu’une fois par cible. |
+| C02 | **Boucle du portier** · défense | Le premier gain de blocage de chaque combat donne **3 de blocage supplémentaires**. | Un premier gain de 6 devient 9. Le deuxième gain de 6 reste à 6. |
+| C03 | **Signet du copiste** · pioche | Au premier remélange de la défausse pour reformer la pioche de chaque combat, **piocher 1 carte supplémentaire**. | Le mélange initial ne déclenche rien. Les remélanges suivants non plus. |
+| C04 | **Pain du pèlerin** · soins | Au début de chaque combat, à **50 % des PV maximum ou moins**, récupérer **3 PV**. | Avec 60 PV maximum, passer de 30 à 33 PV. À 31 PV, aucun soin. |
+| C05 | **Obole du quêteur** · économie | Refuser les trois cartes proposées après une victoire rapporte **4 PO**. Inclure les combats ordinaires, les élites et les victoires événementielles avec cette offre. | Prendre une carte ou refuser seulement la relique ne rapporte aucun bonus. Passer à 96 PO donne 100 PO et active le premier palier du Trésor. |
+
+Vérifier les reprises avant et après chaque déclenchement, en particulier la liste des cibles déjà touchées et le paiement unique de l’Obole. Mesurer en 3a.5b l’effet du Pain du pèlerin sur les arrivées au sommet et les victoires. Tester aussi les 4 PO de l’Obole reçue sur cette même victoire, quels que soient l’ordre des choix et les changements avant confirmation.
+
+#### Rares validées
+
+Le 22 décembre 2026, le joueur valide les cinq rares ci-dessous, dont le Calice de l’hospice en option A. Elles se déclenchent automatiquement. Leurs effets restent à développer et à mesurer.
+
+| N° | Relique | Effet validé | Cas de contrôle |
+| --- | --- | --- | --- |
+| R01 | **Croc du limier** · attaque | Une fois par tour, la première attaque qui touche un ennemi à **50 % de ses PV maximum ou moins** lui inflige **4 dégâts supplémentaires**. Vérifier les PV au moment de l’impact. | Limiter ce bonus au premier impact et à une seule cible, même en cas de coups multiples ou d’attaque de zone. |
+| R02 | **Gargouille de chevet** · défense | À la fin de chaque tour où le joueur n’a joué **aucune carte d’attaque**, gagner **5 de blocage**. | Passer son tour, utiliser des techniques, jouer des Pactes ou effectuer des actions utilitaires reste compatible. Une incantation offensive lancée lors d’un tour antérieur peut se résoudre sans désactiver la Gargouille. |
+| R03 | **Missel raturé** · pioche | Si le joueur a joué **deux cartes ou moins** pendant son tour, piocher **1 carte supplémentaire** au début du tour suivant. | Zéro, une ou deux cartes donnent le bonus une seule fois. Trois cartes l’annulent. Compter une incantation à son lancement. Aucun bonus au premier tour. |
+| R04 | **Calice de l’hospice** · soins | Au début de chaque combat contre **une élite ou un boss**, récupérer **5 PV** dans la limite des PV maximum. | À 58 PV sur 60, remonter à 60. Aucun soin en combat ordinaire ni à la victoire. |
+| R05 | **Sablier des vêpres** · énergie | Conserver **jusqu’à 1 énergie inutilisée** pour le tour suivant. Le report ne se cumule pas et disparaît en fin de combat. | Avec 3 énergies de base et sans autre bonus, finir à 0 donne 3 au tour suivant. Finir à 1, 2 ou 3 donne 4. |
+
+**Essais à prévoir.** Avec la Gargouille, le Missel et le Sablier, passer sans jouer avec 1 énergie restante doit donner 5 de blocage avant les ennemis puis, si le combat continue, une carte et une énergie de plus au tour suivant. Vérifier la reprise de part et d’autre de ce changement de tour, sans double gain. Contrôler aussi le cumul du Calice et du Pain du pèlerin. Évaluer toutes les conditions de soin sur les PV d’entrée avant d’appliquer les gains cumulés, plafonnés au maximum. Avec les deux reliques, un personnage entrant à 28/60 contre une élite passe à 36/60, dans les deux ordres d’acquisition.
+
+#### Légendaires validées
+
+| N° | Relique | Effet validé | Cas de contrôle |
+| --- | --- | --- | --- |
+| L01 | **Le Trésor des rois morts** · économie | +1 DEX et +1 CHC par tranche complète de 100 PO détenues, sans plafond, même hors combat. | Dépenser 1 PO pour passer de 300 à 299 PO ramène chaque bonus de +3 à +2. |
+| L02 | **Le Balancier du beffroi** · énergie | Gagner automatiquement **1 énergie supplémentaire au début de chaque tour pair** du joueur. Chaque combat recommence au tour 1. | Avec 3 énergies de base et sans autre effet, les tours 1 à 6 donnent 3, 4, 3, 4, 3, 4. Reprendre au tour 2 conserve le tour et l’énergie disponible sans réappliquer le bonus. |
+
+**Cumul avec le Sablier des vêpres.** Si le joueur termine le tour 1 avec au moins 1 énergie inutilisée, il commence le tour 2 avec 5 énergies en l’absence d’autres effets. Les 3 énergies de base s’ajoutent à celle du Sablier et à celle du Balancier. Un nouveau combat commence à 3, sans report.
 
 ### 5. Fragments, sauvegarde et essai de la récompense
 
@@ -63,15 +110,25 @@ Sur [ces 900 départs](PROGRESS.md#simulation-intermédiaire), le Pilleur gagne 
 
 ## Reliques déjà conçues
 
-Les [fiches du Pilleur](PILLEUR.md#reliques-et-rencontres-futures) et les [annexes sur les Malédictions](Veille-2b4-bis-v3.md#reliques-maudites--sept-modèles-retenus) décrivent **19 modèles futurs**. Leurs valeurs sont à tester. Aucune place parmi les douze n’est encore attribuée.
+Les [fiches du Pilleur](PILLEUR.md#reliques-et-rencontres-futures), les [annexes sur les Malédictions](Veille-2b4-bis-v3.md#reliques-maudites--sept-modèles-retenus) et les [règles de la forge](ROADMAP.md#cartes-déjà-améliorées--propositions-à-tester) décrivent les **20 modèles antérieurs**. Les [cinq communes validées](#communes-validées), les [cinq rares validées](#rares-validées) et le [Balancier du beffroi](#légendaires-validées) portent le total à 31 concepts futurs. Le Trésor est déjà compté parmi les vingt. Les quatre objets funéraires maudits sont des cartes d’événement. Les quatre reliques événementielles déjà jouables sont recensées séparément.
 
-### Fortune et Malédictions
+### Reliques universelles
 
-Le premier modèle fonctionne avec les trois classes sans exiger de carte particulière. Les cinq suivants récompensent la présence de Malédictions dans le deck. Ils ne sont pas eux-mêmes maudits et peuvent rester sans effet toute une partie.
+Parmi ces deux concepts antérieurs à 3a.5, le Trésor occupe la première place légendaire. Le Marteau reste lié aux améliorations de la forge et ne figure pas parmi les cinq rares retenues.
 
 | Modèle | Rareté envisagée | Effet conçu |
 | --- | --- | --- |
-| Le trésor des rois morts | Légendaire | +1 DEX et +1 CHC par tranche complète de 100 PO détenues, sans plafond, même hors combat. Passer de 300 à 299 PO ramène chaque bonus de +3 à +2. |
+| Le Trésor des rois morts | Légendaire | +1 DEX et +1 CHC par tranche complète de 100 PO détenues, sans plafond, même hors combat. Passer de 300 à 299 PO ramène chaque bonus de +3 à +2. |
+| Marteau des trois serments | Rare | Améliorer automatiquement les trois prochaines cartes permanentes éligibles ajoutées au deck, y compris par achat ou événement. |
+
+Pour le Marteau, une carte refusée, temporaire, déjà améliorée, sans évolution ou de type Souvenir ne consomme aucune charge. Si une carte offre plusieurs branches, le joueur choisit lors de l’acquisition. Préserver les évolutions exclusives d’événement et les tarifs du forgeron. Enregistrer ensemble l’exemplaire, la branche et la charge consommée.
+
+### Synergies avec les Malédictions
+
+Ces cinq reliques ne sont pas elles-mêmes maudites. Elles récompensent la présence de Malédictions dans le deck.
+
+| Modèle | Rareté envisagée | Effet conçu |
+| --- | --- | --- |
 | Chapelet brisé | Commune | La première neutralisation jouable de Malédiction de chaque combat est gratuite. |
 | Encens noir | Rare | Gagner 4 d’armure à chaque pioche d’une Malédiction. |
 | Évangile interdit | Rare | Au début du combat, gagner +1 INT par Malédiction dans le deck. |
@@ -104,6 +161,12 @@ Ces sept modèles comportent une contrepartie. Leurs raretés restent à défini
 | Le Cœur pétrifié | +5 VIT tant que la relique est portée. Soins reçus divisés par deux. |
 | La Couronne sans roi | +1 énergie par tour. Créer une Malédiction temporaire au début de chaque combat. Elle disparaît à sa fin. |
 | Les Chaînes du bourreau | +6 dégâts à la première attaque de chaque tour. Piocher une carte de moins par tour. |
+
+### Autres règles liées aux reliques
+
+- Le [Mage](MAGE.md) dispose de trois emplacements d’incantation. Des reliques pourront en ajouter. Aucun modèle nommé ni valeur à ajouter au décompte.
+- Le [Reliquaire des condamnés](Veille-2b4-bis-v3.md#annexe-58--le-reliquaire-des-condamnés) propose notamment une légendaire aléatoire contre deux Malédictions permanentes. La purification de certaines reliques maudites par [l’Exorciste](Veille-2b4-bis-v3.md#annexe-59--exorciste) reste une piste à décider au cas par cas.
+- Les salles ordinaires n’accordent aucune relique de combat. Les élites ont remplacé les mini-boss. Les offres des élites et des boss sont sans relance. L’effet de la Chance sur la qualité des reliques de boss est défini plus haut. Sa formule pour les élites reste ouverte.
 
 ### Objets déjà jouables, hors des douze
 

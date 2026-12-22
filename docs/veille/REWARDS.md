@@ -4,7 +4,7 @@
 
 ## Gains et choix
 
-**Cible validée, développement à venir.** La [fiche 3a.5a](Veille-3a5.md) détaille les récompenses d’élite et de boss, la Chance et la Spécialisation dès la fin du premier monde. Les règles ci-dessous décrivent les versions jouables.
+**Cible validée pour 3a.5a.** La [fiche 3a.5a](Veille-3a5.md) détaille les récompenses d’élite et de boss, la Chance et les douze reliques. La Spécialisation sera ajoutée au lot 4 dès la fin du premier monde. Les règles ci-dessous décrivent les versions jouables.
 
 En [3a.4](Veille-3a4.md), la victoire au sommet de la v6 clôt l’aventure de test et enregistre un fragment garanti dans l’historique. Le Grand Sonneur donne Dernier glas, l’Abbé donne Souvenir et la Veuve donne Dernière bénédiction. Le lieu et la source distinguent ces gains de ceux des rencontres facultatives. Les cierges invoqués ne donnent aucun gain propre. Les autres récompenses de boss attendent 3a.5.
 
