@@ -2,6 +2,10 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Lancement de 3a.2b
+
+Le joueur valide [les cinq choix d’interface](Veille-3a2b.md) et demande leur développement avec les trois agents. Le point de départ jouable reste `e3f62e4`. La réception de l’interface et son transfert sur main seront décidés séparément.
+
 ## 22 décembre 2026 · Bestiaire 3a.2 validé sur main
 
 Le joueur a validé le lot issu du commit documentaire `39783e2` et demandé son intégration locale sur `main`. Les [six arbitrages](BESTIAIRE.md#lot-3a2) sont appliqués. Les trois agents ont porté le bestiaire à quinze adversaires ordinaires et cinq élites, dont trois par nouvelle carte. La galerie réunit 23 combats. Les sauvegardes v1 à v3 conservent leurs rencontres. Voir le [rapport, les commandes et les graines](Veille-3a2.md).
@@ -10,7 +14,7 @@ Sur `main`, Godot 4.8 a validé 31 contrôles avant transfert puis 34 après imp
 
 Les 2 700 parcours v4 des graines 1 à 300 aboutissent sans arrêt technique. Le profil intermédiaire gagne 422 fois sur 900, soit 46,9 %. Le Pilleur est à 26 %, le Mage à 52 % et le Guerrier à 62,7 %. Les paramètres du pilote et les caractéristiques des adversaires existants restent inchangés. La difficulté sera revue avec le joueur après recueil de parties humaines.
 
-Les contrôles de la galerie et des deux vues de carte passent aux trois résolutions. L’accord sur les silhouettes est provisoire. Les coudes et certaines prises restent à travailler. Le joueur a aussi demandé de [noter quatre pistes d’interface](ART_DIRECTION.md#interface-de-combat-à-étudier) pour une passe à planifier. Les choix de présentation restent à trancher avant de lancer cette passe. Pour revoir les adversaires sur profil isolé, utiliser **F5 → Bestiaire → Chœur**.
+Les contrôles de la galerie et des deux vues de carte passent aux trois résolutions. L’accord sur les silhouettes est provisoire. Les coudes et certaines prises restent à travailler. Le joueur a aussi demandé de [noter quatre pistes d’interface](ART_DIRECTION.md#interface-de-combat-à-étudier) pour une passe à planifier. La validation ultérieure est consignée dans la fiche de 3a.2b. Pour revoir les adversaires sur profil isolé, utiliser **F5 → Bestiaire → Chœur**.
 
 ## 22 décembre 2026 · Simulation de l’Abbaye 3a.1b validée sur main
 

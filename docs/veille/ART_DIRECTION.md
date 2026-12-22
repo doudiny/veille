@@ -6,16 +6,16 @@ Ce guide donne les intentions visuelles et les critères de contrôle. Le brief 
 
 ## Interface de combat à étudier
 
-Le 22 décembre 2026, le joueur demande de conserver quatre pistes. Leur calendrier et le rendu restent à choisir. Les essais du bestiaire 3a.2 gardent l’interface existante.
+Le 22 décembre 2026, le joueur valide ces quatre améliorations et leur animation commune pour [3a.2b](Veille-3a2b.md). L’éventail se déploie au survol à 125 %. Les bulles adoptent le parchemin ivoire vieilli, le trait noir irrégulier et des pictogrammes colorés. La flèche fine désigne les silhouettes cerclées de blanc.
 
-| Souhait du joueur | Critère proposé pour un essai |
+| Souhait du joueur | Contrôle attendu |
 |---|---|
 | Disposer les cartes en main en arc de cercle | Le centre de l’éventail est un peu plus haut que ses extrémités. Vérifier la sélection des cartes en bordure et la lecture au survol, y compris lorsque la main dépasse dix cartes. |
 | Supprimer le fond derrière la main | Laisser apparaître le décor entre les cartes. Garder les coûts, l’énergie et les piles lisibles sur les zones claires comme sur les zones sombres. |
 | Entourer l’ennemi visé d’un halo blanc en glissant la flèche | Remplacer le grand rectangle visible par un halo qui suit le contour animé. Conserver la surface de ciblage, la flèche et l’aperçu des effets. Vérifier la disparition du halo à l’annulation et quand la cible meurt. |
 | Montrer les intentions dans des bulles de bande dessinée | Orienter la pointe vers l’adversaire concerné. Éviter les recouvrements et garder visibles les impacts multiples, les soutiens et les changements de phase. Respecter les intentions cachées. |
 
-Recommandation à discuter après réception de 3a.2. Commencer par les bulles et le halo sur un groupe de cinq à 1280 × 720, puis ajuster ensemble l’éventail et la transparence. Refaire les essais à 1600 × 900 et 1920 × 1080, au clic et en glissant. Conserver les règles de combat et le nombre de cartes autorisé en main.
+Commencer par les bulles et le halo sur un groupe de cinq à 1280 × 720, puis ajuster ensemble l’éventail et la transparence. Refaire les essais à 1600 × 900 et 1920 × 1080, au clic et en glissant. Conserver les règles de combat et le nombre de cartes autorisé en main.
 
 ## Le Chœur · 22 décembre 2026
 
