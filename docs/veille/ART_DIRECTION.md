@@ -27,6 +27,16 @@ La carte ressemble à une note du Fossoyeur sur la garde d’un registre funéra
 
 Scène logique de 1280 × 720. Réserver le bas aux cartes et l’espace au-dessus des têtes aux intentions individuelles. Vérifier à un, trois et cinq ennemis. Stabiliser ligne de sol et cadres de ciblage pendant la respiration. Animer les articulations, dessiner les poses qui modifient la silhouette et vérifier la prise des accessoires. Prévoir une présentation immobile.
 
+## Essai des adversaires de l’abbaye
+
+**Révision du 22 décembre 2026.** Le joueur demande de partir du [Guetteur](../../veille_visuals/watch.png), conservé à l’identique avec sa lanterne. Les douze autres modèles du [bestiaire](BESTIAIRE.md) partagent un dessin commun au portrait et au combat, validé après correction des mains. Comparer la silhouette, les plis très noirs et les accents de lumière, puis la préparation, la frappe et le retour à l’appui.
+
+Les [quatre planches des cycles](../../veille_visuals/enemies/CYCLES.md) et [la planche des quatre adversaires historiques](../../veille_visuals/enemies/office_grave.png) sont des créations pour Veille avec ImageGen d’après le dessin original du Guetteur. Garder les PNG transparents et les métadonnées d’import avec mipmaps. Les [raccords des acteurs historiques](../../veille_visuals/enemies/engraving.gd) conservent les planches de membres et d’accessoires. La main gauche présente son dos au spectateur. La main droite fermée montre ses doigts repliés et le pouce devant l’index. La découpe de paume s’arrête au poignet pour éviter de doubler l’avant-bras. Le battant des deux sonneurs reste suspendu aux deux mains. L’encensoir de la Sœur décrit un arc sous ses poignets. Le Porte-cercueil tend ses sangles avant de les lâcher. Les sources précédentes restent disponibles.
+
+Les silhouettes doivent rester lisibles au repos, en action et dans la sélection. Le joueur demande une attention particulière aux mains. Contrôler la position du pouce selon le côté et l’orientation de la paume, la continuité du poignet avec la manche, les doigts qui se referment autour du manche et le passage de l’objet entre paume et doigts. Examiner le repos et le point de contact à grande taille, puis vérifier la silhouette en jeu. Les mains du Prieur sont liées derrière son dos. Le joueur a validé les dessins après correction des mains dupliquées et des poignets détachés des manches.
+
+**Contrôle des mains.** Chaque bras et chaque main donnent leurs repères au moment du dessin. Le [test en fenêtre](../../tests/bestiary_motion.gd) contrôle la présence des deux côtés, la coïncidence des poignets et un chemin continu de pixels opaques du coude à la paume. Les vêtements ou les armes peuvent cacher une rupture. Examiner aussi les paires gauche et droite de `mains-repos.png` et `mains-<modèle>.png`. Vérifier en particulier le lever du battant, les griffes à la libération, l’anse de la lanterne, la chaîne et le passage de la hache devant la main libre.
+
 ## Cartes du Reliquaire
 
 **Retour du joueur du 21 décembre 2026.** Le joueur a validé le lot et garde les illustrations actuelles pour le moment. Il trouve les cartes difficiles à distinguer par leur dessin. Si les illustrations sont retravaillées, vérifier en priorité qu’on reconnaît les cartes côte à côte à leur taille de jeu.

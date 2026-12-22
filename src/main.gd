@@ -17,6 +17,10 @@ var sandbox := false
 var scenario := {}
 const Journey = preload("res://src/journey.gd")
 const AbbeyView = preload("res://src/abbey_view.gd")
+const BestiaryView = preload("res://src/bestiary_view.gd")
+var map_store: Store
+var map_seed := 2
+var trial_picker := false
 var map_mode := false
 var journey: Journey
 var group_size := 0
@@ -45,7 +49,10 @@ func _ready() -> void:
 			args = PackedStringArray(["--test-profile", "--map", "--seed=2"])
 		sandbox = "--test-profile" in args
 		var directory := "user://sandbox" if sandbox else "user://"
-		if sandbox and "--map" in args:
+		if sandbox and ("--map" in args or "--bestiary" in args):
+			trial_picker = "--bestiary" in args
+			if trial_picker:
+				get_window().title = "Veille · Bestiaire de l’abbaye · Profil de test"
 			map_mode = true
 			directory = "user://sandbox/map"
 			for option in args:
@@ -100,7 +107,13 @@ func _ready() -> void:
 	if Combat.Catalog.starting("rogue").is_empty() or Combat.Catalog.starting("mage").is_empty() or Combat.Catalog.current().is_empty() or Combat.Statuses.catalog().is_empty():
 		header("Catalogue de cartes indisponible", "Vérifier les données du prototype")
 		return
-	show_classes()
+	if sandbox and map_mode:
+		map_store = store
+		map_seed = run_seed
+	if trial_picker and sandbox and map_mode:
+		show_bestiary()
+	else:
+		show_classes()
 
 func _draw() -> void:
 	draw_rect(Rect2(0,0,1280,720), Color("0b1420"))
@@ -143,7 +156,7 @@ func banner_text() -> String:
 	if map_mode:
 		banner += " · ABBAYE"
 	elif not encounter.is_empty():
-		banner += " · " + Encounters.catalog.groups[encounter].name
+		banner += " · " + Encounters.group(encounter).name
 	elif group_size > 0:
 		banner += " · GROUPE %d" % group_size
 	return banner + ("     /     PROFIL DE TEST" if sandbox else "")
@@ -256,6 +269,8 @@ func show_classes() -> void:
 		button_at(box, "Choisir", show_artifacts.bind(candidate))
 	var actions := centered_row()
 	button_at(actions, "Nouvelle graine", new_seed)
+	if sandbox and map_store != null:
+		button_at(actions, "Bestiaire", show_bestiary)
 	if store and store.locked:
 		return
 	button_at(actions, "Statistiques", show_statistics)
@@ -264,6 +279,38 @@ func show_classes() -> void:
 			button_at(actions, "Reprendre l’aventure", resume_map)
 		else:
 			button_at(actions, "Reprendre le duel", resume_combat)
+
+# Un duel d’essai par composition. L’aventure et sa graine restent en pause.
+func show_bestiary() -> void:
+	if not sandbox or map_store == null:
+		return
+	if not Encounters.valid_trials(Encounters.bestiary):
+		header("Bestiaire indisponible","Vérifier le catalogue des rencontres de test.")
+		button_at(page,"Retour aux profils",show_classes)
+		return
+	if map_mode:
+		map_seed = run_seed
+	stage.suspend()
+	clear_page()
+	var view := BestiaryView.new()
+	page.add_child(view)
+	view.build(encounter, choose_trial)
+
+func choose_trial(key: String) -> void:
+	if not sandbox or map_store == null or (not key.is_empty() and not Encounters.trials.has(key)):
+		return
+	map_mode = key.is_empty()
+	encounter = key
+	known_transformation = false
+	run_seed = map_seed
+	store = map_store
+	if not map_mode:
+		var folder := "user://sandbox/bestiary"
+		if map_store.path.begins_with("user://tests/"):
+			folder = map_store.path.get_base_dir().path_join("bestiary")
+		store = Store.new(folder.path_join(key))
+	book = store.load_profile()
+	show_classes()
 
 func new_seed() -> void:
 	run_seed += 1
@@ -282,7 +329,7 @@ func confirm(artifact: Dictionary) -> void:
 	run = Rules.start(run_seed, hero, artifact)
 	if not encounter.is_empty():
 		run.encounter = encounter
-		run.formation = Encounters.catalog.groups[encounter].positions.duplicate()
+		run.formation = Encounters.group(encounter).positions.duplicate()
 	elif group_size > 0:
 		run.formation = Combat.Formation.scenario(group_size)
 	var playable: bool = hero.id == "warrior" or (hero.id in ["mage", "rogue"] and scenario.is_empty() and options.races[hero.race_id].initial)
@@ -290,7 +337,7 @@ func confirm(artifact: Dictionary) -> void:
 	if playable and map_mode:
 		hint = "L’abbaye des absents    ·    15 étapes"
 	elif playable and not encounter.is_empty():
-		hint = Encounters.catalog.groups[encounter].name
+		hint = Encounters.group(encounter).name
 	var row := header("Au seuil du premier monde", hint)
 	var box := panel(row, hero.name)
 	box.add_theme_constant_override("separation", 6)
@@ -683,7 +730,10 @@ func show_combat() -> void:
 	row.add_child(middle)
 	label_at(middle, "Ton blocage   %d" % combat.block, 18, PALE)
 	if combat.group:
-		preload("res://src/intentions.gd").display(self,frame)
+		if Encounters.bestiary.groups.has(encounter):
+			BestiaryView.intentions(self,frame)
+		else:
+			preload("res://src/intentions.gd").display(self,frame)
 		label_at(row,"Phase ennemie" if combat.formation.phase else "Clic ou glisser-déposer" if active else "Combat terminé",16,GOLD)
 	elif active:
 		if not combat.enemy_survives_start():
@@ -801,8 +851,9 @@ func end_turn() -> void:
 	var before := combat.block
 	if combat.end_turn():
 		after_action()
-		if not combat.group:
-			stage.present(combat, before, true)
+		# Une victoire à la fin du tour ne passe pas par advance_enemy().
+		if not combat.group or combat.outcome != Combat.Outcome.ACTIVE:
+			stage.present(combat, before, not combat.group)
 
 func _process(delta: float) -> void:
 	if combat == null or not stage.visible or not combat.formation.phase:
@@ -814,6 +865,7 @@ func _process(delta: float) -> void:
 	if combat.advance_enemy():
 		after_action()
 		stage.present(combat,before,not combat.last_enemy_hit.is_empty())
+		actor_wait = maxf(actor_wait,stage.view.action_seconds+.02)
 
 func replay() -> void:
 	book.replay(combat)

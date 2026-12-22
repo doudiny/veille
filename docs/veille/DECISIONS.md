@@ -1,8 +1,16 @@
 # Veille · Journal des arbitrages
 
-État reconstitué au 21 décembre 2026. Les versions portent sur des domaines différents. Un numéro de version plus élevé ne suffit pas à départager deux fiches. Consulter [l’inventaire](INVENTAIRE.md) pour distinguer les règles jouables, les essais isolés et le travail restant.
+État actualisé au 22 décembre 2026. Les versions portent sur des domaines différents. Un numéro de version plus élevé ne suffit pas à départager deux fiches. Consulter [l’inventaire](INVENTAIRE.md) pour distinguer les règles jouables, les essais isolés et le travail restant.
 
 ## Décisions à conserver
+
+### Présentation des adversaires · 22 décembre 2026
+
+Le joueur retient le Guetteur comme référence et demande de retravailler les autres adversaires et leurs animations. Il signale l’absence des adversaires connus dans la galerie. La [révision d’essai](BESTIAIRE.md) conserve le Guetteur et expose les cinq modèles historiques en plus des essais à cycles. Le joueur apprécie les nouveaux dessins mais signale des mains dédoublées du même côté et des poignets flottants. Conserver les silhouettes et les costumes. Reprendre les prises et les raccords aux manches au repos comme en mouvement. Le 22 décembre, le joueur valide le bestiaire corrigé et demande son intégration sur `main` dans un commit distinct du lot 2c.2e du Pilleur. Aucun changement de règle, de distribution ou d’équilibrage n’en découle.
+
+### Bestiaire du premier monde
+
+Les réponses du joueur aux chapitres 19 et 20 du fil de conception *Roadmap jeu vidéo roguelike* précisent la cible de la première carte. Les [règles du bestiaire](BESTIAIRE.md) conservent les modèles, les valeurs à éprouver et les corrections du joueur. Les apparitions et la distribution de gains de l’aventure n’ont pas changé. Une identité d’élite reste cachée avant la rencontre. Une destination sans élite reste accessible. La Veuve invoque ses trois cierges à sa première action et commence seule. Le joueur peut piocher tout son deck.
 
 | Sujet | Arbitrage et raison pratique | Repère |
 |---|---|---|

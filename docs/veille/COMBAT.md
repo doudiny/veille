@@ -1,5 +1,7 @@
 # Veille · Combat
 
+Le [bestiaire](BESTIAIRE.md) détaille les cycles et les cas particuliers des élites et des boss. Le [catalogue de test](../../data/bestiary_v1.json) sépare les groupes de laboratoire des groupes tirés sur la carte. Les cinq duels de la galerie issus de l’aventure sont dérivés dans [les rencontres](../../src/encounters.gd), avec un identifiant `study_` par modèle. Ils gardent l’affichage des intentions du modèle historique, y compris le Guetteur sans état d’IA. Chaque duel conserve son propre dossier de test. Le [moteur](../../src/combat.gd) distingue l’intention en cours et la projection d’une fin de tour immédiate. La seconde tient compte du silence volontaire face au Grand Sonneur et de l’énergie restante face au Prieur. Ces lectures ne changent ni l’état ni les tirages. Les [compteurs](../../src/enemy_cycles.gd) appartiennent à chaque apparition. Les pertes volontaires de PV ne comptent pas comme dégâts ou éliminations du joueur.
+
 Complément à ROADMAP.md. Préserver le duel déjà réalisé dans le dépôt local. Les décisions ci-dessous remplacent les anciennes pistes de combat contradictoires.
 
 ## Guerrier · 2c.2c

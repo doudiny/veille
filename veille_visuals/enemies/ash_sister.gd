@@ -1,4 +1,4 @@
-extends "res://veille_visuals/enemies/procession.gd"
+extends "res://veille_visuals/enemies/engraving.gd"
 const VEIL=Color("e9dfc3")
 const FOLD=Color("afa79c")
 const SMOKE=Color("ccbda6")
@@ -12,34 +12,53 @@ func _draw():
     var h:=hurt()
     var raise:=pulse(0,.29,.86) if clip in actions else 0.0
     var send:=pulse(.25,.52,.98) if clip in actions else 0.0
-    var stab:=float(clip=="strike")*send
+    var stab:=pulse(.31,.50,.79) if clip=="strike" else 0.0
+    var offer:=pulse(.08,.47,.91) if clip in ["purify","mend","rescue"] else 0.0
+    var trail:=pulse(.43,.68,.99) if clip in actions else 0.0
     var breathe:=sin(t)*3
-    var b:=Vector2(7+18*h+6*raise-14*send,-171+breathe-14*raise+6*h+11*send).lerp(Vector2(-26,-67),f)
-    var hand:=Vector2(-62+12*raise-13*send-6*stab+18*h,-131-42*raise-12*send+15*h+sin(t-.28)*3).lerp(Vector2(-63,-67),f)
-    var sw:=.09*sin(t-1.1)+.33*h-.28*raise+.76*stab+.24*send
-    var wrist:=hand+Vector2(14,4)
-    var elbow:=b+Vector2(25-21*send,68-34*f-17*raise)
-    arm_segment(16,b+Vector2(-21,8),hand+Vector2(-10,0),46,.21,18,Color("8b8693"))
-    part(9,Vector2(5,3),Vector2(228,-b.y-2),Vector2(.5,1))
-    cape(5,b,Vector2(155,142-68*f),Vector2(.45,.25),-.09)
-    part(1,b+Vector2(-19,3),Vector2(118,112),Vector2(.47,.82),.14*raise+.22*h-.18*send-.41*f+.025*sin(t))
-    arm_segment(16,elbow,wrist,47,.22,15)
-    arm_segment(16,b+Vector2(27,12),elbow,69,.22,31)
-    space(hand,sw)
+    var b:=Vector2(7+18*h+14*raise-22*send-10*stab,-171+breathe-14*raise+6*h+11*send).lerp(Vector2(-26,-67),f)
+    var hand:=Vector2(-68+16*raise-28*send-15*stab+18*h,-122-36*raise-17*send-29*offer+15*h+sin(t-.28)*3).lerp(Vector2(-63,-67),f)
+    var sw:=.09*sin(t-1.1)+.33*h-.52*raise+1.02*stab+.43*send-.26*trail
+    var near:=hand+Vector2(15,5).rotated(sw*.23)
+    var far:=hand+Vector2(-19,-10).rotated(sw*.23)
+    var shoulder:=b+Vector2(27,12)
+    var rear:=b+Vector2(-21,8)
+    var elbow:=bent(b+Vector2(30-28*send,60-34*f-22*raise),near)
+    var far_elbow:=bent(b+Vector2(-48,36-19*raise-5*f),far)
+    var right:=wrist_at(far_elbow,far)
+    var left:=wrist_at(elbow,near)
+    habit(NUN,b+Vector2(6,-20),Vector2(16,-83),Vector2(11,2),224,14*trail)
+    sleeve(16,rear,far_elbow,45,false)
+    portrait(NUN,b+Vector2(-21,2),136,Vector2(.43,.74),.16*raise+.24*h-.19*send-.43*f+.032*sin(t-.4))
+    forearm(false,rear,far_elbow,right,true)
+    var origin:=hand+Vector2(0,52).rotated(sw)
+    halo(origin,36+12*offer,FIRE,.8+raise)
     for side in [-1,1]:
-        line(K,[side*9,-4,side*13,34],5)
-        line(G,[side*9,-4,side*13,34],2)
-    line(K,[-11,-3,0,12,12,0],5)
-    line(G,[-11,-3,0,12,12,0],2)
-    part(13,hand+Vector2(0,4).rotated(sw),Vector2(48,64),Vector2(.5,0),sw)
-    grip(hand+Vector2(-12,-4),-.18)
-    grip(wrist,.22)
+        var take:=far if side<0 else near
+        var anchor:=origin+Vector2(side*15,-12).rotated(sw)
+        var top:=take+anchor.direction_to(take)*14
+        line(K,[top.x,top.y,anchor.x,anchor.y],4.3)
+        line(G,[top.x,top.y,anchor.x,anchor.y],1.8)
+        disc(top.x,top.y,3.3,K)
+        disc(top.x,top.y,2,G)
+    part(13,origin+Vector2(0,-44).rotated(sw),Vector2(48,64),Vector2(.5,0),sw)
+    grasp(false,right,far,far_elbow)
+    sleeve(16,shoulder,elbow,67,true)
+    forearm(true,shoulder,elbow,left,true)
+    grasp(true,left,near,elbow)
     if ink_only: return
-    for j in 4:
-        var q:=fposmod(clock*.46+j*.25,1)
-        disc(hand.x-24+sin(q*8)*6,hand.y+18-q*63,2+q*4,Color(SMOKE,(1-q)*.65))
+    # Le ruban de cendre part du brûleur, puis se défait dans son sillage.
+    space(origin)
+    for j in 18:
+        var q:=fposmod(clock*.41+j/18.0,1.0)
+        var drift:=sin(8*q-2*t)*9*q-20*q+23*q*sw
+        var tone:=Color(SMOKE,(1-q)*.28)
+        disc(drift,-q*86,1.5+q*5,tone)
+        if j%4==0: disc(drift*1.5+6,-q*68,1.4,Color(FIRE,1-q))
+    space()
     if clip in ["rescue","purify","mend","weaken"]:
-        breath(hand+Vector2(0,24).rotated(sw))
+        breath(origin)
+    if stab>0: ripples(origin,(u-.42)*2.7,G,.68)
 
 func breath(from:Vector2):
     var purge:=clip=="purify"

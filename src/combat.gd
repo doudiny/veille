@@ -113,6 +113,7 @@ func finish_effects() -> void:
 	rogue = Rogue.fresh()
 	choice.clear()
 	formation.phase = false
+	formation.bound = false
 	formation.pending.clear()
 	energy_credit = 0
 	effects.next_attack = 0
@@ -206,7 +207,8 @@ func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 			modifiers.grow(pact.instance_id, pact.amount)
 	var bonus := effects.on_turn_start(remaining_block, unhurt)
 	block = bonus.block
-	energy = 3 + energy_credit
+	energy = 3 + energy_credit - int(formation.bound)
+	formation.bound = false
 	energy_credit = 0
 	effects.discounted = null
 	var count: int = _start.first_hand + effects.opening_draw() if turn == 1 else 5
@@ -248,6 +250,12 @@ func _draw(count: int) -> void:
 	casting.draw_due = count
 	casting.extra_draw = true
 	_resolve_ready()
+
+func intentions(ending := false) -> Dictionary:
+	return formation.intentions(player_statuses, block, modifiers.temporary_hp(), effects.turn_state(), hp, energy, ending)
+
+func next_bell(unit: Dictionary) -> Dictionary:
+	return formation.next_bell(unit, player_statuses)
 
 func intention() -> int:
 	var cycle: Array = Data.WATCHER.attacks
@@ -398,8 +406,9 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 	resolved_hits.clear()
 	metrics.cards_played += 1
 	effects.on_card_played(effect.attack, cost, card)
-	if group and effect.attack:
-		formation.remember("attack")
+	if group:
+		formation.remember("card")
+		if effect.attack: formation.remember("attack")
 	var exhaust: bool = "exhaust" in effect.keywords or effect.has("pact")
 	if effect.has("delay"):
 		var destination: String = target if group else Data.WATCHER.id
@@ -639,6 +648,7 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 		return
 	var self_hit := target == Statuses.PLAYER
 	var absorbed := mini(amount, block if self_hit else enemy_block)
+	if kind == Statuses.SELF_LOSS: absorbed = 0
 	var reserve := 0
 	if self_hit:
 		if kind == Statuses.SACRIFICE:
@@ -670,11 +680,13 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 		enemy_block -= absorbed
 		enemy_hp -= loss
 		if group and loss > 0:
-			formation.damaged(focus)
-		metrics.damage_dealt += loss
-		metrics.largest_hit = maxi(metrics.largest_hit, loss)
+			var player_loss := loss if source == Statuses.PLAYER and not formation.phase else 0
+			formation.damaged(focus, player_loss)
+		if kind != Statuses.SELF_LOSS:
+			metrics.damage_dealt += loss
+			metrics.largest_hit = maxi(metrics.largest_hit, loss)
 		if enemy_hp == 0 and loss > 0:
-			metrics.kills += 1
+			if kind != Statuses.SELF_LOSS: metrics.kills += 1
 			# Les rencontres déclarées émettent déjà le nombre exact de corps.
 			if deck.deck_id == Catalog.ROGUE_DECK and not is_summoned() and (not group or formation.encounter.is_empty()):
 				rogue.corpses += 1
@@ -716,7 +728,9 @@ func _start_phase(target: String, states: Dictionary) -> bool:
 		Statuses.expire(states, "after_tick")
 		if outcome != Outcome.ACTIVE:
 			return false
-	Statuses.expire(states, "after_poison")
+	# La Sentence dure un tour entier, jusqu'après la prochaine attaque du Bourreau.
+	var hold := "vulnerable" if target == Statuses.PLAYER and group and formation.holds_vulnerability() else ""
+	Statuses.expire(states, "after_poison", hold)
 	return true
 
 func _respond(total: int, absorbed: int, loss: int) -> void:
@@ -742,6 +756,13 @@ func end_turn() -> bool:
 		RogueEffects.end_player(self)
 		if outcome != Outcome.ACTIVE: return true
 	if group:
+		for unit in formation.units:
+			if unit.hp <= 0: continue
+			var loss := Formation.Cycles.end_player(unit, Formation.MODELS[unit.model], energy)
+			if loss > 0:
+				focus = unit
+				_hit(Statuses.ENEMY, loss, Statuses.SELF_LOSS, Statuses.ENEMY, -1, true)
+				if outcome != Outcome.ACTIVE: return true
 		formation.pending = living_targets()
 		formation.phase = true
 		formation.start_hp = hp
@@ -790,6 +811,12 @@ func advance_enemy() -> bool:
 	enemy_block = 0
 	var plan := formation.resolve(focus,player_statuses,formation.units)
 	focus.action += 1
+	if plan.has("self_loss"):
+		_hit(Statuses.ENEMY, plan.self_loss, Statuses.SELF_LOSS, Statuses.ENEMY, -1, true)
+		if enemy_hp == 0 or outcome != Outcome.ACTIVE: return true
+	if plan.has("rage"):
+		Statuses.apply(enemy_statuses, "rage", plan.rage, Statuses.ENEMY)
+	if plan.get("bind", false): formation.bound = true
 	if plan.has("block"):
 		enemy_block += plan.block
 	if plan.has("status"):
@@ -805,6 +832,8 @@ func advance_enemy() -> bool:
 		last_enemy_hit.hp_lost = previous - hp
 		last_enemy_hit.actor = id
 		_respond(plan.hits * plan.damage,armor-block,previous-hp)
+	if outcome == Outcome.ACTIVE and enemy_hp > 0 and plan.get("suicide", false):
+		_hit(Statuses.ENEMY, enemy_hp, Statuses.SELF_LOSS, Statuses.ENEMY, -1, true)
 	if outcome == Outcome.ACTIVE:
 		Statuses.expire(enemy_statuses,"action_end")
 	return true

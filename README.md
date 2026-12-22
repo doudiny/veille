@@ -108,6 +108,25 @@ godot --fixed-fps 60 --script tests/deck_visuals.gd -- --test-profile
 godot --fixed-fps 60 --script tests/multi_visuals.gd -- --test-profile
 ~~~
 
+## Essayer le bestiaire
+
+Depuis `main` dans Godot 4.8, appuyer sur **F5**, vérifier le bandeau **PROFIL DE TEST** puis choisir **Bestiaire** en bas de l’écran des profils. Une aventure déjà en pause conserve sa sauvegarde. Pour afficher directement le sélecteur depuis la racine du projet, utiliser la commande suivante.
+
+```sh
+godot -- --test-profile --bestiary --seed=2
+```
+
+L’onglet **Aventure** s’ouvre sur le Guetteur. Il réunit les cinq adversaires déjà rencontrés sur la carte. **Cycles** regroupe les huit autres modèles et la meute. Les deux onglets lancent des combats isolés.
+
+1. Sélectionner un adversaire à gauche. Cliquer plusieurs fois sur **Voir le geste** pour faire défiler ses mouvements, y compris les transformations. Puis cliquer sur **Choisir mon personnage**. Sélectionner la classe et l’objet, puis **Entrer en combat**. Chaque groupe conserve sa sauvegarde dans `user://sandbox/bestiary/`.
+2. Pour une première vérification rapide, essayer le Prieur. Terminer un tour avec au moins 1 énergie lui coûte 6 PV, même sous armure. Contre le Bourreau, retirer 20 PV pendant son Exécution la transforme en tour perdu.
+3. Contre le Grand Sonneur, jouer des cartes et observer l’augmentation du prochain glas. Passer sans en jouer dissipe les charges. À 95 PV ou moins, observer la transformation et le second cycle.
+4. **Retour aux profils** permet de reprendre ce duel ou de revenir au **Bestiaire** pour en essayer un autre. Dans le sélecteur, **Retour à l’aventure** restaure le profil de la carte. Les quatorze duels utilisent les decks de départ. Ils ne changent pas la distribution des affrontements de la carte.
+
+Pour examiner les mains sans lancer de combat, sélectionner **Sonneur sans langue** puis **Voir le geste** deux fois pour le lever et le glas. Essayer ensuite le **Porte-cercueil** jusqu’à sa libération et le **Grand Sonneur** dans **Cycles**. La commande `godot --fixed-fps 60 --script tests/bestiary_motion.gd -- --test-profile` produit aussi les gros plans gauche et droite dans le dossier de test annoncé par Godot.
+
+[Modèles et règles](docs/veille/BESTIAIRE.md) · [Tests des cycles](tests/bestiary_checks.gd) · [Contrôle des fiches](tests/bestiary_visuals.gd) · [Planches des animations](tests/bestiary_motion.gd) · [Sauvegardes](tests/bestiary_save_checks.gd) · [Simulation séparée](tests/bestiary_sim.gd)
+
 ## Essayer les rencontres
 
 Avec Godot 4.8 depuis la racine, utiliser un profil de test. Le mode `--multi` conserve ses combats. Chaque identifiant ci-dessous possède son dossier `user://sandbox/encounters/<id>/`. Pour reprendre, relancer avec la même rencontre et choisir « Reprendre le duel ».

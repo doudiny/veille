@@ -11,6 +11,7 @@ const RETALIATION = "retaliation"
 const RELIC = "relic"
 const SACRIFICE = "sacrifice"
 const ENVIRONMENT = "environment"
+const SELF_LOSS = "enemy_self_loss"
 const PHASES = {"impact":["add","combat_end"], "death":["replace","enemy_end"], "turn_start":["add","after_tick"], "attack":["max","action_end"], "received":["max","after_poison"]}
 static var _definitions := {}
 
@@ -74,9 +75,9 @@ static func negative(states: Dictionary) -> bool:
 			return true
 	return false
 
-static func expire(states: Dictionary, phase: String) -> void:
+static func expire(states: Dictionary, phase: String, hold := "") -> void:
 	for id in states.keys():
-		if catalog()[id].expiry == phase:
+		if id != hold and catalog()[id].expiry == phase:
 			states[id].value -= 1
 			if states[id].value == 0:
 				states.erase(id)

@@ -1,8 +1,26 @@
 extends RefCounted
 
 const S = preload("res://src/statuses.gd")
-static var models := read("enemies")
+const WATCHER = preload("res://data/duel.gd").WATCHER
+const STUDIES = ["watcher", "bell_ringer", "ash_sister", "bearer", "drowned_ringer"]
+static var bestiary := read("bestiary_v1")
+static var models := read("enemies").merged(bestiary.get("models", {}))
 static var catalog := read("encounters")
+# Aucune position d'essai n'a de poids, de zone ni de place dans le tirage de l'abbaye.
+static var trials := _trials()
+
+# Les duels isolés reprennent les modèles de l’aventure, y compris le cycle sans IA
+# du Guetteur. Leurs clés de sauvegarde restent distinctes des groupes de la carte.
+static func _trials() -> Dictionary:
+	var groups: Dictionary = bestiary.get("groups", {}).duplicate()
+	for id in STUDIES:
+		var model: Dictionary = WATCHER if id == WATCHER.id else models.get(id, {})
+		groups["study_"+id] = {"name":model.get("name", ""), "positions":[id],
+			"category":"quest" if id == "drowned_ringer" else "ordinary"}
+	return groups
+
+static func group(id: String) -> Dictionary:
+	return catalog.groups.get(id, trials.get(id, {}))
 
 static func read(file: String) -> Dictionary:
 	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))
@@ -27,10 +45,19 @@ static func valid_action(a: Variant) -> bool:
 		return false
 	if not positive(a.get("cooldown",1)) or not positive(a.get("hits",1)):
 		return false
-	var ops := ["damage","block","pass","status","remove","heal","effects"].filter(func(k): return a.has(k))
+	if a.has("self_loss") and (not positive(a.self_loss) or not a.has("rage")): return false
+	if a.has("hold") and (a.hold != true or a.get("status") != "vulnerable"): return false
+	for flag in ["bell", "suicide"]:
+		if a.has(flag) and (a[flag] != true or not a.has("damage")): return false
+	var ops := ["damage","block","pass","status","remove","heal","effects","rage","bind"].filter(func(k): return a.has(k))
+	if a.has("damage") and a.has("status"):
+		if not S.catalog().has(a.status) or not positive(a.get("duration")): return false
+		ops.erase("status")
 	if ops.size() != 1:
 		return false
 	match ops[0]:
+		"rage": return a.get("target") == "self" and positive(a.rage)
+		"bind": return a.get("target") == "player" and a.bind == true
 		"damage": return a.get("target") == "player" and positive(a.damage)
 		"block": return a.get("target") == "self" and positive(a.block)
 		"pass": return a.get("target") == "self" and a["pass"] == true
@@ -55,6 +82,10 @@ static func valid_model(m: Variant) -> bool:
 		return false
 	if not m.get("actions") is Dictionary or not m.get("phases") is Array or m.phases.size() != (2 if m.has("transition") else 1):
 		return false
+	for key in ["pack_rage","interrupt","unused_energy_loss","max_charges","per_charge"]:
+		if m.has(key) and not positive(m[key]): return false
+	if m.has("bodies") and (not m.bodies is int or m.bodies < 0): return false
+	if m.has("max_charges") != m.has("per_charge"): return false
 	for id in m.actions:
 		if not id is String or not id.is_valid_ascii_identifier() or not valid_action(m.actions[id]):
 			return false
@@ -99,7 +130,33 @@ static func valid_area(area: Variant) -> bool:
 	return area is Dictionary and area.get("worlds") is Array and not area.worlds.is_empty() and area.worlds.all(positive) \
 		and area.get("segments") is Array and not area.segments.is_empty() and area.segments.all(func(s): return s in ["early","middle","late"])
 
+static func valid_trials(data: Dictionary) -> bool:
+	if data.get("schema_version") != 1 or not data.get("models") is Dictionary or not data.get("groups") is Dictionary:
+		return false
+	for id in STUDIES:
+		var key: String = "study_"+id
+		if data.groups.has(key) or catalog.groups.has(key) or trials[key].name == "": return false
+	var required := {"pit_hound":["pack_rage"], "penitent":[], "undertaker":[], "chain_monk":[],
+		"wax_child":["bodies"], "executioner":["interrupt"], "prior":["unused_energy_loss"],
+		"great_ringer":["transition","max_charges","per_charge"]}
+	if not data.models.has_all(required.keys()) or not data.groups.get("pit_pack") is Dictionary: return false
+	if data.groups.pit_pack.get("positions") != ["pit_hound","pit_hound"]: return false
+	for id in data.models:
+		if not required.has(id) or not valid_model(data.models[id]): return false
+		var model: Dictionary = data.models[id]
+		if not model.has_all(required[id]) or not model.phases.all(func(p): return p.has("cycle")): return false
+		if id == "executioner" and not model.actions.has_all(["execute","stagger"]): return false
+		if not data.groups.get(id) is Dictionary or data.groups[id].get("positions") != [id]: return false
+	for id in data.groups:
+		var g = data.groups[id]
+		if not id is String or not id.is_valid_ascii_identifier() or not g is Dictionary or catalog.groups.has(id): return false
+		if g.get("category") not in ["ordinary","elite","boss"] or not g.get("name") is String or g.name.is_empty(): return false
+		if not g.get("positions") is Array or g.positions.size() not in range(1, 6): return false
+		if not g.positions.all(func(key): return data.models.has(key)): return false
+	return true
+
 static func valid(data: Dictionary) -> bool:
+	if not valid_trials(bestiary): return false
 	if not data.get("limits") is Dictionary or not data.get("groups") is Dictionary or data.groups.is_empty():
 		return false
 	for id in models:

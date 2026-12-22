@@ -2,12 +2,14 @@ extends RefCounted
 
 const E = preload("res://src/encounters.gd")
 const S = E.S
+const Cycles = preload("res://src/enemy_cycles.gd")
 
 static func initialize(unit: Dictionary, seed_value: int, encounter: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("%d/%s/%s" % [seed_value,encounter,unit.id]).hash()
 	unit.ai = {"phase":1,"pending":false,"released":0,"cursor":0,"cooldowns":{},
 		"attacks":0,"ally_dead":false,"rng":str(rng.state),"intent":"","target":""}
+	Cycles.initialize(unit)
 
 static func carried(model: Dictionary) -> int:
 	if not model.has("transition"):
@@ -83,6 +85,7 @@ static func candidate(rule: Dictionary, u: Dictionary, units: Array, models: Dic
 	return {"intent":rule.action,"target":target,"weight":rule.get("weight",1)}
 
 static func announce(u: Dictionary, units: Array, models: Dictionary) -> void:
+	Cycles.announce(u)
 	threshold(u)
 	var ai: Dictionary = u.ai
 	if ai.pending:
@@ -119,6 +122,7 @@ static func resolve(u: Dictionary, units: Array, models: Dictionary) -> Dictiona
 	var ai: Dictionary = u.ai
 	var plan: Dictionary = models[u.model].actions[ai.intent].duplicate(true)
 	plan.target = ai.target
+	if E.bestiary.models.has(u.model): Cycles.resolve(u, models[u.model], plan)
 	for key in ai.cooldowns.keys():
 		ai.cooldowns[key] -= 1
 		if ai.cooldowns[key] == 0:

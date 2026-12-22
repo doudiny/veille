@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "models": {
+    "pit_hound": {
+      "name":"Chien de fosse", "max_hp":20, "pack_rage":1,
+      "actions":{
+        "bite":{"name":"Morsure","target":"player","damage":6},
+        "rend":{"name":"Lacération","target":"player","damage":3,"hits":3},
+        "growl":{"name":"Grognement","target":"self","rage":1}
+      },
+      "phases":[{"cycle":["bite","rend","growl"]}]
+    },
+    "penitent": {
+      "name":"Pénitent", "max_hp":32,
+      "actions":{
+        "scourge":{"name":"Flagellation","target":"self","self_loss":4,"rage":2},
+        "punish":{"name":"Châtiment","target":"player","damage":5}
+      },
+      "phases":[{"cycle":["scourge","punish","punish"]}]
+    },
+    "undertaker": {
+      "name":"Croque-mort", "max_hp":42,
+      "actions":{
+        "dig":{"name":"Creuser","target":"self","block":8},
+        "earth":{"name":"Jet de terre","target":"player","damage":4,"status":"weakness","duration":1},
+        "shovel":{"name":"Coup de pelle","target":"player","damage":14}
+      },
+      "phases":[{"cycle":["dig","earth","shovel"]}]
+    },
+    "chain_monk": {
+      "name":"Moine aux chaînes", "max_hp":36,
+      "actions":{
+        "bind":{"name":"Entrave","target":"player","bind":true},
+        "whip":{"name":"Fouet de chaînes","target":"player","damage":2,"hits":4},
+        "strangle":{"name":"Étranglement","target":"player","damage":10}
+      },
+      "phases":[{"cycle":["bind","whip","strangle"]}]
+    },
+    "wax_child": {
+      "name":"Enfant de cire", "max_hp":18, "bodies":0,
+      "actions":{
+        "flicker":{"name":"Vacillement","target":"player","damage":3},
+        "melt":{"name":"Fonte","target":"player","damage":5},
+        "combustion":{"name":"Combustion","target":"player","damage":16,"suicide":true}
+      },
+      "phases":[{"cycle":["flicker","melt","combustion"]}]
+    },
+    "executioner": {
+      "name":"Bourreau du cimetière", "max_hp":78, "interrupt":20,
+      "actions":{
+        "sharpen":{"name":"Aiguiser","target":"self","block":8},
+        "sentence":{"name":"Sentence","target":"player","status":"vulnerable","duration":1,"hold":true},
+        "execute":{"name":"Exécution","target":"player","damage":18},
+        "stagger":{"name":"Chanceler","target":"self","pass":true},
+        "recover":{"name":"Récupération","target":"self","pass":true}
+      },
+      "phases":[{"cycle":["sharpen","sentence","execute","recover"]}]
+    },
+    "prior": {
+      "name":"Prieur aux mains liées", "max_hp":82, "unused_energy_loss":6,
+      "actions":{
+        "silence":{"name":"Vœu de silence","target":"player","bind":true},
+        "prayer":{"name":"Prière douloureuse","target":"player","damage":12},
+        "weak_vow":{"name":"Vœu de faiblesse","target":"player","status":"weakness","duration":2},
+        "punish":{"name":"Châtiment","target":"player","damage":3,"hits":5},
+        "meditate":{"name":"Recueillement","target":"self","block":10}
+      },
+      "phases":[{"cycle":["silence","prayer","weak_vow","punish","meditate"]}]
+    },
+    "great_ringer": {
+      "name":"Grand Sonneur", "max_hp":190, "max_charges":10, "per_charge":2,
+      "actions":{
+        "swing":{"name":"Balancement","target":"self","block":10},
+        "clapper":{"name":"Coup de battant","target":"player","damage":10},
+        "first_bell":{"name":"Premier glas","target":"player","damage":6,"bell":true},
+        "silence":{"name":"Silence","target":"self","pass":true},
+        "cracked":{"name":"La cloche fendue","target":"self","effects":[{"status":"rage","amount":1},{"phase":2}]},
+        "volley":{"name":"Volée de bronze","target":"player","damage":3,"hits":4},
+        "second_bell":{"name":"Deuxième glas","target":"player","damage":8,"bell":true},
+        "swing_ii":{"name":"Balancement","target":"self","block":12},
+        "last_bell":{"name":"Dernier glas","target":"player","damage":10,"bell":true}
+      },
+      "transition":{"hp":95,"action":"cracked"},
+      "phases":[
+        {"cycle":["swing","clapper","first_bell","silence"]},
+        {"cycle":["volley","second_bell","swing_ii","last_bell"]}
+      ]
+    }
+  },
+  "groups": {
+    "pit_hound":{"name":"Chien de fosse","positions":["pit_hound"],"category":"ordinary"},
+    "pit_pack":{"name":"Chiens de fosse","positions":["pit_hound","pit_hound"],"category":"ordinary"},
+    "penitent":{"name":"Pénitent","positions":["penitent"],"category":"ordinary"},
+    "undertaker":{"name":"Croque-mort","positions":["undertaker"],"category":"ordinary"},
+    "chain_monk":{"name":"Moine aux chaînes","positions":["chain_monk"],"category":"ordinary"},
+    "wax_child":{"name":"Enfant de cire","positions":["wax_child"],"category":"ordinary"},
+    "executioner":{"name":"Bourreau du cimetière","positions":["executioner"],"category":"elite"},
+    "prior":{"name":"Prieur aux mains liées","positions":["prior"],"category":"elite"},
+    "great_ringer":{"name":"Grand Sonneur","positions":["great_ringer"],"category":"boss"}
+  }
+}

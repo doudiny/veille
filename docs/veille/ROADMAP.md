@@ -123,7 +123,7 @@ Le [catalogue général retenu](DECISIONS.md#catalogue-du-mage) comporte 12 comm
 
 ## Contenu futur de l’abbaye
 
-La [fiche de carte v2](Veille-2c1-v2.md) prévoit à terme 12 ennemis ordinaires, 3 élites, 3 mini-boss, 3 boss possibles et 3 invocations. Sélectionner une finale par graine. Les finales actuelles restent provisoires. Le futur Registre des disparus retiendrait les transformations observées, attaques, relations et éléments d’histoire après victoire. Le distinguer du [journal de l’incarnation](EXPLORATION.md) et de la connaissance simulée en combat.
+Le [bestiaire du premier monde](BESTIAIRE.md) actualise la [fiche de carte v2](Veille-2c1-v2.md). Le joueur a validé les modèles de 15 adversaires ordinaires, trois adversaires événementiels, cinq élites et trois boss. Les mini-boss restent à définir. Les trois cierges sont des invocations. La [galerie de test](../../README.md#essayer-le-bestiaire) réunit les cinq adversaires actuels et la première série de cycles. Les duels sont séparés de l’aventure. Le joueur a validé le bestiaire le 22 décembre 2026 après la reprise des mains et des attaches des avant-bras. La galerie est intégrée sur `main`. Sélectionner une finale par graine. Les finales actuelles restent provisoires. Le futur Registre des disparus retiendrait les transformations observées, attaques, relations et éléments d’histoire après victoire. Le distinguer du [journal de l’incarnation](EXPLORATION.md) et de la connaissance simulée en combat.
 
 ## Ordre de réalisation
 

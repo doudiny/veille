@@ -6,6 +6,7 @@ const LIMIT := 5
 # Les variantes sont réservées au laboratoire. Le Guetteur conserve son cycle.
 const Behavior = preload("res://src/enemy_behavior.gd")
 const Encounters = Behavior.E
+const Cycles = Behavior.Cycles
 signal bodies_released(actor: String, count: int)
 var encounter := ""
 var combat_seed := 0
@@ -20,6 +21,7 @@ var initial := []
 var units := []
 var serial := 0
 var phase := false
+var bound := false
 var pending := []
 var start_hp := 0
 var random := RandomNumberGenerator.new()
@@ -40,6 +42,7 @@ func reset(models: Array, seed_value: int) -> void:
 	pending.clear()
 	serial = 0
 	phase = false
+	bound = false
 	start_hp = 0
 	random.seed = seed_value ^ 0x544152474554
 	for model in initial:
@@ -54,23 +57,27 @@ func announce() -> void:
 func remember(event: String, actor := "") -> void:
 	for unit in units:
 		if unit.has("ai") and unit.hp > 0 and unit.id != actor:
-			if event == "attack":
+			if event == "card":
+				Cycles.card_played(unit, MODELS[unit.model])
+			elif event == "attack":
 				unit.ai.attacks += 1
 			elif event == "death":
 				unit.ai.ally_dead = true
 
-func damaged(unit: Dictionary) -> void:
+func damaged(unit: Dictionary, player_loss := 0) -> void:
 	if unit.hp == 0:
 		remember("death",unit.id)
-		var bodies := 1
+		Cycles.died(unit, MODELS[unit.model], units)
+		var bodies: int = MODELS[unit.model].get("bodies", 1)
 		if unit.has("ai") and MODELS[unit.model].has("transition"):
 			var carried := Behavior.carried(MODELS[unit.model])
 			bodies += carried-unit.ai.released
 			unit.ai.released = carried
 			unit.ai.pending = false
-		if not encounter.is_empty():
+		if not encounter.is_empty() and bodies > 0 and unit.summoned_by.is_empty():
 			bodies_released.emit(unit.id,bodies)
 	elif unit.has("ai"):
+		Cycles.wounded(unit, MODELS[unit.model], player_loss)
 		Behavior.threshold(unit)
 
 func spawn(model: String, summoned_by := "") -> Dictionary:
@@ -120,12 +127,24 @@ func resolve(unit: Dictionary, player: Dictionary, actors: Array, projecting := 
 		var raw = cycle[unit.action % cycle.size()]
 		plan = {"damage":raw} if raw is int else raw.duplicate()
 	if plan.has("damage"):
-		plan.damage = S.damage(plan.damage, S.ATTACK, unit.statuses, player)
+		plan.damage = S.damage(plan.damage, S.ATTACK, Cycles.attacker(unit), player)
 		plan.hits = plan.get("hits",1)
 	return plan
 
+func next_bell(unit: Dictionary, player: Dictionary) -> Dictionary:
+	if unit.get("model") != "great_ringer" or unit.hp <= 0: return {}
+	return Cycles.next_bell(unit, MODELS[unit.model], player, phase and unit.id not in pending)
+
+func holds_vulnerability() -> bool:
+	for unit in units:
+		if unit.hp > 0 and unit.has("ai") and MODELS[unit.model].actions[unit.ai.intent].get("hold", false):
+			return true
+	return false
+
 # La prévision ne touche ni aux acteurs ni aux tirages du combat.
-func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, hp := 2147483647) -> Dictionary:
+# ending simule la décision de finir maintenant, avec l'énergie encore disponible.
+func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, hp := 2147483647,
+		energy := 0, ending := false) -> Dictionary:
 	var effects := preload("res://src/combat_effects.gd").new({})
 	effects.restore_turn(turn_state)
 	var projected := player.duplicate(true)
@@ -137,16 +156,28 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 		if hp <= 0 or not actors.any(func(a): return a.hp > 0 and a.summoned_by.is_empty()):
 			plans[unit.id] = {"cancelled":true}
 			continue
+		var end_loss := 0
+		if ending and not phase:
+			end_loss = Cycles.end_player(unit, MODELS[unit.model], energy)
+			unit.hp -= end_loss
+			if unit.hp == 0:
+				plans[unit.id] = {"fatal":true,"end_loss":end_loss}
+				continue
 		var poison: int = S.tick(unit.statuses).get("amount",0)
 		unit.hp = maxi(0,unit.hp-maxi(0,poison-unit.block))
 		if unit.hp == 0:
 			plans[unit.id] = {"fatal":true}
+			if end_loss > 0: plans[unit.id].end_loss = end_loss
 			continue
 		if unit.has("ai"):
 			Behavior.threshold(unit)
 		S.expire(unit.statuses,"after_tick")
 		S.expire(unit.statuses,"after_poison")
 		var plan := resolve(unit,projected,actors,true)
+		if end_loss > 0: plan.end_loss = end_loss
+		if plan.has("self_loss"):
+			unit.hp = maxi(0, unit.hp - plan.self_loss)
+			if unit.hp == 0: plan.removed = true
 		if plan.has("status"):
 			S.apply(projected,plan.status,plan.duration,S.ENEMY)
 		if plan.has("damage"):
@@ -168,12 +199,16 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 					if unit.hp == 0:
 						plan.removed = true
 						break
+		if plan.get("suicide", false) and hp > 0:
+			unit.hp = 0
+			plan.removed = true
 		plans[unit.id] = plan
 	return plans
 
 func snapshot() -> Dictionary:
 	var state := {"initial":initial.duplicate(),"units":units.duplicate(true),"serial":serial,
 		"phase":phase,"pending":pending.duplicate(),"start_hp":start_hp,"target_rng":str(random.state)}
+	if bound: state.bound = true
 	if not encounter.is_empty():
 		state.encounter = encounter
 	return state
@@ -184,6 +219,7 @@ func restore(state: Dictionary) -> void:
 	units = state.units.duplicate(true)
 	serial = state.serial
 	phase = state.phase
+	bound = state.get("bound", false)
 	pending = state.pending.duplicate()
 	start_hp = state.start_hp
 	random.state = state.target_rng.to_int()
@@ -222,16 +258,24 @@ static func valid(state: Variant) -> bool:
 		ids.append(unit.id)
 		natural = natural or (unit.hp > 0 and unit.summoned_by.is_empty())
 	if state.has("encounter"):
-		if not Encounters.catalog.groups.has(state.encounter) or state.initial != Encounters.catalog.groups[state.encounter].positions:
+		if not state.encounter is String or state.initial != Encounters.group(state.encounter).get("positions"):
 			return false
 		if state.units.map(func(u): return u.model) != state.initial:
 			return false
+	var binds := false
 	for unit in state.units:
 		if Encounters.models.has(unit.model):
 			if not state.has("encounter") or not Behavior.valid(unit,ids):
 				return false
+			if Encounters.bestiary.models.has(unit.model):
+				var acted: bool = state.phase and unit.id not in state.pending
+				var model: Dictionary = MODELS[unit.model]
+				if not unit.summoned_by.is_empty() or not Cycles.valid(unit, model, acted): return false
+				if acted and unit.hp > 0 and model.actions[unit.ai.intent].get("bind", false):
+					binds = true
 		elif unit.has("ai"):
 			return false
+	if not state.get("bound", false) is bool or state.get("bound", false) != binds: return false
 	var previous := -1
 	for id in state.pending:
 		var slot := ids.find(id)

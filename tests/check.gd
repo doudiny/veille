@@ -47,6 +47,8 @@ func check() -> void:
 	assert(preload("res://tests/rogue_checks.gd").check(directory))
 	assert(preload("res://tests/multi_checks.gd").check(directory))
 	assert(preload("res://tests/encounter_checks.gd").check(directory))
+	assert(preload("res://tests/bestiary_checks.gd").check())
+	assert(preload("res://tests/bestiary_save_checks.gd").check(directory.path_join("bestiary")))
 	assert(preload("res://tests/map_checks.gd").check(directory.path_join("map")))
 	assert(preload("res://tests/deck_checks.gd").check())
 	assert(preload("res://tests/folio_checks.gd").check())

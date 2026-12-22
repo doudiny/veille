@@ -14,8 +14,14 @@ const ENEMIES = {
 	"bearer": preload("res://veille_visuals/enemies/bearer.tscn"),
 	"drowned_ringer": preload("res://veille_visuals/enemies/drowned_ringer.tscn"),
 }
+const TrialActor = preload("res://veille_visuals/enemies/abbey_cycles.tscn")
+# Assurer un intervalle entre la pointe des coiffes et l'intention pendant le mouvement.
+const HEIGHT_LIMITS = {"bell_ringer":.62,"drowned_ringer":.64,"bearer":.65,
+	"great_ringer":.63,"chain_monk":.65,"undertaker":.65}
+const Trials = preload("res://src/encounters.gd")
 var figures := {}
 var played := {}
+var action_seconds := 0.0
 var delayed := {}
 var captions := Node2D.new()
 
@@ -37,17 +43,24 @@ func restore_lineup(units: Array) -> void:
 func _refresh_slots() -> void:
 	var current := {}
 	for unit in lineup:
-		if not ENEMIES.has(unit.model):
+		var trial: bool = Trials.bestiary.models.has(unit.model)
+		if not trial and not ENEMIES.has(unit.model):
 			continue
 		current[unit.id] = true
 		if not figures.has(unit.id):
-			var figure = ENEMIES[unit.model].instantiate()
+			var figure = TrialActor.instantiate() if trial else ENEMIES[unit.model].instantiate()
+			if trial:
+				figure.configure(unit.model)
 			add_child(figure)
 			figure.set_process(false)
 			figures[unit.id] = figure
 			played[unit.id] = unit.action
 			figure.sync_state(unit)
-		figures[unit.id].place(unit.slot,lineup.size())
+		var actor = figures[unit.id]
+		actor.place(unit.slot,lineup.size())
+		if actor.scale.y > HEIGHT_LIMITS.get(unit.model,1.0):
+			actor.scale = Vector2.ONE*HEIGHT_LIMITS[unit.model]
+			actor.get_node("Intent").position.y = -232/actor.scale.y
 	for id in figures.keys():
 		if not current.has(id):
 			figures[id].free()
@@ -57,6 +70,7 @@ func _refresh_slots() -> void:
 # Le compteur avance aussi pour les soins et les changements de posture.
 # L’intention exécutée reste sur l’unité jusqu’à l’annonce du tour suivant.
 func resolved_lineup(units: Array) -> void:
+	action_seconds = 0.0
 	lineup = units
 	_refresh_slots()
 	for unit in lineup:
@@ -81,8 +95,10 @@ func resolved_lineup(units: Array) -> void:
 					played[id] = unit.action
 					continue
 				aim = Vector2(center(allies[0].slot,lineup.size()),335)
-			var duration := 1.08 if actor_id == id else 0.46
-			figure.play_action(key,aim,duration)
+			# Les transformations terminent leur mouvement avant l'intention suivante.
+			var duration := 1.08 if actor_id == id else .96 if key in ["free","cracked"] else .72
+			if figure.play_action(key,aim,duration):
+				action_seconds = maxf(action_seconds,duration)
 		played[id] = unit.action
 	captions.queue_redraw()
 

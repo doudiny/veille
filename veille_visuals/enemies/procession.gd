@@ -1,5 +1,8 @@
 extends Node2D
 # Toutes les coordonnées dessinées sont locales aux pieds.
+signal arm_drawn(near: bool, shoulder: Vector2, elbow: Vector2, wrist: Vector2)
+signal hand_drawn(near: bool, wrist: Vector2, contact: Vector2)
+
 const K = Color("120f18")
 const B = Color("9e653b")
 const G = Color("efbd71")
@@ -53,6 +56,10 @@ func sync_state(unit:Dictionary):
 # Destination dans le repère du parent. Aucune notification de résolution.
 func play_action(key:String, destination:=Vector2(325,336), duration:=1.08) -> bool:
     if not visible or (not key in actions and key not in ["hurt","death"]): return false
+    # Une réaction peut arriver avant la dernière image au ralenti.
+    # Garder les mains libérées et la pose de la nouvelle phase.
+    if clip in ["free","cracked"] and key!=clip:
+        seek_action(length)
     if key in ["claws","frenzy","howl"] and phase!=2: return false
     if key in ["march","bash","cover","free"] and phase!=1: return false
     goal=transform.affine_inverse()*destination
