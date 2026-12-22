@@ -4,6 +4,10 @@ Le [bestiaire](BESTIAIRE.md) détaille les cycles et les cas particuliers des é
 
 Complément à ROADMAP.md. Préserver le duel déjà réalisé dans le dépôt local. Les décisions ci-dessous remplacent les anciennes pistes de combat contradictoires.
 
+## Dernière action et reliques · 3a.3b
+
+Les [reliques de victoire](Veille-3a3b.md) appartiennent à l’incarnation. Les [usages en combat](../../src/event_relics.gd) survivent à la reprise. Le [raccord visuel](../../src/impact_bridge.gd) observe les frappes résolues et les variations d’état. Il ne lance aucun dé. Le profil est enregistré avant la chute du vaincu. Le [dialogue de résultat](../../src/combat_result_view.gd) attend la fin des gestes et conserve la scène derrière le panneau. La reprise d’une offre reconstruit directement le dialogue, sans rejouer la dernière attaque.
+
 ## Bestiaire · 3a.2
 
 Les [règles par adversaire](BESTIAIRE.md#lot-3a2) s’appliquent en galerie et en aventure. Les soutiens retirent les options sans destinataire ou en récupération avant le tirage. Une protection reçue avant son action survit au renouvellement de l’armure de l’allié. Le retour des points volés suit l’auteur du prélèvement. Le Copiste et le Raturier passent à la suite du cycle si leur vol est déjà actif.

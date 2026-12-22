@@ -122,7 +122,8 @@ func present(action:String, armor_before:int, armor_after:int, hp_lost:int=0, ca
 func _process(delta):
     var dt = minf(delta,0.1)*speed
     time += delta
-    age += dt
+    # La pose finale est conservée. La chute entière tient en 0,9 s.
+    age += dt * (1.8 if phase == "lost" else 1.15 if phase == "won" else 1.0)
     popage += dt
     if motion:
         var mouse = get_local_mouse_position()
@@ -250,10 +251,7 @@ func paint_hero():
 func actors():
     watcher()
     paint_hero()
-    if phase=="strike" and age>=0.4 and age<0.56:
-        var q = (age-0.4)/0.16
-        ln(940+q*81,231+q*90,1032,333,"#fff5c9",4*(1-q))
-    if ended() and not (active_actor and phase=="lost"):
+    if motion and ended() and not (active_actor and phase=="lost"):
         var x = pick(phase=="lost",285,960)
         var start = pick(phase=="lost",0.55,0.1)
         for i in range(26):
@@ -269,7 +267,7 @@ func actors():
         var fs := 35 if critical_pop else 27
         txt(pop,popx+2,y+2,fs,ink)
         txt(pop,popx,y,fs,"#ffcf52" if critical_pop else white)
-        if popage<0.24:
+        if motion and popage<0.24:
             for i in range(9):
                 var a = i*2.4
                 var d = popage*238

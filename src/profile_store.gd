@@ -219,6 +219,7 @@ static func _valid(data: Dictionary) -> bool:
 			return false
 		if not _integer_string(entry.get("seed")):
 			return false
+		if not Chronicle.Combat.Relics.valid_history(entry): return false
 		if not entry.get("stats") is Dictionary or not entry.get("metrics") is Dictionary or not entry.get("death_cause") is String:
 			return false
 		if entry.has("gold") or entry.has("bounty_gold"):
@@ -274,6 +275,8 @@ static func _valid(data: Dictionary) -> bool:
 	if not _valid_combat(data.active.get("combat"),data.active.deck.instances):
 		return false
 	var state: Dictionary = data.active.combat
+	var owned: Array = last.get("relics", []) if last.get("adventure") == true else []
+	if not Chronicle.Combat.Relics.valid_combat(state, owned): return false
 	if state.has("formation"):
 		for unit in state.formation.units:
 			if unit.model == "faceless_brother" and unit.ai.mimic != last.class_id:

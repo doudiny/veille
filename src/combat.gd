@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Statuses = preload("res://src/statuses.gd")
+const Relics = preload("res://src/event_relics.gd")
 const Catalog = preload("res://src/card_catalog.gd")
 const Instance = preload("res://src/card_instance.gd")
 const Resolver = preload("res://src/card_resolver.gd")
@@ -22,6 +23,11 @@ const CRIT_SALT = 0x435249545F563031
 var _crit_rng := RandomNumberGenerator.new()
 var exhausted: Array[int] = []
 var resolved_hits := []
+# Impacts élémentaires pour le geste en cours. Ni sauvegardés ni rejoués.
+var visual_hits := []
+var relics := []
+var bronze_attacks := 0
+var oath_spent := false
 var draw_pile: Array[int] = []
 var hand: Array[int] = []
 var discard: Array[int] = []
@@ -84,6 +90,7 @@ func fouille() -> bool:
 	rogue.searched = true
 	rogue.corpses += 1
 	resolved_hits.clear()
+	visual_hits.clear()
 	return true
 
 func rogue_preview(id: int) -> Dictionary:
@@ -157,6 +164,9 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 	restart(true)
 
 func restart(initial := false) -> void:
+	relics = _start.get("relics", []).duplicate()
+	bronze_attacks = 0
+	oath_spent = false
 	# À la construction les temporaires sauvegardées seront reprises par restore().
 	if not initial:
 		mage.cleanup(deck, [draw_pile, hand, discard, exhausted], casting.entries)
@@ -174,6 +184,7 @@ func restart(initial := false) -> void:
 	_crit_rng.seed = _seed ^ CRIT_SALT
 	exhausted.clear()
 	resolved_hits.clear()
+	visual_hits.clear()
 	modifiers.finish()
 	hp = max_hp()
 	focus = {"hp":Data.WATCHER.max_hp,"block":0,"statuses":{}}
@@ -230,6 +241,7 @@ func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 	energy_credit = 0
 	effects.discounted = null
 	var count: int = _start.first_hand + effects.opening_draw() if turn == 1 else 5
+	if turn == 2 and Relics.SEAL in relics: count += Relics.SEAL_DRAW
 	casting.draw_due = count + bonus.draw
 	casting.tick()
 	_resolve_ready()
@@ -277,11 +289,19 @@ func guilt_loss() -> int:
 			total += catalog.models["curse.guilt"].effects[0].value.base
 	return total
 
+func oath_ready() -> bool:
+	return not oath_spent and Relics.OATH in relics
+
+func guilt_hp_loss() -> int:
+	var loss := maxi(0, guilt_loss() - modifiers.temporary_hp())
+	return loss - Relics.prevented(loss, 0) if oath_ready() else loss
+
 func intentions(ending := false) -> Dictionary:
-	var loss := guilt_loss() if ending and not formation.phase else 0
+	var amount := guilt_loss() if ending and not formation.phase else 0
 	var reserve := modifiers.temporary_hp()
-	return formation.intentions(player_statuses, block, maxi(0,reserve-loss), effects.turn_state(),
-		hp-maxi(0,loss-reserve), energy, ending, self)
+	var saved := Relics.prevented(amount, reserve) if oath_ready() else 0
+	return formation.intentions(player_statuses, block, maxi(0,reserve-amount), effects.turn_state(),
+		hp-maxi(0,amount-reserve-saved), energy, ending, self, oath_ready() and saved == 0)
 
 func next_bell(unit: Dictionary) -> Dictionary:
 	return formation.next_bell(unit, player_statuses)
@@ -301,7 +321,12 @@ func incoming_damage() -> int:
 	if not enemy_survives_start():
 		return 0
 	var poison: int = Statuses.tick(player_statuses).get("amount", 0)
-	return maxi(0, intention() + poison - block - modifiers.temporary_hp())
+	var hit := intention()
+	var protection := block + modifiers.temporary_hp()
+	var saved := 0
+	if oath_ready():
+		saved = Relics.prevented(hit, protection) if hit > protection else Relics.prevented(poison, protection-hit)
+	return maxi(0, hit + poison - protection - saved)
 
 func model_for(card: int) -> Dictionary:
 	return catalog.models[Instance.find(deck, card).card_id]
@@ -342,9 +367,25 @@ func plan_instance(model: Dictionary, card: int, resolving := false, target := "
 				if op.op == "break_block" and op.value.base >= unit.block:
 					states = states.duplicate(true)
 					_apply_breach(unit,states)
-	return Resolver.plan(model, stats(), block, effects, player_statuses, states,
+	var plan := Resolver.plan(model, stats(), block, effects, player_statuses, states,
 		not casting.entries.is_empty(), card, resolving,
 		group and formation.units.any(func(u): return u.hp > 0 and u.statuses.has("weakness")),context)
+	if plan.has("delay"):
+		# Le Pacte agit au lancement. Ensuite, seule la file fait foi.
+		if resolving:
+			plan.cast_delay = spell.get("remaining", plan.delay)
+		else:
+			plan.cast_delay = maxi(0, plan.delay - (0 if mage.launched else effects.total("clock")))
+	# Une incantation appartient au rang de son lancement, même après reciblage.
+	var charged: bool = spell.get("bronze", false) if resolving else bronze_attacks == 2
+	if plan.attack and charged and Relics.BRONZE in relics:
+		plan.bronze = true
+		if group and model.target == "all_enemies" and living_targets().size() > 1:
+			# La vue globale garde la valeur commune et indique le supplément séparé.
+			if target.is_empty() or target == Statuses.PLAYER: plan.bronze_wave = Relics.BRONZE_DAMAGE
+			if target != living_targets().front(): return plan
+		Relics.add_bronze(plan)
+	return plan
 
 func spell_preview(card: int, candidate := "") -> Dictionary:
 	var spell := casting.find(card)
@@ -441,7 +482,10 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 		RogueActions.pay(self, effect)
 	hand.erase(card)
 	resolved_hits.clear()
+	visual_hits.clear()
 	metrics.cards_played += 1
+	if effect.attack and Relics.BRONZE in relics:
+		bronze_attacks = mini(3, bronze_attacks + 1)
 	effects.on_card_played(effect.attack, cost, card)
 	if group:
 		formation.remember("card")
@@ -449,11 +493,10 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 	var exhaust: bool = "exhaust" in effect.keywords or effect.has("pact")
 	if effect.has("delay"):
 		var destination: String = target if group else Data.WATCHER.id
-		casting.launch(card, effect.delay, destination if effect.target == "single_enemy" else Statuses.PLAYER)
+		casting.launch(card, effect.cast_delay, destination if effect.target == "single_enemy" else Statuses.PLAYER)
 		var spell := casting.find(card)
+		if effect.get("bronze", false): spell.bronze = true
 		if exhaust and "exhaust" not in model.get("keywords", []): spell.exhaust = true
-		if not mage.launched:
-			spell.remaining = maxi(0, spell.remaining - effects.total("clock"))
 		mage.launched = true
 		block += effect.on_play_block
 		_resolve_ready()
@@ -550,7 +593,7 @@ func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String,
 	var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
 	var value: int = step.critical_damage if critical else step.amount
 	var payout: int = effect.get("payout", 0) if not is_summoned() else 0
-	_hit(Statuses.ENEMY,value,Statuses.CARD,Statuses.PLAYER,card,false,wave)
+	_hit(Statuses.ENEMY,value,Statuses.CARD,Statuses.PLAYER,card,false,wave,critical)
 	gold += payout if enemy_hp == 0 else step.get("steal", 0)
 	if enemy_hp == 0: energy += step.get("kill_energy",0)
 	if not target_id.is_empty():
@@ -696,24 +739,34 @@ func break_guard(amount: int) -> void:
 	if before > 0 and enemy_block == 0: _apply_breach(focus,enemy_statuses)
 
 # Le montant inclut déjà les multiplicateurs. Les compteurs mesurent les PV perdus.
-func _hit(target: String, amount: int, kind: String, source: String, card := -1, enemy_phase := false, wave := false) -> void:
+func _hit(target: String, amount: int, kind: String, source: String, card := -1, enemy_phase := false,
+		wave := false, critical := false) -> void:
 	if outcome != Outcome.ACTIVE:
 		return
 	var self_hit := target == Statuses.PLAYER
 	var absorbed := mini(amount, block if self_hit else enemy_block)
 	if kind in [Statuses.SELF_LOSS,Statuses.ENVIRONMENT]: absorbed = 0
 	var reserve := 0
+	var saved := 0
 	if self_hit:
 		if kind == Statuses.SACRIFICE:
 			absorbed = 0
 		else:
 			reserve = modifiers.absorb(amount - absorbed)
-	var loss := mini(amount - absorbed - reserve, hp if self_hit else enemy_hp)
+			if oath_ready():
+				saved = Relics.prevented(amount, absorbed + reserve)
+				if saved > 0: oath_spent = true
+	var loss := mini(amount - absorbed - reserve - saved, hp if self_hit else enemy_hp)
 	last_damage = {"kind": kind, "source": source, "target": target, "instance_id": card,
 		"amount": amount, "absorbed": absorbed, "hp_lost": loss}
+	if reserve > 0: last_damage.temporary = reserve
+	if saved > 0: last_damage.oath = saved
+	var impact := last_damage.duplicate()
+	impact.target_id = Statuses.PLAYER if self_hit else focus.get("id", Data.WATCHER.id)
+	impact.critical = critical
+	if group and kind == Statuses.ATTACK: impact.actor = focus.id
+	visual_hits.append(impact)
 	if self_hit:
-		if reserve > 0:
-			last_damage.temporary = reserve
 		if kind == Statuses.SACRIFICE:
 			if effects.sacrificed == 0 and loss > 0 and hp > loss:
 				for pact in effects.pacts:
@@ -807,6 +860,7 @@ func end_turn() -> bool:
 	if formation.phase or outcome != Outcome.ACTIVE or not casting.choice.is_empty() or not choice.is_empty():
 		return false
 	resolved_hits.clear()
+	visual_hits.clear()
 	last_enemy_hit = {}
 	effects.next_attack = 0
 	mage.memory.clear()
@@ -856,6 +910,7 @@ func advance_enemy() -> bool:
 		return false
 	last_enemy_hit = {}
 	resolved_hits.clear()
+	visual_hits.clear()
 	if formation.pending.is_empty():
 		formation.phase = false
 		for unit in formation.units:
@@ -951,9 +1006,17 @@ func snapshot() -> Dictionary:
 		state.enemy_block = enemy_block
 	if not passive_id.is_empty():
 		state.passive_state = effects.snapshot()
+	if not relics.is_empty():
+		state.relics = relics.duplicate()
+		state.bronze_attacks = bronze_attacks
+		state.oath_spent = oath_spent
 	return state
 
 func restore(state: Dictionary, counters: Dictionary) -> void:
+	relics = state.get("relics", []).duplicate()
+	if not relics.is_empty(): _start.relics = relics.duplicate()
+	bronze_attacks = state.get("bronze_attacks", 0)
+	oath_spent = state.get("oath_spent", false)
 	rogue = Rogue.restore(state)
 	choice = state.get("rogue_choice", {}).duplicate(true)
 	gold = state.get("gold", 0)
@@ -967,6 +1030,7 @@ func restore(state: Dictionary, counters: Dictionary) -> void:
 	exhausted.assign(state.get("exhausted", []))
 	effects.pacts = state.get("pacts", []).duplicate(true)
 	resolved_hits.clear()
+	visual_hits.clear()
 	_crit_rng.seed = _seed ^ CRIT_SALT
 	if state.has("crit_rng_state"):
 		_crit_rng.state = state.crit_rng_state.to_int()

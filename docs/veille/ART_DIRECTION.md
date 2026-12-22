@@ -6,7 +6,7 @@ Ce guide donne les intentions visuelles et les critères de contrôle. Le brief 
 
 ## Impacts et chute du vaincu · 3a.3b
 
-Suivre la [direction validée](Veille-3a3b.md#lire-chaque-impact). Raccorder les effets aux gestes et aux cibles réelles des deux camps. Garder le décor et les survivants visibles derrière les dialogues. Vérifier les jauges, les mains, la chronologie et la réduction des effets.
+Suivre la [direction validée](Veille-3a3b.md#lire-chaque-impact). Raccorder les effets aux gestes et aux cibles réelles des deux camps. Garder le décor et les survivants visibles derrière les dialogues. Vérifier les jauges, les mains, la chronologie et la réduction des effets. Les [dix effets](../../veille_visuals/IMPACTS.md) sont tracés dans Godot. Le panneau laisse le héros à gauche en victoire et découvre le vainqueur à droite en défaite.
 
 ## Interface de combat
 

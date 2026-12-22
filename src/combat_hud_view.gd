@@ -7,6 +7,91 @@ const SILVER := Color("cae2df")
 const BRONZE := Color("ac8150")
 const SLATE := Color("52747c")
 const NIGHT := Color("0b1b25ed")
+const Card = preload("res://src/card_button.gd")
+const Combat = preload("res://src/combat.gd")
+
+# Le voile n'existe que pendant ce choix annulable. Son retrait rend aussitôt
+# le clavier et le clic droit au ciblage normal.
+class DualityChoice extends ColorRect:
+	signal cancelled
+
+	func _input(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_cancel") or (event is InputEventMouseButton \
+			and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed):
+			get_viewport().set_input_as_handled()
+			cancelled.emit()
+
+static func duality(frame: Control, ui) -> void:
+	var fight: Combat = ui.combat
+	var pending := fight.casting.choice
+	var model := fight.model_for(pending.card)
+	var target: String = Combat.Data.WATCHER.name
+	var nameplate := target
+	if fight.group:
+		var unit := fight.formation.find(pending.target)
+		if not unit.is_empty():
+			target = "Cible %d" % (unit.slot+1)
+			nameplate = target + "  ·  " + Combat.Formation.MODELS[unit.model].name
+	var veil := DualityChoice.new()
+	veil.name = "DualityChoice"
+	veil.position = -ui.page.position
+	veil.size = Vector2(1280,720)
+	veil.color = Color("040919cc")
+	veil.cancelled.connect(ui.cancel_choice)
+	frame.add_child(veil)
+	var header: Label = ui.label_at(veil,"Choisis l’effet",34,Color("fff0d4"))
+	header.add_theme_font_override("font",preload("res://veille_visuals/Lora_700Bold.ttf"))
+	header.position.y = 60
+	header.size.x = 1280
+	var subtitle: Label = ui.label_at(veil,nameplate,17,SILVER)
+	subtitle.position.y = 113
+	subtitle.size.x = 1280
+	for mode in 2:
+		var plan := fight.duality_preview(mode)
+		var turns: int = plan.get("cast_delay",0)
+		var timing := "Maintenant" if turns == 0 else "Dans 1 tour" if turns == 1 else "Dans %d tours" % turns
+		var area: bool = plan.target == "all_enemies"
+		var face := {"when_text":timing, "target":"Tous les ennemis" if area else target,
+			"damage":"%d dégâts" % plan.damage,"header_height":38}
+		# Une zone peut inclure plusieurs modificateurs individuels et un seul
+		# bonus de bronze. Afficher les extrêmes des projections par ennemi.
+		if area and fight.group:
+			var hits := []
+			for id in fight.living_targets():
+				hits.append(fight.plan_instance(Combat.Resolver.delayed(model),pending.card,false,id).damage)
+			if hits.size() > 1 and hits.min() != hits.max():
+				face.damage = "%d à %d dégâts" % [hits.min(),hits.max()]
+		var card := Card.new(plan,false,target,0,model,face)
+		card.name = "DualityNow" if mode == 0 else "DualityLater"
+		card.position = Vector2(369+294*mode,159)
+		card.size = Vector2(248,326+face.header_height)
+		card.mouse_default_cursor_shape = Control.CURSOR_ARROW if card.disabled else Control.CURSOR_POINTING_HAND
+		card.pressed.connect(ui.choose_card.bind(mode))
+		veil.add_child(card)
+		var ink := GOLD if mode else Color("92ead5")
+		var title := "Incantation" if mode else "Effet immédiat"
+		# Le titre et l’illustration font partie de la même surface cliquable.
+		var tag: Label = ui.label_at(card,title,18,ink)
+		tag.size = Vector2(card.size.x,31)
+		tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tag.add_theme_stylebox_override("normal",_plate(NIGHT,ink,6))
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if card.disabled:
+			var reason: Label = ui.label_at(veil,plan.reason,16,Color("ffb298"))
+			reason.position = card.position + Vector2(0,card.size.y+8)
+			reason.size.x = card.size.x
+		elif mode == 0:
+			card.grab_focus()
+	var cancel := Button.new()
+	cancel.text = "Annuler le choix"
+	cancel.position = Vector2(525,590)
+	cancel.size = Vector2(230,44)
+	_button(cancel,false,10)
+	cancel.pressed.connect(ui.cancel_choice)
+	veil.add_child(cancel)
+	var shortcut: Label = ui.label_at(veil,"Échap ou clic droit",14,SILVER)
+	shortcut.position.y = 643
+	shortcut.size.x = 1280
 
 # Deux colonnes sur les flancs de la main. Le deck porte déjà son emblème.
 static func piles(row: VBoxContainer) -> void:

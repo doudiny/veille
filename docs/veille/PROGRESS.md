@@ -2,6 +2,14 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Lot 3a.3b validé et intégré sur `main`
+
+Base documentaire `30b101c`. Les trois agents ont livré les reliques d’événement, les effets de contact et les contrôles. Le [guide d’essai](Veille-3a3b.md#essai-du-22-décembre-2026) détaille les parcours, les scripts et les précisions de règle à apprécier en jeu. Le résultat est enregistré avant l’animation. Le dialogue laisse le vainqueur visible et la reprise retrouve le choix enregistré.
+
+Les contrôles ciblés sur profils isolés couvrent les anciennes parties, les trois acquisitions, les choix pacifiques, les impacts, la défaite et l’interruption. Contrôles en fenêtre à 1280 × 720, 1600 × 900 et 1920 × 1080. La simulation intermédiaire donne 397 victoires sur 900 comme en 3a.3. Le Pilleur descend de 77 à 70 victoires sur 300, sans ajustement d’équilibrage. Le journal du pilote fait foi pour la régression générale et l’empreinte testée.
+
+Le joueur valide les reliques, les impacts et les dialogues. Lors de sa réception, il demande un choix visible sur deux cartes après ciblage et une explication du D20 automatique. Le [correctif du Mage](Veille-3a3b.md#vérifier-le-choix-du-mage) conserve les effets et les sauvegardes. Les 24 scénarios passent à trois résolutions. Le joueur valide aussi ces corrections et demande le transfert sur `main`. La copie validée a passé les 38 contrôles de la suite générale.
+
 ## 22 décembre 2026 · Lancement de 3a.3b
 
 Le joueur valide la [fiche des combats facultatifs et de la dernière action](Veille-3a3b.md) et demande le lancement avec les trois agents. À la base `a02cf4f`, les récompenses restent celles de 3a.3 et le passage à l’écran suivant peut masquer le dernier geste. Godot 4.8 standard sur profil isolé, `--headless --quit` et `--headless --script tests/check.gd` réussis, codes 0, 37 marqueurs OK. Les [décisions de 3a.4](BESTIAIRE.md#arbitrages-des-finales--3a4) sont consignées pour la suite.

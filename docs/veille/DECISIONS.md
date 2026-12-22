@@ -4,9 +4,21 @@
 
 ## Décisions à conserver
 
+### Réception de 3a.3b
+
+Le 22 décembre 2026, le joueur confirme les corrections de choix et de lisibilité du Mage et valide l’intégration de 3a.3b sur `main`. Les effets et les coûts sont conservés.
+
+### Choix du Mage et jet automatique · retour sur 3a.3b
+
+Le 22 décembre 2026, le joueur valide les combats facultatifs, les impacts et les dialogues. Il précise que le choix difficile à voir concerne **Encre vive**, 1 énergie, 6 dégâts maintenant ou 18 après 1 tour. Après ciblage, les effets de Dualité occupent deux grandes cartes au centre. Annuler conserve le coût, la main et les tirages. Une file pleine interdit seulement l’incantation.
+
+Le joueur conserve la règle d’**Orage en bouteille**, 1 énergie, 8 à 18 dégâts de base après 1 tour. Le D20 est automatique à la résolution sur une cible valide. La formulation explicite le rôle de la Chance et l’arrondi, pour éviter de faire attendre un second choix.
+
 ### Combats facultatifs et dernière action · 3a.3b
 
 Le 22 décembre 2026, le joueur valide les [trois reliques, les effets et les dialogues](Veille-3a3b.md) puis demande le développement de 3a.3b avec les trois agents. L’avantage exclusif au vainqueur doit rendre le risque lisible avant le choix. La dernière action reste visible jusqu’à la chute du vaincu, même lorsque la récompense ou la défaite a déjà été sauvegardée. Les effets courts permettent de distinguer le blocage, la perte de PV et les changements d’état.
+
+**Précisions de réalisation validées.** Le bonus de 8 est fixe après multiplicateurs et s’applique au premier impact sur une seule cible, la première admissible pour une zone. Une incantation conserve le rang de son lancement. Le Serment intervient après les protections sur la première perte effective, poison compris, hors sacrifice. Si la perte est inférieure à 6, le reliquat est perdu. Le mode réduit vaut pour la session.
 
 Le joueur valide aussi les [treize arbitrages des finales](BESTIAIRE.md#arbitrages-des-finales--3a4). Ils précisent l’effacement de l’Abbé, les actions et la disparition des cierges, le rôle de la lanterne et l’annonce de chaque boss. Leur développement attend le lot 3a.4.
 

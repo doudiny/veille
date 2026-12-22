@@ -32,7 +32,7 @@ static func payment(effect: Dictionary) -> String:
 		text += " + %d PV" % effect.sacrifice
 	return text
 
-func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur", hand_size := 0, model := {}) -> void:
+func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur", hand_size := 0, model := {}, mode := {}) -> void:
 	disabled = not effect.reason.is_empty()
 	custom_minimum_size = Vector2(134 if compact else 172, 202)
 	if hand_size in [9,10]: custom_minimum_size.x = floorf(1120.0/hand_size)-6
@@ -42,12 +42,22 @@ func _init(effect: Dictionary, compact := false, enemy_label := "Guetteur", hand
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		add_theme_stylebox_override(state, empty)
 	var summary := Summary.build(effect, model)
+	if not mode.is_empty():
+		# Une face par effet, sans remettre la description des deux modes au survol.
+		summary.value = mode.damage
+		summary.hint = mode.when_text
+		summary.extra = mode.target
 	add_child(_folio)
 	_folio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if not mode.is_empty():
+		_folio.offset_top = mode.header_height
 	_folio.present_card(summary, 1)
-	tooltip_text = _details(effect, enemy_label)
+	tooltip_text = _details(effect, enemy_label) if mode.is_empty() else ""
 	accessibility_name = "%s · %s · %s" % [effect.name, payment(effect), summary.value]
 	accessibility_description = tooltip_text
+	if not mode.is_empty():
+		accessibility_description = summary.hint + " · " + summary.extra
+		if disabled: accessibility_description += " · " + effect.reason
 
 # La main arbitre les chevauchements après rotation et agrandissement.
 # Les consultations conservent le rectangle du bouton.
@@ -81,7 +91,7 @@ func _details(effect: Dictionary, enemy_label: String) -> String:
 	elif effect.has("gold_cost"):
 		lines.append(payment(effect))
 	if effect.has("description"):
-		lines.append(effect.description.replace(". ", ".\n"))
+		lines.append(Summary.description(effect).replace(". ", ".\n"))
 	if effect.has("chance_d20") and effect.id != "rogue.c07":
 		lines.append("D20 ≥ 11 · %d %% par dé" % effect.chance_d20)
 	for step in effect.steps:
@@ -106,6 +116,6 @@ func _details(effect: Dictionary, enemy_label: String) -> String:
 		lines.append("Bonus +%d inclus" % effect.bonus_damage)
 	if effect.discount > 0:
 		lines.append("Coût réduit de %d" % effect.discount)
-	if not effect.has("insurance") and not effect.hint.is_empty() and effect.hint not in "\n".join(lines):
+	if effect.get("id") != "mage.c10" and not effect.has("insurance") and not effect.hint.is_empty() and effect.hint not in "\n".join(lines):
 		lines.append(effect.hint)
 	return "\n".join(lines)

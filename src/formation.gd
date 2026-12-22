@@ -1,6 +1,7 @@
 extends RefCounted
 
 const S = preload("res://src/statuses.gd")
+const Relics = preload("res://src/event_relics.gd")
 const Data = preload("res://data/duel.gd")
 const LIMIT := 5
 # Les variantes sont réservées au laboratoire. Le Guetteur conserve son cycle.
@@ -152,7 +153,7 @@ func holds_vulnerability() -> bool:
 # La prévision ne touche ni aux acteurs ni aux tirages du combat.
 # ending simule la décision de finir maintenant, avec l'énergie encore disponible.
 func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, hp := 2147483647,
-		energy := 0, ending := false, fight = null) -> Dictionary:
+		energy := 0, ending := false, fight = null, oath := false) -> Dictionary:
 	var effects := preload("res://src/combat_effects.gd").new({})
 	effects.restore_turn(turn_state)
 	var projected := player.duplicate(true)
@@ -208,6 +209,10 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 			var temporary := mini(total-absorbed,reserve)
 			reserve -= temporary
 			plan.loss = total-absorbed-temporary
+			if oath and plan.loss > 0:
+				plan.oath = Relics.prevented(plan.damage, absorbed + temporary, plan.hits)
+				plan.loss -= plan.oath
+				oath = false
 			hp -= plan.loss
 			if plan.has("steal_gold") and fight != null:
 				plan.steal_gold = Events.gold_taken(plan,plan.loss,fight.gold)

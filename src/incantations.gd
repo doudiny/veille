@@ -78,6 +78,7 @@ static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> b
 	if not saved.get("extra_draw", false) is bool or (saved.get("extra_draw", false) and saved.draw_due == 0):
 		return false
 	var first_ready := -1
+	var bronze := false
 	for spell in saved.entries:
 		if not spell is Dictionary or not spell.get("instance_id") is int or not spell.get("remaining") is int:
 			return false
@@ -85,6 +86,10 @@ static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> b
 		if item.is_empty() or not spell.get("target") is String or spell.target.is_empty():
 			return false
 		var model: Dictionary = catalog.models[item.card_id]
+		if spell.has("bronze"):
+			if bronze or spell.bronze != true or model.type != "attack": return false
+			if state.get("bronze_attacks") != 3: return false
+			bronze = true
 		if not spell.get("amplified", false) is bool or not spell.get("exhaust", false) is bool:
 			return false
 		var maximum: int = model.get("duality", model).get("delay", 0)

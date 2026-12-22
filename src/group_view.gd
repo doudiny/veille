@@ -34,11 +34,13 @@ var figures := {}
 var played := {}
 var action_seconds := 0.0
 var delayed := {}
+const WATCHER_FALL := .64
+var watcher_falls := {}
 var captions := Node2D.new()
 
 func _ready() -> void:
 	add_child(captions)
-	captions.z_index = 1
+	captions.z_index = 2
 	captions.draw.connect(_draw_impacts)
 
 # Une reprise efface toute action en attente, même si les identifiants sont réutilisés.
@@ -48,6 +50,9 @@ func restore_lineup(units: Array) -> void:
 	figures.clear()
 	played.clear()
 	delayed.clear()
+	watcher_falls.clear()
+	for unit in units:
+		if unit.hp <= 0: watcher_falls[unit.id] = 1.0
 	action_seconds = 0.0
 	lineup = units
 	_refresh_slots()
@@ -96,12 +101,17 @@ func resolved_lineup(units: Array) -> void:
 	_refresh_slots()
 	for unit in lineup:
 		var id: String = unit.id
+		var struck := impacts.any(func(h): return h.get("target_id") == id)
 		if not figures.has(id):
+			# Le Guetteur est dessiné par le plateau. Dater sa chute au
+			# contact, même si un autre adversaire agit juste après.
+			if unit.hp <= 0 and not watcher_falls.has(id):
+				var contact := (1.48 if not actor_id.is_empty() else .4) if struck else 0.0
+				watcher_falls[id] = -contact / WATCHER_FALL
 			continue
 		var figure = figures[id]
 		if delayed.has(id):
 			figure.sync_state(unit)
-		var struck := impacts.any(func(h): return h.get("target_id") == id)
 		var acted: bool = unit.action > played[id]
 		# Si sa propre action l’a achevé, laisser voir le geste avant la disparition.
 		var last_gesture: bool = acted and not struck and unit.hp <= 0 and unit.ai.intent in ["combustion","scourge"]
@@ -129,6 +139,8 @@ func resolved_lineup(units: Array) -> void:
 
 func _process(delta):
 	super._process(delta)
+	for id in watcher_falls:
+		watcher_falls[id] = minf(1.0,watcher_falls[id]+minf(delta,.1)*speed/WATCHER_FALL)
 	if phase == "strike" and hit and not delayed.is_empty():
 		for id in delayed:
 			if figures.has(id):
@@ -171,15 +183,20 @@ func watcher():
 		super.watcher()
 		return
 	var current := phase
+	var elapsed := age
 	var now := time
 	zoom = minf(0.68,2.65/lineup.size())
 	for unit in lineup:
 		if figures.has(unit.id) or not show_watcher(unit.id):
 			continue
 		var struck := impacts.any(func(h): return h.get("target_id") == unit.id)
-		if unit.hp <= 0 and not (struck and current == "strike" and age < 0.41):
-			continue
+		var fall: float = watcher_falls.get(unit.id,1.0 if unit.hp <= 0 else -1.0)
+		if fall >= 1.0: continue
+		age = elapsed
 		phase = current if (current == "enemy" and actor_id == unit.id) or (current == "strike" and struck) else "ready"
+		if fall >= 0.0:
+			phase = "won"
+			age = fall
 		time = now + unit.slot * 0.79
 		origin = Vector2(center(unit.slot,lineup.size()),432) - zoom * Vector2(966,434)
 		draw_set_transform(origin,0,Vector2.ONE*zoom)
@@ -188,6 +205,7 @@ func watcher():
 		drawing_enemy = false
 		draw_set_transform(Vector2.ZERO)
 	phase = current
+	age = elapsed
 	time = now
 
 # Le projectile doit rejoindre le joueur dans le repère du plateau.
@@ -205,15 +223,6 @@ func glow(x,y,r,col):
 func dot(x,y,r,col):
 	if not drawing_enemy:
 		super.dot(x,y,r,col)
-
-func ln(x,y,x2,y2,col,th):
-	if not lineup.is_empty() and phase == "strike" and x2 == 1032 and y2 == 333:
-		for unit in lineup:
-			if impacts.any(func(h): return h.get("target_id") == unit.id):
-				var shift := center(unit.slot,lineup.size()) - 980
-				super.ln(x+shift,y+40,x2+shift,y2+40,col,th)
-		return
-	super.ln(x,y,x2,y2,col,th)
 
 func actors():
 	var separate := not lineup.is_empty() and not impacts.is_empty() and phase == "strike"

@@ -126,6 +126,8 @@ func duel(model: String) -> void:
 	# les vrais boutons et le profil isolé de la fenêtre.
 	assert(World.clear_fight(j))
 	scene.save_progress()
+	# Le dialogue apparaît sur le combat par un fondu de 190 ms.
+	await create_timer(.25).timeout
 	await capture("butin")
 	assert(j.visit.loot.fragment and j.visit.loot.source == model)
 	await click("Passer")

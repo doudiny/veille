@@ -10,6 +10,13 @@ const RARITIES = {"common":1, "rare":2, "legendary":3}
 const REFUSALS = {"Énergie insuffisante":"Énergie requise", "Aucune incantation":"Aucun sort",
 	"Pacte déjà actif":"Pacte actif", "Choix en attente":"Choix en cours"}
 
+static func description(effect: Dictionary) -> String:
+	if effect.get("id") != "mage.c10":
+		return effect.get("description", "")
+	return "À la résolution du sort, le jeu lance automatiquement un D20. " \
+		+ "Ta Chance ajuste le résultat. Ajoute à 8 la moitié du résultat ajusté, arrondie vers le bas. " \
+		+ "Un jet ajusté de 13 donne 8 + 6 = 14 dégâts avant modificateurs."
+
 static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 	var id: String = effect.get("id", model.get("id", ""))
 	var curse: bool = effect.get("curse", model.get("curse", false)) or id.begins_with("curse.")
@@ -22,6 +29,8 @@ static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 	var discard: bool = effect.get("discard_choice", false)
 	var reason: String = "" if discard else effect.get("reason", "")
 	var lines := _summary(effect, model)
+	if effect.has("bronze_wave"):
+		lines.insert(1, "+%d sur le 1er" % effect.bronze_wave)
 	if lines.is_empty(): lines.append("Technique")
 	# Le coût en PV et le motif de refus restent visibles même sur trois lignes.
 	if discard:
@@ -49,6 +58,10 @@ static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 	}
 
 static func _summary(e: Dictionary, model: Dictionary) -> Array:
+	if e.get("id", model.get("id")) == "mage.c10" and e.has("damage_min"):
+		var delay: int = e.get("cast_delay", e.get("delay", 1))
+		var timing := "Immédiat" if delay == 0 else "Dans 1 tour" if delay == 1 else "Dans %d tours" % delay
+		return ["%d à %d dégâts" % [e.damage_min, e.damage_max], timing, "D20 automatique"]
 	if e.get("id", model.get("id")) == "curse.guilt":
 		return ["−3 PV si en main", "en fin de tour", "Jouer ou défausser"]
 	if (model.get("class_id") == "rogue" and model.has("rarity")) or model.get("id") in ["curse.numb","curse.omen","curse.greed"]:
@@ -75,7 +88,8 @@ static func _summary(e: Dictionary, model: Dictionary) -> Array:
 	if e.has("critical"):
 		lines.append("Crit. %d %% · %d" % [e.critical.chance, e.critical_damage])
 	if e.has("delay"):
-		lines.append("Incantation %d" % e.delay)
+		var shown_delay: int = e.get("cast_delay", e.delay)
+		lines.append("Immédiat" if shown_delay == 0 else "Incantation %d" % shown_delay)
 	elif e.get("duality", false):
 		lines.append("Dualité")
 		if model.has("duality"):

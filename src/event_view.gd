@@ -1,6 +1,7 @@
 extends RefCounted
 
 const E = preload("res://src/event_journey.gd")
+const Relics = preload("res://src/event_relics.gd")
 const GOLD = Color("f2cc8c")
 const MIST = Color("9ed7cd")
 const PALE = Color("e2ece8")
@@ -48,6 +49,10 @@ static func tile(view, index: int, row: Dictionary, y: float) -> void:
 		if i == 1: label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		b.add_child(label)
 
+static func promise(encounter: String) -> String:
+	var id := Relics.for_encounter(encounter)
+	return "Victoire  ·  "+Relics.name_of(id)+"  —  "+Relics.effect(id)
+
 static func choices(view) -> void:
 	var j = view.j
 	var votive: bool = j.room.scene == "votive"
@@ -56,7 +61,7 @@ static func choices(view) -> void:
 	var story := "Trois cierges brûlent devant un autel dont la statue a été décapitée. La cire a recouvert les épaules d’un homme en prière.\n\n« Il n’entend plus nos prières. Mais il serait impoli de s’arrêter. »"
 	if not votive:
 		story = "Au fond du couloir, un confessionnal de bois noir. Derrière la grille, quelqu’un respire.\n\nAvant même que tu ouvres la bouche, une voix récite tes péchés.\n\nC’est ta voix."
-	paragraph(view,story,Rect2(19,214,428,216),17,PALE)
+	paragraph(view,story,Rect2(19,211,428,175),16,PALE)
 	var hint: String
 	if votive:
 		hint = "Trois coupelles de cuivre attendent tes offrandes. Prévois 15 PO pour tenter ce choix."
@@ -65,7 +70,9 @@ static func choices(view) -> void:
 		hint = "Souvenir noyé · −2 INT à la première pioche de chaque combat. 1 énergie pour neutraliser et épuiser la Malédiction."
 	else:
 		hint = "Tu ne portes aucune Malédiction à confesser."
-	paragraph(view,hint,Rect2(16,436,435,98),15,GOLD)
+	paragraph(view,hint,Rect2(16,385,435,80),15,MIST)
+	var relic := paragraph(view,promise("last_faithful" if votive else "faceless_brother"),Rect2(16,466,435,82),16,GOLD)
+	relic.name = "RelicPromise"
 	var start: float = 343.0-((j.visit.options.size()-1)*88+44)*.5
 	for i in j.visit.options.size():
 		var choice: Dictionary = j.visit.options[i]

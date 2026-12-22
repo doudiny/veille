@@ -27,6 +27,16 @@ func action(page: Control, caption: String) -> Button:
 			return button
 	return null
 
+func wait_duel_result(page: Control) -> Control:
+	# Le dernier geste, la chute et le fondu avancent à la cadence du moteur.
+	var timeout := create_timer(5.0)
+	while timeout.time_left > 0.0:
+		var dialog := page.get_node_or_null("CombatResult") as Control
+		if dialog and dialog.is_visible_in_tree() and is_equal_approx(dialog.modulate.a, 1.0):
+			return dialog
+		await process_frame
+	return null
+
 func _initialize() -> void:
 	if not OS.is_debug_build():
 		printerr("Les tests nécessitent une version de Godot avec assertions.")
@@ -54,6 +64,7 @@ func check() -> void:
 	assert(preload("res://tests/choir_checks.gd").check(directory.path_join("choir")))
 	assert(preload("res://tests/abbey_v4_checks.gd").check(directory.path_join("abbey_v4")))
 	assert(preload("res://tests/event_checks.gd").check(directory.path_join("events")))
+	assert(preload("res://tests/relic_checks.gd").check(directory.path_join("reliques")))
 	assert(preload("res://tests/behavior_checks.gd").check(directory.path_join("behavior")))
 	assert(preload("res://tests/deck_checks.gd").check())
 	assert(preload("res://tests/folio_checks.gd").check())
@@ -229,7 +240,12 @@ func check() -> void:
 							await process_frame
 						assert(duel.outcome == (Combat.Outcome.VICTORY if win else Combat.Outcome.DEFEAT))
 						assert(action(scene.page, "Terminer le tour") == null)
-						action(scene.page, "Rejouer · même graine").pressed.emit()
+						assert(not scene.page.has_node("CombatResult"))
+						var dialog := await wait_duel_result(scene.page)
+						assert(dialog != null, "Le résultat du duel n’est pas apparu en 5 secondes.")
+						var replay := action(dialog, "Rejouer · même graine")
+						assert(replay and replay.is_visible_in_tree() and not replay.disabled)
+						replay.pressed.emit()
 						assert(snapshot(duel) == initial)
 				action(scene.page, "Retour aux profils").pressed.emit()
 				assert(scene.combat == null and scene.run.is_empty() and scene.run_seed == 1)

@@ -24,6 +24,8 @@ var selected := ""
 var focused_offer: Button
 var confirmation: Label
 var confirm: Button
+var bell_promise: Label
+var wallet_label: Label
 
 func caption(id: String) -> String:
 	for node in snapshot.nodes:
@@ -75,22 +77,7 @@ func build(owner_ui, journal := false, story := false) -> void:
 	if story:
 		Ritual.result(self)
 		return
-	match s.mode:
-		"scene": show_scene()
-		"reward": show_reward()
-		"death","complete":
-			var won: bool = s.mode == "complete"
-			text_at("L’abbaye traversée" if won else "La veille s’achève",0,190,1120,35,GOLD,true)
-			if s.world.version >= 3:
-				var closing := "Au sommet du beffroi, la cloche s’est tue." if won else "Le glas résonne encore dans l’abbaye."
-				text_at(closing,0,254,1120,21,PALE,true)
-			var kills: int = j.fight.metrics.kills
-			var tally := "1 ennemi éliminé" if kills == 1 else "%d ennemis éliminés" % kills
-			text_at("Étape %d / 15    ·    %s" % [depth,tally],0,310,1120,19,PALE)
-			var ending := "Fin du parcours de test"
-			if j.visit.has("flame_heal"): ending += "    ·    La dernière flamme  +%d PV" % j.visit.flame_heal
-			text_at(ending,0,350,1120,16,MUTED)
-			action("Retour aux profils",430,407,260,ui.show_classes)
+	if s.mode == "scene": show_scene()
 	action("Journal",0,575,170,ui.map_journal)
 	if not ui.book.active.is_empty():
 		action("Retour aux profils",750,575,190,ui.show_classes)
@@ -121,7 +108,7 @@ func show_routes() -> void:
 		add_child(legend)
 		legend.draw.connect(draw_legend)
 	var s := j.state
-	text_at("TEST  ·  Graine %s   /   %s    ·    %d/%d PV    ·    %d PO    ·    %d cartes" % [
+	wallet_label = text_at("TEST  ·  Graine %s   /   %s    ·    %d/%d PV    ·    %d PO    ·    %d cartes" % [
 		s.world.seed,j.run.hero.name,s.hp,s.max_hp,s.gold,ui.book.active.deck.instances.size()],-68,588,570,15,GREEN)
 	if s.path.size() > 1 and j.visit.has("loot") and j.visit.loot.category != "ordinary":
 		route_note = "Salle  +%d PO    ·    Primes déjà reçues  +%d PO" % [j.visit.loot.gold,j.visit.loot.bounty]
@@ -132,6 +119,9 @@ func show_routes() -> void:
 	confirmation = text_at("Sélectionne un sceau doré.",-64,630,385,16,PALE)
 	confirm = action("Confirmer le déplacement",326,620,263,ui.map_action.bind("travel",self))
 	confirm.disabled = true
+	if s.world.version >= 5 and M.BELL in j.exits() and "appel_repondu" in s.facts:
+		bell_promise = text_at(Ritual.promise("drowned_bell"),-58,583,1080,16,GOLD)
+		bell_promise.hide()
 	action("Journal",612,620,145,ui.map_journal)
 	action("Retour aux profils",769,620,205,ui.show_classes)
 	action("Abandonner",986,620,190,ui.confirm_abandon)
@@ -154,6 +144,10 @@ func inspect(id: String) -> void:
 func select(id: String) -> void:
 	if id not in j.exits(): return
 	selected = id
+	if bell_promise:
+		bell_promise.visible = selected == M.BELL
+		hover_label.visible = not bell_promise.visible
+		wallet_label.visible = not bell_promise.visible
 	confirm.disabled = false
 	confirmation.text = caption(id)+"    ·    Aucun retour possible"
 
@@ -174,6 +168,9 @@ func show_scene() -> void:
 			body += "\n"+J.Events.CANDLES
 	text_at(title,0,156,1120,29,GOLD,true)
 	text_at(body,0,216,1120,19,PALE)
+	if j.state.world.version >= 5 and j.room.get("scene") == "well":
+		text_at("Répondre ouvre un combat facultatif au beffroi.",0,486,1120,16,PALE)
+		text_at(Ritual.promise("drowned_bell"),0,515,1120,17,GOLD)
 	for i in j.visit.options.size():
 		var option: Dictionary = j.visit.options[i]
 		var button := action(option.label,270,310+i*62,580,ui.map_action.bind("choice",i))
@@ -185,48 +182,6 @@ func show_scene() -> void:
 			text_at(warning,0,485,1120,16,GOLD)
 			text_at(neutralize,0,510,1120,16,PALE)
 			button.accessibility_name = option.label+" · "+warning+" "+neutralize
-
-func show_reward() -> void:
-	var loot: Dictionary = j.visit.get("loot",{})
-	var acquired := "Offre historique   ·   +5 PO après ton choix, même en passant"
-	if not loot.is_empty():
-		acquired = "Or acquis   +%d PO     ·     Primes déjà reçues   +%d PO" % [loot.gold,loot.bounty]
-		if J.Events.FRAGMENTS.has(loot.get("source")):
-			acquired += "     ·     Fragment reçu    "+J.Events.FRAGMENTS[loot.source]
-		elif loot.fragment:
-			acquired += "     ·     Fragment d’âme enregistré (test)   ·   " + J.C.Formation.MODELS[loot.source].name
-	text_at(acquired,0,128,1120,17,GREEN)
-	var headline: String = j.visit.get("revelation","Le passage est libre")
-	if J.Events.OBJECTS.has(j.visit.encounter):
-		headline = J.Events.OBJECTS[j.visit.encounter]+"   ·   "+("« Elle répond encore. »" if j.visit.get("listened",false) else "Voir le journal")
-	if j.visit.has("flame_heal"): headline += "    ·    +%d PV" % j.visit.flame_heal
-	text_at(headline,0,160,1120,21,PALE,true)
-	var note := "Choisis une carte ou passe sans compensation."
-	if loot.get("provisional",false): note += "    ·    Cartes de départ et rareté provisoires"
-	if j.visit.offers.is_empty(): note = "Aucune carte disponible. Passe pour continuer."
-	text_at(note,0,198,1120,16,MUTED)
-	var catalog := J.C.Catalog.revision(ui.book.active.deck.catalog_version)
-	for i in j.visit.offers.size():
-		var key: String = j.visit.offers[i]
-		var model: Dictionary = catalog.models[key]
-		# Une offre a un prix de base, hors remises limitées au combat.
-		var effects := J.C.Effects.new({})
-		var plan := J.C.Resolver.plan(model,j.run.hero.stats,0,effects,{},{},false,-1,false,false,{"gold":j.state.gold})
-		var b := Card.new(plan,false,"Cible",0,model)
-		b.name = "Offer"+str(i)
-		b.focus_entered.connect(func(): focused_offer = b)
-		add_child(b)
-		var x: int = 459+238*i-119*(j.visit.offers.size()-1)
-		b.position = Vector2(x,254)
-		b.size = Vector2(202,208)
-		if not loot.is_empty():
-			var rank: int = loot.slots[i].rank
-			var rarity: String = J.Rewards.LABELS[rank]
-			text_at(J.Rewards.SYMBOLS[rank]+"  "+rarity,x,226,202,15,[MUTED,Color("88bcff"),GOLD][rank])
-			b.tooltip_text = (rarity+"\n"+b.tooltip_text).strip_edges()
-			b.accessibility_name += " · "+rarity
-		b.pressed.connect(ui.map_action.bind("reward",key))
-	action("Passer",430,487,260,ui.map_action.bind("reward",""))
 
 func show_log() -> void:
 	text_at("Journal de l’incarnation",0,150,1120,23,GOLD,true)

@@ -230,6 +230,11 @@ func inspect(row: Dictionary, b: Button) -> void:
 	preview.focus_mode = Control.FOCUS_NONE
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place(preview,955,185,210,202)
+	if row.model.id == "mage.c10":
+		# Le descriptif du D20 est commun au Deck et au survol. Le catalogue reste intact.
+		row = row.duplicate()
+		row.model = row.model.duplicate()
+		row.model.description = Card.Summary.description(row.plan)
 	body.text = inventory.details(row)
 	if row.model.has("pact") and not row.model.has("description"):
 		body.text += "\n"+Card.pact_text(row.model.pact)

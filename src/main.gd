@@ -21,6 +21,7 @@ var sandbox := false
 var scenario := {}
 const Journey = preload("res://src/journey.gd")
 const AbbeyView = preload("res://src/abbey_view.gd")
+const CombatResult = preload("res://src/combat_result_view.gd")
 const BestiaryView = preload("res://src/bestiary_view.gd")
 var map_store: Store
 var map_seed := 2
@@ -33,6 +34,8 @@ var encounter := ""
 var known_transformation := false
 var aim := preload("res://src/targeting.gd").new()
 var actor_wait := 0.0
+var finishing := false
+var pause_after_fall := 0.0
 var fan: HandFan
 var halo: TargetHalo
 const GOLD = Color("e7bd80")
@@ -217,6 +220,7 @@ func passive_at(box: Control, definition: Dictionary) -> void:
 	text.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 func show_classes() -> void:
+	finishing = false
 	journey = null
 	combat = null
 	run = {}
@@ -382,6 +386,8 @@ func show_journey() -> void:
 	if journey.state.mode == "combat":
 		combat = journey.fight
 		show_combat()
+	elif journey.state.mode in ["reward","death","complete"]:
+		CombatResult.new().open(self)
 	else:
 		AbbeyView.new().build(self)
 
@@ -531,7 +537,7 @@ func deck_button(parent: Control) -> Button:
 func browse_cards(key := "deck") -> void:
 	if has_node("DeckView"): return
 	var deck: Dictionary = book.active.deck if book.active.has("deck") else combat.deck
-	var fight := combat if stage.visible or (journey != null and journey.state.mode == "combat") else null
+	var fight := combat if (stage.visible and journey == null) or (journey != null and journey.state.mode == "combat") else null
 	var browser := DeckView.new()
 	var gold: int = journey.state.gold if journey != null else 0
 	browser.open(self,DeckView.Index.new(deck,hero,fight,gold),key)
@@ -654,17 +660,22 @@ func show_casts(top: Control) -> void:
 		if plan.has("energy"):
 			value = "+%d énergie" % plan.energy
 		var text := "%s n°%d · %d t · %s · %s" % [plan.name, spell.instance_id, spell.remaining, target, value]
+		if plan.id == "mage.c10":
+			text = "%s · %d t · %s · D20 automatique · %s" % [plan.name, spell.remaining, target, value]
 		var badge := label_at(row, text, 12 if spells.full() else 14, PALE)
+		if spells.full() or plan.id == "mage.c10":
+			badge.mouse_filter = Control.MOUSE_FILTER_STOP
+			badge.tooltip_text = text
+			if plan.id == "mage.c10":
+				badge.tooltip_text += "\n" + CardButton.Summary.description(plan)
 		if spells.full():
 			badge.custom_minimum_size.x = 310
 			badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			badge.mouse_filter = Control.MOUSE_FILTER_STOP
-			badge.tooltip_text = text
 	if spells.entries.is_empty():
 		label_at(row, "Aucun sort en attente", 14, MUTED)
 
 func choice_controls(row: Control, kind: String) -> void:
-	if kind in ["duality","memory"]:
+	if kind == "memory":
 		MageView.choices(self,row,combat,kind)
 		return
 	if kind == "discard":
@@ -689,13 +700,13 @@ func choice_controls(row: Control, kind: String) -> void:
 func choose_card(id: int) -> void:
 	var before := combat.block
 	if combat.choose_card(id):
-		after_action()
+		after_action(true)
 		stage.present(combat, before, false)
 
 func choose_target(id: String) -> void:
 	var before := combat.block
 	if combat.choose_target(id):
-		after_action()
+		after_action(true)
 		stage.present(combat, before, false)
 
 func cancel_choice() -> void:
@@ -705,12 +716,13 @@ func cancel_choice() -> void:
 func choose_rogue(value: int) -> void:
 	var before := combat.block
 	if combat.choose_rogue(value):
-		after_action()
+		after_action(true)
 		if combat.choice.is_empty(): stage.present(combat,before,false)
 
 func fouille() -> void:
 	if combat.fouille():
-		after_action()
+		after_action(true)
+		stage.present(combat, combat.block, false)
 
 func show_purse(top: Control, active: bool) -> void:
 	var row := centered_row(top)
@@ -824,11 +836,12 @@ func show_combat() -> void:
 		if combat.formation.phase:
 			action = "Phase ennemie"
 		elif active and combat.guilt_loss() > 0:
-			action = "Fin de tour · −%d PV hors armure" % combat.guilt_loss()
+			action = "Fin de tour · −%d PV hors armure" % combat.guilt_hp_loss()
 		var occupied: bool = combat.formation.phase or not choice.is_empty() or (hero.id == "rogue" and combat.show_fouille())
-		var notice := centered_row(duel_band(frame, 91 if occupied else 56, 35, Color.TRANSPARENT))
-		label_at(notice,action,16,GOLD)
-		CombatHud.counters(notice)
+		if choice != "duality":
+			var notice := centered_row(duel_band(frame, 91 if occupied else 56, 35, Color.TRANSPARENT))
+			label_at(notice,action,16,GOLD)
+			CombatHud.counters(notice)
 	elif active:
 		var lethal := not combat.enemy_survives_start()
 		var attack := "Poison mortel" if lethal else "Attaque  %d" % combat.intention()
@@ -839,6 +852,11 @@ func show_combat() -> void:
 	if not combat.group:
 		var enemy := Combat.Data.WATCHER
 		health_at(frame, enemy.name, combat.enemy_hp, enemy.max_hp, combat.enemy_block, combat.enemy_statuses, false)
+	# Le choix sauvegardé remplace les commandes de combat, y compris à la reprise.
+	# Ne pas réarmer la visée sous les cartes ni rejouer le geste d'origine.
+	if active and choice == "duality":
+		CombatHud.duality(frame,self)
+		return
 	if combat.formation.phase:
 		var phase_row := centered_row(controls)
 		label_at(phase_row, "Résolution de gauche à droite", 20, GOLD)
@@ -852,7 +870,28 @@ func show_combat() -> void:
 		return
 	if active:
 		aim.bind_combat(combat)
-	if active:
+		var reduce := CheckButton.new()
+		reduce.name = "ReduceEffects"
+		reduce.text = "Effets réduits"
+		reduce.tooltip_text = "Limiter les particules et désactiver les secousses pour cette session."
+		reduce.add_theme_font_size_override("font_size",13)
+		reduce.position = Vector2(1094,53) - page.position
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color("0e1b26e8")
+		plate.set_corner_radius_all(4)
+		plate.set_content_margin_all(5)
+		for state in ["normal","hover","pressed","hover_pressed"]:
+			reduce.add_theme_stylebox_override(state,plate)
+		reduce.button_pressed = stage.impacts.reduced
+		reduce.toggled.connect(stage.reduce_effects)
+		frame.add_child(reduce)
+		if not combat.relics.is_empty():
+			var badge := label_at(frame,"◆  Reliques  ·  %d" % combat.relics.size(),15,GOLD)
+			badge.position = Vector2(24,53)-page.position
+			badge.add_theme_stylebox_override("normal",plate)
+			badge.mouse_filter = Control.MOUSE_FILTER_STOP
+			for relic in combat.relics:
+				badge.tooltip_text += Combat.Relics.name_of(relic)+" · "+Combat.Relics.effect(relic)+"\n"
 		if hero.id == "rogue":
 			show_purse(top, true)
 		elif hero.id == "mage" or not combat.casting.entries.is_empty():
@@ -914,7 +953,7 @@ func show_combat() -> void:
 		deck_button(actions)
 	if active and choice.is_empty():
 		button_at(actions, "Terminer le tour", end_turn)
-	elif choice in ["accelerate","duality","memory","copy","heritage","corpses","debt"]:
+	elif choice in ["accelerate","memory","copy","heritage","corpses","debt"]:
 		button_at(actions, "Annuler le choix", cancel_choice)
 	if map_mode:
 		button_at(actions, "Journal", map_journal)
@@ -925,31 +964,46 @@ func show_combat() -> void:
 		button_at(actions, "Abandonner", confirm_abandon)
 	CombatHud.actions(actions)
 
-func after_action() -> void:
-	if journey != null:
-		if journey.record():
-			save_progress()
-	elif book.record(combat):
+func after_action(animate := false) -> void:
+	if finishing: return
+	var recorded := journey.record() if journey != null else book.record(combat)
+	if animate and combat.outcome != Combat.Outcome.ACTIVE and stage.visible:
+		# Le dénouement est irréversible avant même la première image du geste.
+		if recorded and store != null and not store.save(book):
+			header("Sauvegarde interrompue", store.notice)
+			button_at(page, "Réessayer", save_progress)
+			return
+		clear_page()
+		finishing = true
+		pause_after_fall = .30
+	elif recorded:
 		save_progress()
-	else:
+	elif journey == null:
 		show_combat()
 
 func play_card(card: int, target := "") -> void:
 	var before := combat.block
 	if combat.play(card,target):
-		after_action()
+		after_action(true)
 		if combat.casting.choice.is_empty() and combat.choice.is_empty():
 			stage.present(combat, before, false)
 
 func end_turn() -> void:
 	var before := combat.block
 	if combat.end_turn():
-		after_action()
+		after_action(true)
 		# Une victoire à la fin du tour ne passe pas par advance_enemy().
-		if not combat.group or combat.outcome != Combat.Outcome.ACTIVE:
+		if not combat.group or combat.outcome != Combat.Outcome.ACTIVE or not combat.visual_hits.is_empty():
 			stage.present(combat, before, not combat.group)
 
 func _process(delta: float) -> void:
+	if finishing:
+		if not stage.finished(): return
+		pause_after_fall -= delta
+		if pause_after_fall <= 0:
+			finishing = false
+			CombatResult.new().open(self)
+		return
 	if combat == null or not stage.visible or not combat.formation.phase:
 		return
 	actor_wait -= delta
@@ -957,11 +1011,12 @@ func _process(delta: float) -> void:
 		return
 	var before := combat.block
 	if combat.advance_enemy():
-		after_action()
+		after_action(true)
 		stage.present(combat,before,not combat.last_enemy_hit.is_empty())
 		actor_wait = maxf(actor_wait,stage.view.action_seconds+.02)
 
 func replay() -> void:
+	finishing = false
 	book.replay(combat)
 	stage.sync(combat, hero.race_id, hero.id)
 	show_combat()

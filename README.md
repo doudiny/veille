@@ -13,6 +13,14 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Essayer le lot 3a.3b
+
+Avec F5 sur le profil de test, ouvrir **Bestiaire → Événements**, choisir un adversaire puis **Choisir mon personnage**. En combat, **Effets réduits** désactive les secousses et allège les éclats pour la session. À la fin, le champ de bataille reste derrière le dialogue. Les duels sont indépendants de l’aventure.
+
+Pour les reliques, lancer une aventure v5. Avec la graine 2, répondre par trois coups au puits 2a, rejoindre le beffroi 8a et vaincre le Sonneur noyé. L’offre de cartes et la relique sont déjà sauvées pendant la chute. Consulter le Journal ou survoler **Reliques** au combat suivant pour relire les effets. [Règles, commandes et contrôles](docs/veille/Veille-3a3b.md).
+
+Le [parcours du Mage](docs/veille/Veille-3a3b.md#vérifier-le-choix-du-mage) permet de tester les deux grandes cartes de Dualité dès la graine 3 et le D20 automatique à la graine 5.
+
 ## Essayer les rencontres du lot 3a.3
 
 **F5 → Bestiaire → Événements** donne accès aux trois nouveaux duels sur profil de test. Choisir un adversaire, puis **Voir le geste** pour les animations ou **Choisir mon personnage** pour le combat. Le Sonneur noyé de l’onglet Aventure conserve ses 28 PV pour les essais historiques. Celui d’Événements a 58 PV.

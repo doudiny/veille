@@ -4,6 +4,7 @@ const Map = preload("res://src/abbey.gd")
 const Rewards = preload("res://src/rewards.gd")
 const C = preload("res://src/combat.gd")
 const Events = preload("res://src/event_journey.gd")
+const Relics = preload("res://src/event_relics.gd")
 var book
 var run: Dictionary
 var state: Dictionary
@@ -28,7 +29,9 @@ func start(departure: Dictionary, version := Map.VERSION) -> bool:
 	state = {"world":world,"path":[Map.START],"mode":"map","hp":initial.hp,"max_hp":initial.max_hp(),
 		"gold":initial.gold,"bounty":0,"facts":[],"journal":[],"quest":"","visits":{}}
 	book.active.journey = state
-	if version >= 5: state.fragments = {}
+	if version >= 5:
+		state.fragments = {}
+		state.relics = []
 	book.active.erase("combat")
 	book.history.back().adventure = true
 	sync_wallet()
@@ -118,6 +121,7 @@ func begin_encounter(key: String) -> bool:
 	visit.bounty_before = state.bounty
 	visit.seed = Map.local_seed(run.seed,"combat",state.path.back())
 	var departure := run.duplicate(true)
+	departure.relics = state.get("relics", [])
 	departure.encounter = key
 	departure.formation = Map.E.group(key).positions
 	fight = C.new(departure,visit.seed,book.active.deck)
@@ -192,7 +196,9 @@ func record() -> bool:
 	book.active.deck = fight.deck.duplicate(true)
 	book.active.erase("combat")
 	book._fight = null
-	if state.world.version >= 5: Events.victory(self)
+	if state.world.version >= 5:
+		Events.victory(self)
+		Relics.grant(self)
 	if room.kind == "boss":
 		state.mode = "complete"
 		return book._finish("world_test")
@@ -258,6 +264,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 		return false
 	var cursed := false
 	var grants := {}
+	var relics := []
 	var purified := false
 	var spent := false
 	for i in range(1,s.path.size()):
@@ -268,6 +275,12 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 		var v: Dictionary = s.visits[id]
 		var mode: String = s.mode if id == s.path.back() else "map"
 		var special: bool = r.get("scene") in Events.SCENES
+		if v.has("relic"):
+			if not r.has("base") and not special: return false
+			if s.world.version < 5 or not v.has("loot") or not v.get("encounter") is String: return false
+			var expected := Relics.for_encounter(v.encounter)
+			if not v.relic is String or expected.is_empty() or expected != v.relic or expected in relics: return false
+			relics.append(expected)
 		if special:
 			if not Events.valid_visit(r.scene,id,v,entry,mode,cursed): return false
 			if v.has("offering"): grants[id] = "last_faithful"
@@ -320,6 +333,8 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 				if event.choices.any(func(o): return o.has("test")) and v.get("roll") != Map.local_seed(entry.seed.to_int(),"event",id)%6+1:
 					return false
 	if cursed != ("souvenir_noye" in s.facts): return false
+	if not s.get("relics", []) is Array or not entry.get("relics", []) is Array: return false
+	if relics != s.get("relics", []) or relics != entry.get("relics", []): return false
 	if s.world.version >= 5:
 		if grants != s.get("fragments") or grants != entry.get("fragments",{}): return false
 		if purified != ("purified" in s.facts) or spent != ("flame_spent" in s.facts): return false
