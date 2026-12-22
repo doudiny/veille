@@ -4,6 +4,10 @@
 
 Ce guide donne les intentions visuelles et les critères de contrôle. Le brief historique ne commande aucune nouvelle livraison.
 
+## Impacts et chute du vaincu · 3a.3b
+
+Suivre la [direction validée](Veille-3a3b.md#lire-chaque-impact). Raccorder les effets aux gestes et aux cibles réelles des deux camps. Garder le décor et les survivants visibles derrière les dialogues. Vérifier les jauges, les mains, la chronologie et la réduction des effets.
+
 ## Interface de combat
 
 Le 22 décembre 2026, le joueur valide ces quatre améliorations et leur animation commune pour [3a.2b](Veille-3a2b.md). L’éventail se déploie au survol à 125 %. Les bulles adoptent le parchemin ivoire vieilli, le trait noir irrégulier et des pictogrammes colorés. La flèche fine désigne les silhouettes cerclées de blanc.

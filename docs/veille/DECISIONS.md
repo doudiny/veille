@@ -4,11 +4,17 @@
 
 ## Décisions à conserver
 
+### Combats facultatifs et dernière action · 3a.3b
+
+Le 22 décembre 2026, le joueur valide les [trois reliques, les effets et les dialogues](Veille-3a3b.md) puis demande le développement de 3a.3b avec les trois agents. L’avantage exclusif au vainqueur doit rendre le risque lisible avant le choix. La dernière action reste visible jusqu’à la chute du vaincu, même lorsque la récompense ou la défaite a déjà été sauvegardée. Les effets courts permettent de distinguer le blocage, la perte de PV et les changements d’état.
+
+Le joueur valide aussi les [treize arbitrages des finales](BESTIAIRE.md#arbitrages-des-finales--3a4). Ils précisent l’effacement de l’Abbé, les actions et la disparition des cierges, le rôle de la lanterne et l’annonce de chaque boss. Leur développement attend le lot 3a.4.
+
 ### Réception de la carte v5 · 3a.3
 
 Le 22 décembre 2026, le joueur valide le [lot 3a.3](Veille-3a3.md) et demande son intégration sur `main`. La carte v5 conserve les rangs 10 et 14 pour rendre possibles les enchaînements depuis la stèle et le colporteur. Un dé séparé pour l’examen évite de dévoiler le futur jet d’offrande ou de combat. L’offrande exige de disposer des 15 PO du tarif maximal pour éviter une dette après échec.
 
-**Retours à discuter séparément.** Le joueur souhaite que le risque de perdre des PV dans un combat facultatif rapporte un avantage tangible, par exemple un artefact. Il signale que le dernier geste disparaît en aventure et propose une fenêtre de résultat différée, un trait de coupe au contact et un bouclier bref sur le bénéficiaire de la défense. Les effets, les valeurs et le calendrier restent ouverts. La version validée conserve ses gains et son affichage.
+**Retours à la réception.** Le joueur souhaite que le risque de perdre des PV dans un combat facultatif rapporte un avantage tangible, par exemple un artefact. Il signale que le dernier geste disparaît en aventure et propose une fenêtre de résultat différée, un trait de coupe au contact et un bouclier bref sur le bénéficiaire de la défense. Les réponses validées ensuite relèvent de 3a.3b.
 
 ### Dernier fidèle · 3a.3
 

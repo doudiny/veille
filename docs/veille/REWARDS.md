@@ -4,6 +4,8 @@
 
 ## Gains et choix
 
+Le [lot 3a.3b](Veille-3a3b.md#un-gain-annoncé-avant-le-risque) ajoute une relique unique à chacune des trois victoires événementielles. Les issues pacifiques gardent leurs gains de 3a.3.
+
 En [3a.3](Veille-3a3.md), une victoire événementielle donne les gains ordinaires et un fragment garanti qui remplace le tirage à 30 %. L’historique et le parcours actif conservent dans `fragments` le lieu et la source. La paix aux trois cierges accorde uniquement la lanterne, le fragment et la révélation narrative. L’activation des fragments reste prévue en 3b. La lanterne, elle, soigne déjà de 15 PV à la première victoire en vie sous 25 % des PV du monde, y compris celle de son acquisition.
 
 Le [lot 3a.1](Veille-3a1.md) conserve seulement les élites pour les nouvelles aventures. Les lignes de mini-boss restent nécessaires aux reprises v1 et v2. Le lot 3a.5 ajoutera le choix de carte de rareté améliorée et les 50 % de chance de fragment des élites.

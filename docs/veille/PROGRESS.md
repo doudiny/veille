@@ -2,6 +2,10 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Lancement de 3a.3b
+
+Le joueur valide la [fiche des combats facultatifs et de la dernière action](Veille-3a3b.md) et demande le lancement avec les trois agents. À la base `a02cf4f`, les récompenses restent celles de 3a.3 et le passage à l’écran suivant peut masquer le dernier geste. Godot 4.8 standard sur profil isolé, `--headless --quit` et `--headless --script tests/check.gd` réussis, codes 0, 37 marqueurs OK. Les [décisions de 3a.4](BESTIAIRE.md#arbitrages-des-finales--3a4) sont consignées pour la suite.
+
 ## 22 décembre 2026 · Lot 3a.3 validé et intégré sur `main`
 
 Le [guide de recette](Veille-3a3.md) regroupe les changements, les commandes et les graines sur la base documentaire `9ab7662`. Les trois agents ont livré les rencontres, leurs animations et les contrôles. La carte v5 garde les anciennes aventures dans leur version. Le bestiaire donne accès aux trois duels par **Événements**. Les fragments sont conservés pour 3b.

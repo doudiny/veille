@@ -85,6 +85,8 @@ Les groupes et les synergies assurent la progression. Un même modèle garde ses
 
 ## Rencontres événementielles
 
+Les [reliques exclusives de victoire](Veille-3a3b.md) s’ajoutent aux gains décrits ici à partir du lot 3a.3b.
+
 Chacun de ces trois adversaires laisse un corps. Une victoire ajoute le gain narratif aux récompenses ordinaires. Les branches pacifiques et leurs effets dépendent du scénario.
 
 ### Sonneur noyé
@@ -292,6 +294,24 @@ Sommet du beffroi. Masque de bronze, cloche monumentale sur les épaules, chaîn
 - Premier cycle, Balancement pour 10 armure, Coup de battant à 10, Premier glas à 6 de base, Silence passe.
 - À 95 PV ou moins, La cloche fendue remplace l’action, efface la Résonance et donne 1 Rage. Pas d’attaque pendant la transition.
 - Deuxième cycle, Volée de bronze à 4 × 3, Deuxième glas à 8, Balancement pour 12 armure, Dernier glas à 10. Ajouter Rage par impact et charges aux glas.
+
+## Arbitrages des finales · 3a.4
+
+Les treize recommandations sont validées le 22 décembre 2026. La réalisation des deux nouvelles finales reste réservée à 3a.4.
+
+1. L’Abbé efface au hasard un exemplaire admissible de la défausse, puis de la pioche si nécessaire. Respecter les exclusions de sa fiche.
+2. Montrer trois emplacements au-dessus du registre, consultables au survol, et les dégâts restants avant restitution.
+3. Sans cible valide, Rature inflige quand même 6 dégâts.
+4. Tant que le registre contient une carte, compter les PV réellement retirés. À chaque tranche de 25, restituer le plus ancien exemplaire en main. Conserver le surplus entre restitutions et remettre le compteur à zéro quand le registre est vide.
+5. **Oubli** · Malédiction temporaire à 0 énergie. Défausser une autre carte au choix puis épuiser cet exemplaire. Jeu impossible sans autre carte à défausser.
+6. Résoudre la Veuve puis le Père, la Mère et l’Enfant, dans cet ordre visible.
+7. Le dernier deuil remplace l’intention et consomme l’action. Les cierges sont absorbés avant de pouvoir agir.
+8. Résoudre toute l’attaque de zone avant le décompte des cierges détruits, la Rage et la transformation.
+9. À la mort de la Veuve, éteindre les cierges sans soin, action ni gain supplémentaire.
+10. Si le personnage porte La dernière flamme, faire réagir la Veuve sans effet mécanique.
+11. Donner à chaque boss une entrée animée d’environ deux secondes avec nom, titre et réplique, que le joueur peut passer.
+12. Dès le sanctuaire, afficher le portrait, le nom et un indice sur la mécanique du boss tiré pour que le joueur prépare son deck.
+13. Réserver les récompenses spéciales de boss à 3a.5. Les pouvoirs des fragments restent prévus en 3b.
 
 ## À préparer avant la carte définitive
 
