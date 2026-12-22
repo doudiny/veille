@@ -4,7 +4,7 @@
 
 ## Galerie de test du 22 décembre
 
-Les [vingt-trois entrées](../../src/bestiary_view.gd) incluent désormais **Chœur** avec six ordinaires et trois élites. La Matrone arrive avec ses chiens et les Jumeaux se combattent ensemble. Dans **Aventure**, on peut désormais essayer seul le Guetteur, le Sonneur sans langue, la Sœur des cendres, le Porte-cercueil ou le Sonneur noyé. Ce dernier reste lié à l’événement du puits en aventure. La Sœur attaque seule pour 5 dégâts. Pour voir ses soins en situation, lancer la rencontre de groupe `derniere_procession`. **Cycles** conserve les neuf essais de la première version avec leurs identifiants et leurs sauvegardes.
+Les [vingt-six entrées](../../src/bestiary_view.gd) incluent désormais **Chœur** avec six ordinaires et trois élites. La Matrone arrive avec ses chiens et les Jumeaux se combattent ensemble. Dans **Aventure**, on peut désormais essayer seul le Guetteur, le Sonneur sans langue, la Sœur des cendres, le Porte-cercueil ou le Sonneur noyé. Ce dernier conserve ses 28 PV. **Événements** réunit les trois [duels de la carte v5](Veille-3a3.md), dont le Sonneur noyé à 58 PV. La Sœur attaque seule pour 5 dégâts. Pour voir ses soins en situation, lancer la rencontre de groupe `derniere_procession`. **Cycles** conserve les neuf essais de la première version avec leurs identifiants et leurs sauvegardes.
 
 **Voir le geste** parcourt les animations, y compris celles qui demandent normalement un allié, un seuil de vie ou un autre état. Leur ordre dans l’aperçu ne détermine pas les intentions du combat. La fiche précise le premier cycle ou les priorités, selon le modèle. Le retour depuis un duel rouvre sa fiche. La galerie ne révèle aucune identité avant un combat sur la carte.
 
@@ -22,7 +22,7 @@ Le 21 décembre 2026, les réponses du joueur dans le fil *Roadmap jeu vidéo ro
 
 Pour les effectifs, cette fiche remplace la cible initiale de 12 ordinaires et 3 élites. Le joueur a confirmé le 22 décembre la fusion des mini-boss avec les élites. Seules les élites figurent dans les nouvelles aventures du [lot 3a.1](Veille-3a1.md). Le nom définitif du lieu et les autres mondes sont hors de ce lot. Le prototype garde ses libellés.
 
-**Lecture.** « Aventure » désigne la carte actuelle. La [distribution v4](../../src/abbey_roster.gd) associe le [chœur](../../data/bestiary_v2.json) aux [cycles existants](../../data/bestiary_v1.json). Les sauvegardes v3 gardent leur [distribution d’origine](../../data/abbey_encounters.json). « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les obtenir ou les jouer relève de leur propre lot. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
+**Lecture.** « Aventure » désigne la carte actuelle. La carte v5 ajoute les [rencontres événementielles](../../data/bestiary_v3.json). La [distribution v4](../../src/abbey_roster.gd) associe le [chœur](../../data/bestiary_v2.json) aux [cycles existants](../../data/bestiary_v1.json). Les sauvegardes v3 gardent leur [distribution d’origine](../../data/abbey_encounters.json). « Fiche » désigne un adversaire conçu qui attend sa réalisation. Les fragments sont indiqués pour mémoire. Les trois gains événementiels sont enregistrés. Leur activation est prévue en 3b. Les nombres d’impacts précèdent les dégâts par impact. Les valeurs sont données avant Rage, autres statuts et protections.
 
 ## Lot 3a.2
 
@@ -89,9 +89,9 @@ Chacun de ces trois adversaires laisse un corps. Une victoire ajoute le gain nar
 
 ### Sonneur noyé
 
-**Jouable sur main au 22 décembre 2026.** Dans *La corde des absents*, répondre par trois coups au puits (2a) puis rejoindre le beffroi (8a) remplace le groupe ordinaire par le Sonneur noyé seul. Le [prototype à 28 PV](../../data/enemies.json) alterne Lever le battant (5 armure), Glas englouti (2 coups de 5) et Reprendre son souffle (passe son tour). Les aventures déjà commencées gardent cette version.
+**Anciennes cartes v1 à v4.** Dans *La corde des absents*, répondre par trois coups au puits (2a) puis rejoindre le beffroi (8a) remplace le groupe ordinaire par le Sonneur noyé seul. Le [prototype à 28 PV](../../data/enemies.json) alterne Lever le battant (5 armure), Glas englouti (2 coups de 5) et Reprendre son souffle (passe son tour). Les aventures déjà commencées gardent cette version.
 
-**Conception validée pour 3a.3.** Garder le puits et le beffroi facultatifs, les chemins et les autres choix du journal. Dans les nouvelles aventures, le Sonneur noyé a **58 PV**, laisse un corps et répète ce cycle fixe.
+**Jouable sur la v5.** Le puits et le beffroi restent facultatifs. Dans les nouvelles aventures, le Sonneur noyé a **58 PV**, laisse un corps et répète ce cycle fixe.
 
 | Tour du cycle | Intention | Effet avant modificateurs |
 |---|---|---|
@@ -122,11 +122,11 @@ Conserver la révélation du [journal](../../src/journey.gd) « Le registre du n
 
 Si le joueur porte le Battant rouillé, le Grand Sonneur le reconnaît avant le combat. « Où avez-vous trouvé cela ? » puis « Je lui avais pourtant ordonné de ne jamais répondre. » Cette réplique ne modifie aucune valeur de combat. Une transformation du Battant après la victoire, en lien avec les Archives, reste une piste.
 
-**À vérifier en 3a.3.** La reprise conserve l’intention, les coups comptés dans le tour, l’usage du secret et la progression de Reflux. Ni la réouverture du journal ni le chargement ne modifient une offre figée ou ne versent deux fois un gain. Comparer les combats avec et sans interruption pour les trois classes avant l’équilibrage de 3a.5.
+**Contrôle de reprise de 3a.3.** La reprise conserve l’intention, les coups comptés dans le tour, l’usage du secret et la progression de Reflux. Ni la réouverture du journal ni le chargement ne modifient une offre figée ou ne versent deux fois un gain. Comparer les combats avec et sans interruption pour les trois classes avant l’équilibrage de 3a.5.
 
 ### Frère sans visage
 
-**Conception validée le 22 décembre 2026 pour 3a.3.** Le Frère sans visage, 64 PV et un corps, attend sa réalisation. Le [confessionnal du cloître](#le-confessionnal) et le duel sont absents de l’aventure et de la galerie. Le Frère imite le corps actuel. Le masque qu’il laisse à sa mort rappelle une incarnation passée. L’[Abbé sans visage](#abbé-sans-visage--175-pv--fragment-souvenir--fiche) est un boss distinct prévu en 3a.4.
+**Conception validée le 22 décembre 2026 pour 3a.3.** Le Frère sans visage, 64 PV et un corps, se rencontre au [confessionnal du cloître](#le-confessionnal) au rang 10 de la v5. Son duel est aussi disponible dans Événements. Le Frère imite le corps actuel. Le masque qu’il laisse à sa mort rappelle une incarnation passée. L’[Abbé sans visage](#abbé-sans-visage--175-pv--fragment-souvenir--fiche) est un boss distinct prévu en 3a.4.
 
 #### Le confessionnal
 
@@ -190,13 +190,13 @@ Avant le premier décès.
 
 En 3a.4, si le joueur porte le masque, l’Abbé sans visage le reconnaît avant le combat. « Ah. Vous avez retrouvé l’un de vos visages. » Puis « Nous en conservons encore beaucoup d’autres. » Cette rencontre n’accorde aucun bonus de combat.
 
-**À vérifier en 3a.3.** Tester une route où le joueur peut obtenir une Malédiction avant le confessionnal. Pour la confession, vérifier qu’un total de 12 laisse le deck et les PV intacts et qu’un total de 13 retire uniquement l’exemplaire choisi et soigne jusqu’à 6 PV. Pour l’écoute, vérifier le passage de 3 à 1 point volé entre les totaux de 13 et 14. Reprendre chaque issue sans nouveau jet ni double effet.
+**Contrôle du confessionnal de 3a.3.** Tester une route où le joueur peut obtenir une Malédiction avant le confessionnal. Pour la confession, vérifier qu’un total de 12 laisse le deck et les PV intacts et qu’un total de 13 retire uniquement l’exemplaire choisi et soigne jusqu’à 6 PV. Pour l’écoute, vérifier le passage de 3 à 1 point volé entre les totaux de 13 et 14. Reprendre chaque issue sans nouveau jet ni double effet.
 
 Vérifier le seuil de 32 PV juste avant Absolution, les trois imitations, un vol entièrement bloqué, une bourse de moins de 10 PO et deux prélèvements suivis d’une reprise. Restituer l’or et verser les récompenses une seule fois. Préserver les anciennes aventures.
 
 ### Dernier fidèle
 
-**Conception validée le 22 décembre 2026 pour 3a.3.** Chevalier de 76 PV, un corps en cas de victoire. [Silhouette et transformation](ART_DIRECTION.md#dernier-fidèle). Placer les trois cierges dans la nef, sur une branche facultative entre les rangs 11 et 14.
+**Conception validée le 22 décembre 2026 pour 3a.3.** Chevalier de 76 PV, un corps en cas de victoire. [Silhouette et transformation](ART_DIRECTION.md#dernier-fidèle). La v5 place les trois cierges dans la nef au rang 14, sur une branche facultative de la plage 11 à 14.
 
 > Trois cierges brûlent devant un autel dont la statue a été décapitée. Un homme agenouillé prie depuis si longtemps que la cire a recouvert ses épaules. À côté de chaque cierge repose une petite coupelle de cuivre.
 >
@@ -261,7 +261,7 @@ Après cette action de transition, le survivant répète le cycle suivant. Les v
 
 ## Boss du monde 1
 
-Un seul boss par graine, trois chances égales au départ. Annoncer son identité dès l’entrée dans le monde. Isoler son tirage des autres rencontres. Une brève introduction et une entrée évolutive du Registre sont prévues. Aucun retour à la vie, aucune immunité générale aux statuts, Contrats ou critiques. Un corps et un fragment garanti par boss. Dans le lot 3a.1, le Grand Sonneur est seul disponible en aventure. Les anciennes cartes gardent leur finale historique. Les gains de boss seront traités plus tard.
+Un seul boss par graine, trois chances égales au départ. Annoncer son identité dès l’entrée dans le monde. Isoler son tirage des autres rencontres. Une brève introduction et une entrée évolutive du Registre sont prévues. Aucun retour à la vie, aucune immunité générale aux statuts, Contrats ou critiques. Un corps et un fragment garanti par boss. De la v3 à la v5, le Grand Sonneur est la seule finale des nouvelles aventures. Le tirage des trois boss est prévu en 3a.4. Les anciennes cartes gardent leur finale historique. Les gains de boss seront traités plus tard.
 
 ### Abbé sans visage · 175 PV · fragment Souvenir · fiche
 

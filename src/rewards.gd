@@ -69,8 +69,11 @@ func generate(seed_value: int, world: int, room: String, category: String, luck:
 	result.luck = luck
 	# À la victoire tous les membres initiaux sont vaincus. Les invocations
 	# n'appartiennent jamais à cette liste, même après réutilisation d'une place.
-	result.fragment = draw(prefix,"fragment",0,SCALE-1) < rules.fragment
-	if result.fragment and not initial.is_empty():
+	var guaranteed: bool = initial.size() == 1 and Encounters.events.models.has(initial[0])
+	result.fragment = guaranteed or draw(prefix,"fragment",0,SCALE-1) < rules.fragment
+	if guaranteed:
+		result.source = initial[0]
+	elif result.fragment and not initial.is_empty():
 		result.source = initial[draw(prefix,"source",0,initial.size()-1)]
 	var distribution := weights(world,luck)
 	var rolls := []
@@ -112,6 +115,7 @@ static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, 
 		return mode == "map" and not v.has("offers") and not v.has("reward") and not receipt.has("fragment")
 	if not receipt.get("luck") is int or receipt.luck < 0 or not receipt.get("fragment") is bool: return false
 	if receipt.fragment != receipt.has("source"): return false
+	if Encounters.events.groups.has(v.encounter) and receipt.get("source") != v.encounter: return false
 	if receipt.fragment and receipt.source not in Encounters.group(v.encounter).get("positions",[]): return false
 	if not entry.get("fragment_rolls") is Dictionary or entry.fragment_rolls.get(room) != receipt.get("source",""): return false
 	if not receipt.get("slots") is Array or not v.get("offers") is Array or receipt.slots.size() != v.offers.size() or v.offers.size() > 3: return false

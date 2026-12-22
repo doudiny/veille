@@ -16,6 +16,7 @@ static func check(directory: String) -> bool:
 	for bad in [["0"],["1","-1"],["1","1","other"],["1","1","all","rogue","no"]]:
 		assert(Sim.parse(PackedStringArray(bad)).is_empty())
 	assert(Sim.parse(PackedStringArray()).version == 4)
+	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","5"])).version == 5)
 	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","3"])).version == 3)
 	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","2"])).is_empty())
 	assert(visible_information() and opening() and accounting(3) and accounting(4))

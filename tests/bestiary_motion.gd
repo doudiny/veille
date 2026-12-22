@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Le Guetteur utilise directement le plateau et reste couvert par bestiary_visuals.
-# Les vingt-deux scènes articulées sont observées ici seules, à horloge figée.
+# Les vingt-cinq scènes articulées sont observées ici seules, à horloge figée.
 const Board = preload("res://src/group_view.gd")
 const Field = preload("res://src/formation.gd")
 const TILE = Vector2i(464,428)
@@ -11,13 +11,15 @@ var canvas := SubViewport.new()
 var caption := Label.new()
 var folder: String
 var clips := 0
-const TRANSITIONS = ["free","cracked","mourn","command","rip"]
+const TRANSITIONS = ["free","cracked","mourn","command","rip","imitate","extinguish"]
 const PHASE_TWO = {
 	"bearer":["claws","frenzy","howl"],
 	"great_ringer":["volley","second_bell","swing_ii","last_bell"],
 	"matron":["flurry","maul","cover"],
 	"headless_saint":["behead","frenzy","blind_march"],
-	"scribe":["sentence","finish"], "eraser":["cleave","advance"]
+	"scribe":["sentence","finish"], "eraser":["cleave","advance"],
+	"faceless_brother":["warrior","mage","rogue","defend"],
+	"last_faithful":["despair","frenzy","oath"]
 }
 const SIDES = [true,false]
 # Transition du Porte-cercueil et frappes des deux Sonneurs aux angles serrés.
@@ -31,7 +33,7 @@ var faults := PackedStringArray()
 var hand_poses := 0
 var second_passes := 0
 var biped_ids := PackedStringArray()
-var idle_hands := Image.create(CROP.x*2,CROP.y*21,false,Image.FORMAT_RGBA8)
+var idle_hands := Image.create(CROP.x*2,CROP.y*24,false,Image.FORMAT_RGBA8)
 
 func _initialize() -> void:
 	if not OS.is_debug_build() or DisplayServer.get_name() == "headless" or "--test-profile" not in OS.get_cmdline_user_args():
@@ -57,10 +59,14 @@ func check() -> void:
 	assert(models.size() == 12)
 	models.append_array(Field.Encounters.choir.models.keys())
 	assert(models.size() == 22)
+	var events_only := "--events-only" in OS.get_cmdline_user_args()
+	if events_only: models.clear()
+	models.append_array(Field.Encounters.events.models.keys())
+	assert(models.size() == (3 if events_only else 25))
 	idle_hands.fill(Color("172e39"))
 	for model in models:
 		await sheet(model)
-	assert(biped_ids.size() == 21)
+	assert(biped_ids.size() == (3 if events_only else 24))
 	print("Mains au repos, par ligne · ",biped_ids)
 	print("Chaque paire montre la main gauche puis la droite. Les prises restent à vérifier visuellement.")
 	save_details(idle_hands,"repos")
@@ -69,7 +75,7 @@ func check() -> void:
 		push_error("%d écarts sur les attaches des mains" % faults.size())
 		quit(1)
 		return
-	assert(second_passes == 14)
+	assert(second_passes == (4 if events_only else 18))
 	print("OK / Bestiaire · ",biped_ids.size()," bipèdes, ",hand_poses," poses · raccords et continuité alpha, dont ",second_passes," gestes rejoués en phase II")
 	print("OK / Bestiaire · ",models.size()," acteurs, ",clips," animations à ",TIMES.size()," instants, poses fixes et ancrages")
 	quit()

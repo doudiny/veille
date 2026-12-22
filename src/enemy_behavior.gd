@@ -3,6 +3,7 @@ extends RefCounted
 const E = preload("res://src/encounters.gd")
 const S = E.S
 const Abbey = preload("res://src/abbey_ai.gd")
+const Events = preload("res://src/event_ai.gd")
 const Cycles = preload("res://src/enemy_cycles.gd")
 
 static func initialize(unit: Dictionary, seed_value: int, encounter: String) -> void:
@@ -12,6 +13,7 @@ static func initialize(unit: Dictionary, seed_value: int, encounter: String) -> 
 		"attacks":0,"ally_dead":false,"rng":str(rng.state),"intent":"","target":""}
 	Cycles.initialize(unit)
 	Abbey.initialize(unit)
+	Events.initialize(unit)
 
 static func carried(model: Dictionary) -> int:
 	if not model.has("transition"):
@@ -91,6 +93,7 @@ static func candidate(rule: Dictionary, u: Dictionary, units: Array, models: Dic
 
 static func announce(u: Dictionary, units: Array, models: Dictionary) -> void:
 	Cycles.announce(u)
+	if u.model == "drowned_bell": u.ai.knocks = 0
 	threshold(u)
 	var ai: Dictionary = u.ai
 	if ai.pending:
@@ -103,7 +106,9 @@ static func announce(u: Dictionary, units: Array, models: Dictionary) -> void:
 		if not chosen.is_empty(): break
 		chosen = candidate(rule,u,units,models)
 	if chosen.is_empty() and phase.has("cycle"):
-		chosen = candidate({"action":Abbey.cycle_action(u,phase.cycle)},u,units,models)
+		var action := Abbey.cycle_action(u,phase.cycle)
+		if action == "mimic": action = ai.mimic
+		chosen = candidate({"action":action},u,units,models)
 	if chosen.is_empty():
 		var options := []
 		for rule in phase.get("weighted",[]):
@@ -134,6 +139,7 @@ static func resolve(u: Dictionary, units: Array, models: Dictionary) -> Dictiona
 	if plan.has("cooldown"):
 		ai.cooldowns[ai.intent] = plan.cooldown
 	if E.choir.models.has(u.model): plan.intent = ai.intent
+	if E.events.models.has(u.model): Events.resolve(u,plan)
 	if plan.has("guilt"): ai.accusations += 1
 	if plan.has("support"):
 		Abbey.support(u,units,models,plan)
@@ -155,7 +161,7 @@ static func resolve(u: Dictionary, units: Array, models: Dictionary) -> Dictiona
 		elif step.has("block"):
 			u.block += step.block
 		elif step.has("phase"):
-			if E.choir.models.has(u.model): ai.phase_start = u.action + 1
+			if E.choir.models.has(u.model) or E.events.models.has(u.model): ai.phase_start = u.action + 1
 			ai.phase = step.phase
 			ai.pending = false
 			ai.cursor = 0

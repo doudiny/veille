@@ -8,6 +8,7 @@ const Behavior = preload("res://src/enemy_behavior.gd")
 const Encounters = Behavior.E
 const Cycles = Behavior.Cycles
 const Abbey = Behavior.Abbey
+const Events = Behavior.Events
 const Theft = preload("res://src/enemy_theft.gd")
 signal bodies_released(actor: String, count: int)
 var encounter := ""
@@ -208,6 +209,8 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 			reserve -= temporary
 			plan.loss = total-absorbed-temporary
 			hp -= plan.loss
+			if plan.has("steal_gold") and fight != null:
+				plan.steal_gold = Events.gold_taken(plan,plan.loss,fight.gold)
 			if hp > 0:
 				for hit in effects.respond(total,absorbed,plan.loss,unit.statuses):
 					var blocked := mini(unit.block,hit.amount)
@@ -301,6 +304,19 @@ static func valid(state: Variant) -> bool:
 				if not unit.summoned_by.is_empty() or not Cycles.valid(unit, model, acted): return false
 				if acted and unit.hp > 0 and model.actions[unit.ai.intent].get("bind", false):
 					binds = true
+			elif Encounters.events.models.has(unit.model):
+				if not unit.summoned_by.is_empty(): return false
+				var acted: bool = state.phase and unit.id not in state.pending
+				var model: Dictionary = MODELS[unit.model]
+				match unit.model:
+					"drowned_bell":
+						if not Events.valid_bell(unit,model,acted): return false
+					"faceless_brother":
+						if not Events.valid_brother(unit,model,acted): return false
+					"last_faithful":
+						if not unit.ai.get("extra_energy") is bool or not Abbey.valid(unit,model,state.units,acted): return false
+						if not acted and unit.ai.intent == "prayer" and unit.hp == model.max_hp: return false
+						if unit.ai.phase == 2 and not unit.statuses.has("rage"): return false
 			elif Encounters.choir.models.has(unit.model):
 				if not Abbey.valid(unit,MODELS[unit.model],state.units,state.phase and unit.id not in state.pending):
 					return false

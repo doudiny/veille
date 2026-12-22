@@ -207,6 +207,7 @@ static func _valid(data: Dictionary) -> bool:
 	var profile: Dictionary = data.profile
 	if not profile.get("events") is Dictionary or not profile.get("unlocks") is Array:
 		return false
+	if not profile.events.get("knocks",false) is bool: return false
 	for id in profile.unlocks:
 		if not id is String:
 			return false
@@ -273,6 +274,15 @@ static func _valid(data: Dictionary) -> bool:
 	if not _valid_combat(data.active.get("combat"),data.active.deck.instances):
 		return false
 	var state: Dictionary = data.active.combat
+	if state.has("formation"):
+		for unit in state.formation.units:
+			if unit.model == "faceless_brother" and unit.ai.mimic != last.class_id:
+				return false
+			if data.active.has("journey") and unit.model in ["faceless_brother","last_faithful"]:
+				var journey: Dictionary = data.active.journey
+				var visit: Dictionary = journey.visits[journey.path.back()]
+				var effect := "extra_energy" if unit.model == "last_faithful" else "reduced_theft"
+				if unit.ai.get(effect) != visit.get("success"): return false
 	if not _valid_abbey_effects(state,data.active.deck): return false
 	if deck_id == Catalog.ROGUE_DECK:
 		var rogue_catalog := Catalog.for_combat(Catalog.revision(Catalog.ROGUE_VERSION))
@@ -305,7 +315,7 @@ static func _valid_abbey_effects(state: Dictionary, deck: Dictionary) -> bool:
 	if state.has("formation"):
 		if not Chronicle.Combat.Formation.Theft.valid(state,Chronicle.Combat.Formation.MODELS): return false
 		for unit in state.formation.units:
-			if unit.model in ["confessor","scribe"]:
+			if unit.model in ["confessor","scribe","faceless_brother"]:
 				remaining += unit.ai.accusations
 	var rogue = state.get("rogue",{})
 	if not rogue is Dictionary or not rogue.get("copies",[]) is Array: return false
@@ -354,6 +364,12 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 		var rogue = state.get("rogue",{})
 		if not rogue is Dictionary or not rogue.get("extra_energy",0) is int or rogue.get("extra_energy",0) < 0: return false
 		credits += rogue.get("extra_energy",0)
+	var formation = state.get("formation",{})
+	if state.get("turn") == 1 and formation is Dictionary and formation.get("encounter") == "last_faithful":
+		var units = formation.get("units")
+		if not units is Array or units.size() != 1 or not units[0] is Dictionary or not units[0].get("ai") is Dictionary:
+			return false
+		if units[0].ai.get("extra_energy") == true: credits += 1
 	if state.energy > 3 + credits and (not state.get("bounty_gold") is int or state.bounty_gold < (state.energy - 3 - credits) * 10):
 		return false
 	if expected != state.get("pacts", []) or not state.get("turn") is int:

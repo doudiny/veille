@@ -21,6 +21,7 @@ const ENEMIES = {
 const TrialActor = preload("res://veille_visuals/enemies/abbey_cycles.tscn")
 # Assurer un intervalle entre la pointe des coiffes et l'intention pendant le mouvement.
 const HEIGHT_LIMITS = {"bell_ringer":.62,"drowned_ringer":.64,"bearer":.65,
+	"drowned_bell":.62,"faceless_brother":.62,"last_faithful":.62,
 	"great_ringer":.63,"chain_monk":.65,"undertaker":.65,
 	"choir_knight":.62,"headless_saint":.64,"name_devourer":.62,"dissonant_cantor":.63,
 	"confessor":.62,"eraser":.64,"scribe":.64,"matron":.64}
@@ -71,6 +72,8 @@ func _refresh_slots() -> void:
 		actor.place(unit.slot,lineup.size())
 		# Le décalage de respiration dépend de l’emplacement, y compris à la reprise.
 		if created: actor.sync_state(unit)
+		if unit.model in ["drowned_bell","faceless_brother"]:
+			actor.event_state(unit.ai)
 		if unit.model == "choir_knight":
 			actor.stance = "guard" if unit.block > 0 else ""
 		var factor: float = minf(actor.scale.y,HEIGHT_LIMITS.get(unit.model,1.0))
@@ -118,7 +121,7 @@ func resolved_lineup(units: Array) -> void:
 					continue
 				aim = Vector2(center(allies[0].slot,lineup.size()),335)
 			# Les transformations terminent leur mouvement avant l'intention suivante.
-			var duration := 1.08 if actor_id == id else .96 if key in ["free","cracked","command","mourn","rip"] else .72
+			var duration := 1.08 if actor_id == id else .96 if key in ["free","cracked","command","mourn","rip","imitate","extinguish"] else .72
 			if figure.play_action(key,aim,duration):
 				action_seconds = maxf(action_seconds,duration)
 		played[id] = unit.action

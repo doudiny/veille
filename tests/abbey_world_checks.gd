@@ -23,7 +23,7 @@ func _initialize() -> void:
 	quit(0 if check("user://tests/abbey_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]) else 1)
 
 static func check(directory: String) -> bool:
-	assert(M.VERSION == 4 and graphs())
+	assert(M.VERSION == 5 and graphs())
 	var path := directory.path_join("reprise")
 	for version in [1,2]:
 		assert(legacy(version,path))
@@ -71,7 +71,7 @@ static func paths(world: Dictionary, totals: Dictionary) -> bool:
 					if dest == M.SECRET and not (mask & 32): continue
 					assert((mask & bit) == 0,str(world.seed," ",dest," ",mask))
 					counts[mask | bit] = counts.get(mask | bit,0)+arrivals[id][mask]
-	assert(elites.size() == (3 if world.version == 4 else 2),world.seed)
+	assert(elites.size() == (3 if world.version >= 4 else 2),world.seed)
 	var safe := 0
 	for mask in arrivals[M.END]:
 		var count: int = arrivals[M.END][mask]
@@ -87,7 +87,7 @@ static func composition(id: String, room: Dictionary, totals: Dictionary, versio
 	var pos: Array = M.E.group(key).positions
 	assert(M.encounter(room,[]) == key)
 	if room.kind == "elite":
-		var table := ELITES_V4 if version == 4 else ELITES
+		var table := ELITES_V4 if version >= 4 else ELITES
 		assert(table.has(key) and pos == Choir.GROUPS.get(key,[key]))
 		assert(d >= table[key][0] and d <= table[key][1])
 		totals.elites[key] = totals.elites.get(key,0)+1
@@ -100,14 +100,14 @@ static func composition(id: String, room: Dictionary, totals: Dictionary, versio
 		assert(pos.size() in allowed,str(id," ",pos))
 		totals.sizes[area][pos.size()] += 1
 		for model in pos:
-			if version == 4 and model in NEW_MODELS:
+			if version >= 4 and model in NEW_MODELS:
 				assert(d >= NEW_MODELS[model] and pos.count("dissonant_cantor") <= 1)
 			else:
 				assert(model in EARLY or (d > 5 and model in CLOISTER))
 			totals.models[area][model] = totals.models[area].get(model,0)+1
 		if id == M.BELL:
 			assert(pos.size() == 2 and "bell_ringer" in pos)
-			assert(M.encounter(room,["appel_repondu"]) == "office_noye")
+			assert(M.encounter(room,["appel_repondu"]) == ("drowned_bell" if version == 5 else "office_noye"))
 			assert(M.encounter(room,["corde_coupee"]) == key)
 		else:
 			assert(M.encounter(room,["appel_repondu"]) == key)
@@ -117,7 +117,7 @@ static func graphs(version := 3) -> bool:
 	var totals := {"models":{"early":{},"middle":{},"late":{}},"elites":{},"routes":0,"safe":0,
 		"sizes":{"early":[0,0,0,0,0,0],"middle":[0,0,0,0,0,0],"late":[0,0,0,0,0,0]}}
 	for n in range(1,1001):
-		var w := M.generate(n) if version == 4 else M.generate(n,3)
+		var w := M.generate(n) if version == M.VERSION else M.generate(n,version)
 		assert(not w.has("error") and w.version == version and w.catalog == version-1 and w.boss == BOSS,str(n))
 		assert(w == M.generate(n,version) and M.Routes.valid(w.rooms),str(n))
 		assert(w.rooms[M.START].edges == ["1a","1c","1e","1g"])
@@ -140,11 +140,11 @@ static func graphs(version := 3) -> bool:
 				assert(node.icon != "unknown" and (node.state == "available") == (node.rank == 1))
 	assert(totals.models.early.has_all(EARLY) and totals.models.middle.has_all(CLOISTER))
 	assert(totals.elites.has_all(ELITES.keys()) and totals.sizes.late[5] > 0)
-	if version == 4:
+	if version >= 4:
 		for model in NEW_MODELS:
 			assert(totals.models[M.segment(NEW_MODELS[model])].has(model),model)
 		assert(totals.elites.has_all(ELITES_V4.keys()))
-	print("OK / Abbaye ",("3a.2" if version == 4 else "3a.1")," · graines 1–1000 · groupes par effectif de 0 à 5 et chemins ",totals)
+	print("OK / Abbaye ",{3:"3a.1",4:"3a.2",5:"3a.3"}[version]," · graines 1–1000 · groupes par effectif de 0 à 5 et chemins ",totals)
 	return true
 
 # Les préparations de seuil et de reprise accélèrent seulement les combats

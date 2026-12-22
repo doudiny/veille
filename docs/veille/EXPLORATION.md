@@ -10,7 +10,7 @@ Le [rapport bis](archives/rapport-2c1-bis.md) détaille les parcours en fenêtre
 
 ## Monde et visibilité
 
-[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la carte v4 et le catalogue de rencontres 3. Une sauvegarde v3 garde le catalogue 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
+[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la carte v5 et le catalogue de rencontres 4. Une sauvegarde v4 garde le catalogue 3. Une sauvegarde v3 garde le catalogue 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
 
 [AbbeyRoutes](../../src/abbey_routes.gd) maintient quatre voies continues sur les colonnes 0, 2, 4 et 6 des rangs 1 à 14. Des passages latéraux ajoutent des carrefours et des convergences locales. Le rang 15 est la seule salle commune obligatoire. Les rangs pairs sont généralement les plus larges. La construction vérifie les accès, la progression, l’ordre des liens, les carrefours dans chaque segment et les séquences sans choix. Un échec déclenche une seule construction de secours à topologie fixe, également validée. Une erreur de catalogue reste explicite.
 
@@ -19,6 +19,12 @@ Le [rapport bis](archives/rapport-2c1-bis.md) détaille les parcours en fenêtre
 Le flux des routes porte un identifiant de version distinct. Les clés locales de contenu gardent le préfixe historique et dépendent de la graine, du monde et de la fonction, puis du lieu lorsque nécessaire. Les diagonales, positions, scènes, finale, groupes, tests, récompenses et combats disposent de tirages séparés. Le choix de groupe réutilise [Encounters](../../src/encounters.gd). La pioche et les critiques conservent les flux du moteur de combat. Les survols et le journal ne tirent rien.
 
 ## Rencontres et réglages de test
+
+### Aventure du lot 3a.3 · v5
+
+Le [parcours événementiel](Veille-3a3.md) conserve les quinze étapes, la distribution des élites et les entrées de la v4. Après la réponse au puits, le beffroi 8a déclenche la nouvelle version du Sonneur noyé. Le confessionnal au rang 10 et les trois cierges au rang 14 occupent chacun une branche facultative. Selon la graine, la stèle peut précéder le confessionnal et le colporteur peut précéder la nef.
+
+Le [moteur des choix](../../src/event_journey.gd) fige les dés dès l’entrée. Un examen raté retire ce seul choix et conserve le dé des autres actions. Les trois offrandes demandent de pouvoir couvrir 15 PO avant le jet. Le prix payé est de 10 PO en cas de réussite et de 15 PO en cas d’échec. Le départ reste libre.
 
 ### Aventure du lot 3a.2 · v4
 

@@ -294,7 +294,7 @@ func show_classes() -> void:
 func show_bestiary() -> void:
 	if not sandbox or map_store == null:
 		return
-	if not Encounters.valid_trials(Encounters.bestiary) or not Encounters.valid_choir(Encounters.choir):
+	if not Encounters.valid_trials(Encounters.bestiary) or not Encounters.valid_choir(Encounters.choir) or not Encounters.valid_events(Encounters.events):
 		header("Bestiaire indisponible","Vérifier le catalogue des rencontres de test.")
 		button_at(page,"Retour aux profils",show_classes)
 		return
@@ -395,7 +395,8 @@ func map_action(kind: String, arg: Variant) -> void:
 		"choice": changed = journey.choose(arg)
 		"reward": changed = journey.reward(arg)
 	if changed:
-		save_progress()
+		var story: bool = kind in ["choice","travel"] and journey.visit.has("result_text")
+		save_progress(story)
 
 func enter_combat() -> void:
 	if map_mode:
@@ -419,10 +420,12 @@ func resume_combat() -> void:
 	combat = session.combat
 	show_combat()
 
-func save_progress() -> void:
+func save_progress(story := false) -> void:
 	if store != null and not store.save(book):
 		header("Sauvegarde interrompue", store.notice)
-		button_at(page, "Réessayer", save_progress)
+		button_at(page, "Réessayer", save_progress.bind(story))
+	elif story and journey != null:
+		AbbeyView.new().build(self,false,true)
 	elif journey != null:
 		show_journey()
 	elif combat == null:
@@ -786,6 +789,11 @@ func show_combat() -> void:
 	var compact_banner := banner_text().replace("     /     ", " · ").replace("V E I L L E", "VEILLE")
 	label_at(headline, compact_banner, 13, GOLD)
 	label_at(headline, title, 18, PALE)
+	if active and journey != null and "last_flame" in journey.state.facts:
+		var spent: bool = "flame_spent" in journey.state.facts
+		var light := label_at(headline,"Flamme utilisée" if spent else "Flamme prête",14,MUTED if spent else GOLD)
+		light.mouse_filter = Control.MOUSE_FILTER_STOP
+		light.tooltip_text = AbbeyView.Ritual.lantern(journey.state)
 	var summary := label_at(headline, hint.replace("    ·    ", " · "), 14, MUTED)
 	if hero.id == "rogue":
 		summary.clip_text = true
@@ -809,6 +817,10 @@ func show_combat() -> void:
 		else:
 			preload("res://src/intentions.gd").display(self,frame)
 		var action := "Clic ou glisser-déposer" if active else "Combat terminé"
+		if active and units.size() == 1 and units[0].get("ai",{}).get("pending",false):
+			match units[0].model:
+				"faceless_brother": action = "« Voilà. Je me souviens. »"
+				"last_faithful": action = "« Je vous ai attendu. J’ai assez attendu. »"
 		if combat.formation.phase:
 			action = "Phase ennemie"
 		elif active and combat.guilt_loss() > 0:

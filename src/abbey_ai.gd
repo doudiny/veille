@@ -1,7 +1,7 @@
 extends RefCounted
 
 const S = preload("res://src/statuses.gd")
-const THIEVES = ["blind_copyist","eraser","name_devourer"]
+const THIEVES = ["blind_copyist","eraser","name_devourer","faceless_brother"]
 
 static func initialize(u: Dictionary) -> void:
 	if u.model in THIEVES: u.ai.held = 0
@@ -31,6 +31,8 @@ static func recipients(u: Dictionary, actors: Array, support: String) -> Array:
 		return false)
 
 static func available(u: Dictionary, actors: Array, models: Dictionary, action: Dictionary) -> bool:
+	if action.has("heal") and action.target == "self" and not action.has("support"):
+		return u.hp < models[u.model].max_hp
 	if not action.has("support"): return true
 	var targets := recipients(u,actors,action.support)
 	if action.has("heal"):

@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "models": {
+    "drowned_bell": {
+      "name":"Sonneur noyé", "max_hp":58,
+      "actions":{
+        "flow":{"name":"Écoulement","target":"player","damage":6,"status":"weakness","duration":1},
+        "inhale":{"name":"Inspiration","target":"self","block":8},
+        "toll":{"name":"Glas des profondeurs","target":"player","damage":3,"hits":4},
+        "reflux":{"name":"Reflux","target":"self","block":6,"first_rage":1,"later_rage":2},
+        "listen":{"name":"Écouter","target":"self","pass":true}
+      },
+      "phases":[{"cycle":["flow","inhale","toll","reflux"]}]
+    },
+    "faceless_brother": {
+      "name":"Frère sans visage", "max_hp":64,
+      "actions":{
+        "confess":{"name":"Confession forcée","target":"player","steal":3,"reduced":1},
+        "judgement":{"name":"Jugement","target":"player","damage":10},
+        "testimony":{"name":"Faux témoignage","target":"player","guilt":true},
+        "absolve":{"name":"Absolution","target":"self","block":10,"cleanse":true},
+        "imitate":{"name":"Emprunt d’identité","target":"self","effects":[{"phase":2}]},
+        "warrior":{"name":"Force empruntée","target":"player","damage":12,"block":6},
+        "mage":{"name":"Savoir emprunté","target":"player","damage":3,"hits":5},
+        "rogue":{"name":"Larcin emprunté","target":"player","damage":9,"steal_gold":10},
+        "defend":{"name":"Garde de cire","target":"self","block":8}
+      },
+      "transition":{"hp":32,"action":"imitate"},
+      "phases":[
+        {"opening":"confess","cycle":["judgement","testimony","absolve"]},
+        {"cycle":["mimic","defend"]}
+      ]
+    },
+    "last_faithful": {
+      "name":"Dernier fidèle", "max_hp":76,
+      "actions":{
+        "rampart":{"name":"Rempart sacré","target":"self","block":12},
+        "lance":{"name":"Lance du fidèle","target":"player","damage":12},
+        "prayer":{"name":"Prière","target":"self","heal":6},
+        "extinguish":{"name":"Le silence des dieux","target":"self","effects":[{"status":"rage","amount":3},{"phase":2}]},
+        "despair":{"name":"Désespoir","target":"player","damage":12},
+        "frenzy":{"name":"Frénésie","target":"player","damage":3,"hits":3},
+        "oath":{"name":"Dernier serment","target":"player","damage":8,"block":8}
+      },
+      "transition":{"hp":38,"action":"extinguish"},
+      "phases":[
+        {"weighted":[{"action":"rampart","weight":35},{"action":"lance","weight":40},{"action":"prayer","weight":25}],"fallback":"lance"},
+        {"weighted":[{"action":"despair","weight":50},{"action":"frenzy","weight":30},{"action":"oath","weight":20}],"fallback":"despair"}
+      ]
+    }
+  },
+  "groups":{
+    "drowned_bell":{"name":"Sonneur noyé","category":"quest","positions":["drowned_bell"]},
+    "faceless_brother":{"name":"Frère sans visage","category":"quest","positions":["faceless_brother"]},
+    "last_faithful":{"name":"Dernier fidèle","category":"quest","positions":["last_faithful"]}
+  }
+}

@@ -1,6 +1,7 @@
 extends Control
 
 const J = preload("res://src/journey.gd")
+const Ritual = preload("res://src/event_view.gd")
 const M = J.Map
 const Card = preload("res://src/card_button.gd")
 const INK = Color("0e1b26")
@@ -46,7 +47,7 @@ func action(value: String, x: float, y: float, width: float, call: Callable) -> 
 	add_child(b)
 	return b
 
-func build(owner_ui, journal := false) -> void:
+func build(owner_ui, journal := false, story := false) -> void:
 	ui = owner_ui
 	j = ui.journey
 	ui.stage.suspend()
@@ -54,7 +55,7 @@ func build(owner_ui, journal := false) -> void:
 	ui.page.add_child(self)
 	custom_minimum_size = Vector2(1120,630)
 	var s := j.state
-	if not journal and s.mode == "map":
+	if not journal and not story and s.mode == "map":
 		show_routes()
 		return
 	if not ui.book.active.is_empty():
@@ -71,6 +72,9 @@ func build(owner_ui, journal := false) -> void:
 	if journal:
 		show_log()
 		return
+	if story:
+		Ritual.result(self)
+		return
 	match s.mode:
 		"scene": show_scene()
 		"reward": show_reward()
@@ -83,7 +87,9 @@ func build(owner_ui, journal := false) -> void:
 			var kills: int = j.fight.metrics.kills
 			var tally := "1 ennemi éliminé" if kills == 1 else "%d ennemis éliminés" % kills
 			text_at("Étape %d / 15    ·    %s" % [depth,tally],0,310,1120,19,PALE)
-			text_at("Fin du parcours de test    ·    Aucun déblocage permanent",0,350,1120,16,MUTED)
+			var ending := "Fin du parcours de test"
+			if j.visit.has("flame_heal"): ending += "    ·    La dernière flamme  +%d PV" % j.visit.flame_heal
+			text_at(ending,0,350,1120,16,MUTED)
 			action("Retour aux profils",430,407,260,ui.show_classes)
 	action("Journal",0,575,170,ui.map_journal)
 	if not ui.book.active.is_empty():
@@ -119,6 +125,8 @@ func show_routes() -> void:
 		s.world.seed,j.run.hero.name,s.hp,s.max_hp,s.gold,ui.book.active.deck.instances.size()],-68,588,570,15,GREEN)
 	if s.path.size() > 1 and j.visit.has("loot") and j.visit.loot.category != "ordinary":
 		route_note = "Salle  +%d PO    ·    Primes déjà reçues  +%d PO" % [j.visit.loot.gold,j.visit.loot.bounty]
+	if "last_flame" in s.facts:
+		route_note = Ritual.lantern(s)
 	hover_label = text_at(route_note,515,588,520,15,GOLD)
 	ui.deck_button(self).position = Vector2(1058,581)
 	confirmation = text_at("Sélectionne un sceau doré.",-64,630,385,16,PALE)
@@ -150,6 +158,9 @@ func select(id: String) -> void:
 	confirmation.text = caption(id)+"    ·    Aucun retour possible"
 
 func show_scene() -> void:
+	if j.room.get("scene") in J.Events.SCENES:
+		Ritual.choices(self)
+		return
 	var title: String = M.TYPES[j.room.kind]
 	var story := {"merchant":"Un baume contre quelques pièces. Les autres étals sont fermés.",
 		"rest":"Un feu couve encore sous les cendres.",
@@ -159,8 +170,10 @@ func show_scene() -> void:
 		var event: Dictionary = M.data.events[j.room.scene]
 		title = event.name
 		body = event.text
+		if j.state.world.version >= 5 and j.room.scene == "candles":
+			body += "\n"+J.Events.CANDLES
 	text_at(title,0,156,1120,29,GOLD,true)
-	text_at(body,0,222,1120,19,PALE)
+	text_at(body,0,216,1120,19,PALE)
 	for i in j.visit.options.size():
 		var option: Dictionary = j.visit.options[i]
 		var button := action(option.label,270,310+i*62,580,ui.map_action.bind("choice",i))
@@ -178,10 +191,16 @@ func show_reward() -> void:
 	var acquired := "Offre historique   ·   +5 PO après ton choix, même en passant"
 	if not loot.is_empty():
 		acquired = "Or acquis   +%d PO     ·     Primes déjà reçues   +%d PO" % [loot.gold,loot.bounty]
-		if loot.fragment:
+		if J.Events.FRAGMENTS.has(loot.get("source")):
+			acquired += "     ·     Fragment reçu    "+J.Events.FRAGMENTS[loot.source]
+		elif loot.fragment:
 			acquired += "     ·     Fragment d’âme enregistré (test)   ·   " + J.C.Formation.MODELS[loot.source].name
 	text_at(acquired,0,128,1120,17,GREEN)
-	text_at(j.visit.get("revelation","Le passage est libre"),0,160,1120,21,PALE,true)
+	var headline: String = j.visit.get("revelation","Le passage est libre")
+	if J.Events.OBJECTS.has(j.visit.encounter):
+		headline = J.Events.OBJECTS[j.visit.encounter]+"   ·   "+("« Elle répond encore. »" if j.visit.get("listened",false) else "Voir le journal")
+	if j.visit.has("flame_heal"): headline += "    ·    +%d PV" % j.visit.flame_heal
+	text_at(headline,0,160,1120,21,PALE,true)
 	var note := "Choisis une carte ou passe sans compensation."
 	if loot.get("provisional",false): note += "    ·    Cartes de départ et rareté provisoires"
 	if j.visit.offers.is_empty(): note = "Aucune carte disponible. Passe pour continuer."
@@ -217,6 +236,7 @@ func show_log() -> void:
 	log.add_theme_font_size_override("normal_font_size",18)
 	log.text = "Les pages sont encore vierges." if j.state.journal.is_empty() else "\n\n".join(j.state.journal)
 	if "corde_coupee" in j.state.facts: log.text += "\n\nObjet de quête   ·   Corde nouée"
+	if "last_flame" in j.state.facts: log.text = Ritual.lantern(j.state)+"\n\n"+log.text
 	add_child(log)
 	action("Retour",435,565,250,ui.show_journey)
 

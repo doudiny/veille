@@ -28,6 +28,7 @@ var discard: Array[int] = []
 var hp: int
 const Formation = preload("res://src/formation.gd")
 var formation := Formation.new()
+var _event_options := {}
 var focus := {"hp":0, "block":0, "statuses":{}}
 var group: bool:
 	get: return not formation.initial.is_empty()
@@ -192,6 +193,19 @@ func restart(initial := false) -> void:
 	draw_pile.assign(deck.instances.filter(func(item): return not item.get("temporary", false)).map(func(item): return item.instance_id))
 	_shuffle()
 	_begin_turn()
+	if group and Formation.Encounters.events.models.has(focus.model):
+		energy += Formation.Events.configure(focus,_event_options,_start.hero.id)
+
+# Les jets de l’événement sont déjà figés. Un nouvel appel, notamment après
+# une reprise, ne doit pas rendre l’énergie déjà dépensée au premier tour.
+func configure_event(options: Dictionary) -> void:
+	if not group or not Formation.Encounters.events.models.has(focus.model): return
+	if turn != 1 or formation.phase or not _event_options.is_empty() or outcome != Outcome.ACTIVE: return
+	_event_options = options.duplicate()
+	energy += Formation.Events.configure(focus,_event_options,_start.hero.id)
+
+func heard_knocks() -> bool:
+	return focus.get("model") == "drowned_bell" and focus.ai.heard
 
 func _shuffle() -> void:
 	# Array.shuffle() utiliserait le générateur global.
@@ -474,6 +488,9 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 func _apply_steps(card: int, effect: Dictionary, target_id := "", projections := {}, selected := -1) -> void:
 	if group and target_id in living_targets():
 		focus = formation.find(target_id)
+	# Cette portée suit une résolution de carte, y compris une incantation arrivée
+	# à échéance. Les effets déclenchés et chaque impact ne rajoutent aucun coup.
+	var check_knock: bool = effect.attack and focus.get("model") == "drowned_bell"
 	for index in effect.steps.size():
 		if outcome != Outcome.ACTIVE:
 			break
@@ -518,12 +535,16 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 				var states := player_statuses if step.target == "self" else enemy_statuses
 				Statuses.apply(states, step.status_id, step.amount, Statuses.PLAYER)
 			"damage":
+				var before := enemy_hp + enemy_block
 				if not projections.is_empty():
 					_wave(card,index,projections)
 				else:
 					if enemy_hp > 0:
 						_impact(card,step,effect,target_id)
 					if enemy_hp == 0 and not effect.get("before_discard",false) and not effect.id.begins_with("mage."): break
+				if check_knock and enemy_hp > 0 and enemy_hp + enemy_block < before:
+					Formation.Events.knock(focus, Formation.MODELS.drowned_bell)
+					check_knock = false
 
 func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String, wave := false) -> void:
 	var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
@@ -727,6 +748,9 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 			# Les rencontres déclarées émettent déjà le nombre exact de corps.
 			if deck.deck_id == Catalog.ROGUE_DECK and not is_summoned() and (not group or formation.encounter.is_empty()):
 				rogue.corpses += 1
+			if focus.get("model") == "faceless_brother":
+				gold += focus.ai.stolen_gold
+				focus.ai.stolen_gold = 0
 			settle_contract(enemy_statuses, is_summoned(), enemy_phase)
 			if group:
 				modifiers.release(focus.id)
@@ -877,6 +901,11 @@ func advance_enemy() -> bool:
 		last_enemy_hit = last_damage.duplicate()
 		last_enemy_hit.hp_lost = previous - hp
 		last_enemy_hit.actor = id
+		if plan.has("steal_gold"):
+			var taken := Formation.Events.gold_taken(plan,previous-hp,gold)
+			gold -= taken
+			focus.ai.stolen_gold += taken
+			last_enemy_hit.steal_gold = taken
 		_respond(plan.hits * plan.damage,armor-block,previous-hp)
 	if plan.get("restore",false):
 		modifiers.release(id)
@@ -945,6 +974,12 @@ func restore(state: Dictionary, counters: Dictionary) -> void:
 	if state.has("formation"):
 		formation.restore(state.formation)
 		focus = formation.find(formation.living().front())
+		if Formation.Encounters.events.models.has(focus.model):
+			_event_options = {
+				"known_secret":focus.ai.get("known_secret",false),
+				"extra_energy":focus.ai.get("extra_energy",false),
+				"reduced_theft":focus.ai.get("reduced_theft",false)
+			}
 	else:
 		enemy_statuses = state.get("enemy_statuses", {}).duplicate(true)
 		enemy_block = state.get("enemy_block", 0)

@@ -129,7 +129,20 @@ func scene_choice(j) -> int:
 		var why := "Préserver son or." if price == 0 else "Acheter un soin utile."
 		if heal > 0 and price == 0: why = "Récupérer des PV."
 		if item.has("gold"): why = "Constituer une réserve d’or."
-		if item.has("test"):
+		if item.has("action"):
+			# Seules les options visibles sont consultées. Les deux D6 restent secrets.
+			match item.action:
+				"inspect","confess":
+					score = 18
+					why = "Essayer le rituel." if item.action == "inspect" else "Tenter de purifier le deck."
+				"offer":
+					score = 12
+					why = "Préserver sa vie avant le boss."
+				"listen","snuff":
+					wager = true
+					score = 20 if roll < 25 or missing * 2 < j.state.max_hp else -1
+					why = "Risquer le combat pour son butin."
+		elif item.has("test"):
 			# Le seuil et le Charisme sont publics. Le jet préparé reste inconnu.
 			wager = true
 			score = 9 if j.run.hero.stats.charisma + 3 >= item.test or roll < 24 else 2

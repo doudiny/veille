@@ -1,7 +1,7 @@
 extends RefCounted
 
 const E = preload("res://src/encounters.gd")
-const VERSION = 4
+const VERSION = 5
 const Roster = preload("res://src/abbey_roster.gd")
 const Routes = preload("res://src/abbey_routes.gd")
 const START = "0a"
@@ -45,7 +45,8 @@ static func supports(world: Dictionary) -> bool:
 	match world.get("version"):
 		1,2: return world.get("catalog") == data.version
 		3: return world.get("catalog") == E.abbey.get("version") and E.valid_abbey(E.abbey)
-		VERSION: return world.get("catalog") == Roster.VERSION and E.valid_abbey(E.abbey) and Roster.valid(E)
+		4: return world.get("catalog") == Roster.VERSION and E.valid_abbey(E.abbey) and Roster.valid(E)
+		VERSION: return world.get("catalog") == 4 and E.valid_abbey(E.abbey) and Roster.valid(E) and E.valid_events(E.events)
 	return false
 
 # Les quatre axes continus restent sans élite. Les passages du puits à la
@@ -73,10 +74,11 @@ static func _elites(n: int, rooms: Dictionary, version: int) -> Dictionary:
 static func generate(n: int, version := VERSION) -> Dictionary:
 	if version == 1:
 		return legacy(n)
-	if version not in [2,3,VERSION]:
+	if version not in [2,3,4,VERSION]:
 		return {"error":"Version de l’abbaye indisponible."}
 	var current := version >= 3
-	var catalog: int = Roster.VERSION if version == VERSION else E.abbey.get("version",0) if current else data.version
+	var catalog: int = Roster.VERSION if version >= 4 else E.abbey.get("version",0) if current else data.version
+	if version == VERSION: catalog = 4
 	if not supports({"version":version,"catalog":catalog}):
 		return {"error":"Catalogue des rencontres de l’abbaye invalide."}
 	var seed_value := local_seed(n,"routes_v2")
@@ -95,6 +97,14 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 	var scenes := {3:["meal","vigil"][early],6:["vigil","meal"][early],
 		9:["stone","candles"][late],12:["candles","stone"][late],13:"ferry"}
 	var alternatives := {3:"combat",6:"merchant",9:"combat",12:"elite",13:"mini"}
+	# Un axe accessible depuis la scène précédente, sans prendre une place d’élite.
+	# Les passages de la stèle au confessionnal et du colporteur à la nef restent possibles.
+	var rituals := {}
+	if version == VERSION:
+		for rank in [10,14]:
+			var from_rank := 9 if rank == 10 else 12
+			var axis := (local_seed(n,"category",str(from_rank)) + 1 + local_seed(n,"ritual",str(rank))%3)%4
+			rituals[Routes.key(rank,2*axis)] = "confessional" if rank == 10 else "votive"
 	var groups := {}
 	for id in rooms:
 		var r: Dictionary = rooms[id]
@@ -102,7 +112,10 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 		var lane: int = r.lane
 		var shift := local_seed(n,"category",str(d))
 		var kind := "combat"
-		if id == WELL or id == SECRET:
+		if rituals.has(id):
+			kind = "event"
+			r.scene = rituals[id]
+		elif id == WELL or id == SECRET:
 			kind = "event"
 			r.scene = "well" if id == WELL else "chapel"
 		elif scenes.has(d):
@@ -135,10 +148,10 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 				kind = "combat"
 				if id == BELL:
 					r.base = E.abbey.belfry
-					r.variants = [{"id":"office_noye","facts":["appel_repondu"],"priority":1}]
+					r.variants = [{"id":"drowned_bell" if version == VERSION else "office_noye","facts":["appel_repondu"],"priority":1}]
 				else:
 					var area := "first" if d <= 2 else segment(d)
-					var extra: Dictionary = Roster.EXTRA[area] if version == VERSION else {}
+					var extra: Dictionary = Roster.EXTRA[area] if version >= 4 else {}
 					r.base = E.choose_abbey(area,n,"abbey/"+id,extra)
 			r.kind = kind
 			continue
@@ -231,6 +244,8 @@ static func reaches_bell(world: Dictionary, id: String, facts: Array) -> bool:
 	return not ranks.is_empty() and BELL in ranks.back()
 
 static func allows_event(scene: String, depth: int, facts: Array) -> bool:
+	if scene == "confessional": return depth == 10
+	if scene == "votive": return depth == 14
 	var event: Dictionary = data.events[scene]
 	return segment(depth) in event.segments and "event" in event.places \
 		and event.requires.all(func(key): return key in facts) and not event.excludes.any(func(key): return key in facts)
@@ -240,7 +255,7 @@ static func encounter(room: Dictionary, facts: Array) -> String:
 	var priority := 0
 	for variant in room.get("variants",[]):
 		if variant.priority > priority and variant.facts.all(func(f): return f in facts):
-			if variant.id in pool(room.depth,room.kind,facts,"quest"):
+			if variant.id == "drowned_bell" or variant.id in pool(room.depth,room.kind,facts,"quest"):
 				chosen = variant.id
 				priority = variant.priority
 	return chosen

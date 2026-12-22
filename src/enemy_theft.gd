@@ -49,6 +49,7 @@ static func valid(state: Dictionary, models: Dictionary) -> bool:
 		var u: Dictionary = owners[entry.owner]
 		if u.hp <= 0: return false
 		var actions: Dictionary = models[u.model].actions
+		if u.model == "faceless_brother" and u.ai.reduced_theft and entry.amount > actions.confess.reduced: return false
 		if not actions.values().any(func(a): return a.name == entry.source and entry.amount <= a.get("steal",0)):
 			return false
 		counts[u.id] = counts.get(u.id,0) + 1

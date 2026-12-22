@@ -13,6 +13,7 @@ static func key(intent: String, plan: Dictionary) -> String:
 	if intent in ["Combat terminé", "Action annulée", "Action résolue", "Cibles perdues", "Cible perdue"]:
 		return "wait"
 	if plan.get("failed", false): return "wait"
+	if plan.has("steal_gold"): return "purse"
 	if plan.has("damage"): return "attack"
 	if plan.has("block"): return "armor"
 	if plan.has("heal") or plan.has("remove"): return "heal"
@@ -45,6 +46,14 @@ func _draw() -> void:
 		"rage":
 			_shape([5,10, 9,14, 14,2, 20,10, 21,15, 24,12, 23,20, 19,25, 12,26, 6,23, 3,17], Color("c53623"))
 			_shape([9,19, 12,20, 15,11, 19,19, 17,23, 13,24, 10,23], Color("ffce51"), false)
+		"purse":
+			_shape([9,8, 6,2, 14,4, 21,2, 18,8],Color("a76a35"))
+			_shape([9,8, 18,8, 25,17, 24,23, 19,26, 7,26, 2,22, 3,16],Color("ca8134"))
+			_line([7,8, 20,8],INK,3.0)
+			_line([8,8, 19,8],LIGHT,1.2)
+			draw_circle(Vector2(14,18),5,INK)
+			draw_circle(Vector2(14,18),3.6,Color("ffca56"))
+			_line([13,16, 13,20],LIGHT,1.7)
 		"theft":
 			_shape([11,1, 20,13, 11,25, 2,13], Color("6f458a"))
 			_shape([11,5, 11,20, 5,13], Color("c9a4ee"), false)

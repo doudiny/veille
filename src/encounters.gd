@@ -6,7 +6,8 @@ const WATCHER = preload("res://data/duel.gd").WATCHER
 const STUDIES = ["watcher", "bell_ringer", "ash_sister", "bearer", "drowned_ringer"]
 static var bestiary := read("bestiary_v1")
 static var choir := read("bestiary_v2")
-static var models := read("enemies").merged(bestiary.get("models", {})).merged(choir.get("models", {}))
+static var events := read("bestiary_v3")
+static var models := read("enemies").merged(bestiary.get("models", {})).merged(choir.get("models", {})).merged(events.get("models", {}))
 static var catalog := read("encounters")
 static var trials := _trials()
 # Les poids de la carte v3 référencent aussi des groupes historiques et du bestiaire.
@@ -22,6 +23,7 @@ static func _trials() -> Dictionary:
 		groups["study_"+id] = {"name":model.get("name", ""), "positions":[id],
 			"category":"quest" if id == "drowned_ringer" else "ordinary"}
 	groups.merge(choir.get("groups", {}))
+	groups.merge(events.get("groups", {}))
 	return groups
 
 static func group(id: String) -> Dictionary:
@@ -60,6 +62,11 @@ static func valid_action(a: Variant) -> bool:
 	if a.has("support"):
 		if a.support not in ["allies","dogs","twins"] or a.get("target") != "self": return false
 		if not (a.has("rage") or a.has("block") or (a.has("heal") and a.support == "dogs")): return false
+	if a.has("steal_gold") and (not a.has("damage") or not positive(a.steal_gold)): return false
+	if a.has("cleanse") and (a.cleanse != true or not a.has("block")): return false
+	if a.has("reduced") and (not positive(a.reduced) or not positive(a.get("steal")) or a.reduced > a.steal): return false
+	if a.has("first_rage") or a.has("later_rage"):
+		if not a.has("block") or not positive(a.get("first_rage")) or not positive(a.get("later_rage")): return false
 	if a.has("restore") and (a.restore != true or not a.has("damage")): return false
 	if a.has("resistance") and (not positive(a.resistance) or not a.has("block")): return false
 	var ops := ["steal","guilt","damage","block","pass","status","remove","heal","effects","rage","bind"].filter(func(k): return a.has(k))
@@ -81,7 +88,7 @@ static func valid_action(a: Variant) -> bool:
 		"pass": return a.get("target") == "self" and a["pass"] == true
 		"status": return a.get("target") == "player" and S.catalog().has(a.status) and positive(a.get("duration"))
 		"remove": return a.get("target") == "ally" and S.catalog().has(a.remove)
-		"heal": return a.get("target") == ("self" if a.has("support") else "ally") and positive(a.heal)
+		"heal": return a.get("target") in ["self","ally"] and positive(a.heal)
 		"effects":
 			if a.get("target") != "self" or not a.effects is Array or a.effects.is_empty():
 				return false
@@ -125,7 +132,11 @@ static func valid_model(m: Variant) -> bool:
 		if phase.has("cycle"):
 			if not phase.cycle is Array or phase.cycle.is_empty() or phase.has("weighted"):
 				return false
-			fixed.append_array(phase.cycle)
+			for move in phase.cycle:
+				if move == "mimic":
+					fixed.append_array(["warrior","mage","rogue"])
+				else:
+					fixed.append(move)
 		else:
 			fixed.append(phase.get("fallback"))
 		for id in fixed:
@@ -208,8 +219,37 @@ static func valid_choir(data: Dictionary) -> bool:
 		if g.get("positions") != expected: return false
 	return true
 
+static func valid_events(data: Dictionary) -> bool:
+	if data.get("schema_version") != 3 or not data.get("models") is Dictionary or not data.get("groups") is Dictionary:
+		return false
+	var required := {
+		"drowned_bell":["flow","inhale","toll","reflux","listen"],
+		"faceless_brother":["confess","judgement","testimony","absolve","imitate","warrior","mage","rogue","defend"],
+		"last_faithful":["rampart","lance","prayer","extinguish","despair","frenzy","oath"]
+	}
+	if data.models.size() != required.size() or data.groups.size() != required.size(): return false
+	for id in required:
+		var model = data.models.get(id)
+		var g = data.groups.get(id)
+		if not valid_model(model) or not model.actions.has_all(required[id]) or model.get("bodies",1) != 1: return false
+		if not g is Dictionary or g.get("category") != "quest" or g.get("positions") != [id] or g.get("name") != model.name:
+			return false
+		if id != "drowned_bell" and model.get("transition",{}).get("hp",0) * 2 != model.max_hp: return false
+	var bell: Dictionary = data.models.drowned_bell
+	var brother: Dictionary = data.models.faceless_brother
+	var knight: Dictionary = data.models.last_faithful
+	return not bell.has("transition") and bell.phases[0].get("cycle") == ["flow","inhale","toll","reflux"] \
+		and bell.actions.reflux.has("first_rage") and bell.actions.listen.get("pass") == true \
+		and brother.transition.action == "imitate" and brother.phases[0].get("opening") == "confess" \
+		and brother.phases[0].get("cycle") == ["judgement","testimony","absolve"] \
+		and brother.phases[1].get("cycle") == ["mimic","defend"] and brother.actions.confess.has("reduced") \
+		and brother.actions.rogue.has("steal_gold") and brother.actions.absolve.has("cleanse") \
+		and brother.actions.testimony.get("guilt") == true and knight.transition.action == "extinguish" \
+		and knight.actions.prayer.has("heal") and knight.actions.prayer.target == "self" \
+		and knight.phases.all(func(p): return p.get("weighted",[]).size() == 3)
+
 static func valid(data: Dictionary) -> bool:
-	if not valid_trials(bestiary) or not valid_choir(choir): return false
+	if not valid_trials(bestiary) or not valid_choir(choir) or not valid_events(events): return false
 	if not data.get("limits") is Dictionary or not data.get("groups") is Dictionary or data.groups.is_empty():
 		return false
 	for id in models:

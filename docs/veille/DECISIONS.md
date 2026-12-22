@@ -4,6 +4,12 @@
 
 ## Décisions à conserver
 
+### Réception de la carte v5 · 3a.3
+
+Le 22 décembre 2026, le joueur valide le [lot 3a.3](Veille-3a3.md) et demande son intégration sur `main`. La carte v5 conserve les rangs 10 et 14 pour rendre possibles les enchaînements depuis la stèle et le colporteur. Un dé séparé pour l’examen évite de dévoiler le futur jet d’offrande ou de combat. L’offrande exige de disposer des 15 PO du tarif maximal pour éviter une dette après échec.
+
+**Retours à discuter séparément.** Le joueur souhaite que le risque de perdre des PV dans un combat facultatif rapporte un avantage tangible, par exemple un artefact. Il signale que le dernier geste disparaît en aventure et propose une fenêtre de résultat différée, un trait de coupe au contact et un bouclier bref sur le bénéficiaire de la défense. Les effets, les valeurs et le calendrier restent ouverts. La version validée conserve ses gains et son affichage.
+
 ### Dernier fidèle · 3a.3
 
 Le 22 décembre 2026, le joueur valide les neuf recommandations du [Dernier fidèle](BESTIAIRE.md#dernier-fidèle) et demande le développement des trois rencontres avec les trois agents. Dans la nef, les tests de Dextérité, Charisme ou Intelligence modifient l’ouverture, le prix ou l’accès au rituel gratuit. Les choix pacifiques préservent les PV avant le boss. Le combat ajoute les gains ordinaires. Le colporteur éclaire la scène sans avantage mécanique.

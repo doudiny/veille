@@ -63,9 +63,11 @@ La carte ressemble à une note du Fossoyeur sur la garde d’un registre funéra
 
 Scène logique de 1280 × 720. Réserver le bas aux cartes et l’espace au-dessus des têtes aux intentions individuelles. Vérifier à un, trois et cinq ennemis. Stabiliser ligne de sol et cadres de ciblage pendant la respiration. Animer les articulations, dessiner les poses qui modifient la silhouette et vérifier la prise des accessoires. Prévoir une présentation immobile.
 
+Les [trois acteurs de 3a.3](../../veille_visuals/enemies/RENCONTRES.md) sont intégrés sur `main`. L’onglet Événements montre le Sonneur noyé au joug de bronze, le Frère et le Fidèle. Sur le Sonneur, vérifier l’immobilisation de la cloche à l’écoute, les trois coups étouffés et la reprise silencieuse. Les sources du modèle historique restent intactes.
+
 ### Frère sans visage
 
-**Direction validée le 22 décembre 2026 pour [3a.3](BESTIAIRE.md#frère-sans-visage), à réaliser.** Moine anormalement grand et maigre, légèrement courbé. Des coulures de cire ivoire marquent sa robe monastique noire. Deux creux à peine visibles suggèrent les yeux sur un visage lisse. Garder à l’Abbé sans visage la stature imposante et la mitre cérémonielle.
+**Direction validée le 22 décembre 2026 pour [3a.3](BESTIAIRE.md#frère-sans-visage).** Moine anormalement grand et maigre, légèrement courbé. Des coulures de cire ivoire marquent sa robe monastique noire. Deux creux à peine visibles suggèrent les yeux sur un visage lisse. Garder à l’Abbé sans visage la stature imposante et la mitre cérémonielle.
 
 La respiration est presque imperceptible. Au moment du vol, la tête s’incline. Des lettres d’encre accompagnent les murmures de la confession. À la transformation, les deux mains façonnent lentement la cire du visage. Vérifier le côté de chaque pouce, la continuité des poignets avec les manches et les prises pendant tout le geste. Garder la robe reconnaissable dans chaque imitation.
 

@@ -12,6 +12,9 @@ static func caption(id: String, room: Dictionary, boss: String) -> String:
 		M.WELL: return "Événement · Puits"
 		M.BELL: return "Combat · Beffroi"
 		M.SECRET: return "Sacristie inondée"
+	match room.get("scene",""):
+		"confessional": return "Événement · Confessionnal"
+		"votive": return "Événement · Trois cierges"
 	return M.TYPES[room.kind]
 
 static func snapshot(s: Dictionary) -> Dictionary:

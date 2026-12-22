@@ -8,7 +8,8 @@ const Watcher = preload("res://src/watcher_portrait.gd")
 const HISTORY = ["study_watcher","study_bell_ringer","study_ash_sister","study_bearer","study_drowned_ringer"]
 const ORDER = ["pit_hound","pit_pack","penitent","undertaker","chain_monk","wax_child","executioner","prior","great_ringer"]
 const CHOIR = ["mourner","blind_copyist","choir_knight","dissonant_cantor","confessor","headless_saint","matron","name_devourer","twins"]
-const PAGES = [HISTORY,ORDER,CHOIR]
+const EVENTS = ["drowned_bell","faceless_brother","last_faithful"]
+const PAGES = [HISTORY,ORDER,CHOIR,EVENTS]
 const GOLD = Color("edc07b")
 const INK = Color("0b1620")
 const WHITE = Color("edf4ec")
@@ -19,6 +20,9 @@ const LORA = preload("res://veille_visuals/Lora_700Bold.ttf")
 
 const GUILT = "Une Malédiction temporaire rejoint la défausse. Épuise-la pour 1 énergie. Chaque exemplaire en main en fin de tour te coûte 3 PV, même sous armure."
 const OBSERVATIONS = {
+	"drowned_bell":"Au fond du puits, on a frappé trois fois. Le Sonneur répète son cycle. Chaque charge de Rage ajoute 1 dégât à chacun des quatre impacts du glas.",
+	"faceless_brother":"À 32 PV, il emprunte ton visage et attaque selon ta classe. Puis il alterne garde et attaque. Le vol initial est réduit si tu réussis le test au confessionnal.",
+	"last_faithful":"À 38 PV, il éteint sa lanterne et gagne 3 Rage. Il ne peut plus se soigner. Ses trois attaques infligent alors 15, 3 × 6 ou 11 dégâts avec 8 armure.",
 	"mourner":"Elle ouvre avec Lamentation et recommence après la mort d’un allié. Seule, elle enchaîne ensuite les Sanglots.",
 	"blind_copyist":"Il vole 3 points à ta meilleure caractéristique. Un seul vol à la fois. Sa mort te les rend.",
 	"choir_knight":"Brise son armure avec une attaque pour lui infliger Vulnérabilité 1.",
@@ -32,7 +36,7 @@ const OBSERVATIONS = {
 	"eraser":"Il vole 2 points à ta meilleure caractéristique, sans cumul. À sa mort, tu récupères les points volés.",
 	"study_watcher":"Le Guetteur répète trois frappes. Sa deuxième attaque est la plus forte. Prépare ta défense avant qu’il lève sa lanterne.",
 	"study_bell_ringer":"Il se protège avant de frapper. Il reprend ensuite son souffle pendant un tour, sans attaquer.",
-	"study_drowned_ringer":"Ses deux impacts sont distincts. Dans l’aventure, ce sonneur ne se montre que si tu réponds à l’appel du puits.",
+	"study_drowned_ringer":"Prototype des premières aventures. Pour rencontrer le nouveau Sonneur du puits à 58 PV, ouvre l’onglet Événements.",
 	"study_bearer":"À 24 PV ou moins, sa prochaine action libère un corps et lui donne 2 Rage. Il abandonne alors son cercueil et attaque à mains nues.",
 	"study_ash_sister":"En groupe, elle soigne et purifie ses alliés avant de t’affaiblir. Seule dans ce duel, elle frappe pour 5 dégâts à chaque tour.",
 	"pit_hound":"Chaque grognement lui donne 1 Rage. Ce bonus augmente chaque impact de sa lacération.",
@@ -68,7 +72,7 @@ var move_index := 0
 var details := Control.new()
 const PORTRAIT_ORIGIN := Vector2(314,75)
 var page_index := 0
-var last_seen := [HISTORY[0], ORDER[0], CHOIR[0]]
+var last_seen := [HISTORY[0], ORDER[0], CHOIR[0], EVENTS[0]]
 var lead := 0
 var gesture_actors := []
 var gesture_phases := []
@@ -176,15 +180,15 @@ func action(line: String, box: Rect2, call: Callable) -> Button:
 func build(previous: String, choose: Callable) -> void:
 	name = "Bestiary"
 	custom_minimum_size = Vector2(1120,630)
-	text_at(self,"Bestiaire de l’abbaye",Rect2(24,6,500,58),30,WHITE,true)
-	text_at(self,"PROFIL DE TEST    /    DUELS ISOLÉS",Rect2(560,18,311,34),14,GOLD)
+	text_at(self,"Bestiaire de l’abbaye",Rect2(24,6,356,58),28,WHITE,true)
+	text_at(self,"PROFIL DE TEST    /    DUELS ISOLÉS",Rect2(24,89,290,38),14,GOLD)
 	action("Retour à l’aventure",Rect2(878,14,218,42),choose.bind(""))
 	var modes := ButtonGroup.new()
 	var group := ButtonGroup.new()
 	for page in PAGES.size():
 		var history := page == 0
-		var tab := action(["Aventure","Cycles","Chœur"][page],Rect2(24+97*page,89,92,39),switch_to.bind(page))
-		tab.name = "Tab_"+["history","cycles","choir"][page]
+		var tab := action(["Aventure","Cycles","Chœur","Événements"][page],Rect2(390+111*page,15,137 if page == 3 else 106,40),switch_to.bind(page))
+		tab.name = "Tab_"+["history","cycles","choir","events"][page]
 		tab.add_theme_font_size_override("font_size",15)
 		tab.toggle_mode = true
 		tab.button_group = modes
@@ -192,21 +196,22 @@ func build(previous: String, choose: Callable) -> void:
 		headings[page] = []
 		var y := 140
 		for key in PAGES[page]:
-			var kinds := {"study_watcher":"ADVERSAIRES","study_drowned_ringer":"RENCONTRE DU PUITS",
+			var kinds := {"study_watcher":"ADVERSAIRES","study_drowned_ringer":"PUITS · ANCIENNE VERSION",
+				"drowned_bell":"LE BEFFROI","faceless_brother":"LE CONFESSIONNAL","last_faithful":"LES TROIS CIERGES",
 				"pit_hound":"ADVERSAIRES","executioner":"ÉLITES","great_ringer":"BOSS",
 				"mourner":"ADVERSAIRES","matron":"ÉLITES"}
 			if kinds.has(key):
 				headings[page].append(text_at(self,kinds[key],Rect2(24,y,286,26),13,GOLD))
 				y += 33 if history else 27
 			var encounter: Dictionary = Field.Encounters.trials[key]
-			var row := Rect2(60,y,250,50) if history else Rect2(24,y,286,35)
+			var row := Rect2(60,y,250,50) if history else Rect2(24,y,286,50 if page == 3 else 35)
 			var b := action(encounter.name,row,inspect.bind(key))
 			b.name = "Trial_"+key
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.toggle_mode = true
 			b.button_group = group
 			buttons[key] = b
-			y += 61 if history else 41
+			y += 76 if page == 3 else 61 if history else 41
 	var hint := text_at(self,"Retrouve les élites dans Cycles et Chœur, le Grand Sonneur dans Cycles.",Rect2(24,532,282,70),15,GREY)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	headings[0].append(hint)
@@ -261,6 +266,7 @@ func inspect(key: String) -> void:
 	var model: Dictionary = Field.MODELS[actor]
 	# Pieds et échelle fixes, y compris lors d'une attaque. Les effets s'arrêtent au cadre.
 	var scales := {"watcher":1.06,"bell_ringer":1.00,"drowned_ringer":1.00,
+		"drowned_bell":.83,"faceless_brother":.83,"last_faithful":.83,
 		"ash_sister":1.21,"bearer":1.08,"pit_hound":1.04,"wax_child":1.31,"penitent":1.02,
 		"chain_monk":.99,"executioner":1.02,"great_ringer":.97,"prior":1.09,"headless_saint":1.08,
 		"choir_knight":1.03,"dissonant_cantor":1.08,"confessor":1.05,"name_devourer":1.06}
@@ -312,7 +318,20 @@ func inspect(key: String) -> void:
 			lines.append("Attaque   ·   %d dégâts" % amount)
 	else:
 		moves = performers[lead].actions.duplicate()
-		if key in CHOIR:
+		if key in EVENTS:
+			match key:
+				"drowned_bell":
+					moves = ["flow","inhale","toll","reflux","listen"]
+					lines = ["Écoulement · 6 et Faiblesse 1","Inspiration · 8 armure","Glas des profondeurs · 4 × 3","Reflux · 6 armure, +1 puis +2 Rage"]
+				"faceless_brother":
+					moves = ["confess","judgement","testimony","absolve","imitate","warrior","defend","mage","rogue"]
+					title = "OUVERTURE PUIS CYCLE"
+					lines = ["Vol unique · 3 au meilleur score","Jugement · 10 dégâts","Malédiction · 1 énergie pour l’épuiser","En main en fin de tour · −3 PV","Absolution · 10 armure et dissipation"]
+				"last_faithful":
+					moves = ["rampart","lance","prayer","extinguish","despair","frenzy","oath"]
+					title = "DÉVOTION   ·   AVANT LA TRANSITION"
+					lines = ["Rempart · 12 armure (35 %)","Lance · 12 dégâts (40 %)","Prière · 6 PV (25 %)","À pleine vie, aucune prière."]
+		elif key in CHOIR:
 			moves.clear()
 			_plan_gestures(lead)
 			if key == "twins": _plan_gestures(1)
@@ -339,7 +358,7 @@ func inspect(key: String) -> void:
 	_update_button()
 	text_at(details,title,Rect2(747,252,340,30),13,GOLD)
 	for i in lines.size():
-		var marker := "•" if CHOIR_SECTIONS.has(key) else "%02d" % (i+1)
+		var marker := "•" if CHOIR_SECTIONS.has(key) or key in EVENTS else "%02d" % (i+1)
 		text_at(details,marker,Rect2(747,289+32*i,36,28),15,TEAL)
 		text_at(details,lines[i],Rect2(785,289+32*i,310,28),15 if lines[i].length() > 35 else 16,WHITE)
 
@@ -435,6 +454,7 @@ func play_next() -> void:
 	var active := _actor_index()
 	var second := key in ["claws","frenzy","howl","volley","second_bell","swing_ii","last_bell"]
 	if not gesture_phases.is_empty(): second = gesture_phases[move_index] == 2
+	if selected in EVENTS: second = key in ["warrior","defend","mage","rogue","despair","frenzy","oath"]
 	if selected in ["matron","twins"]:
 		survivor = second or key in ["rip","mourn"]
 		queue_redraw()

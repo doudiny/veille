@@ -22,7 +22,10 @@ func check() -> void:
 		folder = base.path_join("depart")
 		assert(await introduction())
 		folder = base.path_join("depart_v4")
-		await open_map(2,false,2,4)
+		# La v4 reste une vraie partie sauvegardée depuis l’arrivée de la v5.
+		var legacy := Store.new(folder.path_join("2_"+str(root.size.x)))
+		assert(legacy.save(Tests.start(2,2,4).book))
+		await open_map(2,true,2,4)
 		assert(Tests.projection(scene.journey) and scene.journey.state.world.catalog == 3)
 		await capture("depart")
 		for key in ["matron","name_devourer","twins"]:

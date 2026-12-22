@@ -101,7 +101,7 @@ Après validation de la cible et de l’énergie, payer les coûts et ramener le
 
 ## Aventure · 2c.1
 
-Le [parcours de test](EXPLORATION.md) utilise le catalogue de groupes et les trois classes. Le Sonneur noyé est réservé au beffroi après réponse au puits. Son cycle remplace le glas par deux coups de 5. Chaque salle de combat repart du deck de l’incarnation avec ses exemplaires, sa vie et son or. Les statuts, armures, Pactes, crédits et incantations du combat précédent ne sont pas transférés. Le journal n’avance aucune phase.
+Le [parcours de test](EXPLORATION.md) utilise le catalogue de groupes et les trois classes. Le Sonneur noyé est réservé au beffroi après réponse au puits. Les anciennes cartes v1 à v4 gardent le glas à deux coups de 5. Sur la v5, le [Glas des profondeurs](BESTIAIRE.md#sonneur-noyé) frappe quatre fois pour 3 dégâts par impact avant Rage. Les [deux autres combats événementiels](Veille-3a3.md) peuvent être évités. Chaque salle de combat repart du deck de l’incarnation avec ses exemplaires, sa vie et son or. Les statuts, armures, Pactes, crédits et incantations du combat précédent ne sont pas transférés. Le journal n’avance aucune phase.
 
 ## Rencontres · 2b.8
 

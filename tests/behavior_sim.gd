@@ -1,6 +1,6 @@
 extends SceneTree
 
-# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4]
+# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4|5]
 # Un départ par graine et par cellule, toujours en mémoire. Les profils
 # partagent des graines. Ne pas les compter comme des échantillons indépendants.
 const Pilot = preload("res://src/behavior_pilot.gd")
@@ -15,7 +15,7 @@ func _initialize() -> void:
 	if not OS.is_debug_build() or options.is_empty():
 		printerr("Godot avec assertions requis. Arguments attendus : ",
 			"[nombre > 0] [première graine > 0] [all|beginner|intermediate|experienced] ",
-			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4]")
+			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4|5]")
 		quit(1)
 		return
 	print("Abbaye v",options.version," · Cloche fendue · graines ",options.first," à ",options.first+options.count-1,
@@ -47,7 +47,7 @@ func _initialize() -> void:
 		printerr(interrupted," arrêt(s) technique(s) sur ",departures," départs. Campagne incomplète.")
 		quit(1)
 		return
-	print("OK / Abbaye ",("3a.1b" if options.version == 3 else "3a.2")," · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
+	print("OK / Abbaye ",{3:"3a.1b",4:"3a.2",5:"3a.3"}[options.version]," · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
 	quit(0)
 
 static func parse(args: PackedStringArray) -> Dictionary:
@@ -62,7 +62,7 @@ static func parse(args: PackedStringArray) -> Dictionary:
 	if defaults[2] != "all" and defaults[2] not in Pilot.PROFILES: return {}
 	if defaults[3] != "all" and defaults[3] not in HEROES: return {}
 	if defaults[4] not in ["summary","runs","trace"]: return {}
-	if defaults[5] not in ["3","4"]: return {}
+	if defaults[5] not in ["3","4","5"]: return {}
 	return {"count":count,"first":first,"profile":defaults[2],"hero":defaults[3],"output":defaults[4],
 		"version":int(defaults[5])}
 
@@ -113,13 +113,18 @@ static func run_one(n: int, hero: int, profile: String, trace := false,
 		row.depth = depth
 		row.path.append(id)
 		observe(row,pilot,trace)
-		if j.state.mode == "scene":
+		# L’inspection peut laisser un second choix. Une scène peut aussi
+		# déclencher le combat du lieu sans avancer d’un rang.
+		for attempt in 2:
+			if j.state.mode != "scene": break
 			var index := pilot.scene_choice(j)
+			var wallet: int = j.state.gold
 			if not j.choose(index): return stop(row,"Option refusée")
 			row.hp = j.state.hp
-			row.purchases += int(j.visit.options[index].get("price",0) > 0)
+			row.purchases += int(j.state.gold < wallet)
 			observe(row,pilot,trace)
-			continue
+		if j.state.mode == "map": continue
+		if j.state.mode != "combat": return stop(row,"Événement non résolu")
 		var f := j.fight
 		row.fights += 1
 		row.elites += int(j.room.kind == "elite")

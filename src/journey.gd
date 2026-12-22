@@ -3,6 +3,7 @@ extends RefCounted
 const Map = preload("res://src/abbey.gd")
 const Rewards = preload("res://src/rewards.gd")
 const C = preload("res://src/combat.gd")
+const Events = preload("res://src/event_journey.gd")
 var book
 var run: Dictionary
 var state: Dictionary
@@ -27,6 +28,7 @@ func start(departure: Dictionary, version := Map.VERSION) -> bool:
 	state = {"world":world,"path":[Map.START],"mode":"map","hp":initial.hp,"max_hp":initial.max_hp(),
 		"gold":initial.gold,"bounty":0,"facts":[],"journal":[],"quest":"","visits":{}}
 	book.active.journey = state
+	if version >= 5: state.fragments = {}
 	book.active.erase("combat")
 	book.history.back().adventure = true
 	sync_wallet()
@@ -83,21 +85,14 @@ func travel(id: String) -> bool:
 	state.visits[id] = {}
 	sync_wallet()
 	if room.has("base"):
-		visit.encounter = Map.encounter(room,state.facts)
-		visit.bounty_before = state.bounty
-		visit.seed = Map.local_seed(run.seed,"combat",id)
-		var departure := run.duplicate(true)
-		departure.encounter = visit.encounter
-		departure.formation = Map.E.group(visit.encounter).positions
-		fight = C.new(departure,visit.seed,book.active.deck)
-		fight.hp = state.hp
-		fight.gold = state.gold
-		fight.bounty_gold = state.bounty
-		fight.metrics = book.history.back().metrics.duplicate()
-		book._fight = fight
-		state.mode = "combat"
-		return book.record(fight)
+		if id == Map.END and "rusty_clapper" in state.facts:
+			visit.result_text = Events.BELL
+			state.journal.append("Le Grand Sonneur reconnaît le battant. "+Events.BELL)
+		return begin_encounter(Map.encounter(room,state.facts))
 	state.mode = "scene"
+	if room.get("scene") in Events.SCENES:
+		Events.open(self)
+		return true
 	if room.has("scene"):
 		var event: Dictionary = Map.data.events[room.scene]
 		visit.options = event.choices.duplicate(true)
@@ -118,9 +113,31 @@ func travel(id: String) -> bool:
 					{"label":"Prendre l’aumône · +10 PO","gold":10,"note":"Tu emportes dix pièces."}]
 	return true
 
+func begin_encounter(key: String) -> bool:
+	visit.encounter = key
+	visit.bounty_before = state.bounty
+	visit.seed = Map.local_seed(run.seed,"combat",state.path.back())
+	var departure := run.duplicate(true)
+	departure.encounter = key
+	departure.formation = Map.E.group(key).positions
+	fight = C.new(departure,visit.seed,book.active.deck)
+	fight.hp = state.hp
+	fight.gold = state.gold
+	fight.bounty_gold = state.bounty
+	fight.metrics = book.history.back().metrics.duplicate()
+	if Events.FRAGMENTS.has(key):
+		fight.configure_event({"known_secret":book.profile.events.get("knocks",false),
+			"reduced_theft":key == "faceless_brother" and visit.get("success",false),
+			"extra_energy":key == "last_faithful" and visit.get("success",false)})
+	book._fight = fight
+	state.mode = "combat"
+	return book.record(fight)
+
 func choose(index: int) -> bool:
 	if state.mode != "scene" or index < 0 or index >= visit.options.size():
 		return false
+	if room.get("scene") in Events.SCENES:
+		return Events.choose(self,index)
 	var choice: Dictionary = visit.options[index]
 	if choice.get("price",0) > state.gold:
 		return false
@@ -130,6 +147,8 @@ func choose(index: int) -> bool:
 		# Le changement de mode, l’exemplaire et les 30 PO font partie du même enregistrement.
 		C.Instance.create(book.active.deck, choice.curse)
 	var note: String = choice.note
+	if state.world.version >= 5 and room.get("scene") == "candles":
+		note += " "+Events.CANDLES
 	visit.choice = index
 	if choice.has("fact"):
 		state.facts.append(choice.fact)
@@ -159,6 +178,8 @@ func record() -> bool:
 	state.hp = fight.hp
 	state.gold = fight.gold
 	state.bounty = fight.bounty_gold
+	if visit.encounter == "drowned_bell" and fight.heard_knocks():
+		book.profile.events.knocks = true
 	sync_wallet()
 	if not book.record(fight):
 		return false
@@ -171,6 +192,7 @@ func record() -> bool:
 	book.active.deck = fight.deck.duplicate(true)
 	book.active.erase("combat")
 	book._fight = null
+	if state.world.version >= 5: Events.victory(self)
 	if room.kind == "boss":
 		state.mode = "complete"
 		return book._finish("world_test")
@@ -179,7 +201,7 @@ func record() -> bool:
 		visit.revelation = "Le registre du noyé porte le nom de la fillette, rayé aujourd’hui." if "appel_repondu" in state.facts else "La corde nouée révèle le nom brodé au poignet du Sonneur, « Agathe »."
 		state.journal.append(visit.revelation)
 	# La catégorie de salle est indépendante du groupe réutilisé par le laboratoire.
-	var category: String = "ordinary" if room.kind == "combat" else room.kind
+	var category: String = "ordinary" if room.kind in ["combat","event"] else room.kind
 	var rewards := Rewards.new(fight.catalog,run.hero.id)
 	var loot := rewards.generate(run.seed,state.world.world,state.path.back(),category,
 		fight.stats().luck,fight.formation.initial)
@@ -235,6 +257,9 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	if (s.mode == "combat") != active.has("combat") or s.visits.size() != s.path.size()-1:
 		return false
 	var cursed := false
+	var grants := {}
+	var purified := false
+	var spent := false
 	for i in range(1,s.path.size()):
 		var id = s.path[i]
 		if id not in Map.exits(s.world,s.path[i-1],s.facts) or not s.visits.get(id) is Dictionary:
@@ -242,8 +267,15 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 		var r: Dictionary = s.world.rooms[id]
 		var v: Dictionary = s.visits[id]
 		var mode: String = s.mode if id == s.path.back() else "map"
-		if r.has("base"):
-			if mode == "scene" or v.get("encounter") != Map.encounter(r,s.facts) or v.get("seed") != Map.local_seed(entry.seed.to_int(),"combat",id):
+		var special: bool = r.get("scene") in Events.SCENES
+		if special:
+			if not Events.valid_visit(r.scene,id,v,entry,mode,cursed): return false
+			if v.has("offering"): grants[id] = "last_faithful"
+			if v.has("choice") and v.options[v.choice].action == "confess" and v.success:
+				purified = true
+			if not v.has("encounter"): continue
+		if r.has("base") or special:
+			if mode == "scene" or (not special and v.get("encounter") != Map.encounter(r,s.facts)) or v.get("seed") != Map.local_seed(entry.seed.to_int(),"combat",id):
 				return false
 			if mode == "combat":
 				if v.has("loot") or v.has("offers") or v.has("reward"): return false
@@ -254,7 +286,11 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 					var formation: Dictionary = active.combat.formation
 					if formation.get("initial") != Map.E.group(v.encounter).positions: return false
 			elif v.has("loot"):
-				if not Rewards.valid(v,entry,id,r.kind,catalog,mode,s.world.world): return false
+				if not Rewards.valid(v,entry,id,"combat" if special else r.kind,catalog,mode,s.world.world): return false
+				if Events.FRAGMENTS.has(v.encounter): grants[id] = v.encounter
+				if v.has("flame_heal"):
+					if spent or "last_faithful" not in grants.values() or not v.flame_heal is int or v.flame_heal not in range(1,16): return false
+					spent = true
 				if s.world.version >= 3 and (v.loot.version != Rewards.rules.version or v.loot.get("provisional",false)):
 					return false
 			# Depuis la v3, chaque victoire exige un reçu. Seules les anciennes offres peuvent encore payer à la prise.
@@ -284,5 +320,10 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 				if event.choices.any(func(o): return o.has("test")) and v.get("roll") != Map.local_seed(entry.seed.to_int(),"event",id)%6+1:
 					return false
 	if cursed != ("souvenir_noye" in s.facts): return false
+	if s.world.version >= 5:
+		if grants != s.get("fragments") or grants != entry.get("fragments",{}): return false
+		if purified != ("purified" in s.facts) or spent != ("flame_spent" in s.facts): return false
+		for model in Events.FACTS:
+			if (Events.FACTS[model] in s.facts) != (model in grants.values()): return false
 	var copies: Array = active.deck.instances.filter(func(item): return item.card_id == "curse.drowned" and not item.get("temporary",false))
-	return copies.size() == int(cursed)
+	return copies.size() == int(cursed and not purified)

@@ -32,6 +32,9 @@ static func display(ui, frame: Control) -> void:
 			if plan.has("block"):
 				intent = "%d dégâts · +%d arm." % [plan.damage,plan.block]
 				detail += "\nGagne aussi %d armure." % plan.block
+			if plan.has("steal_gold"):
+				intent = "%d dégâts · Vol %d PO" % [plan.damage,plan.steal_gold]
+				detail += "\nVole jusqu’à %d PO si tu perds des PV réels. Tu récupères l’or à sa mort." % model.actions.rogue.steal_gold
 			if plan.get("restore",false):
 				intent = "%d dégâts · rend les vols" % plan.damage
 				detail += "\nAprès la frappe, restitue tous les points volés."
@@ -70,6 +73,9 @@ static func display(ui, frame: Control) -> void:
 		elif plan.get("bind",false):
 			intent = "Entrave · −1 énergie"
 			detail = "\nAu début de ton prochain tour. Plusieurs Entraves ne se cumulent pas."
+		elif plan.has("first_rage"):
+			intent = "Armure +%d · Rage +%d" % [plan.block,plan.rage]
+			detail = "\nPremier Reflux exécuté, +%d Rage. Les suivants accordent +%d Rage chacun." % [plan.first_rage,plan.later_rage]
 		elif plan.has("rage"):
 			intent = "Rage +%d" % plan.rage
 			if plan.has("self_loss"):
@@ -82,6 +88,9 @@ static func display(ui, frame: Control) -> void:
 			detail = "\n" + Combat.Statuses.catalog()[plan.status].description
 		elif plan.has("block"):
 			intent = "Armure +%d" % plan.block
+			if plan.get("cleanse",false):
+				intent += " · Dissipation"
+				detail = "\nRetire tous ses malus, Contrat compris. Le vol de caractéristique reste actif."
 			if plan.has("resistance"):
 				intent = "Arm. +%d · Résist. %d" % [plan.block,plan.resistance]
 				detail = "\n" + Combat.Statuses.catalog().resistance.description
@@ -98,12 +107,29 @@ static func display(ui, frame: Control) -> void:
 			detail = "\nTransformation · remplace cette action sans attaquer."
 			if ui.known_transformation:
 				detail += "\nLibère un corps, gagne 2 Rage et passe en phase 2."
+		elif plan.has("heal") and unit.model == "last_faithful":
+			intent = "Prière · Soin +%d PV" % plan.heal
+			detail = "\nLe soin ne peut dépasser %d PV." % model.max_hp
+		elif plan.get("intent") == "listen":
+			intent = "Écouter"
+			detail = "\nIl reconnaît les trois coups. Une nouvelle attaque rompra son attention."
 		elif plan.has("failed"):
 			intent = "Cible perdue" if plan.failed else ("Soin +%d" % plan.heal if plan.has("heal") else "Retire Poison") + " → n°" + str(field.find(plan.target).slot+1)
 		elif plan.has("pass"):
 			intent = "Passe son action"
 		if plan.has("name") and not plan.has("effects"):
 			detail = "\n" + plan.name + detail
+		if unit.model == "drowned_bell" and unit.ai.known_secret and not unit.ai.heard:
+			if unit.ai.knocks <= 3:
+				intent += "  " + "●".repeat(unit.ai.knocks) + "○".repeat(3-unit.ai.knocks)
+			detail += "\nTrois attaques qui le touchent dans le même tour le font écouter, une fois par combat."
+			if unit.ai.knocks > 3: detail += "\nSon attention est rompue pour ce tour."
+		if unit.model == "faceless_brother":
+			if unit.ai.stolen_gold > 0: detail += "\nOr retenu jusqu’à sa mort · %d PO" % unit.ai.stolen_gold
+			if plan.get("intent") == "imitate":
+				detail += "\nIl imite ta classe. Sa prochaine attaque sera %s." % model.actions[unit.ai.mimic].name
+		if unit.model == "last_faithful" and plan.get("intent") == "extinguish":
+			detail += "\nIl éteint sa flamme et renonce à ses soins."
 		if unit.model == "choir_knight":
 			detail += "\nBriser toute son armure avec une attaque lui applique Vulnérabilité 1."
 		if unit.model == "name_devourer":

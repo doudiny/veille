@@ -2,6 +2,16 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Lot 3a.3 validé et intégré sur `main`
+
+Le [guide de recette](Veille-3a3.md) regroupe les changements, les commandes et les graines sur la base documentaire `9ab7662`. Les trois agents ont livré les rencontres, leurs animations et les contrôles. La carte v5 garde les anciennes aventures dans leur version. Le bestiaire donne accès aux trois duels par **Événements**. Les fragments sont conservés pour 3b.
+
+Les quatre suites ciblées passent sur la copie intégrée. Les contrôles portent sur 1 000 cartes, les reprises, 406 poses et les interactions aux trois tailles. Les 900 parcours intermédiaires donnent 397 victoires, sans retouche d’équilibrage. Le journal du pilote consigne la régression générale et l’empreinte testée.
+
+Le joueur valide le lot et demande son intégration sur `main`. Les 67 fichiers de la livraison ont été comparés à la copie de travail avant l’actualisation du suivi. Le pilotage local est clos et les quatre copies sont conservées. Avec Godot 4.8 stable, `--headless --quit` puis `--headless --script tests/check.gd` passent sur la base (34 marqueurs OK), puis après transfert et `--headless --import` (37 marqueurs OK). Codes 0, aucun avertissement ni erreur. Les [scénarios et graines de QA](Veille-3a3.md) correspondent à la recette de la copie d’intégration.
+
+**Suite à discuter.** Le [retour du joueur](DECISIONS.md#réception-de-la-carte-v5--3a3) porte sur le gain exclusif des combats évitables, les impacts et le dernier geste. En aventure, [la sauvegarde et le changement de vue](../../src/main.gd) peuvent masquer la scène avant la présentation de l’action finale. Distinguer la validation immédiate du résultat et le moment où le dialogue apparaît. La conception des [finales de 3a.4](BESTIAIRE.md#boss-du-monde-1) reste à préciser. Aucun nouveau lot lancé.
+
 ## 22 décembre 2026 · Conception du Frère sans visage pour 3a.3
 
 Le joueur valide [le Frère sans visage](BESTIAIRE.md#frère-sans-visage), sa [direction artistique](ART_DIRECTION.md#frère-sans-visage) et [l’option A du fragment Souvenir](DECISIONS.md#frère-sans-visage--3a3), qui rend une carte de la défausse à la main à son coût normal. Les [deux tests du confessionnal](BESTIAIRE.md#le-confessionnal) sont validés. L’Intelligence détermine l’ampleur du vol initial. Seule une réussite en Charisme accorde la purification et le soin. Le [passeur](EXPLORATION.md#la-corde-des-absents) utilise déjà un D6 sauvegardé. Le confessionnal et le Frère restent à développer.
