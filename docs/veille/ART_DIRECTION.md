@@ -63,6 +63,26 @@ La carte ressemble à une note du Fossoyeur sur la garde d’un registre funéra
 
 Scène logique de 1280 × 720. Réserver le bas aux cartes et l’espace au-dessus des têtes aux intentions individuelles. Vérifier à un, trois et cinq ennemis. Stabiliser ligne de sol et cadres de ciblage pendant la respiration. Animer les articulations, dessiner les poses qui modifient la silhouette et vérifier la prise des accessoires. Prévoir une présentation immobile.
 
+### Frère sans visage
+
+**Direction validée le 22 décembre 2026 pour [3a.3](BESTIAIRE.md#frère-sans-visage), à réaliser.** Moine anormalement grand et maigre, légèrement courbé. Des coulures de cire ivoire marquent sa robe monastique noire. Deux creux à peine visibles suggèrent les yeux sur un visage lisse. Garder à l’Abbé sans visage la stature imposante et la mitre cérémonielle.
+
+La respiration est presque imperceptible. Au moment du vol, la tête s’incline. Des lettres d’encre accompagnent les murmures de la confession. À la transformation, les deux mains façonnent lentement la cire du visage. Vérifier le côté de chaque pouce, la continuité des poignets avec les manches et les prises pendant tout le geste. Garder la robe reconnaissable dans chaque imitation.
+
+| Corps actuel imité | Détail visible en combat |
+|---|---|
+| Guerrier | Épaulière et épée grossièrement façonnées dans la cire. |
+| Mage | Fissures lumineuses et éclats de cristal. |
+| Pilleur de tombes | Capuche déformée et lame recourbée. |
+
+Le [Visage de cire](BESTIAIRE.md#victoire-au-confessionnal) obtenu après le combat évoque la dernière incarnation décédée. Avant la première mort, il reste entièrement lisse.
+
+### Dernier fidèle
+
+**Direction validée le 22 décembre 2026 pour [3a.3](BESTIAIRE.md#dernier-fidèle).** Ancien chevalier religieux voûté, presque agenouillé. Armure de fer sous la cire blanche, visage humain émacié, longue lance cérémonielle et petite lanterne suspendue contre la poitrine. La lumière chaude vacille.
+
+À 38 PV ou moins, il éteint sa mèche. La cire se fissure et tombe par plaques tandis qu’il se redresse. La lumière chaude disparaît. Dessiner les deux prises de lance, pouces opposés et poignets attachés aux avant-bras, puis accélérer les attaques. Contrôler les poses de transition et de retour au repos.
+
 ## Essai des adversaires de l’abbaye
 
 **Révision du 22 décembre 2026.** Le joueur demande de partir du [Guetteur](../../veille_visuals/watch.png), conservé à l’identique avec sa lanterne. Les douze autres modèles du [bestiaire](BESTIAIRE.md) partagent un dessin commun au portrait et au combat, validé après correction des mains. Comparer la silhouette, les plis très noirs et les accents de lumière, puis la préparation, la frappe et le retour à l’appui.

@@ -87,9 +87,151 @@ Les groupes et les synergies assurent la progression. Un même modèle garde ses
 
 Chacun de ces trois adversaires laisse un corps. Une victoire ajoute le gain narratif aux récompenses ordinaires. Les branches pacifiques et leurs effets dépendent du scénario.
 
-- **Sonneur noyé, 58 PV.** Trois coups en réponse au puits le réveillent au beffroi, étape 8. Écoulement à 6 et Faiblesse 1, Inspiration pour 8 armure, Glas des profondeurs à 4 × 3, Reflux pour 1 Rage et 6 armure. Une fois dans le combat, exactement trois cartes d’attaque lui infligeant des dégâts dans un tour remplacent l’action par Écouter, sans attaque. Battant rouillé et fragment garanti Écho des profondeurs à la place du tirage. **Le prototype de quête en aventure reste à 28 PV** avec son cycle historique. Prévoir une migration avant de le remplacer.
-- **Frère sans visage, 64 PV, fragment Souvenir.** Le confessionnal du cloître peut mener au combat. Confession forcée vole 3 au meilleur score, Jugement inflige 10, Faux témoignage ajoute à la défausse une **Culpabilité** (1 énergie pour l’épuiser, −3 PV si elle reste en main en fin de tour, temporaire), Absolution donne 10 armure et dissipe ses malus. À 32 PV ou moins, Emprunt d’identité consomme une action. Alterner défense à 8 armure et attaque copiée du Guerrier (12 et 6 armure), du Mage (5 × 3) ou du Pilleur (9 et vol de 10 PO). Le Visage de cire évoque une incarnation passée si elle existe.
-- **Dernier fidèle, 76 PV, fragment Dernière bénédiction.** Éteindre trois cierges peut provoquer le combat, trois offrandes permettent une rencontre pacifique. Rempart sacré pour 12 armure (35 %), Lance du fidèle à 12 (40 %) ou Prière pour 6 PV (25 %). À 38 PV ou moins, il éteint sa flamme, gagne 3 Rage et perd ses soins. Ensuite, Désespoir à 12 (50 %), Frénésie à 3 × 3 (30 %) ou Dernier serment à 8 et 8 armure (20 %). La dernière flamme restaure 15 PV à la première fin de combat sous 25 % des PV maximum de chaque monde.
+### Sonneur noyé
+
+**Jouable sur main au 22 décembre 2026.** Dans *La corde des absents*, répondre par trois coups au puits (2a) puis rejoindre le beffroi (8a) remplace le groupe ordinaire par le Sonneur noyé seul. Le [prototype à 28 PV](../../data/enemies.json) alterne Lever le battant (5 armure), Glas englouti (2 coups de 5) et Reprendre son souffle (passe son tour). Les aventures déjà commencées gardent cette version.
+
+**Conception validée pour 3a.3.** Garder le puits et le beffroi facultatifs, les chemins et les autres choix du journal. Dans les nouvelles aventures, le Sonneur noyé a **58 PV**, laisse un corps et répète ce cycle fixe.
+
+| Tour du cycle | Intention | Effet avant modificateurs |
+|---|---|---|
+| 1 | Écoulement | 6 dégâts et Faiblesse 1. Les attaques du joueur infligent 25 % de dégâts en moins à son prochain tour. |
+| 2 | Inspiration | Gagne 8 armure. |
+| 3 | Glas des profondeurs | 4 impacts de 3 dégâts chacun. |
+| 4 | Reflux | Gagne 6 armure et **1 Rage au premier Reflux, puis 2 à chaque Reflux suivant**. |
+
+Chaque charge de Rage ajoute 1 dégât par impact avant les multiplicateurs, jusqu’à la fin du combat. Seul le gain de charges du Sonneur noyé change. Sans interruption, les quatre premiers cycles commencent à 0, 1, 3 et 5 charges. Écoulement inflige alors 6, 7, 9 et 11 dégâts, et le Glas **12, 16, 24 et 32** avant protection.
+
+#### Le secret des trois coups
+
+Une fois par combat, terminer un tour avec exactement trois attaques ayant infligé des dégâts au Sonneur remplace son action par **Écouter**. Le joueur peut ainsi reproduire sa réponse au puits.
+
+- Compter chaque carte d’attaque une fois par utilisation si elle entame l’armure ou les PV du Sonneur. Une attaque gratuite ou de zone compte aussi. Plusieurs impacts d’une même attaque comptent pour un seul coup. Compter un sort offensif différé au tour où il inflige ses dégâts. Exclure poison, ripostes et passifs.
+- Dès le troisième coup, l’intention affiche Écouter. La cloche s’immobilise, le Sonneur incline la tête et trois coups étouffés retentissent. L’infobulle indique « Il reconnaît les trois coups. Une nouvelle attaque rompra son attention. »
+- Un quatrième coup valide dans le même tour rétablit l’intention initiale et laisse le secret disponible pour un autre tour. Les cartes sans attaque ne rompent pas l’écoute.
+- Consommer le secret seulement si Écouter se réalise. L’action prévue est entièrement sautée et le cycle avance. Interrompre Reflux empêche le gain d’armure et de Rage. Pour les essais, compter uniquement les Reflux exécutés. Si le premier est interrompu, le prochain accorde encore 1 Rage.
+- Garder le secret caché avant sa découverte. À la première interruption réussie, mémoriser la découverte sur le profil. Afficher alors trois marques discrètes dans l’intention lors des rencontres suivantes. Prévoir son inscription ultérieure au Registre des disparus.
+
+#### Victoire et suite de la quête
+
+Conserver la révélation du [journal](../../src/journey.gd) « Le registre du noyé porte le nom de la fillette, rayé aujourd’hui. » Si le Sonneur a effectivement écouté pendant ce combat, ajouter « Sous son nom, trois mots ont été inscrits d’une main tremblante. *Elle répond encore.* » Cette découverte n’accorde aucun gain mécanique supplémentaire.
+
+- **Récompenses ordinaires** · 10 à 15 PO et une carte au choix parmi trois, avec possibilité de passer.
+- **Écho des profondeurs** · Fragment garanti à la place du tirage ordinaire de 30 %. En 3a.3, enregistrer le gain et le conserver à la reprise. En [3b](ROADMAP.md#fragments-dâme--dès-la-première-incarnation), l’activation sur un ennemi infligera **18 dégâts si le joueur a joué exactement trois attaques ce tour au moment de l’activation, sinon 6**. Le fragment compte les attaques jouées, même si elles n’ont infligé aucun dégât à la cible.
+- **Battant rouillé** · Objet de quête sans emplacement d’équipement. Le conserver jusqu’à la fin de l’incarnation, sauf transformation narrative. « Un lourd morceau de bronze rongé par l’eau. Lorsque vous le portez à votre oreille, vous entendez quelqu’un frapper contre une paroi. »
+
+Si le joueur porte le Battant rouillé, le Grand Sonneur le reconnaît avant le combat. « Où avez-vous trouvé cela ? » puis « Je lui avais pourtant ordonné de ne jamais répondre. » Cette réplique ne modifie aucune valeur de combat. Une transformation du Battant après la victoire, en lien avec les Archives, reste une piste.
+
+**À vérifier en 3a.3.** La reprise conserve l’intention, les coups comptés dans le tour, l’usage du secret et la progression de Reflux. Ni la réouverture du journal ni le chargement ne modifient une offre figée ou ne versent deux fois un gain. Comparer les combats avec et sans interruption pour les trois classes avant l’équilibrage de 3a.5.
+
+### Frère sans visage
+
+**Conception validée le 22 décembre 2026 pour 3a.3.** Le Frère sans visage, 64 PV et un corps, attend sa réalisation. Le [confessionnal du cloître](#le-confessionnal) et le duel sont absents de l’aventure et de la galerie. Le Frère imite le corps actuel. Le masque qu’il laisse à sa mort rappelle une incarnation passée. L’[Abbé sans visage](#abbé-sans-visage--175-pv--fragment-souvenir--fiche) est un boss distinct prévu en 3a.4.
+
+#### Le confessionnal
+
+Placer le confessionnal sur une branche facultative du cloître, entre les étapes 6 et 10, une fois dans le monde. Annoncer les conséquences avant que le joueur confirme.
+
+> Un confessionnal de bois noir occupe le fond du couloir. Derrière la grille, quelqu’un respire.
+>
+> Tu t’assieds. Avant même que tu ouvres la bouche, une voix commence à réciter tes péchés.
+>
+> C’est ta voix.
+
+**Jets validés.** Reprendre le [D6 du passeur](EXPLORATION.md#la-corde-des-absents). Fixer le dé de l’événement à l’entrée et le garder secret jusqu’à la confirmation. Afficher à l’avance la caractéristique, les bonus applicables, le seuil et les deux issues. Résoudre uniquement le test du choix confirmé. Conserver le résultat à la reprise, y compris si le joueur consulte le journal.
+
+Le joueur peut **quitter le confessionnal** librement, sans test ni effet. Pour confesser une faute, il doit avoir au moins une Malédiction permanente dans son deck et choisir l’exemplaire concerné avant de confirmer.
+
+| Choix | Test | Réussite | Échec |
+|---|---|---|---|
+| Écouter jusqu’au bout | Intelligence + D6 ≥ 14 | Le combat commence. Le Frère vole 1 point à l’ouverture. | Le combat commence avec le vol normal de 3 points. |
+| Confesser une faute | Charisme + bonus de dialogue + D6 ≥ 13 | Retirer la Malédiction choisie pour le reste de l’incarnation et récupérer 6 PV, dans la limite du maximum. | La Malédiction reste dans le deck. Aucun soin. |
+
+#### La confession et l’emprunt d’identité
+
+**Phase 1.** Ouvrir avec Confession forcée une seule fois, puis répéter les trois actions suivantes dans l’ordre.
+
+| Ordre | Intention | Effet |
+|---|---|---|
+| Ouverture | Confession forcée | Vole 1 point à la caractéristique effective la plus élevée si le test d’Intelligence a réussi, 3 en cas d’échec. Appliquer les [règles du Copiste](#lot-3a2) pour les égalités, le plancher de zéro et la Vitalité. Le vol persiste pendant la transformation. Tout restituer à la mort du Frère, sans soin. |
+| 1 | Jugement | Inflige 10 dégâts. |
+| 2 | Faux témoignage | Ajoute à la défausse une **Culpabilité** (Malédiction temporaire, 1 énergie pour l’épuiser, perte de 3 PV hors armure si elle reste en main en fin de tour). La défausser avant ce contrôle évite la perte. |
+| 3 | Absolution | Gagne 10 armure et retire tous ses statuts négatifs, dont le Poison restant, la Faiblesse, la Vulnérabilité et le Contrat. Le vol de caractéristique reste actif. |
+
+**À 32 PV ou moins**, Emprunt d’identité remplace immédiatement l’intention en cours, même Absolution. La transformation consomme cette action entière. Le joueur peut ainsi empêcher une purification annoncée.
+
+> Le Frère porte ses mains à son visage. Ses doigts s’enfoncent dans une matière qui ressemble à de la cire chaude. Lentement, il se façonne tes traits.
+>
+> « Voilà. Je me souviens. »
+
+**Phase 2.** Commencer par l’attaque de la classe actuelle, puis alterner avec une défense à 8 armure. Les valeurs de base sont fixes, indépendantes des caractéristiques du joueur. Voir les [trois silhouettes](ART_DIRECTION.md#frère-sans-visage).
+
+| Classe imitée | Attaque | Effet |
+|---|---|---|
+| Guerrier | Force empruntée | Inflige 12 dégâts et gagne 6 armure. |
+| Mage | Savoir emprunté | Inflige 5 impacts de 3 dégâts chacun. |
+| Pilleur de tombes | Larcin emprunté | Inflige 9 dégâts. Si le joueur perd au moins 1 PV réel, dérobe jusqu’à 10 PO disponibles. |
+
+**Or dérobé.** Afficher le montant possible dans l’intention avec une bourse. L’armure et les PV temporaires peuvent empêcher le vol. Chaque attaque qui entame les PV réels peut prélever de nouveau, sans rendre le solde négatif. Les sommes retenues par le Frère sont indisponibles pour l’Avarice et les mises. À sa mort, les restituer intégralement une seule fois, séparément du butin.
+
+#### Victoire au confessionnal
+
+- **Récompenses ordinaires** · 10 à 15 PO et une carte au choix parmi trois, avec possibilité de passer. Le Frère laisse un corps.
+- **Fragment Souvenir, option A** · Gain garanti en remplacement du tirage ordinaire à 30 %. Enregistrer le gain en 3a.3. En [3b](ROADMAP.md#fragments-dâme--dès-la-première-incarnation), choisir une carte de la défausse et reprendre cet exemplaire en main à son coût normal. Défausse vide, activation impossible. Annulation ou cible invalide, aucun fragment consommé. Cet effet est commun aux sources du fragment Souvenir. Il est accessible dès la première incarnation, indépendamment des [souvenirs du Fossoyeur](ROADMAP.md#souvenirs--après-la-cinquième-mort).
+- **Visage de cire** · Objet de quête garanti, sans emplacement d’équipement, conservé jusqu’à la fin de l’incarnation. Évoquer la dernière incarnation réellement décédée dans la [chronique](../../src/chronicle.gd), avec son peuple, sa classe et la cause de sa mort lorsque ces données existent. Ignorer les abandons et les victoires. Si aucune mort n’est enregistrée, le masque reste lisse.
+
+Exemple pour un Guerrier nain décédé, si le corps actuel est imberbe.
+
+> Une barbe tressée. Un front large. Des paupières closes. Tu reconnais ce visage. Tu te souviens même du poids de cette barbe lorsqu’elle était mouillée. Pourtant, tu n’as plus de barbe.
+
+Avant le premier décès.
+
+> Un masque parfaitement lisse. Lorsque tu détournes le regard, tu entends quelqu’un respirer derrière.
+
+En 3a.4, si le joueur porte le masque, l’Abbé sans visage le reconnaît avant le combat. « Ah. Vous avez retrouvé l’un de vos visages. » Puis « Nous en conservons encore beaucoup d’autres. » Cette rencontre n’accorde aucun bonus de combat.
+
+**À vérifier en 3a.3.** Tester une route où le joueur peut obtenir une Malédiction avant le confessionnal. Pour la confession, vérifier qu’un total de 12 laisse le deck et les PV intacts et qu’un total de 13 retire uniquement l’exemplaire choisi et soigne jusqu’à 6 PV. Pour l’écoute, vérifier le passage de 3 à 1 point volé entre les totaux de 13 et 14. Reprendre chaque issue sans nouveau jet ni double effet.
+
+Vérifier le seuil de 32 PV juste avant Absolution, les trois imitations, un vol entièrement bloqué, une bourse de moins de 10 PO et deux prélèvements suivis d’une reprise. Restituer l’or et verser les récompenses une seule fois. Préserver les anciennes aventures.
+
+### Dernier fidèle
+
+**Conception validée le 22 décembre 2026 pour 3a.3.** Chevalier de 76 PV, un corps en cas de victoire. [Silhouette et transformation](ART_DIRECTION.md#dernier-fidèle). Placer les trois cierges dans la nef, sur une branche facultative entre les rangs 11 et 14.
+
+> Trois cierges brûlent devant un autel dont la statue a été décapitée. Un homme agenouillé prie depuis si longtemps que la cire a recouvert ses épaules. À côté de chaque cierge repose une petite coupelle de cuivre.
+>
+> « Il n’entend plus nos prières. Mais il serait impoli de s’arrêter. »
+
+#### Les trois cierges
+
+Afficher le seuil, les chances et les conséquences avant confirmation. Utiliser le D6 hors combat. Une caractéristique élevée peut garantir la réussite. Figer les jets à l’entrée. Conserver les résultats et l’examen déjà tenté à la reprise.
+
+| Choix | Test | Réussite | Échec |
+|---|---|---|---|
+| Éteindre les trois cierges | DEX + D6 ≥ 14 | Combat avec 1 énergie supplémentaire au premier tour. | Combat normal. |
+| Déposer trois offrandes | CHA + bonus de dialogue + D6 ≥ 13 | Une prière remplace la troisième offrande. Payer 10 PO pour la paix. | Payer 15 PO pour la paix. |
+| Examiner les inscriptions, une fois | INT + D6 ≥ 15 | Accomplir le rituel pacifiquement et gratuitement. | Garder les autres choix, sans nouvel examen. |
+| Respecter son recueillement | Aucun | Repartir librement. | — |
+
+#### Le silence des dieux
+
+- **Dévotion.** Rempart sacré donne 12 armure (35 %), Lance du fidèle inflige 12 dégâts (40 %), Prière soigne 6 PV (25 %), sans dépasser 76. À pleine vie, écarter Prière et répartir les poids au prorata, soit 7/15 et 8/15. Aucune limite de prières consécutives tant qu’il peut se soigner.
+- **À 38 PV ou moins**, la transformation remplace l’intention en cours et consomme toute l’action. « Je vous ai attendu. » Il éteint sa flamme. « J’ai assez attendu. » Il gagne 3 Rage, conserve ses autres statuts et perd définitivement ses soins.
+- **Désespoir dès l’action suivante.** Désespoir à 12 (50 %), Frénésie à 3 × 3 (30 %) ou Dernier serment à 8 et 8 armure (20 %). Avec 3 Rage et avant les autres modificateurs, afficher 15, 3 × 6 ou 11 et 8 armure.
+
+#### La lanterne et la bénédiction
+
+Les deux issues donnent **La dernière flamme** et le fragment garanti **Dernière bénédiction**. Seule la victoire ajoute un corps, 10 à 15 PO et une carte facultative parmi trois. Remplacer le tirage ordinaire de 30 % par le fragment garanti. La paix donne la révélation exclusive sans récompense de combat.
+
+> « Vous êtes le premier à donner quelque chose depuis que les cloches se sont tues. » Il détache de sa poitrine une petite lanterne. « Prenez-la. Je crois que je peux rentrer maintenant. »
+
+**Colporteur.** Conserver ses deux choix habituels. S’il précède le Fidèle, il confie « Trois pour la nef. Comme chaque matin. Il faudra bien qu’un jour quelqu’un lui dise. » Lors d’une résolution pacifique après cette rencontre, demander qui apporte les cierges. « Le même homme depuis trois cents ans. Il refuse toujours que je le paie. » Aucun avantage mécanique.
+
+**La dernière flamme** est une relique unique conservée jusqu’à la fin de l’incarnation. À la première victoire de chaque monde terminée en vie strictement sous 25 % des PV maximum, récupérer automatiquement 15 PV sans dépasser le maximum. Inclure la victoire d’acquisition. Aucun déclenchement à la défaite ni résurrection. Indiquer si elle reste disponible. Recharger à l’entrée du monde suivant.
+
+> Une petite lanterne dont la mèche semble ne jamais se consumer. « Tant qu’une seule lumière demeure, quelqu’un attend encore. »
+
+**Dernière bénédiction, option B.** Enregistrer le fragment et sa provenance en 3a.3. En 3b, l’activer pour récupérer 6 PV et gagner 8 armure. Même pouvoir pour le Fidèle, la Sœur des cendres et la Veuve aux cent cierges.
 
 ## Élites
 
@@ -153,4 +295,4 @@ Sommet du beffroi. Masque de bronze, cloche monumentale sur les épaules, chaîn
 
 ## À préparer avant la carte définitive
 
-Distinguer les essais au deck de départ et la difficulté d’un affrontement de fin de monde avec un deck construit. Les fréquences définitives des groupes restent à éprouver. Le scénario complet, les gains spéciaux, les fragments et le Registre dépassent le lot 3a.2. Les interactions possibles du Battant rouillé avec le Grand Sonneur et du médaillon avec la Veuve restent des pistes narratives. Toute modification des anciennes offres, rencontres et sauvegardes doit prévoir leur relecture.
+Distinguer les essais au deck de départ et la difficulté d’un affrontement de fin de monde avec un deck construit. Les fréquences définitives des groupes restent à éprouver. Le scénario complet, les gains spéciaux, les fragments et le Registre dépassent le lot 3a.2. Le dialogue du Grand Sonneur au sujet du [Battant rouillé](#victoire-et-suite-de-la-quête) est validé. L’interaction du médaillon avec la Veuve reste une piste narrative. Toute modification des anciennes offres, rencontres et sauvegardes doit prévoir leur relecture.

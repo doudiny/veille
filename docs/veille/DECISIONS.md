@@ -4,6 +4,30 @@
 
 ## Décisions à conserver
 
+### Dernier fidèle · 3a.3
+
+Le 22 décembre 2026, le joueur valide les neuf recommandations du [Dernier fidèle](BESTIAIRE.md#dernier-fidèle) et demande le développement des trois rencontres avec les trois agents. Dans la nef, les tests de Dextérité, Charisme ou Intelligence modifient l’ouverture, le prix ou l’accès au rituel gratuit. Les choix pacifiques préservent les PV avant le boss. Le combat ajoute les gains ordinaires. Le colporteur éclaire la scène sans avantage mécanique.
+
+Écarter le soin à pleine vie. La transition à 38 PV consomme l’action et rend visibles les effets de la Rage sur chaque impact. La [transformation du chevalier de cire](ART_DIRECTION.md#dernier-fidèle) marque la perte de sa foi. La dernière flamme soigne 15 PV sous le quart de vie une fois par monde, dès la victoire d’acquisition. Le joueur retient **l’option B pour Dernière bénédiction**, 6 PV et 8 armure, utile même à pleine vie. Enregistrer le gain en 3a.3 et réserver son activation à 3b.
+
+### Frère sans visage · 3a.3
+
+Le 22 décembre 2026, le joueur valide le [confessionnal du cloître](BESTIAIRE.md#le-confessionnal), le [combat à 64 PV](BESTIAIRE.md#la-confession-et-lemprunt-didentité) et la [direction artistique](ART_DIRECTION.md#frère-sans-visage).
+
+Le joueur valide un seul jet selon le choix et garde le départ libre. Écouter déclenche le combat. À partir de 14 en Intelligence + D6, le vol initial passe de 3 points à 1. Pour confesser une faute, le jet détermine la purification elle-même. À partir de 13 en Charisme + bonus de dialogue + D6, la Malédiction permanente choisie est retirée et le joueur récupère jusqu’à 6 PV. **En cas d’échec, la Malédiction reste dans le deck et le joueur ne récupère aucun PV.** Le résultat est conservé à la reprise.
+
+Un seul vol de caractéristique préserve les stratégies défensives. Absolution retire tous les malus du Frère, Contrat compris. À 32 PV ou moins, la transformation remplace l’action annoncée et permet donc d’empêcher cette dissipation. L’imitation de la classe actuelle commence par une attaque afin d’éviter deux tours passifs consécutifs. L’or dérobé réduit les moyens du Pilleur en combat. Protéger ses PV empêche le prélèvement et la victoire rend tout l’or retenu.
+
+Le joueur choisit **l’option A pour le fragment Souvenir**. Reprendre en main une carte de la défausse à son coût normal permet à chaque classe de retrouver une action utile sans créer de copie. Le gain garanti remplace le tirage ordinaire pour le Frère en 3a.3. Le pouvoir commun aux sources du fragment relève de 3b. Le [Visage de cire](BESTIAIRE.md#victoire-au-confessionnal) et le futur dialogue de l’Abbé relient les incarnations sans avancer le déblocage des souvenirs du Fossoyeur.
+
+### Sonneur noyé · 3a.3
+
+Le 22 décembre 2026, le joueur valide la [conception du Sonneur noyé](BESTIAIRE.md#sonneur-noyé) à 58 PV pour les nouvelles aventures. Les trois coups du puits deviennent un indice pour interrompre une action de son choix, une fois par combat. Une quatrième attaque qui le touche rétablit son intention et permet de réessayer plus tard. La découverte reste acquise sur le profil. Le complément du journal dépend de l’interruption réussie pendant la rencontre en cours.
+
+Le joueur retient **+1 Rage au premier Reflux, puis +2 à chaque Reflux suivant** pour le Sonneur noyé seul. Ce rythme conserve les deux premiers Glas à 12 et 16 dégâts, puis rend les combats prolongés plus dangereux. Chaque charge continue d’ajouter 1 dégât par impact. La [fiche de combat](BESTIAIRE.md#le-secret-des-trois-coups) précise le cas d’un Reflux interrompu pour les essais.
+
+Le joueur choisit **l’option C pour Écho des profondeurs**. Le fragment garanti infligera 18 dégâts à une cible si exactement trois attaques ont été jouées ce tour lors de l’activation, sinon 6. Ce choix reprend le motif du puits tout en laissant le fragment utilisable les autres tours. Conserver le gain en 3a.3 et réserver l’activation à 3b. Le Battant rouillé donne lieu à un dialogue avec le Grand Sonneur, sans bonus de combat. Les aventures en cours conservent le prototype à 28 PV.
+
 ### Interface de combat · 3a.2b
 
 Le 22 décembre 2026, le joueur valide les [cinq recommandations](Veille-3a2b.md) et demande leur réalisation avec les trois agents. L’éventail animé et le survol à 125 % facilitent la lecture d’une main fournie. Le décor reste visible derrière les cartes. Le halo blanc associe la flèche fine à la silhouette ciblée. Les bulles de parchemin identifient les intentions et leur auteur, y compris en groupe. Les articulations des personnages restent à revoir ultérieurement.

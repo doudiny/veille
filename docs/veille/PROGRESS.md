@@ -2,13 +2,21 @@
 
 État local au 22 décembre 2026 · Godot 4.8 stable
 
+## 22 décembre 2026 · Conception du Frère sans visage pour 3a.3
+
+Le joueur valide [le Frère sans visage](BESTIAIRE.md#frère-sans-visage), sa [direction artistique](ART_DIRECTION.md#frère-sans-visage) et [l’option A du fragment Souvenir](DECISIONS.md#frère-sans-visage--3a3), qui rend une carte de la défausse à la main à son coût normal. Les [deux tests du confessionnal](BESTIAIRE.md#le-confessionnal) sont validés. L’Intelligence détermine l’ampleur du vol initial. Seule une réussite en Charisme accorde la purification et le soin. Le [passeur](EXPLORATION.md#la-corde-des-absents) utilise déjà un D6 sauvegardé. Le confessionnal et le Frère restent à développer.
+
+**Lancement de 3a.3.** Le 22 décembre 2026, le joueur valide [les neuf arbitrages du Dernier fidèle](DECISIONS.md#dernier-fidèle--3a3) et demande le développement des trois rencontres avec les trois agents. Sur `main` à la révision `8d7bff5`, seul le prototype du puits est jouable parmi ces trois adversaires. Le colporteur garde ses deux choix. Les pouvoirs des fragments attendent 3b.
+
+## 22 décembre 2026 · Conception du Sonneur noyé pour 3a.3
+
+Le joueur a validé [le combat à 58 PV, le secret et les récompenses](BESTIAIRE.md#sonneur-noyé). Les [arbitrages](DECISIONS.md#sonneur-noyé--3a3) portent sur la conception. Sur `main` à la révision `8d7bff5`, le prototype à 28 PV reste jouable. Le développement de 3a.3 attend une demande distincte.
+
 ## 22 décembre 2026 · Interface de combat 3a.2b validée sur main
 
 Le joueur a validé les [cinq décisions](Veille-3a2b.md) et demandé le développement avec les trois agents. Le commit documentaire `ddb872f` suit `e3f62e4`. Le joueur a validé la livraison de `3a2b-combat/integration`. L’éventail, les transitions, les bulles et le halo sont désormais sur `main`. Les [ajustements demandés pendant les essais](Veille-3a2b.md#journal-des-ajustements-du-22-décembre-2026) abaissent le plateau, rapprochent la vie et le blocage des combattants et placent les piles sur les côtés. Les catalogues, les règles et les sauvegardes sont conservés.
 
 **Vérification.** Godot 4.8 standard. Sur `main`, les 34 contrôles de régression passent avant et après le transfert. La suite de combat rejouée sur `main` aux trois résolutions produit 138 captures. Les commandes se terminent avec le code 0, sans erreur ni avertissement. La QA a contrôlé les dimensions, les valeurs après un coup et le dégagement des piles. La double connexion du dessin de l’énergie et le calcul du contour en mode sans fenêtre ont été corrigés. [Commandes, graines, vérifications et limites](Veille-3a2b.md#contrôles-reproductibles).
-
-**Prochaine étape proposée.** Examiner avec le joueur les [trois rencontres événementielles](BESTIAIRE.md#rencontres-événementielles) prévues en 3a.3. Le prototype de la quête du puits et ses sauvegardes doivent rester jouables. Le développement de 3a.3 attend une demande distincte.
 
 ## 22 décembre 2026 · Bestiaire 3a.2 validé sur main
 
