@@ -2,6 +2,10 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Lancement de 3a.6c
+
+Depuis `85d3156`, le joueur valide les [six décisions sur les jets de D20](Veille-3a6c.md) et demande un commit documentaire puis le développement avec les trois agents. Le lot doit conserver le combat, les sauvegardes et les générateurs à résultats identiques. La livraison jouable sera contrôlée dans la copie d’intégration avant réception. Aucun transfert de code sur `main` ni publication demandé.
+
 ## 23 décembre 2026 · Intégration de 3a.6b sur `main`
 
 Le joueur a validé [le lot et ses corrections](Veille-3a6b.md) et demandé un dernier ajustement. Le chiffre du cercle et de la vignette indique les tours restants. Le survol et la flèche désignent toujours l’exemplaire choisi. Un sort prêt dont la cible a disparu affiche « 0 » et sa ligne précise « Prêt » et « À rediriger ». Aucun changement du coût, du délai réel, des tirages ou du format de sauvegarde.
