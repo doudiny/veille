@@ -4,6 +4,12 @@
 
 ## Décisions à conserver
 
+### Artefacts · 3a.6a · 23 décembre 2026
+
+Les [six recommandations](Veille-3a6a.md) sont validées. Varier le départ en proposant un des trois objets historiques et deux autres communs admissibles. Les trois objets historiques rejoignent les récompenses communes. Réunir les possessions sans doublon. Conserver leurs effets, les raretés et les exclusivités d’événements. Reporter la mesure des taux de victoire après les événements et les soins.
+
+La dernière précision du joueur remplace la demande de permanence sur tous les écrans. **Pas de barre sur la carte du monde.** Sur les écrans de combat, d’événement et de récompense, garder la rangée entière dans l’ordre d’acquisition et distinguer le trajet de l’objet reçu de la pulsation de son activation. L’inventaire reste consultable sur la carte.
+
 ### Réception de 3a.5c.2 et nom de classe · 23 décembre 2026
 
 Le joueur valide le lot et confirme **Reliquaire** comme nom de la classe précédemment appelée Mage. Ce choix reprend l’identité visuelle de la classe. Garder `mage` dans les sauvegardes, les identifiants et les chemins de ressources pour préserver les profils, les decks et les offres. Le nom dans les anciens comptes rendus désigne la même classe.

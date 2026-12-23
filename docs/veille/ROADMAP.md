@@ -174,7 +174,7 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.5b.2b · Élites et combats longs · validé | [Compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée) comparé seul à la v7. [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau) et [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservés. [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) avec Sentence à 14 et survol. [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone) avec Rafale à 24 et découverte en combat sans explication au survol. | Comparer les décisions du pilote, dont les priorités à 50/35/15 pour la Matrone. [Détection de deux attaques](PILLEUR-COMBATS.md#cinq-décisions-validées) à 25/60/90 %. Analyser les écarts du Guerrier puis du Reliquaire avec la QA avant tout ajustement. |
 | 3a.5c.1 · [XP de classe](Veille-3a5c1.md) · intégré sur main | Profil, bilan de partie et accès au Reliquaire puis au Pilleur de tombes. | Préserver les anciens profils et le versement unique. |
 | 3a.5c.2 · [Contenus par niveau](Veille-3a5c2.md) · intégré sur main | Paliers des trois classes, légendaires et sept artefacts validés. | Vérifier les offres sur profils débutants et complets. Intégrer le choix des voies au lot 4. |
-| 3a.6a · [Artefacts](#améliorations-de-labbaye) | Fusionner reliques et artefacts de départ. Afficher les possessions et signaler les activations. | Retrouver chaque effet et son origine à la reprise, sans doublon. |
+| 3a.6a · [Artefacts](Veille-3a6a.md) · lancement validé | Fusionner reliques et artefacts de départ. Afficher les possessions et signaler les activations. | Retrouver chaque effet et son origine à la reprise, sans doublon. |
 | 3a.6b · [Incantations et cartes](#améliorations-de-labbaye) | Sigle et survol des incantations, défausse à confirmer, animations de pioche et de défausse. | Permettre une correction avant validation et préserver les tirages. |
 | 3a.6c · [D20](#améliorations-de-labbaye) | Animer les jets. | Montrer le résultat du moteur une seule fois, même après reprise. |
 | 3a.7a et 3a.7b · [Carte de l’abbaye](#améliorations-de-labbaye) | Carte verticale et brume, puis génération de chemins plus organiques. | Tester séparément la lisibilité et l’effet sur les itinéraires. |
@@ -217,10 +217,9 @@ Le joueur valide cet ordre le 23 décembre 2026. Signaler les conséquences sur 
 
 ### 3a.6a · Artefacts
 
-1. Réunir les reliques et les objets de départ dans une seule famille d’**artefacts**. Distinguer l’origine de chaque objet. Préserver les noms propres, les identifiants des sauvegardes et les archives. La composition de l’offre de départ et les objets accessibles ensuite restent à définir.
-2. **Demandes confirmées le 23 décembre 2026.** Tous les artefacts possédés restent visibles ensemble, sur une rangée horizontale permanente en haut de l’écran pendant la traversée. À l’acquisition, une courte animation déplace l’icône depuis la récompense jusqu’à sa place dans la barre. Signaler séparément chaque activation sur son icône. Ne pas plafonner les possessions.
+Les [six décisions du 23 décembre](Veille-3a6a.md) sont validées. Un objet de départ historique et deux autres communs éligibles forment l’offre initiale. Les trois objets historiques deviennent également accessibles en cours d’aventure. Conserver les exclusivités et ne jamais reproposer un objet possédé.
 
-**À trancher avant le lancement.** Déterminer les objets proposés au sanctuaire et leur disponibilité ultérieure, l’ordre et le dimensionnement des icônes quand la rangée se remplit, la consultation des effets et les signaux d’acquisition et d’activation. Une reprise doit retrouver l’objet à sa place sans attribution supplémentaire. Le lot reste en conception.
+Afficher une rangée horizontale adaptative en combat, pendant les événements et les récompenses. Masquer la barre sur la carte du monde et conserver l’accès à l’inventaire. Distinguer l’arrivée en arc de cercle, les activations, les usages dépensés et les compteurs. Préserver les offres, les sauvegardes et les probabilités de rareté.
 
 ### 3a.6b · Incantations et manipulation des cartes
 

@@ -2,6 +2,10 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Lancement de 3a.6a
+
+À partir de `c86bcc7`, le joueur valide les [six décisions sur les artefacts](Veille-3a6a.md) et demande le développement avec les trois agents. La barre doit disparaître sur la carte du monde. Préserver la consultation de l’inventaire. La réception de la version jouable reste distincte du commit documentaire.
+
 ## 23 décembre 2026 · Réception de 3a.5c.2 et renommage du Mage
 
 Le joueur valide [les déblocages des trois classes](Veille-3a5c2.md). Journal du lot `3a5c2-deblocages` clos sur régression à jour. Les 70 fichiers de la livraison sur `35c0168` ont été transférés sur `main` et contrôlés par empreinte avant les changements de nom. Les copies de travail sont conservées.

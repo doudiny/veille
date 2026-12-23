@@ -2,7 +2,7 @@
 
 ## Reprendre une session
 
-**Validé et intégré sur `main`** · [Contenus par niveau, lot 3a.5c.2](Veille-3a5c2.md). Le [Reliquaire](MAGE.md) est le nouveau nom du Mage. Le [lot 3a.6a](ROADMAP.md#3a6a--artefacts) reste en conception. Pour les contrôles et les limites de la livraison, consulter [le suivi](PROGRESS.md).
+**Validé et intégré sur `main`** · [Contenus par niveau, lot 3a.5c.2](Veille-3a5c2.md). Le [Reliquaire](MAGE.md) est le nouveau nom du Mage. Le joueur a validé le lancement du [lot 3a.6a](Veille-3a6a.md) avec les trois agents. Pour les contrôles et les limites de la livraison, consulter [le suivi](PROGRESS.md).
 
 **Validé et intégré sur `main`** · [Expérience de classe, lot 3a.5c.1](Veille-3a5c1.md). Le joueur a validé [l’ordre des lots jusqu’à 3d](ROADMAP.md#ordre-de-réalisation). Le barème et les déblocages rapides sont validés. Un abandon conserve l’XP gagnée.
 
