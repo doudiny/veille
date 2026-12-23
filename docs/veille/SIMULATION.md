@@ -66,6 +66,24 @@ Pour lire le détail d’un trajet, passer par exemple `1 2 intermediate rogue t
 
 ## Comment lire les choix
 
+Voir les analyses du [ciblage face à la Veuve](VEUVE-DECISIONS.md) et du [choix de jouer ou de passer face au Grand Sonneur](SONNEUR-DECISIONS.md). Les variantes sont des essais isolés à l’entrée du boss. Seul le témoin décrit le pilote livré.
+
+Pour la Veuve, la [diversification des stratégies selon l’expérience](VEUVE-DECISIONS.md#cinq-décisions-validées) est validée pour la suite. Préserver les erreurs et les prises de risque. Les probabilités restent à fixer après observation.
+
+Pour le Grand Sonneur, les [deux évolutions du pilote](SONNEUR-DECISIONS.md#six-décisions-validées) sont validées pour un développement ultérieur. Permettre une attaque qui peut déclencher la transition et lever la consigne de passer si l’aperçu de fin de tour reste mortel. Garder des profils distincts. Les seuils du tableau décrivent le témoin actuel.
+
+Pour les [cinq élites](ELITES-DECISIONS.md), compter les décisions de trajet avant de comparer les combats. L’icône ne révèle pas l’identité de l’adversaire. Distinguer les embranchements où l’élite est évitable des situations où toutes les sorties du rang y mènent.
+
+Pour le [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau), le joueur valide un futur essai de reconnaissance occasionnelle du coup qui interrompt l’Exécution par l’intermédiaire. La fréquence reste ouverte. Pour le [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur), il valide un essai distinct qui lève la pénalité de 19 points si une carte de blocage dépense la dernière énergie alors qu’une perte de PV est prévue.
+
+### Reconnaître deux attaques décisives · 3a.5b.2b
+
+Le [diagnostic sur 600 départs du Pilleur](PILLEUR-COMBATS.md) a mesuré une reconnaissance systématique. Le joueur valide pour les trois classes un essai à 25 %, 60 % et 90 % selon l’expérience. Employer les informations accessibles au joueur, avec une décision reproductible sans consommer de tirage du jeu. Réévaluer la main après chaque action. Éviter de compter deux fois une remise, une prime de première attaque ou un bonus de prochain impact. Conserver le témoin pour distinguer les effets des choix du pilote de ceux des nouveaux réglages des ennemis.
+
+Pour les [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux), tester une priorité au Raturier dans 50 % des rencontres du profil intermédiaire. Fixer la tendance une seule fois par combat sans consommer les tirages du jeu. Dans les autres cas, garder le choix habituel. Comparer cet essai au témoin avant de modifier la Sentence. Le diagnostic initial mesure une priorité systématique. Aucun de ces essais n’est encore intégré au pilote.
+
+Pour la [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone), le joueur valide un essai de répartition par combat. Viser les deux chiens en premier dans 50 % des cas, un chien puis la Matrone dans 35 %, et la Matrone en premier dans 15 %. Comparer à réglage de Rafale identique. Le [diagnostic du Pilleur](PILLEUR-COMBATS.md) utilise le pilote et les adversaires actuels pour la traversée, puis isole les décisions au boss.
+
 Les scripts [de décision](../../src/behavior_pilot.gd), [de combat](../../src/behavior_combat.gd) et [d’évaluation du deck](../../src/behavior_rewards.gd) ne sont appelés que par les simulations. L’aléa propre au pilote dépend d’une graine et du compteur d’actions validées, transitions ennemies comprises. Consulter un plan n’avance aucun de ces compteurs. L’état du pilote peut être restauré pour les tests sans ajouter de données à la sauvegarde du joueur.
 
 Les paramètres ci-dessous sont des hypothèses de travail. Ce sont des seuils pour un tirage uniforme de 0 à 99, soumis aux conditions de chaque décision. Le résultat observé dépend des options disponibles. Un même tirage peut intervenir dans plusieurs choix de priorité à l’intérieur d’une décision. Quand plusieurs destinations obtiennent le meilleur score, le pilote les départage uniformément avec une graine distincte par rang, indépendante du compteur de décisions, de ce premier tirage et des flux de jeu. La trace donne la destination retenue. Pour compter toutes les occasions offertes, examiner aussi les issues accessibles à cet instant du rejeu.
@@ -103,6 +121,7 @@ Distinguer victoire, défaite, abandon, interruption technique et essai encore e
 - Carte du monde. Noter les alternatives accessibles, les soins et les élites annoncées. L’identité d’une élite et les salles masquées ne font pas partie du choix.
 - Récompense. Relever l’offre complète, la possibilité de passer et le rôle des options dans le deck. Si une carte est nommée, noter son coût, son effet et les conditions utiles.
 - Combat. Relever la main, les cibles, les intentions, l’armure, les ressources de classe et les charges du boss. Distinguer le pari annoncé avant le jet et son résultat. Le joueur connaît la composition de sa pioche, jamais l’ordre des prochaines cartes.
+- Veuve. Distinguer première rencontre et retour. Relever la première cible après l’invocation, le nombre de cierges détruits, les PV et la Rage à la transition. Après le combat, demander ce que le joueur attendait en détruisant un cierge puis le dernier. Ne pas conseiller de cible.
 - Événement. Noter le prix, la santé manquante, l’or disponible et les alternatives affichées. Consigner un jet de négociation seulement après la décision.
 
 ## Exploitation

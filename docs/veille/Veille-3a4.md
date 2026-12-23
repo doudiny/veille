@@ -23,6 +23,8 @@ Pour voir la carte dès le sanctuaire, partir en nouvelle aventure. Depuis le do
 
 ## Registre et cierges
 
+Cette recette décrit la version jouable. Le [nouveau réglage du registre](BESTIAIRE.md#registre-de-labbé--réglage-validé) est validé pour un développement ultérieur. Le [diagnostic de la Veuve](VEUVE-DECISIONS.md) conserve les règles de 3a.4.
+
 L’Abbé tire d’abord dans la défausse, puis dans la pioche si nécessaire. Les quêtes, Malédictions, exemplaires en main ou épuisés sont exclus. Rature inflige 6 dégâts même sans cible. Trois emplacements permettent de consulter les exemplaires dans leur ordre de retour. Chaque tranche de 25 PV effectivement retirés rend le plus ancien en main. Le surplus compte tant que le registre contient une carte. La déchirure rend le solde à la défausse. **Oubli** coûte 0 énergie, exige de défausser une autre carte au choix puis s’épuise. Cette Malédiction temporaire est injouable seule. Le choix peut être annulé ou repris.
 
 Après l’invocation, les trois cierges ont chacun 14 PV. Dès la deuxième phase ennemie, la Veuve agit, puis le Père lui donne 6 armure, la Mère la soigne de 4 et l’Enfant frappe à 4. Une attaque de zone se résout entièrement avant de compter les destructions. Chaque cierge détruit donne 1 Rage à l’annonce suivante. Au seuil de vie ou à la disparition du dernier cierge, Le dernier deuil remplace l’action et absorbe les survivants avant leur tour. La Veuve récupère 8 PV par absorption, sans Rage supplémentaire. Sa mort éteint les survivants. Aucun gain individuel pour les cierges.

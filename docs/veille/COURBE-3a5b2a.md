@@ -100,6 +100,8 @@ Le 23 décembre, relecture en mémoire des 254 combats contre l’Abbé avec une
 
 Ces chiffres mesurent les combats choisis et les stratégies du pilote. Avant un ajustement, vérifier avec des joueurs le ressenti du registre, les cibles choisies face à la Veuve et le coût des détours vers les élites. Aucune valeur de boss ni d’élite modifiée.
 
+Voir le [réglage validé du registre](BESTIAIRE.md#registre-de-labbé--réglage-validé), les décisions pour la [Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées) et le [Grand Sonneur](SONNEUR-DECISIONS.md#six-décisions-validées), puis [l’analyse des élites](ELITES-DECISIONS.md) sur les mêmes parcours v7.
+
 ## Reproduction et limites
 
 - [Comparateur](compare_progression.mjs) sur les graines 1 à 300, trois classes, trois profils, Cloche fendue et récompenses de 3a.5a des deux côtés. Les 2 700 paires ont le même boss et les mêmes trois premières étapes. Aucun arrêt technique. Les graines communes ne constituent pas des échantillons indépendants entre classes et profils.

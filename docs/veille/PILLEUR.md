@@ -4,6 +4,8 @@
 
 Cette classe remplace le Voleur. La [conception v2](PILLEUR-v2.md) prévaut sur les anciennes propositions. Le départ du [duel 2b.6](Veille-2b6.md) est aussi jouable en [groupe](Veille-2b7.md) et dans [l’abbaye de test](EXPLORATION.md). Les nouvelles offres puisent dans les [37 récompenses générales](../../data/cards/rogue_general_v1.json). Les anciens choix restent figés à la reprise. Les [voies](#spécialisations-futures) et les améliorations de forge restent à développer. Voir le [parcours de test](../../README.md#essayer-les-récompenses-du-pilleur).
 
+Le [diagnostic des combats longs](PILLEUR-COMBATS.md) étudie les décisions du pilote intermédiaire face aux trois finales en v7. Les variantes restent expérimentales.
+
 ## Duel 2b.6
 
 Identifiant stable `rogue`. Base avant tirage et peuple de 8 FOR, 14 DEX, 8 VIT, 8 INT, 12 CHC (Chance), 10 CHA (Charisme). Réutiliser les valeurs effectives et les arrondis du moteur. Ne pas modifier le générateur. Le Poison reste disponible dans le moteur et sort du catalogue du Pilleur pour l’instant.

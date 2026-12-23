@@ -2,6 +2,74 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Validation de la conception de 3a.5b.2b
+
+Sur la base `7789dde`, le joueur valide les [cinq décisions du Pilleur](PILLEUR-COMBATS.md#cinq-décisions-validées) et demande le lancement du [lot 3a.5b.2b](Veille-3a5b2b.md) avec les trois agents après le commit documentaire. Conserver la v7 comme référence. La réception du jeu et sa publication restent distinctes.
+
+## 23 décembre 2026 · Matrone validée et diagnostic du Pilleur avec QA
+
+Base `main` à `7789dde`. [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone), points 1 à 4 et 6 validés. Rafale à 24 après les deux chiens et essai distinct des priorités 50/35/15 à développer. Point 5 écarté pour que le joueur découvre les réactions de la Matrone et s’en souvienne sans explication au survol.
+
+[Combats longs du Pilleur](PILLEUR-COMBATS.md). Sur 1 800 départs intermédiaires v7, trois classes et graines 1 à 600, le Pilleur gagne 251 mondes sur 600. QA confirme les 600 témoins du Pilleur entre les deux relevés et les 542 finales. L’essai de détection de deux attaques gagne neuf combats. Changer les priorités face à la Veuve a l’effet le plus marqué. Les variantes sont isolées en mémoire. Prochaine décision, discuter les priorités du pilote avant de toucher à la classe. Aucun changement du moteur, des données ou de l’interface. Aucun essai humain.
+
+Godot 4.8 standard, profils isolés. Avant et après édition, `godot --headless --quit` et `godot --headless --script tests/check.gd` réussis avec 46 marqueurs OK à chaque passage, sans erreur ni avertissement. Les commandes et les exemples des graines 14 et 96 figurent dans le diagnostic.
+
+## 23 décembre 2026 · Jumeaux et visibilité validés en conception
+
+Base `main` à `7789dde`. Le joueur valide les [cinq décisions des Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux). La Sentence du Scribe survivant passe de 12 à 14 dégâts avec la Rage dans l’essai prévu. Le survol des deux frères et la priorité au Raturier à 50 % chez le pilote intermédiaire restent à développer.
+
+Une élite peut s’imposer sur un trajet. La [visibilité à quatre étapes](ROADMAP.md#3a7a--carte-verticale) permettra d’anticiper les services, sans avertissement spécial ni garantie d’évitement. La carte en montre toujours trois. Prochain arbitrage de conception, la Matrone des fosses. Documentation seule, sans modification du jeu, nouvelle simulation ni essai graphique.
+
+Avant et après édition sur profils isolés, `godot --headless --quit` et `godot --headless --script tests/check.gd` réussis sous Godot 4.8 standard. Les deux passages comptent chacun 46 marqueurs OK, sans erreur ni avertissement. Les 105 liens documentaires contrôlés sont résolus.
+
+## 23 décembre 2026 · Prieur confirmé, Jumeaux et chemins d’élite
+
+Base `main` à `7789dde`. Les [cinq décisions du Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservent ses règles et prévoient un essai de priorité au blocage pour le pilote intermédiaire. Seule la documentation change.
+
+- [Jumeaux du dernier office](ELITES-DECISIONS.md#jumeaux-du-dernier-office). Sur 1 800 départs intermédiaires en v7, trois classes, Cloche fendue, graines 1 à 600, priorité au Raturier sur les 147 arrivées. Les victoires du combat passent de 132 à 137 et celles du monde de 56 à 74. Exemple avec `godot --headless --script tests/behavior_sim.gd -- 1 29 intermediate mage trace 7 special`.
+- [Risque des élites](ELITES-DECISIONS.md#risque-et-récompense-des-élites). Comparaisons de parcours sur profils isolés. Sur 707 combats, 102 engagements indirects. L’icône est visible au dernier choix utile dans les 102 cas. [Arbitrage sur la visibilité et les élites imposées](ELITES-DECISIONS.md#trois-ou-quatre-étapes-visibles). Aucun changement du jeu, aucune intervention graphique ni essai humain.
+- Godot 4.8 standard, profils isolés. Avant et après édition, `godot --headless --quit` et `godot --headless --script tests/check.gd` réussis, 46 marqueurs OK à chaque passage, sans erreur ni avertissement. Contrôle des itinéraires sur les 600 cartes et des liens du diagnostic.
+
+## 23 décembre 2026 · Bourreau confirmé et analyse du Prieur
+
+Base `main` à `7789dde`. Le joueur confirme les [cinq décisions pour le Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau). Les règles actuelles sont conservées. Le futur essai de reconnaissance occasionnelle des interruptions reste à développer.
+
+- [Prieur aux mains liées](ELITES-DECISIONS.md#prieur-aux-mains-liées). Rejeu sur profils isolés des 212 rencontres des graines 1 à 300, carte v7, Cloche fendue, dix stratégies. Pour reproduire le témoin de la graine 78, utiliser `godot --headless --script tests/behavior_sim.gd -- 1 78 intermediate warrior trace 7 special`.
+- Le pilote intermédiaire gagne 71 combats sur 73. Lever la pénalité de dernière énergie sur les défenses en cas de menace conserve ces victoires et réduit le coût de 9,80 à 8,10 PV. Sur 900 nouveaux départs des graines 301 à 600, les 55 mêmes victoires sur 56 rencontres coûtent 7,20 PV contre 9,62. Ces résultats restent exploratoires. Prochaine décision, discuter le cycle du Prieur et la priorité au blocage.
+- Godot 4.8 standard sur profils isolés. Avant et après édition, `godot --headless --quit` et `godot --headless --script tests/check.gd` réussis, 46 marqueurs OK à chaque passage, sans erreur ni avertissement. Aucune modification du jeu, de l’interface ou du pilote. Aucun essai humain ou graphique dans cette analyse.
+
+## 23 décembre 2026 · Dévoreur validé en conception et analyse du Bourreau
+
+Base `main` à `7789dde`. Le joueur valide les [cinq décisions pour le Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée). Compter les PV retirés uniquement sous vol actif et remettre le compteur à zéro dès la dernière restitution. Comparer ce seul réglage à la v7. Développement et essai du nouveau compteur restent à lancer.
+
+- [Bourreau du cimetière](ELITES-DECISIONS.md#bourreau-du-cimetière), carte v7, graines 1 à 300, Cloche fendue. Relecture des 212 parcours concernés avec instrumentation temporaire hors dépôt. Concordance avec le diagnostic précédent. Pour reproduire le témoin du rang 5, utiliser `godot --headless --script tests/behavior_sim.gd -- 1 21 intermediate rogue trace 7 special`.
+- Sur les 72 arrivées intermédiaires, 13 victoires avant l’action du tour 3, 12 interruptions résolues et 47 Exécutions. Donner priorité au coup qui interrompt évite sept frappes, sans changer les 71 victoires. Prochaine décision, discuter le rôle de cette élite précoce et le comportement des profils. Les réglages restent ouverts.
+- Godot 4.8 standard sur profils isolés. Avant et après édition, `godot --headless --quit` et `godot --headless --script tests/check.gd` réussis avec 46 marqueurs OK à chaque passage, sans erreur ni avertissement. Aucune modification du jeu, de l’interface ou du pilote. Aucun essai humain ou contrôle graphique pour cette analyse.
+
+## 23 décembre 2026 · Grand Sonneur confirmé et diagnostic des cinq élites
+
+Base `main` à `7789dde`, carte v7. Les [six décisions pour le Grand Sonneur](SONNEUR-DECISIONS.md#six-décisions-validées) conservent le boss. Les évolutions du pilote sont validées pour plus tard. Une analyse du Pilleur sur les combats longs est prévue après les élites.
+
+- [Analyse avec QA](ELITES-DECISIONS.md) de la campagne `godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs 7 special`, graines 1 à 300. Rejeu des 2 700 parcours et des 1 025 rencontres d’élite. Les 5 308 essais principaux sont terminés sans arrêt. Détail des 188 Dévoreurs et contrôle des baisses de plafond du Mage aux graines 204 et 276.
+- L’intermédiaire gagne les 60 combats contre le Dévoreur, avec 7,05 PV nets perdus en moyenne. Aucun cumul dans ces combats. Chez les Jumeaux et la Matrone, le choix de la cible modifie nettement le coût de la victoire. Prochaine décision proposée, examiner le rythme des vols et de la restitution avant tout réglage.
+- Godot 4.8 standard sur profils isolés. Avant et après édition, `godot --headless --quit` et `godot --headless --script tests/check.gd` réussis avec 46 marqueurs OK à chaque passage, sans erreur ni avertissement. Aucun changement de code, de sauvegarde ou d’interface. Aucun test humain ou graphique réalisé dans ce diagnostic.
+
+## 23 décembre 2026 · Veuve confirmée et diagnostic du Grand Sonneur
+
+Base `main` à `7789dde`. Les [cinq décisions pour la Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées) maintiennent son équilibrage. La variation des priorités du pilote selon l’expérience et la vérification de la lisibilité restent à réaliser.
+
+- [Analyse du Grand Sonneur avec QA](SONNEUR-DECISIONS.md), carte v7, graines 1 à 300. Rejeu isolé des 907 arrivées issues de `godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs 7 special`. Les 10 884 essais principaux sont terminés. Les 907 témoins concordent avec le relevé v7. Vérification complémentaire des exceptions sur 309 arrivées intermédiaires et des choix aux graines 5, 13 et 256.
+- L’intermédiaire gagne 172 combats sur 309. En autorisant le franchissement du seuil de phase et en levant la consigne de passer lorsque l’aperçu reste fatal, il en gagne 180. Ces essais restent hors du projet. Prochaine décision proposée, conserver les règles du Sonneur et confronter ces choix à d’autres graines et aux parties humaines avant d’intervenir.
+- Godot 4.8 standard sur profils isolés. Avant et après édition, `godot --headless --quit` et `godot --headless --script tests/check.gd` réussis, 46 marqueurs OK à chaque passage sans erreur ni avertissement. Aucun changement de code, de sauvegarde ou d’interface. Aucune partie humaine ou vérification graphique réalisée pour ce diagnostic.
+
+## 23 décembre 2026 · Abbé validé en conception et diagnostic de la Veuve
+
+Base `main` à `7789dde`, carte v7. [Le savoir volé](BESTIAIRE.md#registre-de-labbé--réglage-validé) est le réglage retenu pour le registre de l’Abbé. Le développement reste à lancer. Les règles, catalogues, sauvegardes et profils du pilote sont inchangés.
+
+- [Étude avec QA](VEUVE-DECISIONS.md) sur les graines 1 à 300 de la campagne `godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs 7 special`. Rejeu isolé des 797 arrivées, huit stratégies par combat. QA a repéré 40 arrivées omises lors du premier relevé et vérifié la série complète après relance. Un essai alternatif débutant arrêté à 50 tours, aucun arrêt sur les témoins ou les essais intermédiaires.
+- Le pilote intermédiaire gagne 111 combats sur 276 et détruit les trois cierges 273 fois. Sur les mêmes arrivées, la priorité à la Veuve donne 204 victoires, l’Enfant puis la Veuve 202. Prochaine décision proposée, confronter le ciblage et la compréhension de la Rage aux parties humaines avant tout réglage.
+- Godot 4.8 standard sur profils isolés. Avant et après la mise à jour documentaire, `godot --headless --quit` puis `godot --headless --script tests/check.gd` réussis avec 46 marqueurs OK à chaque passage, sans erreur ni avertissement. Aucune modification graphique ou vérification manuelle en fenêtre.
+
 ## 23 décembre 2026 · 3a.5b.2a validé et intégré sur `main`
 
 Le joueur a validé la carte v7. Les 24 fichiers de `3a5b2a-progression/integration` issus de `a56bb10` ont été transférés sur la branche principale après vérification des empreintes. Les [sept décisions](DECISIONS.md#difficulté-progressive-3a5b2a--23-décembre-2026) portent sur la composition des rencontres ordinaires. Les rangs 1 à 3, les chemins, les événements, les soins, les élites, les boss et les règles de récompense sont conservés. Le profil et les cartes antérieures restent lisibles.

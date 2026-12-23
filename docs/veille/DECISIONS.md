@@ -4,6 +4,68 @@
 
 ## Décisions à conserver
 
+### Combats longs et lot 3a.5b.2b · 23 décembre 2026
+
+Le joueur valide les [cinq décisions sur les combats longs](PILLEUR-COMBATS.md#cinq-décisions-validées). Le Pilleur gagne 251 mondes sur 600 avec le pilote intermédiaire. Les choix de cible et la capacité de reconnaître deux attaques décisives expliquent une partie des difficultés en finale. Conserver les classes et leurs ressources, améliorer la lecture des rencontres par le simulateur et mesurer les trois classes après les ajustements.
+
+Pour reconnaître deux attaques décisives, retenir 25 % chez le débutant, 60 % chez l’intermédiaire et 90 % chez l’expérimenté. Préserver les erreurs, les priorités défensives et la fouille. Les valeurs concernent le simulateur. Aucun automatisme de combat pour le joueur.
+
+Le [lot 3a.5b.2b](Veille-3a5b2b.md) regroupe les décisions des trois finales et des cinq élites. La progression entre les parties et la portée de visibilité de la carte relèvent de lots ultérieurs.
+
+### Matrone des fosses · 23 décembre 2026
+
+Le joueur valide les points 1 à 4 et 6 des [propositions pour la Matrone](ELITES-DECISIONS.md#matrone-des-fosses). Garder les rangs 5 à 11, ses 54 PV, les deux chiens de 20 PV, les soutiens, les 2 Rage par chien tué et le tour de Deuil sauvage. Tester Rafale à 4 × 6 au lieu de 4 × 7 après les deux décès. Conserver Massacre à 16 et Se couvrir à 8 d’armure. Les 17 défaites du pilote intermédiaire surviennent après la perte des deux chiens. Le réglage réduit le coût de cette erreur tout en conservant l’intérêt de changer de cible.
+
+**Point 5 écarté.** Le joueur veut découvrir la réaction de la Matrone en combat et s’en souvenir lors des prochaines rencontres. Ne pas ajouter au survol l’explication des effets de la mort d’un chien ou du déclenchement du Deuil. Conserver les intentions annoncées et les retours sur ce qui se produit. Cette décision concerne la Matrone. Les indications validées pour les Jumeaux restent distinctes.
+
+Tester séparément les priorités du pilote intermédiaire, une fois par rencontre. Il vise les deux chiens d’abord dans 50 % des cas, un chien puis la Matrone dans 35 %, et directement la Matrone dans 15 %. Le réglage de Rafale et cette répartition restent à intégrer.
+
+### Jumeaux du dernier office et chemins d’élite · 23 décembre 2026
+
+Le joueur valide les [cinq décisions des Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) et un équilibrage par adversaire. Garder 48 PV par frère aux rangs 10 à 14, leurs cycles en duo, la transition et le Raturier. Le Scribe survivant donne plus de temps pour conclure. Sur les 131 victoires communes, viser le Raturier en premier a préservé en moyenne 7,95 PV. Pour maintenir un risque dans cette branche, tester la Sentence du Scribe seul à 14 dégâts avec la Rage au lieu de 12. Montrer au survol ce que fera le survivant. Tester séparément une priorité au Raturier dans 50 % des rencontres du pilote intermédiaire pour conserver des erreurs de jugement. Ces changements restent à développer.
+
+**Carte de l’abbaye.** Le hasard du trajet peut imposer une élite. Le joueur accepte ce risque, y compris quand il n’a plus de détour. Aucun avertissement particulier ni garantie de pouvoir l’éviter. Pour préparer les soins et les achats, porter à quatre étapes la visibilité des catégories au [lot 3a.7a](ROADMAP.md#3a7a--carte-verticale), avec brume au-delà et identité de l’élite cachée jusqu’au combat. La [carte actuelle](EXPLORATION.md#monde-et-visibilité) en montre trois.
+
+### Prieur aux mains liées · 23 décembre 2026
+
+Le joueur valide les [cinq décisions pour le Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur). Conserver les 82 PV aux rangs 6 à 13, la perte unique de 6 PV à travers l’armure si le joueur finit son tour avec au moins 1 énergie, l’Entrave, les deux tours de Faiblesse, les frappes à 12 et 5 × 3 et les 10 d’armure du cinquième tour. Vérifier en partie humaine que le joueur comprend le plafond et la possibilité d’achever le Prieur en passant.
+
+Lors d’un futur essai du pilote intermédiaire, lever la pénalité de dernière énergie pour une défense qui apporte du blocage quand une perte de PV est prévue. Garder ses autres priorités et ses erreurs. Cette exception préserve les mêmes victoires et réduit les pertes moyennes de 9,80 à 8,10 PV, puis de 9,62 à 7,20 sur les graines de contrôle. Réserver systématiquement une énergie coûte davantage de PV. Le pilote livré reste inchangé.
+
+Le joueur souhaite étudier un léger renforcement de l’ensemble des élites pour que l’artefact justifie une prise de risque. La [comparaison des chemins](ELITES-DECISIONS.md#risque-et-récompense-des-élites) prépare cet arbitrage. L’ampleur et les réglages par adversaire restent ouverts.
+
+### Bourreau du cimetière · 23 décembre 2026
+
+Le joueur valide les [cinq décisions pour le Bourreau](ELITES-DECISIONS.md#bourreau-du-cimetière). Conserver les rangs 4 à 9, les 78 PV, les 8 d’armure d’Aiguiser, Sentence et l’Exécution à 18 dégâts de base, soit 27 sous Vulnérabilité. Maintenir l’interruption à 20 PV retirés pendant la préparation et Récupération après Chanceler. Vérifier en partie humaine la compréhension du compteur. Malgré 71 victoires intermédiaires sur 72, le coût en PV reste élevé pour une élite accessible dès le rang 4.
+
+Pour un futur essai du pilote, donner à l’intermédiaire une chance de reconnaître le coup qui suffit à interrompre. Préserver son arbitrage entre attaque et défense dans les autres cas. L’essai systématique a évité sept Exécutions sans modifier les issues. La fréquence de reconnaissance reste à définir sur d’autres graines, en gardant les erreurs et les différences entre profils. L’analyse du [Prieur aux mains liées](ELITES-DECISIONS.md#prieur-aux-mains-liées) ne vaut pas validation de ses réglages.
+
+### Dévoreur de noms · 23 décembre 2026
+
+Le joueur valide les [cinq décisions sur la restitution](BESTIAIRE.md#dévoreur-de-noms--restitution-validée). Conserver 88 PV, les deux vols de 3 points avec recalcul de la meilleure caractéristique, les paliers de 25 PV, le cycle, les frappes à 12 et 18 et les 10 d’armure. Le compteur avancera seulement lorsqu’au moins un vol est actif et reviendra à zéro dès que le dernier vol est rendu.
+
+Dans la v7, il reste en moyenne 12,68 PV à retirer lors du premier vol. Le pilote intermédiaire ne subit jamais deux vols simultanés sur ses 60 rencontres. Le joueur veut laisser davantage de temps aux vols pour peser sur ses choix. Tester le compteur seul face au témoin v7 avant toute autre modification. Cette décision reste à développer. L’équilibrage du Bourreau du cimetière est en discussion.
+
+### Grand Sonneur et analyse des élites · 23 décembre 2026
+
+Le joueur confirme les [six décisions du Grand Sonneur](SONNEUR-DECISIONS.md#six-décisions-validées). Maintenir 190 PV, la Résonance à 2 dégâts par charge dans la limite de dix, la transition à 95 PV ou moins qui annule l’action, dissipe les charges et donne 1 Rage, ainsi que les dégâts et les deux cycles actuels.
+
+Le pilote intermédiaire gagne 172 combats sur 309. Lui permettre de provoquer la transition et de jouer quand passer reste mortel donne 180 victoires dans le diagnostic. Le joueur valide le principe de ces améliorations pour plus tard, en conservant les erreurs et les prises de risque. Après les élites, étudier la capacité du Pilleur de tombes à terminer les combats longs. Sa forte exposition au Dernier glas justifie de l’examiner séparément.
+
+Le joueur demande une [analyse des décisions face aux élites](ELITES-DECISIONS.md) avec QA en commençant par le Dévoreur de noms. Les réglages des élites restent ouverts.
+
+### Veuve aux cent cierges et analyse du Grand Sonneur · 23 décembre 2026
+
+Le joueur valide [les cinq décisions pour la Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées). Garder ses 145 PV, le fonctionnement des trois cierges, la Rage et les deux conditions du Dernier deuil. Le pilote intermédiaire détruit les trois cierges dans 273 combats sur 276. En revenant plus tôt sur la Veuve, il peut gagner beaucoup plus souvent. Ce biais de ciblage justifie de conserver la difficulté actuelle.
+
+Pour la suite, diversifier les choix du pilote avec l’expérience en préservant des erreurs et vérifier si le joueur comprend les conséquences d’une destruction sans lui dicter sa cible. Les probabilités et les éventuelles retouches d’affichage restent à définir. Le joueur demande ensuite une analyse avec QA du Grand Sonneur avant tout réglage. Aucun développement lancé.
+
+### Registre de l’Abbé et étude de la Veuve · 23 décembre 2026
+
+Le joueur valide les [réglages de l’Abbé sans visage](BESTIAIRE.md#registre-de-labbé--réglage-validé) avec l’option A, **Le savoir volé**. Rature effacera jusqu’à deux exemplaires et infligera toujours 6 dégâts au total. La restitution passera de 25 à 35 PV retirés par exemplaire. À la déchirure du registre, chaque exemplaire restant donnera 6 armure à l’Abbé. Conserver 175 PV, trois places, la transition à 87 PV ou moins et 2 Rage. L’objectif est de donner davantage d’importance au registre, souvent déjà vide lors de la transition. Le réglage reste à développer et à tester.
+
+Le joueur demande une [analyse du ciblage de la Veuve](VEUVE-DECISIONS.md) avec QA avant toute décision d’équilibrage. Aucune modification de la Veuve, des élites ou du pilote n’est validée à cette étape.
+
 ### Réception de 3a.5b.2a et XP de classe · 23 décembre 2026
 
 Le joueur valide la [distribution v7](COURBE-3a5b2a.md) et demande son intégration sur `main`. L’équilibrage des élites et des boss reste en discussion, à commencer par l’Abbé sans visage. Les mesures du pilote ne valent pas accord pour les modifier.

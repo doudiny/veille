@@ -168,7 +168,8 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.5a · [Récompenses spéciales](Veille-3a5.md) · validé sur `main` | Douze reliques, carte et relique d’élite indépendantes, trois offres du boss. La Spécialisation arrive au lot 4 dès la fin du monde 1. | Vérifier chaque choix après reprise et essayer le gain en combat. |
 | 3a.5b.1 · [Diagnostic du monde 1](DIAGNOSTIC-3a5b1.md) · validé sur main | Deux campagnes de 2 700 départs avec et sans les nouvelles récompenses. | Mesurer les écarts à conditions égales. Aucun réglage. |
 | 3a.5b.2a · [Courbe des rencontres](EXPLORATION.md#courbe-des-rencontres-3a5b2a) · [validé sur main](COURBE-3a5b2a.md) | Répartir les duos et les groupes difficiles, reporter deux rencontres du rang 11 et éviter les répétitions. | Comparer à la v6 à graines égales. Aucun autre changement de difficulté. |
-| Suite de 3a.5b.2 · À décider | Étudier l’Abbé sans visage puis les autres boss et les élites avec le catalogue complet. | Comparer aux parties humaines. Tester les changements séparément après validation. |
+| 3a.5b.2b · [Finales, élites et pilote](Veille-3a5b2b.md) · conception validée | [Réglage de l’Abbé](BESTIAIRE.md#registre-de-labbé--réglage-validé) validé, à développer. [Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées) et [Grand Sonneur](SONNEUR-DECISIONS.md#six-décisions-validées) conservés. | Tester séparément puis ensemble les changements de l’Abbé. Pour la Veuve, diversifier le ciblage et vérifier la compréhension de la Rage et du Dernier deuil. Pour le Sonneur, permettre la transition et éviter les attentes mortelles. Préserver les erreurs et prises de risque des profils. |
+| 3a.5b.2b · Élites et combats longs | [Compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée) à tester seul face à la v7. [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau) et [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservés. [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) avec Sentence à 14 et survol. [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone) avec Rafale à 24 et découverte en combat sans explication au survol. | Comparer les décisions du pilote, dont les priorités à 50/35/15 pour la Matrone. [Détection de deux attaques](PILLEUR-COMBATS.md#cinq-décisions-validées) à 25/60/90 %. Conserver les classes et comparer leur traversée complète. |
 | 3a.5c.1 · [XP de classe](#xp-de-classe-entre-les-traversées) · placement proposé | Profil, bilan de partie et accès au Mage puis au Pilleur de tombes. | Tester les seuils, le versement unique, les anciens profils et la reprise. |
 | 3a.5c.2 · [Contenus par niveau](#xp-de-classe-entre-les-traversées) · placement proposé | Définir le catalogue initial, les modèles à débloquer et la condition d’accès aux voies. | Mesurer séparément les profils débutants et complets. Intégrer le choix des voies au lot 4. |
 | 3a.6a à 3a.6c · [Lecture du combat](#améliorations-de-labbaye) · proposés | Artefacts et incantations, gestes de cartes puis animation du D20. | Conserver les tirages, les informations visibles et la reprise. |
@@ -226,11 +227,13 @@ Demandes du joueur du 23 décembre 2026. Le découpage et l’ordre sont propos�
 ### 3a.7a · Carte verticale
 
 7. Agrandir la carte en hauteur et permettre un défilement vertical. Garder le personnage et les destinations accessibles faciles à retrouver. Distinguer un défilement du clic qui engage le déplacement.
-8. Recouvrir de brouillard les nœuds encore non identifiés, sans révéler les secrets ni modifier la portée de découverte.
+8. [Décision du 23 décembre 2026](ELITES-DECISIONS.md#trois-ou-quatre-étapes-visibles). Montrer les catégories des quatre prochaines étapes au lieu de trois pour anticiper les services. Garder le brouillard au-delà, les secrets non découverts masqués, le boss public et l’identité de chaque élite cachée jusqu’au combat. Seule la prochaine étape est sélectionnable.
 
 ### 3a.7b · Chemins
 
 9. Réduire les longues lignes droites parallèles en retirant certains liens redondants. Vérifier par graine que chaque destination proposée reste accessible, que le sommet est atteignable et que des bifurcations intéressantes subsistent. Préserver les anciennes cartes en cours.
+
+Le hasard du parcours peut imposer une élite. Aucune obligation de proposer une autre branche ni d’ajouter un avertissement spécial. Le chemin vers le sommet doit toujours exister.
 
 ### 3a.8a · Arènes
 

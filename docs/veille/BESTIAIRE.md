@@ -237,6 +237,8 @@ Les deux issues donnent **La dernière flamme** et le fragment garanti **Derniè
 
 ## Élites
 
+Le [diagnostic des élites avec QA](ELITES-DECISIONS.md) commence par le Dévoreur de noms. Le tableau et les descriptions qui le suivent correspondent à la v7 jouable. Le [nouveau compteur du Dévoreur](#dévoreur-de-noms--restitution-validée) reste à développer.
+
 La carte v3 de 3a.1 propose deux élites. La carte v4 de 3a.2 place trois rencontres distinctes parmi les cinq ci-dessous sur chaque nouvelle carte, dans leurs plages de rangs. Conserver provisoirement 20 à 30 PO par victoire contre une élite. Un itinéraire peut en croiser de zéro à trois. Jamais deux étapes consécutives, jamais deux fois la même élite dans le monde. Au moins une route complète permet de les éviter. Plusieurs branches peuvent en proposer au même rang. L’identité visible dans le laboratoire de test reste cachée sur la carte de l’aventure.
 
 | Rencontre | Étapes | PV | Corps | Fragment | État |
@@ -247,10 +249,11 @@ La carte v3 de 3a.1 propose deux élites. La carte v4 de 3a.2 place trois rencon
 | Dévoreur de noms | 8–14 | 88 | 0 | Lucidité | Aventure v4 |
 | Jumeaux du dernier office | 10–14 | 48 chacun | 2 | Souvenir et Fragilité | Aventure v4 |
 
-- **Bourreau.** Aiguiser donne 8 armure. Sentence applique Vulnérabilité 1 pour couvrir l’Exécution du tour suivant (18, soit 27 sous Vulnérabilité). S’il perd au moins 20 PV du fait du joueur pendant la préparation de l’Exécution, elle devient Chanceler et il passe son action. La Récupération qui suit reste un tour de repos. Afficher l’avancement dans l’intention.
+- **Bourreau.** Aiguiser donne 8 armure. Sentence applique Vulnérabilité 1 pour couvrir l’Exécution du tour suivant (18, soit 27 sous Vulnérabilité). S’il perd au moins 20 PV du fait du joueur pendant la préparation de l’Exécution, elle devient Chanceler et il passe son action. La Récupération qui suit reste un tour de repos. Afficher l’avancement dans l’intention. [Réglage confirmé le 23 décembre 2026](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau). La compréhension du compteur reste à vérifier auprès de joueurs.
 - **Matrone.** Un Chien de fosse de chaque côté. Avec ses chiens, elle peut les soigner de 5 (30 %), leur donner 1 Rage au plus une fois tous les trois tours (25 %), leur donner 7 armure (25 %) ou infliger 9 dégâts (20 %). Chaque chien qui meurt lui donne 2 Rage. Sans chiens, Deuil sauvage consomme sa prochaine action puis elle alterne 4 × 3, 12 et 8 armure. Si elle tombe la première, ses chiens perdent seulement la Rage qu’elle leur avait donnée. Pas de renforts.
-- **Prieur.** Vœu de silence applique Entrave. Suivent Prière douloureuse à 12, Vœu de faiblesse pour deux tours, Châtiment à 5 × 3 et Recueillement pour 10 armure. S’il reste au moins 1 énergie à la fin du tour du joueur, le Prieur perd 6 PV à travers son armure, une seule fois.
-- **Dévoreur.** Vole 3 points au meilleur score, frappe à 12, recalcule le meilleur score pour en voler 3, gagne 10 armure, puis inflige 18 en restituant les vols. Chaque tranche de 25 PV retirés par le joueur rend le plus ancien vol encore actif. Garder l’excédent et tout restituer au décès.
+  - [Réglage validé le 23 décembre 2026](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone), à intégrer. Après la perte des deux chiens, Rafale passe de 4 × 7 à 4 × 6 avec les 4 Rage. Massacre reste à 16. Le joueur découvre les conséquences de ses choix en combat. Ne pas les expliquer à l’avance au survol.
+- **Prieur.** Vœu de silence applique Entrave. Suivent Prière douloureuse à 12, Vœu de faiblesse pour deux tours, Châtiment à 5 × 3 et Recueillement pour 10 armure. S’il reste au moins 1 énergie à la fin du tour du joueur, le Prieur perd 6 PV à travers son armure, une seule fois. Cette perte peut l’achever avant son action. [Réglage confirmé le 23 décembre 2026](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur).
+- **Dévoreur.** Vole 3 points au meilleur score, frappe à 12, recalcule le meilleur score pour en voler 3, gagne 10 armure, puis inflige 18 en restituant les vols. En v7, le compteur avance dès les premiers PV retirés par le joueur, même sans vol actif. Chaque tranche de 25 PV rend le plus ancien vol s’il en reste un. Garder l’excédent et tout restituer au décès.
 - **Jumeaux.** Le Scribe ajoute à la défausse une **Culpabilité** (1 énergie pour l’épuiser, −3 PV si elle reste en main en fin de tour, temporaire), donne 7 armure aux deux frères puis frappe à 8. Le Raturier inflige 9, vole 2 au meilleur score sans cumul puis frappe à 4 × 3. Le survivant consacre une action à déchirer le registre, gagne 2 Rage et 10 armure. Si les deux meurent dans le même tour, aucune transition. Aucune résurrection.
 
 Après cette action de transition, le survivant répète le cycle suivant. Les valeurs sont indiquées avant les 2 points de Rage gagnés en déchirant le registre.
@@ -261,13 +264,29 @@ Après cette action de transition, le survivant répète le cycle suivant. Les v
 | 2 | Frappe à 10 et gagne 6 armure. | Frappe à 4 × 3. |
 | 3 | Frappe à 14. | Frappe à 8 et gagne 8 armure. |
 
+Avec les 2 points de Rage, la première frappe du Raturier atteint 14 et sa Lacération 4 × 5. Le Scribe commence par une action sans frappe, puis attaque à 12 et 16. Le [diagnostic de l’ordre des cibles](ELITES-DECISIONS.md#jumeaux-du-dernier-office) porte sur ces valeurs jouables.
+
+**[Décisions du 23 décembre 2026](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) · À développer.** Tester uniquement la Sentence du Scribe survivant à 12 de base, soit 14 avec la Rage, en gardant ses 6 d’armure. Au survol de chaque frère, indiquer ce qui attend le joueur s’il l’élimine. Le Raturier survivant déchire le registre puis frappe à 14. Le Scribe survivant déchire le registre puis lance Accusation avant sa première frappe. Laisser au joueur le choix de sa cible.
+
+### Dévoreur de noms · Restitution validée
+
+**23 décembre 2026 · Cible à développer et à comparer à la v7.** Le joueur valide cinq décisions à la suite du [diagnostic des vols](ELITES-DECISIONS.md#dévoreur-de-noms).
+
+1. Garder **88 PV** pour le premier essai.
+2. Garder les deux vols de **3 points**. Recalculer la caractéristique effective la plus élevée à chaque vol, avec le départage existant.
+3. Compter les PV effectivement retirés par le joueur **uniquement si au moins un vol est actif**. Le compteur reste à zéro avant le premier vol et revient à zéro dès que le dernier vol est rendu, quelle que soit la cause. Un second vol ne remet pas à zéro le progrès déjà acquis. À chaque palier, rendre le plus ancien vol. Conserver le surplus uniquement s’il reste un vol.
+4. Garder les paliers de **25 PV**, les frappes à **12 et 18**, les **10 d’armure** et l’ordre des actions. Restitution et la mort rendent toujours l’ensemble des vols restants.
+5. Comparer ce changement seul au témoin v7 à états d’entrée identiques. Mesurer le temps sous vol, les cumuls, les restitutions, les frappes du tour 5, les PV nets perdus et les défaites par profil et classe avant de décider d’un autre seuil ou cycle.
+
+**Cas à tester.** Retirer 23 PV avant le premier vol puis 2 PV après doit laisser le compteur à 2 et le vol actif. Avec deux vols actifs, un compteur à 24 puis 8 PV retirés rendent le premier vol et laissent 7 au compteur. Avec un seul vol actif, le même impact rend le vol et laisse zéro. Vérifier aussi le blocage, les paliers multiples, la restitution du tour 5, le décès et une sauvegarde suivie d’une reprise. Préserver la lecture des combats v7 et faire correspondre l’aperçu à la règle du combat en cours.
+
 ## Boss du monde 1
 
 Un seul boss par graine, trois chances égales au départ. Annoncer son identité dès l’entrée dans le monde. Isoler son tirage des autres rencontres. Une brève introduction et une entrée évolutive du Registre sont prévues. Aucun retour à la vie, aucune immunité générale aux statuts, Contrats ou critiques. Un corps et un fragment garanti par boss. De la v3 à la v5, le Grand Sonneur est la seule finale des nouvelles aventures. Le tirage des trois boss est jouable en v6. Les anciennes cartes gardent leur finale historique. La victoire consigne le fragment. Le choix de récompense attend 3a.5.
 
 ### Abbé sans visage · 175 PV · fragment Souvenir · fiche
 
-Disponible en aventure v6 et dans le bestiaire.
+**Règles jouables depuis la v6**, conservées en v7 et dans le bestiaire. Voir aussi le [réglage validé pour la suite](#registre-de-labbé--réglage-validé).
 
 La salle des noms. Mitre très haute, robe noire brodée d’or usé, visage vide, parchemins aux manches, registre tenu par des mains d’encre et plume démesurée.
 
@@ -277,9 +296,27 @@ La salle des noms. Mitre très haute, robe noire brodée d’or usé, visage vid
 4. À 87 PV ou moins, Une page manquante remplace l’action. Le registre est déchiré, les cartes effacées retournent à la défausse et l’Abbé gagne 2 Rage. Plus d’effacement.
 5. Souvenirs parasites (20 %) ajoute à la défausse deux **Oublis** (Malédictions temporaires, 0 énergie, défausser une autre carte au choix puis épuiser cet exemplaire). Encre noire (30 %) inflige 4 × 4, Déchirement (30 %) inflige 18 et Dernière correction (20 %) donne 10 armure et Vulnérabilité 1.
 
+#### Registre de l’Abbé · Réglage validé
+
+**23 décembre 2026 · Option A « Le savoir volé » · À implémenter.** Sur les [254 combats intermédiaires de référence](COURBE-3a5b2a.md#élites-et-boss-en-v7), le registre ne dépasse jamais un exemplaire dans 247 combats. Il est vide lors de 224 des 252 transitions résolues. Le joueur valide une menace liée aux cartes encore retenues.
+
+| Action | Version jouable | Cible validée |
+| --- | --- | --- |
+| Rature | Un effacement puis 6 dégâts | Jusqu’à deux effacements distincts puis **6 dégâts au total**, même sans cible admissible |
+| Restitution | Une carte en main par 25 PV retirés | Une carte en main par **35 PV** effectivement retirés à l’Abbé |
+| Une page manquante | À 87 PV ou moins, déchirure et 2 Rage | Même seuil et même Rage. Ajouter **6 armure par exemplaire encore effacé** au moment de la déchirure |
+
+Conserver ses 175 PV, les 12 d’armure de Lecture du registre, les trois places du registre, les autres intentions, leurs poids et leurs dégâts. Pour chaque effacement, choisir au hasard dans la défausse admissible puis, si nécessaire, dans la pioche. Respecter les exclusions existantes. Si une seule place ou une seule carte est disponible, effacer un seul exemplaire. Conserver l’exclusion de Rature du tirage quand le registre est plein.
+
+Compter les pertes de PV tant que le registre contient au moins une carte. Rendre la plus ancienne directement en main, conserver le surplus et remettre le compteur à zéro quand le registre se vide. Un impact qui franchit aussi le seuil de phase peut donc réduire la future armure.
+
+À la résolution d’Une page manquante, compter les exemplaires **après les restitutions et avant de vider le registre**. Zéro, un, deux ou trois exemplaires donnent respectivement 0, 6, 12 ou 18 armure supplémentaire. Les exemplaires restants rejoignent la défausse. L’Abbé gagne toujours 2 Rage et cesse d’effacer. Aucun dégât direct à la transition.
+
+Pour la future recette, comparer séparément le second effacement, le seuil de 35 PV et l’armure, puis leur cumul à graines identiques. Contrôler les seuils 34, 35 et 70 PV, le dernier emplacement libre, le mélange défausse et pioche, la prévision du gain d’armure et une reprise juste avant la déchirure.
+
 ### Veuve aux cent cierges · 145 PV · fragment Dernière bénédiction · fiche
 
-Disponible en aventure v6 et dans le bestiaire.
+Disponible depuis la v6 et dans le bestiaire. **Réglage confirmé le 23 décembre 2026.** Les [cinq décisions validées](VEUVE-DECISIONS.md#cinq-décisions-validées) maintiennent les valeurs ci-dessous. La diversité des choix du pilote et la lisibilité de la Rage et du Dernier deuil feront l’objet de vérifications distinctes.
 
 La chapelle des absents. Voiles de deuil, couronne de cire, longues manches et silhouettes spectrales dans les plis. Distinguer les petites flammes des trois invocations ciblables.
 
@@ -290,6 +327,8 @@ La chapelle des absents. Voiles de deuil, couronne de cire, longues manches et s
 5. Hurlement à 14 (35 %), Mains des disparus à 3 × 4 (30 %), Désespoir pour Vulnérabilité 1 (15 %) ou Cendres à 8 et 10 armure (20 %).
 
 ### Grand Sonneur · 190 PV · fragment Dernier glas · aventure
+
+**Réglage confirmé le 23 décembre 2026.** Les [six décisions validées](SONNEUR-DECISIONS.md#six-décisions-validées) maintiennent les règles ci-dessous. Les deux améliorations du pilote et l’analyse du Pilleur sont prévues pour la suite.
 
 Sommet du beffroi. Masque de bronze, cloche monumentale sur les épaules, chaînes et cordes, battant utilisé comme marteau. Les fissures de la seconde phase laissent passer une lumière froide.
 
