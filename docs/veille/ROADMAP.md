@@ -175,7 +175,7 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.5c.1 · [XP de classe](Veille-3a5c1.md) · intégré sur main | Profil, bilan de partie et accès au Reliquaire puis au Pilleur de tombes. | Préserver les anciens profils et le versement unique. |
 | 3a.5c.2 · [Contenus par niveau](Veille-3a5c2.md) · intégré sur main | Paliers des trois classes, légendaires et sept artefacts validés. | Vérifier les offres sur profils débutants et complets. Intégrer le choix des voies au lot 4. |
 | 3a.6a · [Artefacts](Veille-3a6a.md) · intégré sur `main` | Fusionner reliques et artefacts de départ. Afficher les possessions et signaler les activations. | Retrouver chaque effet et son origine à la reprise, sans doublon. |
-| 3a.6b · [Incantations et cartes](#améliorations-de-labbaye) | Sigle et survol des incantations, défausse à confirmer, animations de pioche et de défausse. | Permettre une correction avant validation et préserver les tirages. |
+| 3a.6b · [Incantations et cartes](Veille-3a6b.md) · lancement validé | Sigle et survol des incantations, défausse à confirmer, animations de pioche et de défausse. | Permettre une correction avant validation et préserver les tirages. |
 | 3a.6c · [D20](#améliorations-de-labbaye) | Animer les jets. | Montrer le résultat du moteur une seule fois, même après reprise. |
 | 3a.7a et 3a.7b · [Carte de l’abbaye](#améliorations-de-labbaye) | Carte verticale et brume, puis génération de chemins plus organiques. | Tester séparément la lisibilité et l’effet sur les itinéraires. |
 | 3a.8a à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) | Arènes, événements indépendants illustrés et examen du bestiaire. | Vérifier les conséquences des événements et la variété des rencontres. |
@@ -222,6 +222,8 @@ Le joueur a validé [la version jouable et les illustrations du lot](Veille-3a6a
 Afficher une rangée horizontale adaptative en combat, pendant les événements et les récompenses. Masquer la barre sur la carte du monde et conserver l’accès à l’inventaire. Distinguer l’arrivée en arc de cercle, les activations, les usages dépensés et les compteurs. Préserver les offres, les sauvegardes et les probabilités de rareté.
 
 ### 3a.6b · Incantations et manipulation des cartes
+
+Le joueur a validé les [six arbitrages et les durées de référence](Veille-3a6b.md) le 23 décembre 2026. Préserver les règles et la compatibilité des sauvegardes.
 
 3. Afficher un sigle au-dessus du personnage tant qu’une incantation est en cours. Au survol, indiquer les sorts en attente, leurs effets, leurs cibles et les délais restants.
 4. Pour une défausse choisie, déplacer la carte cliquée vers un socle au centre de l’écran. Permettre de corriger la sélection puis de confirmer avant de la défausser. Distinguer cette étape des défausses automatiques.

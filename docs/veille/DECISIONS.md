@@ -4,6 +4,10 @@
 
 ## Décisions à conserver
 
+### Incantations et manipulation des cartes · 3a.6b · 23 décembre 2026
+
+Le joueur valide les [six recommandations](Veille-3a6b.md). Le cercle runique rassemble les sorts près du personnage et libère le haut de l’écran. Le survol précise leur effet et souligne leur cible sans tirage. Le socle corrige les erreurs de clic tout en préservant l’obligation de défausser après une pioche acquise. Les trajets montrent la destination réelle des cartes sans ralentir les décisions. Conserver les effets réduits et une reprise immobile. Le D20 reste au lot 3a.6c.
+
 ### Artefacts · 3a.6a · 23 décembre 2026
 
 Le joueur valide la version jouable, la barre et les [six gravures](ART_DIRECTION.md#artefacts--3a6a) après présentation de la planche et de la recette. Les dessins remplacent les symboles provisoires par défaut pour que chaque objet soit identifiable dans la rangée et l’inventaire. La carte du monde garde le raccourci d’inventaire.

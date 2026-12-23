@@ -2,6 +2,10 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Lancement de 3a.6b
+
+Depuis `90a55bb`, le joueur approuve les [six recommandations](Veille-3a6b.md), demande un commit documentaire, le développement en copies isolées avec les trois agents et la préparation de Godot 4.8 pour son essai. Le transfert du développement sur `main` reste distinct.
+
 ## 23 décembre 2026 · Intégration de 3a.6a sur `main`
 
 À la demande du joueur, les 58 fichiers du [lot des artefacts](Veille-3a6a.md) ont été transférés sur `main` depuis la base commune `e3ba7c2`. L’empreinte de la livraison correspond à celle de la régression de clôture. Seuls le README, l’index, l’inventaire, la feuille de route et ce suivi ont été actualisés après copie. La copie de recette est conservée.
