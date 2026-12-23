@@ -97,7 +97,18 @@ Le 22 décembre 2026, le joueur valide les cinq rares ci-dessous, dont le Calice
 
 ## 6. 3a.5b · Mesurer avant de régler
 
-Conserver les règles de combat pendant 3a.5a. Les reliques obtenues en route peuvent modifier les chances d’arriver en haut et de vaincre le boss. Rejouer ensuite les 2 700 parcours du [protocole](SIMULATION.md) avec la Cloche fendue, les graines 1 à 300, les trois profils et les trois classes. Conserver les erreurs et prises de risque du pilote. Confronter les résultats aux parties humaines avant de modifier les valeurs.
+**3a.5b.1 · Diagnostic validé le 23 décembre 2026.** Garder les règles, les valeurs, les rencontres et le comportement du pilote. Les [cinq décisions](DECISIONS.md#diagnostic-3a5b1-et-suite-de-labbaye--23-décembre-2026) portent sur les deux campagnes suivantes.
+
+| Série | Conditions communes | Seule différence de règles |
+| --- | --- | --- |
+| Témoin 3a.4 | Carte v6, Cloche fendue, graines 1 à 300, trois profils et trois classes | Récompenses historiques |
+| Série 3a.5a | Mêmes 2 700 départs, appariés par graine, classe et profil | Nouvelles récompenses, dont les artefacts et les trois propositions du boss |
+
+Le pilote prend l’artefact gratuit d’élite et conserve sa politique habituelle pour choisir une carte ou passer. Il bénéficie des effets passifs sans optimiser artificiellement ses refus ou ses trajets. Après la victoire, un choix reproductible clôt la partie. Aucun combat d’essai ne contribue aux mesures.
+
+Compter les départs, l’entrée au rang 8, l’arrivée au sommet, la victoire par départ et parmi les arrivées, les pertes par rang et type de combat. Séparer les arrêts techniques des défaites. Mesurer les acquisitions et les contributions des artefacts, dont les soins, les dégâts et l’énergie. Distinguer un bonus brut d’une ressource réellement utilisée et un gain après victoire d’un gain utile en route. Comparer les écarts appariés. Les deux campagnes mesurent l’ensemble des nouvelles récompenses. L’association entre un artefact donné et une victoire ne suffit pas à lui attribuer la victoire.
+
+**3a.5b.2 · Réglages ultérieurs.** Attendre les [observations humaines](SIMULATION.md#grille-anonyme-pour-les-parties-humaines) et la validation de chaque changement. Les résultats du pilote seuls restent exploratoires. Ne pas changer ses critères pour atteindre la cible.
 
 | Repère du profil intermédiaire, après environ dix parties | Référence 3a.4 | Cible indicative |
 | --- | ---: | ---: |

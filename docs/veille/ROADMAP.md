@@ -166,7 +166,11 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.3b · [Combats facultatifs et dernière action](Veille-3a3b.md) · validé sur `main` | Trois reliques de victoire annoncées, effets au contact, derniers gestes puis dialogues sur le champ de bataille. | Gains uniques, reprise, mode réduit, Dualité et trois résolutions. |
 | 3a.4 · [Finales](Veille-3a4.md) · validé sur `main`, déplacement direct inclus | Abbé sans visage et Veuve aux cent cierges. | Tirage équiprobable des trois boss, annonce à l’entrée et reprise. |
 | 3a.5a · [Récompenses spéciales](Veille-3a5.md) · validé sur `main` | Douze reliques, carte et relique d’élite indépendantes, trois offres du boss. La Spécialisation arrive au lot 4 dès la fin du monde 1. | Vérifier chaque choix après reprise et essayer le gain en combat. |
-| 3a.5b · [Équilibrage du monde 1](Veille-3a5.md) · à venir | Rejouer les 2 700 parcours avec les gains de 3a.5a avant tout réglage. | Comparer les trois classes, les arrivées au sommet et les victoires par boss aux essais humains. |
+| 3a.5b.1 · [Diagnostic du monde 1](Veille-3a5.md) · développement validé | Deux campagnes de 2 700 départs avec et sans les nouvelles récompenses. | Mesurer les écarts à conditions égales. Aucun réglage. |
+| 3a.5b.2 · Réglages à décider | Confronter le diagnostic aux parties humaines. | Changer uniquement les valeurs validées puis rejouer le protocole. |
+| 3a.6a à 3a.6c · [Lecture du combat](#améliorations-de-labbaye) · proposés | Artefacts et incantations, gestes de cartes puis animation du D20. | Conserver les tirages, les informations visibles et la reprise. |
+| 3a.7a et 3a.7b · [Carte de l’abbaye](#améliorations-de-labbaye) · proposés | Carte verticale et brume, puis génération de chemins plus organiques. | Tester séparément la lisibilité et l’effet sur les itinéraires. |
+| 3a.8a à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) · proposés | Arènes, événements indépendants illustrés et examen du bestiaire. | Refaire les mesures après tout changement du contenu jouable. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
 | 4 · Spécialisation | Trois voies par classe, accessibles par événement ou contre la récompense de fin de monde. Appliquer les règles de chaque classe, dont les trois offres facultatives du Mage. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |
@@ -177,6 +181,47 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 8 · Démo | Direction artistique originale, sons, transitions, réglages, export PC | Faire jouer trois personnes sans explication. Relever les incompréhensions, vérifier les sauvegardes et les textes à plusieurs résolutions. |
 
 Livrer un lot à la fois. Après le lot 2, vérifier le plaisir du combat avant de produire davantage de cartes. Après le lot 5, mesurer durée et difficulté par itinéraire avant de multiplier les mondes.
+
+## Améliorations de l’abbaye
+
+Demandes du joueur du 23 décembre 2026. Le découpage et l’ordre sont proposés par l’orchestrateur. Les treize points restent hors de 3a.5b.1. Signaler les conséquences sur la difficulté avant d’engager les changements de parcours ou de contenu.
+
+### 3a.6a · Artefacts et incantations
+
+1. Employer **artefact** et **artefacts** partout où la catégorie est appelée « relique » dans le jeu et les documents actifs. Distinguer l’artefact de départ par son origine. Préserver les noms propres, les identifiants des sauvegardes et les archives.
+2. Afficher tous les artefacts acquis en haut de l’écran, sur une rangée horizontale. Signaler brièvement chaque activation sur son icône. Prévoir le débordement sans plafonner les possessions.
+3. Afficher un sigle au-dessus du personnage tant qu’une incantation est en cours. Au survol, indiquer les sorts en attente, leurs effets, leurs cibles et les délais restants.
+
+### 3a.6b · Manipulation des cartes
+
+4. Pour une défausse choisie, déplacer la carte cliquée vers un socle au centre de l’écran. Permettre de corriger la sélection puis de confirmer avant de la défausser. Distinguer cette étape des défausses automatiques.
+5. Animer la pioche vers la main et la défausse vers sa pile. Respecter la réduction des effets et éviter tout double déplacement à la reprise.
+
+### 3a.6c · Jets visibles
+
+6. Montrer un D20 qui tourne puis se pose sur le résultat de chaque véritable jet. Le joueur cite Baldur’s Gate 3 pour la lisibilité du lancer. Concevoir une animation originale pour Veille. Le dé révèle le résultat déjà tiré. Aucun jet au survol, à la reprise ou en accélérant l’animation.
+
+### 3a.7a · Carte verticale
+
+7. Agrandir la carte en hauteur et permettre un défilement vertical. Garder le personnage et les destinations accessibles faciles à retrouver. Distinguer un défilement du clic qui engage le déplacement.
+8. Recouvrir de brouillard les nœuds encore non identifiés, sans révéler les secrets ni modifier la portée de découverte.
+
+### 3a.7b · Chemins
+
+9. Réduire les longues lignes droites parallèles en retirant certains liens redondants. Vérifier par graine que chaque destination proposée reste accessible, que le sommet est atteignable et que des bifurcations intéressantes subsistent. Préserver les anciennes cartes en cours.
+
+### 3a.8a · Arènes
+
+10. Faire évoluer le décor de combat selon la partie du niveau traversée. Définir les zones et valider les compositions avant production. Préserver la lisibilité des intentions, des cibles et de la main.
+
+### 3a.8b · Événements indépendants
+
+11. Ajouter davantage d’événements aléatoires courts, indépendants des quêtes, y compris des situations défavorables. Trancher les fréquences, les conséquences et les possibilités de réaction. Vérifier la diversité entre graines et la stabilité à la reprise.
+12. Prévoir une illustration originale pour les événements aléatoires, y compris ceux déjà présents. Valider les visuels avec le joueur. Garder le lot 6 pour les récits plus longs et les chaînes d’événements.
+
+### 3a.8c · Diversité des adversaires à évaluer
+
+13. Mesurer les répétitions d’ennemis et de compositions par zone. Décider ensuite avec le joueur s’il faut ajouter de nouveaux adversaires, varier les groupes existants ou conserver la distribution. Aucun effectif supplémentaire n’est fixé.
 
 ## Règles de progression · Version 9
 

@@ -4,6 +4,18 @@
 
 ## Décisions à conserver
 
+### Diagnostic 3a.5b.1 et suite de l’abbaye · 23 décembre 2026
+
+Le joueur valide [cinq recommandations](Veille-3a5.md#6-3a5b--mesurer-avant-de-régler) et demande un commit documentaire avant le développement avec les trois agents. Aucun changement d’équilibrage.
+
+1. Le pilote accepte l’artefact gratuit de l’élite. Ses critères de choix des cartes, erreurs et prises de risque restent les mêmes. Aucun regard sur les tirages à venir.
+2. Comparer les récompenses historiques à celles de 3a.5a sur deux séries appariées de 2 700 départs. Mesurer les déclenchements et les ressources apportées pour comprendre les écarts.
+3. Compter la victoire au décès du boss. Confirmer ensuite une offre de manière reproductible pour tester la clôture. Exclure l’essai libre.
+4. Examiner dans l’ordre les pertes en combat ordinaire et contre les élites, les écarts entre classes, les effets individuels des artefacts puis les écarts entre boss, notamment l’Abbé.
+5. Séparer le diagnostic 3a.5b.1 des éventuels réglages en 3a.5b.2. Confronter les décisions simulées aux parties humaines avant de proposer une modification de puissance au joueur.
+
+Le joueur demande aussi treize évolutions de vocabulaire, de lisibilité et de variété. Leur [placement proposé](ROADMAP.md#améliorations-de-labbaye) sépare les retouches visuelles des changements de parcours et de contenu qui modifieraient la comparaison. La nécessité d’ajouter des ennemis reste à évaluer. Ces intentions ne lancent pas les lots correspondants.
+
 ### Réception de 3a.5a · 23 décembre 2026
 
 Le joueur valide le lot des [récompenses spéciales](Veille-3a5.md) et demande la correction du chevauchement du Balancier du beffroi dans l’inventaire, puis le transfert sur `main` et un commit local. Le cadrage laisse de l’espace avant le texte sans modifier le dessin ni le gain d’énergie. La discussion des arbitrages de 3a.5b précède le lancement de ce lot.

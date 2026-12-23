@@ -2,6 +2,10 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Diagnostic 3a.5b.1 validé pour développement
+
+La base jouable `c0574a6` contient les douze artefacts et les choix d’élite et de boss. La régression après transfert comporte 44 marqueurs de réussite et les contrôles du Balancier passent aux trois résolutions. Le simulateur historique lancé en v6 ne demande pas les nouvelles récompenses. Le [protocole validé](Veille-3a5.md#6-3a5b--mesurer-avant-de-régler) prévoit un témoin et une série avec les nouveaux gains, sans réglage. Les évolutions de l’[interface et de l’abbaye](ROADMAP.md#améliorations-de-labbaye) restent planifiées à part.
+
 ## 23 décembre 2026 · 3a.5a validé et intégré sur `main`
 
 Le joueur valide le [lot des récompenses spéciales](Veille-3a5.md) issu de `2770913`, avec correction du chevauchement du Balancier du beffroi. La vignette de l’inventaire est recentrée dans un cadre de 64 px. Les autres écrans, les douze gravures et les effets sont conservés.
