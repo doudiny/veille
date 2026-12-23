@@ -23,7 +23,7 @@ func _init(chronicle) -> void:
 	book = chronicle
 
 func start(departure: Dictionary, version := Map.VERSION, special := false) -> bool:
-	if special and (version != 6 or Relics.Catalog.models.is_empty()): return false
+	if special and (version not in [6,7] or Relics.Catalog.models.is_empty()): return false
 	var world := Map.generate(departure.seed,version)
 	if world.has("error"):
 		push_error(world.error)
@@ -92,6 +92,22 @@ func exits() -> Array:
 func abandoned_by(id: String) -> bool:
 	return state.quest == "open" and not Map.reaches_bell(state.world,id,state.facts)
 
+# Même résolution au déplacement et à la validation d'une reprise.
+# Les événements (y compris le Sonneur au beffroi) et les élites ne
+# remplacent pas le dernier combat ordinaire du chemin choisi.
+static func _encounter_on_path(s: Dictionary, index: int) -> String:
+	var destination: Dictionary = s.world.rooms[s.path[index]]
+	var previous := ""
+	if destination.has("alternate"):
+		for i in range(index-1,0,-1):
+			var id: String = s.path[i]
+			if s.world.rooms[id].kind != "combat": continue
+			var key: String = s.visits[id].encounter
+			if not Events.FACTS.has(key):
+				previous = key
+				break
+	return Map.encounter(destination,s.facts,previous)
+
 func travel(id: String) -> bool:
 	if state.mode != "map" or id not in exits():
 		return false
@@ -105,7 +121,7 @@ func travel(id: String) -> bool:
 	sync_wallet()
 	if room.has("base"):
 		if id == Map.END: Events.recognize(self)
-		return begin_encounter(Map.encounter(room,state.facts))
+		return begin_encounter(_encounter_on_path(state,state.path.size()-1))
 	state.mode = "scene"
 	if room.get("scene") in Events.SCENES:
 		Events.open(self)
@@ -364,7 +380,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	if (s.mode == "combat") != active.has("combat") or s.visits.size() != s.path.size()-1:
 		return false
 	var enhanced: bool = s.get("special") == true
-	if s.has("special") and (not s.special is bool or not s.special or s.world.version != 6): return false
+	if s.has("special") and (not s.special is bool or not s.special or s.world.version not in [6,7]): return false
 	if enhanced != entry.get("special",false): return false
 	var awards := {}
 	var rolls := {}
@@ -397,7 +413,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 				purified = true
 			if not v.has("encounter"): continue
 		if r.has("base") or special:
-			if mode == "scene" or (not special and v.get("encounter") != Map.encounter(r,s.facts)) or v.get("seed") != Map.local_seed(entry.seed.to_int(),"combat",id):
+			if mode == "scene" or (not special and v.get("encounter") != _encounter_on_path(s,i)) or v.get("seed") != Map.local_seed(entry.seed.to_int(),"combat",id):
 				return false
 			if mode == "combat":
 				if v.has("loot") or v.has("offers") or v.has("reward"): return false

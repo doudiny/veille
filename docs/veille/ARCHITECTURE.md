@@ -2,7 +2,7 @@
 
 ### Récompenses spéciales · 3a.5a
 
-Le démarrage d’une nouvelle aventure de test active `special` dans le parcours et l’historique. Le graphe reste en v6. Les parcours dépourvus de ce champ gardent leurs distributions et leur fin de partie. [Journey](../../src/journey.gd) conserve l’offre dans la visite, valide les actions et enregistre un seul choix définitif. Les sélections avant confirmation restent locales à l’écran. [SpecialRewards](../../src/special_rewards.gd) sépare les tirages par lieu, emplacement et usage, sans état de combat partagé.
+Le démarrage d’une nouvelle aventure de test active `special` dans le parcours et l’historique. Les nouvelles cartes sont en v7 avec le catalogue 6. Une reprise v6 conserve le catalogue 5. Les parcours dépourvus de ce champ gardent leurs distributions et leur fin de partie. [Journey](../../src/journey.gd) conserve l’offre dans la visite, valide les actions et enregistre un seul choix définitif. Les sélections avant confirmation restent locales à l’écran. [SpecialRewards](../../src/special_rewards.gd) sépare les tirages par lieu, emplacement et usage, sans état de combat partagé.
 
 [CombatRelics](../../src/combat_relics.gd) sépare prévision et consommation. La reprise vérifie les cibles déjà touchées, les usages uniques et le nombre de cartes jouées pour le Missel. Le Trésor dépend de l’or courant. [Les tests de reprise](../../tests/special_reward_checks.gd) couvrent aussi l’historique de fin de partie et l’essai sans progression.
 
@@ -11,6 +11,8 @@ Le démarrage d’une nouvelle aventure de test active `special` dans le parcour
 Les scripts sans chemin se trouvent dans `src/`. La version de référence est Godot 4.8, avec scripts GDScript et catalogues JSON.
 
 ## Finales et trajet · 3a.4
+
+La [distribution v7](EXPLORATION.md#courbe-des-rencontres-3a5b2a) modifie uniquement les combats ordinaires non réservés à partir du rang 4. `Encounters.choose_progression` utilise le flux local de la salle et conserve les poids relatifs. La salle enregistre `base` et `alternate`. `Journey._encounter_on_path` lit la dernière rencontre ordinaire réellement jouée avant cette salle, en ignorant élites et rencontres événementielles. Un doublon sélectionne la variante. La validation de la sauvegarde recalcule le graphe puis contrôle chaque visite avec la même règle. Aucun tirage d’interface ni nouvel état de profil.
 
 `abbey.gd` sépare la v6 du catalogue de monde 5 et de la [ressource du bestiaire](../../data/bestiary_v4.json). Le tirage local du boss initialise le sommet et le modèle de carte. L’affichage lit cette identité sans tirage. [La vue de carte](../../src/abbey_view.gd) distingue la consultation de l’activation. Le trajet repasse par les sorties autorisées et `Journey.travel`. L’introduction est un état d’affichage à l’entrée, indépendant du combat déjà sauvegardé.
 

@@ -1,6 +1,6 @@
 extends SceneTree
 
-# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4|5|6] [legacy|special]
+# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4|5|6|7] [legacy|special]
 # Un départ par graine et par cellule, toujours en mémoire. Les profils
 # partagent des graines. Ne pas les compter comme des échantillons indépendants.
 const Pilot = preload("res://src/behavior_pilot.gd")
@@ -16,7 +16,7 @@ func _initialize() -> void:
 	if not OS.is_debug_build() or options.is_empty():
 		printerr("Godot avec assertions requis. Arguments attendus : ",
 			"[nombre > 0] [première graine > 0] [all|beginner|intermediate|experienced] ",
-			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4|5|6] [legacy|special]")
+			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4|5|6|7] [legacy|special]")
 		quit(1)
 		return
 	print("Abbaye v",options.version," · Cloche fendue · graines ",options.first," à ",options.first+options.count-1,
@@ -49,7 +49,8 @@ func _initialize() -> void:
 		printerr(interrupted," arrêt(s) technique(s) sur ",departures," départs. Campagne incomplète.")
 		quit(1)
 		return
-	var series: String = "3a.5a" if options.special else {3:"3a.1b",4:"3a.2",5:"3a.3",6:"3a.4"}[options.version]
+	var series: String = {3:"3a.1b",4:"3a.2",5:"3a.3",6:"3a.4",7:"3a.5b.2a"}[options.version]
+	if options.special and options.version == 6: series = "3a.5a"
 	print("OK / Abbaye ",series," · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
 	quit(0)
 
@@ -65,8 +66,8 @@ static func parse(args: PackedStringArray) -> Dictionary:
 	if defaults[2] != "all" and defaults[2] not in Pilot.PROFILES: return {}
 	if defaults[3] != "all" and defaults[3] not in HEROES: return {}
 	if defaults[4] not in ["summary","runs","trace"]: return {}
-	if defaults[5] not in ["3","4","5","6"]: return {}
-	if defaults[6] not in ["legacy","special"] or (defaults[6] == "special" and defaults[5] != "6"): return {}
+	if defaults[5] not in ["3","4","5","6","7"]: return {}
+	if defaults[6] not in ["legacy","special"] or (defaults[6] == "special" and defaults[5] not in ["6","7"]): return {}
 	return {"count":count,"first":first,"profile":defaults[2],"hero":defaults[3],"output":defaults[4],
 		"version":int(defaults[5]),"special":defaults[6] == "special"}
 

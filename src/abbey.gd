@@ -1,7 +1,7 @@
 extends RefCounted
 
 const E = preload("res://src/encounters.gd")
-const VERSION = 6
+const VERSION = 7
 const BOSSES = ["great_ringer","faceless_abbot","candle_widow"]
 const Roster = preload("res://src/abbey_roster.gd")
 const Routes = preload("res://src/abbey_routes.gd")
@@ -49,6 +49,7 @@ static func supports(world: Dictionary) -> bool:
 		4: return world.get("catalog") == Roster.VERSION and E.valid_abbey(E.abbey) and Roster.valid(E)
 		5: return world.get("catalog") == 4 and E.valid_abbey(E.abbey) and Roster.valid(E) and E.valid_events(E.events)
 		6: return world.get("catalog") == 5 and supports({"version":5,"catalog":4}) and E.valid_finals(E.finals)
+		7: return world.get("catalog") == 6 and supports({"version":6,"catalog":5})
 	return false
 
 # Les quatre axes continus restent sans élite. Les passages du puits à la
@@ -81,7 +82,7 @@ static func final_boss(n: int) -> String:
 static func generate(n: int, version := VERSION) -> Dictionary:
 	if version == 1:
 		return legacy(n)
-	if version not in [2,3,4,5,6]:
+	if version not in [2,3,4,5,6,7]:
 		return {"error":"Version de l’abbaye indisponible."}
 	var current := version >= 3
 	var catalog: int = Roster.VERSION if version >= 4 else E.abbey.get("version",0) if current else data.version
@@ -96,7 +97,7 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 		if not Routes.valid(rooms):
 			return {"error":"Itinéraires de secours invalides."}
 	var boss: String = "great_ringer" if current else data.bosses[local_seed(n,"boss") % data.bosses.size()]
-	if version == 6: boss = final_boss(n)
+	if version >= 6: boss = final_boss(n)
 	var elites := _elites(n,rooms,version) if current else {}
 	if current and elites.is_empty():
 		return {"error":"Aucun embranchement disponible pour les élites."}
@@ -157,6 +158,11 @@ static func generate(n: int, version := VERSION) -> Dictionary:
 				if id == BELL:
 					r.base = E.abbey.belfry
 					r.variants = [{"id":"drowned_bell" if version >= 5 else "office_noye","facts":["appel_repondu"],"priority":1}]
+				elif version >= 7 and d >= 4:
+					var groups_drawn := E.choose_progression(segment(d),d,n,"abbey/"+id)
+					if groups_drawn.is_empty():
+						return {"error":"Aucune variante ordinaire disponible pour "+id}
+					r.merge(groups_drawn)
 				else:
 					var area := "first" if d <= 2 else segment(d)
 					var extra: Dictionary = Roster.EXTRA[area] if version >= 4 else {}
@@ -258,8 +264,10 @@ static func allows_event(scene: String, depth: int, facts: Array) -> bool:
 	return segment(depth) in event.segments and "event" in event.places \
 		and event.requires.all(func(key): return key in facts) and not event.excludes.any(func(key): return key in facts)
 
-static func encounter(room: Dictionary, facts: Array) -> String:
+static func encounter(room: Dictionary, facts: Array, previous := "") -> String:
 	var chosen: String = room.base
+	if chosen == previous and room.has("alternate"):
+		return room.alternate
 	var priority := 0
 	for variant in room.get("variants",[]):
 		if variant.priority > priority and variant.facts.all(func(f): return f in facts):

@@ -381,7 +381,31 @@ static func choose_abbey(area: String, seed_value: int, location: String, extra 
 	var options := weights.keys().map(func(id): return {"id":id,"weight":weights[id]})
 	return _choose(options,seed_value,location)
 
-static func _choose(options: Array, seed_value: int, location: String) -> String:
+# La catégorie et les deux compositions sont fixées à la création de la carte.
+# Le second choix garde les poids relatifs après exclusion du premier groupe.
+static func choose_progression(area: String, depth: int, seed_value: int, location: String) -> Dictionary:
+	var rng := _encounter_rng(seed_value,location)
+	var weights: Dictionary = abbey.pools[area].merged(Roster.EXTRA[area])
+	if depth in Roster.DUO_CHANCE:
+		var size := 2 if rng.randi_range(1,100) <= Roster.DUO_CHANCE[depth] else 1
+		for id in weights.keys():
+			if group(id).positions.size() != size: weights.erase(id)
+	elif depth in Roster.HARD_CHANCE:
+		var hard: bool = rng.randi_range(1,100) <= Roster.HARD_CHANCE[depth]
+		for id in weights.keys():
+			if (id in Roster.HARD) != hard: weights.erase(id)
+	elif depth == 11:
+		for id in Roster.DELAYED: weights.erase(id)
+	var options := weights.keys().map(func(id): return {"id":id,"weight":weights[id]})
+	if options.size() < 2: return {}
+	var first := weighted(options,rng)
+	options.erase(first)
+	return {"base":first.id,"alternate":weighted(options,rng).id}
+
+static func _encounter_rng(seed_value: int, location: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("%d/encounter/%s" % [seed_value,location]).hash()
-	return weighted(options,rng).get("id","")
+	return rng
+
+static func _choose(options: Array, seed_value: int, location: String) -> String:
+	return weighted(options,_encounter_rng(seed_value,location)).get("id","")

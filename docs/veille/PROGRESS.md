@@ -2,6 +2,15 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · 3a.5b.2a validé et intégré sur `main`
+
+Le joueur a validé la carte v7. Les 24 fichiers de `3a5b2a-progression/integration` issus de `a56bb10` ont été transférés sur la branche principale après vérification des empreintes. Les [sept décisions](DECISIONS.md#difficulté-progressive-3a5b2a--23-décembre-2026) portent sur la composition des rencontres ordinaires. Les rangs 1 à 3, les chemins, les événements, les soins, les élites, les boss et les règles de récompense sont conservés. Le profil et les cartes antérieures restent lisibles.
+
+- Godot 4.8 standard, profil isolé. `godot --headless --quit`, `godot --headless --script tests/abbey_progression_checks.gd` puis `godot --headless --script tests/behavior_checks.gd` réussis. Le premier essai de distribution supposait à tort une salle ordinaire au rang 14. Après correction, 1 000 graines avec reprise sur la graine 10 et comparaison des deux cartes. Les rangs 6 et 14 ne reçoivent aucun combat ordinaire. Les contrôles de progression font partie de `tests/check.gd`.
+- [Comparaison de 2 700 paires](COURBE-3a5b2a.md) sur les graines 1 à 300. Le témoin v6 est identique à la série de référence. Les répétitions dès le rang 4 passent de 676 à zéro. Le profil intermédiaire passe de 51 à 16 défaites au rang 11 et de 453 à 472 victoires sur 900 départs.
+- Revue statique des aperçus et du bestiaire, aucune modification graphique. La copie d’intégration a passé la régression complète de `node tools/veille.mjs test`. Sur `main`, `godot --headless --quit` puis `godot --headless --script tests/check.gd` ont réussi avant et après transfert, 45 puis 46 marqueurs, codes 0 et aucun avertissement ou erreur.
+- Suite en conception. Étudier d’abord [les résultats de l’Abbé](COURBE-3a5b2a.md#élites-et-boss-en-v7). La [progression permanente par classe](ROADMAP.md#xp-de-classe-entre-les-traversées) est demandée. Le calendrier reste une proposition. Aucune modification des adversaires ni attribution d’XP dans ce lot.
+
 ## 23 décembre 2026 · 3a.5b.1 validé et intégré sur `main`
 
 Le joueur a validé le diagnostic, l’option B et les [sept décisions de 3a.5b.2a](DECISIONS.md#difficulté-progressive-3a5b2a--23-décembre-2026). Les 17 fichiers du diagnostic ont été transférés à partir d’une copie testée et du même HEAD. Sur `main`, Godot 4.8 standard sur profil isolé, démarrage sans fenêtre et `tests/check.gd` avant puis après transfert. 44 puis 45 marqueurs, codes 0. Prochaine étape, développer et mesurer la [courbe des rencontres](EXPLORATION.md#courbe-des-rencontres-3a5b2a) dans une nouvelle copie. La distribution de `main` reste celle de la v6.

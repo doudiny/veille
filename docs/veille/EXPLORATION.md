@@ -23,12 +23,14 @@ Le [rapport bis](archives/rapport-2c1-bis.md) détaille les parcours en fenêtre
 | 9 | 30 % de standards, 70 % de difficiles | 8 |
 | 10 | 15 % de standards, 85 % de difficiles | 9 |
 | 11 | Retirer La curée et Les voix captives de ce rang | À observer |
-| 12 à 14 | Conserver les groupes de fin de monde, dont les deux groupes reportés | À observer |
+| 12 à 14 | Conserver les groupes de fin de monde, dont les deux groupes reportés. Les emplacements ordinaires actuels se trouvent aux rangs 12 et 13. | À observer |
 
 - Les six solos et les six duos viennent du cimetière. Au cloître, les quatre formations difficiles sont **Les archives scellées**, **Les enfants de chœur**, **Le chenil du cloître** et **La garde funèbre**. Les huit autres formations du tirage ordinaire sont standards. Cette distinction reste interne. Le beffroi 8a et sa variante de quête gardent leurs règles.
 - Les pourcentages concernent les emplacements ordinaires éligibles à la génération. Conserver les poids relatifs dans chaque ensemble. Un trajet choisi peut donner d’autres proportions. Les pertes de PV sont des hypothèses pour le profil intermédiaire. Elles ne déterminent jamais un tirage.
 - Dès le rang 4 et jusqu’au rang 14, éviter de retrouver la même composition que lors du dernier combat ordinaire joué, y compris avec des salles intermédiaires. Garder la catégorie tirée et figer les possibilités à la génération. Les rangs 1 à 3 restent strictement identiques, y compris si une répétition y existait déjà. Préserver les cartes en cours et les reprises.
 - Conserver le graphe des chemins, les lieux spéciaux, les événements, les élites, les boss, les fiches ennemies, les classes, les soins, les artefacts, les règles de récompense et le comportement du pilote. Aucune adaptation dynamique à la santé ou au profil du joueur.
+
+La carte v7 fixe deux compositions différentes de même catégorie par salle concernée. La seconde est retenue uniquement si la première répète le dernier groupe ordinaire réellement combattu. Un groupe choisi en remplacement peut donc lui-même provoquer un remplacement à la salle suivante. Les combats d’élite et d’événement ne changent pas cette mémoire. Un beffroi ordinaire compte, le Sonneur noyé ne compte pas. Les [mesures du lot validé](COURBE-3a5b2a.md) sont séparées des objectifs.
 
 ### Vérifier la progression
 
@@ -36,7 +38,7 @@ Comparer les nouvelles cartes au témoin v6 avec les récompenses de 3a.5a. Cont
 
 ## Monde et visibilité
 
-[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la carte v6 et le catalogue de rencontres 5. Une sauvegarde v5 garde le catalogue 4. Une sauvegarde v4 garde le catalogue 3. Une sauvegarde v3 garde le catalogue 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
+[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la carte v7 et le catalogue de rencontres 6. Une sauvegarde v6 garde le catalogue 5. Une sauvegarde v5 garde le catalogue 4. Une sauvegarde v4 garde le catalogue 3. Une sauvegarde v3 garde le catalogue 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
 
 [AbbeyRoutes](../../src/abbey_routes.gd) maintient quatre voies continues sur les colonnes 0, 2, 4 et 6 des rangs 1 à 14. Des passages latéraux ajoutent des carrefours et des convergences locales. Le rang 15 est la seule salle commune obligatoire. Les rangs pairs sont généralement les plus larges. La construction vérifie les accès, la progression, l’ordre des liens, les carrefours dans chaque segment et les séquences sans choix. Un échec déclenche une seule construction de secours à topologie fixe, également validée. Une erreur de catalogue reste explicite.
 

@@ -16,7 +16,7 @@ Direction narrative de travail pour concilier les deux pistes proposées — ann
 
 L’âme conserve son identité d’une vie à l’autre. Le joueur exprime sa personnalité par ses décisions. Le corps lui apporte ses caractéristiques et les gestes appris durant sa vie.
 
-Le Fossoyeur présente un pilleur de tombes, un mage et un guerrier. Afficher les six caractéristiques finales, le deck et le passif unique de chaque combinaison avant la sélection. Toutes les associations sont possibles entre classes et peuples débloqués.
+Dans le prototype, le Fossoyeur présente un Pilleur de tombes, un Mage et un Guerrier. Avec la [progression de classe](ROADMAP.md#xp-de-classe-entre-les-traversées), seuls les corps de classes déjà accessibles pourront être choisis. Le premier profil commence avec le Guerrier. La répartition des trois corps reste à décider. Afficher les six caractéristiques finales, le deck et le passif unique de chaque combinaison avant la sélection. Toutes les associations sont possibles entre classes et peuples débloqués.
 
 - Le peuple modifie les caractéristiques et ouvre des options de dialogue.
 - La classe détermine le profil de départ, le deck, les cartes accessibles et les voies de spécialisation.
@@ -46,6 +46,7 @@ Les peuples ouvrent des choix de récit. Un gobelin négocie avec les bandits de
 
 Le premier monde reste fixe. Les deux premiers boss donnent chacun le choix entre deux destinations. Le troisième conclut la traversée. Des événements en plusieurs étapes traversent les frontières entre mondes.
 
+- À la fin d’une traversée, l’âme conserve l’expérience de la classe jouée. Le Guerrier au niveau 2 ouvre le Mage, puis le Mage au niveau 2 ouvre le Pilleur de tombes. Cette progression demandée reste à développer.
 - Première mort — le Fossoyeur change de répliques.
 - Premier boss vaincu — un peuple devient accessible.
 - Première victoire complète — déblocage de la création de classe.

@@ -23,8 +23,8 @@ Le nouveau harnais lit les paramètres dans cet ordre après `--`.
 2. Profil parmi `beginner`, `intermediate`, `experienced` ou `all`.
 3. Classe parmi `rogue` (Pilleur), `mage`, `warrior` (Guerrier) ou `all`.
 4. Niveau de sortie. `summary` donne les totaux. `runs` ajoute une ligne JSON par aventure. `trace` détaille aussi les décisions. Les identifiants techniques permettent de retrouver les modèles indépendamment des libellés.
-5. Version de carte. `3` rejoue le témoin de 3a.1b, `4` reste la valeur par défaut de [3a.2](Veille-3a2.md), `5` ajoute les rencontres de 3a.3 et `6` les trois boss de 3a.4.
-6. Récompenses. `legacy` par défaut préserve les séries historiques. `special` exige la v6 et active les offres de 3a.5a.
+5. Version de carte. `3` rejoue le témoin de 3a.1b, `4` reste la valeur par défaut de [3a.2](Veille-3a2.md), `5` ajoute les rencontres de 3a.3, `6` les trois boss de 3a.4 et `7` la progression de 3a.5b.2a.
+6. Récompenses. `legacy` par défaut préserve les séries historiques. `special` active les offres de 3a.5a sur les cartes v6 ou v7.
 
 La priorité des deux itinéraires du témoin historique est imposée. Comparer séparément les décisions du nouveau pilote, qui peut bifurquer. Ne pas agréger les deux itinéraires du témoin avec la nouvelle campagne.
 
@@ -45,6 +45,24 @@ node docs/veille/compare_campaigns.mjs "$dir/legacy.log" "$dir/special.log"
 Le [comparateur](compare_campaigns.mjs) vérifie les 2 700 paires, les étapes jusqu’à la première victoire d’élite, les dons de boss et les compteurs avant de produire un bilan JSON. En troisième argument facultatif, un journal v6 d’avant instrumentation permet de vérifier chaque champ historique. Les trois profils partagent les graines. Ne pas additionner leurs résultats pour estimer le taux d’un joueur intermédiaire.
 
 Pour rejouer une décision, remplacer `300 1 all all runs` par `1 2 intermediate rogue trace` dans les appels à Godot. Adapter la graine et la classe au parcours étudié. Les [mesures et conventions](DIAGNOSTIC-3a5b1.md) distinguent le combat du boss, la clôture et les ressources réellement utilisées.
+
+## Progression des rencontres 3a.5b.2a
+
+Comparer deux distributions avec les mêmes règles de récompenses. Les tests par emplacement portent sur toutes les cartes générées, les pertes sur les trajets réellement joués. [Résultats et limites](COURBE-3a5b2a.md).
+
+~~~powershell
+godot --headless --script tests/abbey_progression_checks.gd
+if ($LASTEXITCODE) { throw "Échec du test des rencontres" }
+$dir = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $dir | Out-Null
+foreach ($version in 6, 7) {
+    godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs $version special *> "$dir/v$version.log"
+    if ($LASTEXITCODE) { throw "Campagne interrompue (v$version)" }
+}
+node docs/veille/compare_progression.mjs "$dir/v6.log" "$dir/v7.log"
+~~~
+
+Pour lire le détail d’un trajet, passer par exemple `1 2 intermediate rogue trace 7 special` après `--`. Rejouer en remplaçant `7` par `6` pour le témoin. Le [comparateur](compare_progression.mjs) exige deux séries complètes en mode `runs`. Une répétition se compte à partir du rang 4 par rapport au dernier combat ordinaire, quel que soit le nombre de salles intermédiaires.
 
 ## Comment lire les choix
 

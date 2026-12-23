@@ -12,7 +12,7 @@ Les règles générales figurent dans COMBAT.md. Les classes détaillées sont d
 
 ## Contrat de jeu
 
-À chaque départ, trois profils sont proposés. Au lancement du jeu, ce sont le pilleur de tombes, le mage et le guerrier. Chacun dispose de son propre ensemble de cartes. Six caractéristiques modifient leurs valeurs ou leurs effets. On choisit ensuite un artefact parmi trois. Une spécialisation peut être acquise pendant la partie. Voir aussi UNIVERS.md pour les peuples et passifs de combinaison.
+Le prototype propose à chaque départ le Pilleur de tombes, le Mage et le Guerrier. La [progression de classe demandée](#xp-de-classe-entre-les-traversées) limitera d’abord la sélection au Guerrier. Chaque classe dispose de son propre ensemble de cartes. Six caractéristiques modifient leurs valeurs ou leurs effets. On choisit ensuite un artefact parmi trois. Une spécialisation peut être acquise pendant la partie. Voir aussi UNIVERS.md pour les peuples et passifs de combinaison.
 
 Chaque traversée compte exactement trois mondes. Le premier garde son identité. Après chacun des deux premiers boss, le joueur choisit entre deux destinations distinctes. Le troisième boss conclut la partie. Des événements aléatoires peuvent se poursuivre dans un monde ultérieur. Remporter une première victoire débloque la création de classe.
 
@@ -167,8 +167,10 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.4 · [Finales](Veille-3a4.md) · validé sur `main`, déplacement direct inclus | Abbé sans visage et Veuve aux cent cierges. | Tirage équiprobable des trois boss, annonce à l’entrée et reprise. |
 | 3a.5a · [Récompenses spéciales](Veille-3a5.md) · validé sur `main` | Douze reliques, carte et relique d’élite indépendantes, trois offres du boss. La Spécialisation arrive au lot 4 dès la fin du monde 1. | Vérifier chaque choix après reprise et essayer le gain en combat. |
 | 3a.5b.1 · [Diagnostic du monde 1](DIAGNOSTIC-3a5b1.md) · validé sur main | Deux campagnes de 2 700 départs avec et sans les nouvelles récompenses. | Mesurer les écarts à conditions égales. Aucun réglage. |
-| 3a.5b.2a · [Courbe des rencontres](EXPLORATION.md#courbe-des-rencontres-3a5b2a) · développement validé | Répartir les duos et les groupes difficiles, reporter deux rencontres du rang 11 et éviter les répétitions. | Comparer à la v6 à graines égales. Aucun autre changement de difficulté. |
-| Suite de 3a.5b.2 · À décider | Confronter les nouvelles mesures aux parties humaines. | Décider séparément des autres ajustements éventuels. |
+| 3a.5b.2a · [Courbe des rencontres](EXPLORATION.md#courbe-des-rencontres-3a5b2a) · [validé sur main](COURBE-3a5b2a.md) | Répartir les duos et les groupes difficiles, reporter deux rencontres du rang 11 et éviter les répétitions. | Comparer à la v6 à graines égales. Aucun autre changement de difficulté. |
+| Suite de 3a.5b.2 · À décider | Étudier l’Abbé sans visage puis les autres boss et les élites avec le catalogue complet. | Comparer aux parties humaines. Tester les changements séparément après validation. |
+| 3a.5c.1 · [XP de classe](#xp-de-classe-entre-les-traversées) · placement proposé | Profil, bilan de partie et accès au Mage puis au Pilleur de tombes. | Tester les seuils, le versement unique, les anciens profils et la reprise. |
+| 3a.5c.2 · [Contenus par niveau](#xp-de-classe-entre-les-traversées) · placement proposé | Définir le catalogue initial, les modèles à débloquer et la condition d’accès aux voies. | Mesurer séparément les profils débutants et complets. Intégrer le choix des voies au lot 4. |
 | 3a.6a à 3a.6c · [Lecture du combat](#améliorations-de-labbaye) · proposés | Artefacts et incantations, gestes de cartes puis animation du D20. | Conserver les tirages, les informations visibles et la reprise. |
 | 3a.7a et 3a.7b · [Carte de l’abbaye](#améliorations-de-labbaye) · proposés | Carte verticale et brume, puis génération de chemins plus organiques. | Tester séparément la lisibilité et l’effet sur les itinéraires. |
 | 3a.8a à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) · proposés | Arènes, événements indépendants illustrés et examen du bestiaire. | Refaire les mesures après tout changement du contenu jouable. |
@@ -182,6 +184,25 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 8 · Démo | Direction artistique originale, sons, transitions, réglages, export PC | Faire jouer trois personnes sans explication. Relever les incompréhensions, vérifier les sauvegardes et les textes à plusieurs résolutions. |
 
 Livrer un lot à la fois. Après le lot 2, vérifier le plaisir du combat avant de produire davantage de cartes. Après le lot 5, mesurer durée et difficulté par itinéraire avant de multiplier les mondes.
+
+## XP de classe entre les traversées
+
+**Demandé le 23 décembre 2026, à développer ultérieurement.** La progression appartient au profil permanent. Chaque classe cumule sa propre XP au fil des incarnations. Une défaite fait aussi progresser la classe jouée. Le premier monde d’une traversée de trois mondes ne constitue pas une fin de partie.
+
+| Condition | Accès permanent |
+| --- | --- |
+| Nouveau profil | Guerrier seul |
+| Guerrier niveau 2 | Mage |
+| Mage niveau 2 | Pilleur de tombes |
+| Niveaux à définir | Certaines cartes, certains artefacts et certaines spécialisations, y compris du contenu à créer |
+
+**Placement proposé.** Après une première passe sur les boss et les élites, conserver les mesures à catalogue complet comme référence. Introduire ensuite l’XP avant les nouveaux événements de 3a.8, le marchand de 3c et les spécialisations du lot 4. Les nouvelles sources de contenu pourront ainsi consulter la même liste d’éléments accessibles.
+
+- **3a.5c.1.** Afficher les classes verrouillées et leurs conditions. Préserver le choix entre trois corps en proposant au début trois Guerriers de peuples différents. Attribuer une seule fois l’XP à la clôture. Distinguer la fin de test du monde 1, l’abandon, la reprise et une véritable fin de traversée. Préserver les accès existants lors de la migration et garder les essais isolés hors de la progression personnelle.
+- **3a.5c.2.** Conserver les decks de départ fixes et des choix viables dès le premier niveau. Filtrer les offres futures à partir des accès acquis au départ, sans modifier une offre sauvegardée. Conserver assez de modèles pour toutes les raretés et les récompenses sans doublon. Tester les profils initiaux, partiellement débloqués et complets.
+- **Lot 4.** Le niveau rend une voie disponible pour les prochaines incarnations. Le joueur choisit toujours sa spécialisation pendant la traversée selon les règles du monde ou de l’événement. La nouvelle classe obtenue après une victoire avec chacune des trois classes de base et l’éditeur après une première victoire finale restent des objectifs du lot 7.
+
+**À trancher** lors de la conception du lot, le barème et le rythme de montée en niveau, l’abandon, la migration, les corps proposés avec deux classes accessibles, les modèles par palier et la portée des déblocages d’artefacts communs à plusieurs classes. Aucun bonus permanent de caractéristique n’est prévu à ce stade.
 
 ## Améliorations de l’abbaye
 
@@ -229,7 +250,7 @@ Demandes du joueur du 23 décembre 2026. Le découpage et l’ordre sont propos�
 Cette version remplace les règles de progression antérieures. Conserver le duel réalisé localement. Les pistes chiffrées de réglage restent provisoires.
 
 - Force, Dextérité, Vitalité, Intelligence, Chance et Charisme. Varier légèrement le total de départ. Essayer 57 à 63 avant les modificateurs de peuple, avec davantage de tirages proches de 60. Remplacer les anciennes contraintes de 50 points et les indices fixes de statistiques, y compris pour les classes personnalisées.
-- Aucun niveau ni expérience. Jets de dés principalement hors combat. Les cartes de combat à dés utilisent le D20. La relance du Flambeur concerne le dé de combat uniquement.
+- Aucun niveau ni gain d’expérience pendant l’incarnation. La [progression de classe entre les traversées](#xp-de-classe-entre-les-traversées) est prévue sur le profil permanent. Jets de dés principalement hors combat. Les cartes de combat à dés utilisent le D20. La relance du Flambeur concerne le dé de combat uniquement.
 - Deck consultable à tout moment. Avant une décision, montrer les valeurs avant et après ainsi que les cartes affectées et les seuils franchis. Aucune relance des offres.
 - Combat ordinaire — or, une carte facultative parmi trois et possibilité de fragment. Aucune potion. 
 - Élite — or, une carte facultative parmi trois de rareté améliorée, **une seule relique garantie à prendre ou à laisser** et 50 % de chance de fragment. La carte et la relique se décident séparément. Aucune seconde récompense de mini-boss.

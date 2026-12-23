@@ -4,6 +4,14 @@
 
 ## Décisions à conserver
 
+### Réception de 3a.5b.2a et XP de classe · 23 décembre 2026
+
+Le joueur valide la [distribution v7](COURBE-3a5b2a.md) et demande son intégration sur `main`. L’équilibrage des élites et des boss reste en discussion, à commencer par l’Abbé sans visage. Les mesures du pilote ne valent pas accord pour les modifier.
+
+Le joueur demande une **progression persistante par classe**. Seul le Guerrier est jouable sur un nouveau profil. À la fin de chaque traversée, la classe jouée gagne sa propre expérience. Le niveau 2 du Guerrier ouvre le Mage. Le niveau 2 du Mage ouvre le Pilleur de tombes. Certains modèles actuels et futurs de cartes et d’artefacts, ainsi que certaines spécialisations, auront une condition de niveau. La liste et les autres seuils restent à définir.
+
+Cette demande remplace l’absence générale d’XP de la v9 pour le profil permanent. L’incarnation garde ses règles actuelles, sans montée de niveau pendant la partie. Les déblocages narratifs de [l’univers](UNIVERS.md#parcours-et-progression) restent distincts. L’[ordre de réalisation proposé](ROADMAP.md#xp-de-classe-entre-les-traversées), les montants, le traitement des abandons et la migration ne sont pas encore arbitrés. Aucun déblocage par niveau n’est actif dans la v7.
+
 ### Difficulté progressive 3a.5b.2a · 23 décembre 2026
 
 Le joueur valide le [diagnostic 3a.5b.1](DIAGNOSTIC-3a5b1.md), son intégration sur `main`, l’option B et les sept recommandations de [distribution des groupes](EXPLORATION.md#courbe-des-rencontres-3a5b2a). Le pilote intermédiaire perd environ 6,3 PV par combat ordinaire au rang 10, puis 15,1 au rang 11. Pour adoucir cette marche, le joueur autorise cette première passe sur les compositions.

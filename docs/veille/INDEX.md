@@ -7,7 +7,9 @@
 3. Comparer les fiches du domaine aux catalogues et aux [tests](../../tests/check.gd). Le comportement livré se vérifie dans les sources. La cible suit les décisions validées du domaine. Une règle future peut être validée sans être encore jouable.
 4. Pour lancer ou reprendre un lot validé, suivre le [workflow multi-agents](WORKFLOW.md). Le journal local permet de retrouver les tâches et les worktrees après interruption.
 
-[Courbe des rencontres · 3a.5b.2a](EXPLORATION.md#courbe-des-rencontres-3a5b2a) détaille les sept choix de distribution validés et les contrôles attendus.
+[XP de classe entre les traversées](ROADMAP.md#xp-de-classe-entre-les-traversées) distingue les déblocages demandés et leur placement proposé.
+
+[Courbe des rencontres · 3a.5b.2a validée sur main](EXPLORATION.md#courbe-des-rencontres-3a5b2a) détaille les sept choix de distribution validés. Voir les [mesures comparées des cartes v6 et v7](COURBE-3a5b2a.md).
 
 [Diagnostic du monde 1 · 3a.5b.1 validé sur main](Veille-3a5.md#6-3a5b--mesurer-avant-de-régler) décrit les deux campagnes et les limites de leur interprétation. Voir [les résultats par classe, cause de défaite et artefact](DIAGNOSTIC-3a5b1.md). Les [évolutions prévues après le diagnostic](ROADMAP.md#améliorations-de-labbaye) restent à lancer séparément.
 

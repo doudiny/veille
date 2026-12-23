@@ -22,6 +22,11 @@ const EXTRA = {
 	"middle":{"bound_copy":1,"wax_seal":1,"silent_wake":1},
 	"late":{"ash_guard":10,"confession":10,"broken_hymn":10,"lost_relic":10,"last_choir":10,"erased_oath":10}
 }
+# Distribution v7 des salles ordinaires non réservées.
+const DUO_CHANCE = {4:70,5:90}
+const HARD_CHANCE = {7:40,8:55,9:70,10:85}
+const HARD = ["bound_copy","wax_office","hound_keeper","grave_watch"]
+const DELAYED = ["grave_pack","bound_choir"]
 const WINDOWS = {"executioner":[4,9],"matron":[5,11],"prior":[6,13],"name_devourer":[8,14],"twins":[10,14]}
 
 static func valid(e: GDScript) -> bool:

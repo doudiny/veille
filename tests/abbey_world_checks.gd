@@ -23,7 +23,7 @@ func _initialize() -> void:
 	quit(0 if check("user://tests/abbey_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]) else 1)
 
 static func check(directory: String) -> bool:
-	assert(M.VERSION == 6 and graphs())
+	assert(M.VERSION == 7 and graphs())
 	var path := directory.path_join("reprise")
 	for version in [1,2]:
 		assert(legacy(version,path))
