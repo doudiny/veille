@@ -12,6 +12,7 @@ const Abbey = Behavior.Abbey
 const Events = Behavior.Events
 const Finals = Behavior.Finals
 const Theft = preload("res://src/enemy_theft.gd")
+const Register = preload("res://src/boss_register.gd")
 signal bodies_released(actor: String, count: int)
 var encounter := ""
 var combat_seed := 0
@@ -22,6 +23,11 @@ static var MODELS := Encounters.models.merged({
 	"mark": {"name":"Marqueur", "max_hp":12, "attacks":[{"status":"vulnerable", "duration":1}]},
 	"guard": {"name":"Sentinelle", "max_hp":14, "attacks":[{"block":5},{"damage":4,"hits":3}]}
 })
+# La formation porte sa révision même hors carte, notamment à la reprise
+# d'un essai du bestiaire ou d'une revanche. L'absence de clé reste historique.
+static var _models_v8 := Encounters.balanced_models(MODELS)
+var encounter_version := 7
+var models: Dictionary = MODELS
 var initial := []
 var units := []
 var serial := 0
@@ -30,6 +36,13 @@ var bound := false
 var pending := []
 var start_hp := 0
 var random := RandomNumberGenerator.new()
+
+static func models_for(version: int) -> Dictionary:
+	return _models_v8 if version >= 8 else MODELS
+
+func select_version(version: int) -> void:
+	encounter_version = 8 if version >= 8 else 7
+	models = models_for(encounter_version)
 
 static func scenario(count: int) -> Array:
 	match count:
@@ -40,9 +53,9 @@ static func scenario(count: int) -> Array:
 		5: return ["weakened","mark","watcher","guard","weakened"]
 	return []
 
-func reset(models: Array, seed_value: int) -> void:
+func reset(starting_models: Array, seed_value: int) -> void:
 	combat_seed = seed_value
-	initial = models.duplicate()
+	initial = starting_models.duplicate()
 	units.clear()
 	pending.clear()
 	serial = 0
@@ -57,7 +70,7 @@ func reset(models: Array, seed_value: int) -> void:
 func announce() -> void:
 	for unit in units:
 		if unit.hp > 0 and unit.has("ai"):
-			Behavior.announce(unit,units,MODELS)
+			Behavior.announce(unit,units,models)
 
 func remember(event: String, actor := "") -> void:
 	for unit in units:
@@ -73,7 +86,7 @@ func damaged(unit: Dictionary, player_loss := 0, wave := false) -> void:
 	if unit.hp == 0:
 		remember("death",unit.id)
 		Cycles.died(unit, MODELS[unit.model], units)
-		Abbey.died(unit, units, MODELS)
+		Abbey.died(unit, units, models)
 		var bodies: int = MODELS[unit.model].get("bodies", 1)
 		if unit.has("ai") and MODELS[unit.model].has("transition"):
 			var carried := Behavior.carried(MODELS[unit.model])
@@ -129,12 +142,12 @@ func resolve(unit: Dictionary, player: Dictionary, actors: Array, projecting := 
 	Abbey.renew_block(unit)
 	if unit.has("ai"):
 		var before: int = unit.ai.released
-		plan = Behavior.resolve(unit,actors,MODELS)
+		plan = Behavior.resolve(unit,actors,models)
 		if not projecting:
 			# La file de la phase en cours reste figée avant l’invocation.
 			for model in plan.get("summon",[]):
 				var candle := spawn(model,unit.id)
-				Behavior.announce(candle,units,MODELS)
+				Behavior.announce(candle,units,models)
 			for id in plan.get("absorb",[]): pending.erase(id)
 		if not projecting and unit.ai.released > before:
 			bodies_released.emit(unit.id,unit.ai.released-before)
@@ -187,8 +200,10 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 				_project_death(unit,actors,modifiers)
 				plans[unit.id] = {"fatal":true,"end_loss":end_loss}
 				continue
-		var poison: int = S.tick(unit.statuses).get("amount",0)
-		unit.hp = maxi(0,unit.hp-maxi(0,poison-unit.block))
+		var tick := S.tick(unit.statuses)
+		var poison: int = tick.get("amount",0)
+		var poison_loss := mini(unit.hp,maxi(0,poison-unit.block))
+		unit.hp -= poison_loss
 		unit.block = maxi(0,unit.block-poison)
 		if unit.hp == 0:
 			_project_death(unit,actors,modifiers)
@@ -197,6 +212,12 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 			continue
 		if unit.has("ai"):
 			Behavior.threshold(unit)
+			if unit.model == Finals.ABBOT and poison_loss > 0:
+				Register.restitutions(unit.ai,poison_loss,models[unit.model].return_every)
+			elif unit.model == "name_devourer" and models[unit.model].get("active_only",false) \
+					and modifiers != null and poison_loss > 0 and tick.source == S.PLAYER:
+				# La restitution peut changer la caractéristique visée par le prochain vol.
+				Theft.wounded(unit,models[unit.model],poison_loss,modifiers)
 		S.expire(unit.statuses,"after_tick")
 		S.expire(unit.statuses,"after_poison")
 		var plan := resolve(unit,projected,actors,true)
@@ -257,9 +278,11 @@ func snapshot() -> Dictionary:
 	if bound: state.bound = true
 	if not encounter.is_empty():
 		state.encounter = encounter
+	if encounter_version >= 8: state.encounter_version = encounter_version
 	return state
 
 func restore(state: Dictionary) -> void:
+	select_version(state.get("encounter_version",7))
 	encounter = state.get("encounter","")
 	initial = state.initial.duplicate()
 	units = state.units.duplicate(true)
@@ -273,6 +296,10 @@ func restore(state: Dictionary) -> void:
 static func valid(state: Variant) -> bool:
 	if not state is Dictionary or not state.get("initial") is Array or not state.get("units") is Array:
 		return false
+	if state.has("encounter_version") and (not state.encounter_version is int or state.encounter_version != 8 or not state.has("encounter")):
+		return false
+	var rules := models_for(state.get("encounter_version",7))
+	if rules.is_empty(): return false
 	if state.initial.is_empty() or state.initial.size() > state.units.size() or state.units.size() > LIMIT:
 		return false
 	for model in state.initial:
@@ -333,12 +360,12 @@ static func valid(state: Variant) -> bool:
 						if not acted and unit.ai.intent == "prayer" and unit.hp == model.max_hp: return false
 						if unit.ai.phase == 2 and not unit.statuses.has("rage"): return false
 			elif Encounters.choir.models.has(unit.model):
-				if not Abbey.valid(unit,MODELS[unit.model],state.units,state.phase and unit.id not in state.pending):
+				if not Abbey.valid(unit,rules[unit.model],state.units,state.phase and unit.id not in state.pending):
 					return false
 		elif unit.has("ai"):
 			return false
 		if not Abbey.valid_support(unit,state): return false
-	if Encounters.finals.groups.has(state.get("encounter")) and not Finals.valid(state,MODELS): return false
+	if Encounters.finals.groups.has(state.get("encounter")) and not Finals.valid(state,rules): return false
 	if not state.get("bound", false) is bool or state.get("bound", false) != binds: return false
 	var previous := -1
 	for id in state.pending:

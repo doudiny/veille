@@ -316,7 +316,7 @@ static func _valid_final_fragment(entry: Dictionary) -> bool:
 	if not fragments is Dictionary: return false
 	if not entry.has("adventure_version"):
 		return not fragments.has(abbey.END)
-	if entry.adventure_version not in [6,7] or entry.get("adventure") != true: return false
+	if entry.adventure_version not in [6,7,8] or entry.get("adventure") != true: return false
 	if entry.get("special") == true:
 		# Le fragment est versé avant le choix. Sauvegarder ou abandonner sur
 		# l’écran du boss ne le transforme pas en victoire supplémentaire.
@@ -335,12 +335,13 @@ static func _valid_abbey_effects(state: Dictionary, deck: Dictionary) -> bool:
 	var remaining := 0
 	var oblivion := 0
 	if state.has("formation"):
-		if not Chronicle.Combat.Formation.Theft.valid(state,Chronicle.Combat.Formation.MODELS): return false
+		var models := Chronicle.Combat.Formation.models_for(state.formation.get("encounter_version",7))
+		if not Chronicle.Combat.Formation.Theft.valid(state,models): return false
 		for unit in state.formation.units:
 			if unit.model in ["confessor","scribe","faceless_brother"]:
 				remaining += unit.ai.accusations
 			if unit.model == "faceless_abbot":
-				var model: Dictionary = Chronicle.Combat.Formation.MODELS[unit.model]
+				var model: Dictionary = models[unit.model]
 				oblivion = unit.ai.parasites * model.actions.parasites.oblivion
 				var catalog := Catalog.for_combat(Catalog.revision(deck.catalog_version))
 				for id in unit.ai.erased:

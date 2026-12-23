@@ -2,6 +2,16 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · 3a.5b.2b validé et intégré sur `main`
+
+Base documentaire `29a2be1`. Après validation du joueur, les 48 fichiers de `../Veille-worktrees/3a5b2b-finales/integration` ont été transférés et comparés avant actualisation du suivi. Le journal local conserve les trois missions et les preuves de recette.
+
+- [Règles et arbitrages](Veille-3a5b2b.md). Carte v8, catalogue 7. Nouvelles règles pour l’Abbé, le Dévoreur, les Jumeaux et la Matrone. Reprises et revanches v7 conservées. Les classes, récompenses et déplacements restent inchangés.
+- [Pilote et comparaisons](RESULTATS-3a5b2b.md). Les deux dernières fréquences sont validées pour l’essai. Graines 1 à 600, trois classes intermédiaires, Cloche fendue, comparaison croisée v7/v8 et `classic`/`modern`. En v8 avec le pilote d’essai, 263 victoires pour le Pilleur, 374 pour le Mage et 405 pour le Guerrier sur 600 départs chacun. Contrôle sur les graines 601 à 700 pour les neuf groupes et rejeu de 1 340 combats des graines 1 à 300. Les résultats ne remplacent pas les retours de joueurs.
+- Godot 4.8 standard sur profils isolés. Avant travaux, `godot --headless --quit` et `godot --headless --script tests/check.gd` réussis. Après intégration, `godot --headless --script tests/balance_checks.gd` et la suite complète passent avec 47 marqueurs OK dans cette dernière. Vérification de `tests/behavior_sim.gd` sur 10 graines par classe avec les paramètres `10 1 intermediate all summary 7 special classic` et `10 1 intermediate all summary 8 special modern`. Le journal de `node tools/veille.mjs test` fait foi pour l’import, le démarrage et la régression de la copie finale.
+- Visuel en fenêtre avec `godot --fixed-fps 60 --disable-vsync --script tests/balance_visuals.gd -- --test-profile`. Fiches et intentions, registre et déchirure, survol des Jumeaux et visée, sauvegarde et reprise. Contrôle aux formats 1280 × 720, 1600 × 900 et 1920 × 1080. Les infobulles des Jumeaux ont reçu un fond opaque et un format plus compact après contrôle à 1280. Graines 1, 2, 4 et 10. Le contrôle visuel automatisé passe aux trois tailles. L’aperçu du second vol après poison a été reproduit puis corrigé et testé sur la graine 16.
+- Le joueur demande un diagnostic avec la QA, d’abord pour le Guerrier puis pour le Mage. Distinguer l’effet du pilote, des ressources à l’entrée du boss et des décisions pendant la finale. Aucun ajustement d’équilibrage supplémentaire validé.
+
 ## 23 décembre 2026 · Validation de la conception de 3a.5b.2b
 
 Sur la base `7789dde`, le joueur valide les [cinq décisions du Pilleur](PILLEUR-COMBATS.md#cinq-décisions-validées) et demande le lancement du [lot 3a.5b.2b](Veille-3a5b2b.md) avec les trois agents après le commit documentaire. Conserver la v7 comme référence. La réception du jeu et sa publication restent distinctes.

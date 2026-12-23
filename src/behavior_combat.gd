@@ -7,10 +7,19 @@ static func _action(kind: String, choice: Variant, reason: String, context: Dict
 
 # Une cible accessible et une seule projection par carte. Un débutant se
 # concentre sur les PV. Les autres voient aussi l'armure et l'attaque annoncée.
-static func _victim(f, profile: String, plans: Dictionary) -> Dictionary:
+static func _victim(f, profile: String, plans: Dictionary, priority := "") -> Dictionary:
 	if not f.group:
 		return {"id":f.living_targets().front(), "model":"watcher", "hp":f.enemy_hp,
 			"block":f.enemy_block, "statuses":f.enemy_statuses}
+	# L'ordre est fixé pour la rencontre, même lors du reciblage d'un sort.
+	var wanted := priority
+	if priority == "child":
+		wanted = "candle_child" if _alive(f,"candle_child") else "candle_widow"
+	elif priority == "one":
+		wanted = "pit_hound" if f.formation.units[0].hp > 0 and f.formation.units[2].hp > 0 else "matron"
+	if not wanted.is_empty():
+		for unit in f.formation.units:
+			if unit.hp > 0 and unit.model == wanted: return unit
 	var selected := {}
 	var value := 0
 	for unit in f.formation.units:
@@ -25,6 +34,9 @@ static func _victim(f, profile: String, plans: Dictionary) -> Dictionary:
 			selected = unit
 			value = score
 	return selected
+
+static func _alive(f, model: String) -> bool:
+	return f.formation.units.any(func(u): return u.model == model and u.hp > 0)
 
 static func _pick_card(f, ids: Array, source: String) -> int:
 	var best: int = ids.back()
@@ -41,7 +53,7 @@ static func _pick_card(f, ids: Array, source: String) -> int:
 	return best
 
 # Les choix déjà ouverts ont leurs propres listes de candidats légaux.
-static func _pending(f, profile: String, context: Dictionary) -> Dictionary:
+static func _pending(f, profile: String, context: Dictionary, priority: String) -> Dictionary:
 	if not f.choice.is_empty():
 		var rogue_kind: String = f.choice.kind
 		var options: Array = f.choice.options
@@ -67,12 +79,12 @@ static func _pending(f, profile: String, context: Dictionary) -> Dictionary:
 	context.source = source
 	match source:
 		"target":
-			var target := _victim(f, profile, {})
+			var target := _victim(f, profile, {}, priority)
 			return _action("target", target.id, "Rediriger le sort vers une cible vivante.", context)
 		"duality":
 			var delayed: Dictionary = f.duality_preview(1)
 			var immediate: Dictionary = f.duality_preview(0)
-			var target: Dictionary = _victim(f, profile, {})
+			var target: Dictionary = _victim(f, profile, {}, priority)
 			var wait: bool = profile != "beginner" and delayed.reason.is_empty() and context.loss < f.hp
 			wait = wait and immediate.damage < target.hp + target.block
 			if delayed.target == "all_enemies": wait = wait and f.living_targets().size() > 1
@@ -161,7 +173,8 @@ static func _score(f, p: Dictionary, view: Dictionary, profile: String) -> int:
 	if p.has("delay"): score -= 5 if profile == "beginner" else 2
 	if profile != "beginner":
 		score += _support(f, p, view)
-		if view.prior and p.cost == f.energy and p.cost > 0: score -= 19
+		if view.prior and p.cost == f.energy and p.cost > 0:
+			if not (view.allow_block and p.block > 0 and view.pressure > 0): score -= 19
 		if p.block > 0 and view.pressure >= f.hp: score += 18
 		if view.bell and p.damage == 0 and p.block <= 2: score -= 6
 		if p.get("gold_cost", 0) > 0 and f.gold < 20 and not view.push: score -= 5
@@ -178,7 +191,31 @@ static func _score(f, p: Dictionary, view: Dictionary, profile: String) -> int:
 	if p.cost > 1: score = roundi(float(score) / p.cost)
 	return score
 
-static func select_action(f, profile: String, roll: int) -> Dictionary:
+# Seuls les minimums visibles de deux exemplaires jouables comptent. La
+# seconde attaque est réévaluée après la première, jamais jouée à l'avance.
+static func _plain_attack(p: Dictionary) -> bool:
+	return p.attack and p.damage > 0 and not p.has("delay") and not p.has("duality") \
+		and p.get("sacrifice",0) == 0 and not p.has("corpses") and not p.has("gold_price")
+
+static func _finish(f, cards: Dictionary, first: int, remaining: int) -> bool:
+	var a: Dictionary = cards[first]
+	if not _plain_attack(a) or f.effects.next_attack or not f.effects.boosts.is_empty(): return false
+	for id in cards:
+		if id == first: continue
+		var b: Dictionary = cards[id]
+		if not _plain_attack(b) or b.damage >= remaining: continue
+		var cost: int = b.cost
+		# Une remise consommée par la première attaque ne profite plus à l'autre.
+		if f.effects.effect in ["first_heavy_discount","first_attack_discount"] and a.discount > 0:
+			cost = maxi(cost, f._base_cost(f.model_for(id),id))
+		if a.cost + cost > f.energy: continue
+		var damage: int = a.damage + b.damage
+		for hit in b.steps: damage -= hit.get("relic_bonus",0)
+		if b.get("bronze",false): damage -= f.Relics.BRONZE_DAMAGE
+		if damage >= remaining: return true
+	return false
+
+static func select_action(f, profile: String, roll: int, options := {}) -> Dictionary:
 	var context := {"turn":f.turn, "energy":f.energy, "hp":f.hp, "loss":0}
 	if f.formation.phase:
 		return _action("enemy", "", "Résoudre l’intention annoncée.", context)
@@ -187,9 +224,11 @@ static func select_action(f, profile: String, roll: int) -> Dictionary:
 		for shown in plans.values(): context.loss += shown.get("loss", 0)
 	else:
 		context.loss = f.incoming_damage()
+	var modern := not options.is_empty()
+	var priority: String = options.get("priority","")
 	if not f.choice.is_empty() or not f.casting.choice.is_empty():
-		return _pending(f, profile, context)
-	var victim := _victim(f, profile, plans)
+		return _pending(f, profile, context, priority)
+	var victim := _victim(f, profile, plans, priority)
 	var boss: bool = victim.model == "great_ringer"
 	var intent: Dictionary = plans.get(victim.id, {})
 	var pressure: int = context.loss
@@ -205,6 +244,7 @@ static func select_action(f, profile: String, roll: int) -> Dictionary:
 	push = push and pressure > 0 and f.hp > pressure
 	var view := {"pressure":pressure, "count":f.living_targets().size(), "armor":victim.block,
 		"bell":intent.get("bell", false), "prior":victim.model == "prior", "push":push,
+		"allow_block":modern and profile == "intermediate",
 		"attack":false, "defense":false, "contract":false, "marked":victim.statuses.has("contract"),
 		"prepare":profile == "experienced" or (profile == "intermediate" and roll >= 18),
 		"price":0, "need_body":false}
@@ -223,6 +263,12 @@ static func select_action(f, profile: String, roll: int) -> Dictionary:
 		if p.attack and p.damage > 0 and not p.has("delay"): view.attack = true
 	var threshold := 8 if profile == "experienced" else 10 if profile == "intermediate" else 14
 	var silence := saved >= threshold and not (push and profile != "experienced")
+	var bell: bool = modern and intent.get("bell",false)
+	if bell and context.loss >= f.hp: silence = false
+	var see_phase := profile == "experienced" or bell
+	var see_interrupt: bool = profile == "experienced" or options.get("interrupt",false)
+	var look_for_pair: bool = options.get("pair",false) and view.count == 1
+	var pair_selected := false
 	var best := -1
 	var points := 0
 	var reason := ""
@@ -235,14 +281,18 @@ static func select_action(f, profile: String, roll: int) -> Dictionary:
 		var interrupt: bool = victim.model == "executioner" and intent.get("intent") == "execute" and immediate
 		if interrupt:
 			interrupt = p.damage - victim.block + victim.ai.execution_damage >= f.Formation.MODELS[victim.model].interrupt
-		if silence and not lethal and not (phase and profile == "experienced"): continue
+		var pair := look_for_pair and not lethal and _finish(f,cards,id,victim.hp + victim.block)
+		if silence and not lethal and not pair and not (phase and see_phase): continue
 		var score := _score(f, p, view, profile)
 		var why := "Préparer les effets suivants."
 		var gamble: bool = p.get("sacrifice", 0) > 0
 		if lethal:
 			score += 500
 			why = "Éliminer la cible avec les dégâts minimaux annoncés."
-		elif (phase or interrupt) and profile == "experienced":
+		elif pair:
+			score += 230
+			why = "Tenter de conclure en deux attaques."
+		elif (phase and see_phase) or (interrupt and see_interrupt):
 			score += 140
 			why = "Provoquer la transition de phase." if phase else "Interrompre l’exécution."
 		elif immediate and push and p.get("critical_damage", 0) >= victim.hp + victim.block:
@@ -263,6 +313,7 @@ static func select_action(f, profile: String, roll: int) -> Dictionary:
 		if score > points:
 			points = score
 			best = id
+			pair_selected = pair
 			reason = why
 			risk = gamble
 	if best < 0:
@@ -271,6 +322,7 @@ static func select_action(f, profile: String, roll: int) -> Dictionary:
 			return _action("search", "", "Préparer un corps avec l’énergie restante.", context)
 		return _action("pass", "", "Conserver les ressources ou terminer le tour.", context)
 	var chosen: Dictionary = cards[best]
+	if pair_selected: context.pair = true
 	context.card = best
 	context.target = victim.id if chosen.target == "single_enemy" else ""
 	context.score = points

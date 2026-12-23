@@ -1,5 +1,10 @@
 {
   "schema_version": 2,
+  "balance_v8": {
+    "name_devourer": {"active_only":true},
+    "matron": {"flurry_damage":2},
+    "scribe": {"sentence_damage":12}
+  },
   "models": {
     "mourner": {
       "name":"Pleureuse", "max_hp":22,

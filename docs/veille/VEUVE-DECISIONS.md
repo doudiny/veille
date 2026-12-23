@@ -102,9 +102,9 @@ Le 23 décembre 2026, le joueur confirme les trois règles jouables et valide de
 1. Maintenir **145 PV** pour la Veuve.
 2. Conserver les **trois cierges de 14 PV**. À chaque phase où ils agissent, le Père donne 6 armure à la Veuve, la Mère lui rend 4 PV et l’Enfant inflige 4 dégâts.
 3. Conserver **1 Rage par destruction** à la sélection d’intention suivante. À 60 PV ou moins ou à la destruction du dernier cierge, Le dernier deuil absorbe les survivants et restaure 8 PV par absorption sans Rage supplémentaire.
-4. Faire varier progressivement les priorités du pilote selon son expérience. Garder une part d’erreurs, dont la poursuite des cierges. Le choix des fréquences et le développement restent ouverts. Conserver le pilote actuel comme témoin.
+4. Faire varier progressivement les priorités du pilote selon son expérience. Garder une part d’erreurs, dont la poursuite des cierges. Pour [3a.5b.2b](Veille-3a5b2b.md), le joueur retient un essai à 15 %, 35 % et 65 % pour la priorité à l’Enfant puis à la Veuve. Conserver `classic` comme témoin.
 5. Vérifier que le joueur peut comprendre les conséquences d’une destruction, y compris celle du dernier cierge, sans lui révéler la stratégie à suivre. Aucun changement graphique engagé.
 
-Sur la [grille de parties humaines](SIMULATION.md#grille-anonyme-pour-les-parties-humaines), relever la première cible choisie, les cierges détruits, les PV et la Rage au Dernier deuil, puis l’issue. Après le combat, demander ce qui a motivé les choix et si le joueur avait compris la Rage et la transition. Comparer la première rencontre aux suivantes avant de fixer les fréquences du pilote.
+Sur la [grille de parties humaines](SIMULATION.md#grille-anonyme-pour-les-parties-humaines), relever la première cible choisie, les cierges détruits, les PV et la Rage au Dernier deuil, puis l’issue. Après le combat, demander ce qui a motivé les choix et si le joueur avait compris la Rage et la transition. Comparer la première rencontre aux suivantes avant de pérenniser les fréquences d’essai.
 
 La cible humaine d’environ 40 % concerne la traversée entière après une dizaine de parties. Les pourcentages ci-dessus sont conditionnels à l’arrivée chez ce boss.

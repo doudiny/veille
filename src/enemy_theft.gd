@@ -29,10 +29,15 @@ static func take(unit: Dictionary, plan: Dictionary, modifiers: Modifiers, base:
 
 static func wounded(unit: Dictionary, model: Dictionary, loss: int, modifiers: Modifiers) -> void:
 	if unit.model != "name_devourer" or unit.hp == 0: return
+	var active_only: bool = model.get("active_only",false)
+	if active_only and unit.ai.held == 0: return
 	unit.ai.theft_loss += loss
 	while unit.ai.theft_loss >= model.release_every:
 		unit.ai.theft_loss -= model.release_every
 		if modifiers.release_oldest(unit.id): unit.ai.held -= 1
+		if active_only and unit.ai.held == 0:
+			unit.ai.theft_loss = 0
+			break
 
 # Les anciens essais permettent des sources fictives. En présence d'un voleur
 # de l'abbaye, contrôler propriétaire vivant, capacité, plafond et nombre de vols.

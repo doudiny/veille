@@ -1,6 +1,6 @@
 extends SceneTree
 
-# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4|5|6|7] [legacy|special]
+# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4|5|6|7|8] [legacy|special] [classic|modern]
 # Un départ par graine et par cellule, toujours en mémoire. Les profils
 # partagent des graines. Ne pas les compter comme des échantillons indépendants.
 const Pilot = preload("res://src/behavior_pilot.gd")
@@ -16,12 +16,13 @@ func _initialize() -> void:
 	if not OS.is_debug_build() or options.is_empty():
 		printerr("Godot avec assertions requis. Arguments attendus : ",
 			"[nombre > 0] [première graine > 0] [all|beginner|intermediate|experienced] ",
-			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4|5|6|7] [legacy|special]")
+			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4|5|6|7|8] [legacy|special] [classic|modern]")
 		quit(1)
 		return
 	print("Abbaye v",options.version," · Cloche fendue · graines ",options.first," à ",options.first+options.count-1,
 		" · IC Wilson 95 % indicatifs par profil et classe · limites par combat ",
 		Witness.TURN_LIMIT," tours et ",Witness.ACTION_LIMIT," actions.")
+	if options.version == 8 or options.policy == "modern": print("Pilote · ",options.policy)
 	if options.special: print("Récompenses 3a.5a · premier don confirmé hors mesure")
 	var departures := 0
 	var interrupted := 0
@@ -31,7 +32,7 @@ func _initialize() -> void:
 			if options.hero != "all" and HEROES[hero] != options.hero: continue
 			var stats := cohort(profile,HEROES[hero])
 			for n in range(options.first,options.first+options.count):
-				var row := run_one(n,hero,profile,options.output == "trace",Witness.ACTION_LIMIT,options.version,options.special)
+				var row := run_one(n,hero,profile,options.output == "trace",Witness.ACTION_LIMIT,options.version,options.special,options.policy)
 				if options.output != "summary": print("RUN ",JSON.stringify(row))
 				if row.result in ["limit","invalid"]:
 					printerr("Parcours interrompu ",JSON.stringify(row))
@@ -49,13 +50,13 @@ func _initialize() -> void:
 		printerr(interrupted," arrêt(s) technique(s) sur ",departures," départs. Campagne incomplète.")
 		quit(1)
 		return
-	var series: String = {3:"3a.1b",4:"3a.2",5:"3a.3",6:"3a.4",7:"3a.5b.2a"}[options.version]
+	var series: String = {3:"3a.1b",4:"3a.2",5:"3a.3",6:"3a.4",7:"3a.5b.2a",8:"3a.5b.2b"}[options.version]
 	if options.special and options.version == 6: series = "3a.5a"
 	print("OK / Abbaye ",series," · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
 	quit(0)
 
 static func parse(args: PackedStringArray) -> Dictionary:
-	var defaults := ["100","1","all","all","summary","4","legacy"]
+	var defaults := ["100","1","all","all","summary","4","legacy",""]
 	if args.size() > defaults.size(): return {}
 	for i in args.size(): defaults[i] = args[i]
 	for i in 2:
@@ -66,10 +67,12 @@ static func parse(args: PackedStringArray) -> Dictionary:
 	if defaults[2] != "all" and defaults[2] not in Pilot.PROFILES: return {}
 	if defaults[3] != "all" and defaults[3] not in HEROES: return {}
 	if defaults[4] not in ["summary","runs","trace"]: return {}
-	if defaults[5] not in ["3","4","5","6","7"]: return {}
-	if defaults[6] not in ["legacy","special"] or (defaults[6] == "special" and defaults[5] not in ["6","7"]): return {}
+	if defaults[5] not in ["3","4","5","6","7","8"]: return {}
+	if defaults[6] not in ["legacy","special"] or (defaults[6] == "special" and defaults[5] not in ["6","7","8"]): return {}
+	if args.size() < 8: defaults[7] = "modern" if defaults[5] == "8" else "classic"
+	if defaults[7] not in ["classic","modern"]: return {}
 	return {"count":count,"first":first,"profile":defaults[2],"hero":defaults[3],"output":defaults[4],
-		"version":int(defaults[5]),"special":defaults[6] == "special"}
+		"version":int(defaults[5]),"special":defaults[6] == "special","policy":defaults[7]}
 
 static func cohort(profile: String, hero: String) -> Dictionary:
 	var totals := {"profile":profile,"hero":hero,"starts":0,"half":0,"arrivals":0,
@@ -110,16 +113,18 @@ static func stop(row: Dictionary, reason: String, limit := false) -> Dictionary:
 	return row
 
 static func run_one(n: int, hero: int, profile: String, trace := false,
-		action_limit := Witness.ACTION_LIMIT, version := 4, special := false) -> Dictionary:
-	return simulate(n,hero,profile,trace,action_limit,version,special,Meter.new() if special else null)
+		action_limit := Witness.ACTION_LIMIT, version := 4, special := false, policy := "") -> Dictionary:
+	return simulate(n,hero,profile,trace,action_limit,version,special,Meter.new() if special else null,policy)
 
 # Les contrôles peuvent rejouer la variante à l’identique sans observateur.
 static func simulate(n: int, hero: int, profile: String, trace: bool, action_limit: int,
-		version: int, special: bool, meter: Meter) -> Dictionary:
+		version: int, special: bool, meter: Meter, policy := "") -> Dictionary:
 	var row := {"seed":n,"hero":HEROES[hero],"profile":profile,"depth":0,"path":[],
 		"hp":0,"boss":"","boss_hp":0,"boss_deck":0,"won":false,"result":"invalid",
 		"special":special,"rooms":[],"artifacts":[],"boss_choice":{},"effects":{}}
 	for field in COUNTERS: row[field] = 0
+	if policy not in ["","classic","modern"]: return stop(row,"Pilote inconnu")
+	var modern := version >= 8 if policy.is_empty() else policy == "modern"
 	var options := T.Rules.generate(n)
 	var j := T.J.new(T.Store.Chronicle.new())
 	if not j.start(T.Rules.start(n,options.classes[hero],options.artifacts[1]),version,special):
@@ -129,7 +134,7 @@ static func simulate(n: int, hero: int, profile: String, trace: bool, action_lim
 	if meter: meter.attach(j)
 	row.hp = j.state.hp
 	row.boss = j.state.world.boss
-	var result := play_route(j,Pilot.new(profile,n),row,trace,action_limit)
+	var result := play_route(j,Pilot.new(profile,n,modern),row,trace,action_limit)
 	# La fin du combat est la borne de mesure. Le don et l'essai libre
 	# n'apportent rien au parcours qui les a débloqués.
 	result.artifacts = j.state.get("relics",[]).duplicate()

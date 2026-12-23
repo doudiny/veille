@@ -52,6 +52,33 @@ static func _normalize(data: Variant) -> void:
 static func positive(n: Variant) -> bool:
 	return n is int and n > 0
 
+# Les modèles de référence restent intacts pour les parties et essais antérieurs.
+static func valid_balance() -> bool:
+	var choir_rules = choir.get("balance_v8")
+	var final_rules = finals.get("balance_v8")
+	if not choir_rules is Dictionary or not final_rules is Dictionary: return false
+	if not choir_rules.get("name_devourer") is Dictionary or choir_rules.name_devourer.get("active_only") != true: return false
+	if not choir_rules.get("matron") is Dictionary or not positive(choir_rules.matron.get("flurry_damage")): return false
+	if not choir_rules.get("scribe") is Dictionary or not positive(choir_rules.scribe.get("sentence_damage")): return false
+	var abbot = final_rules.get("faceless_abbot")
+	return abbot is Dictionary and positive(abbot.get("erase_count")) and abbot.erase_count <= 3 \
+		and positive(abbot.get("return_every")) and positive(abbot.get("block_per_erased"))
+
+static func balanced_models(legacy: Dictionary) -> Dictionary:
+	if not valid_balance(): return {}
+	var current := legacy.duplicate()
+	for key in ["matron","scribe","name_devourer","faceless_abbot"]:
+		if not legacy.has(key): return {}
+		current[key] = legacy[key].duplicate(true)
+	var abbot: Dictionary = finals.balance_v8.faceless_abbot
+	current.faceless_abbot.return_every = abbot.return_every
+	current.faceless_abbot.actions["erase"].erase_count = abbot.erase_count
+	current.faceless_abbot.actions.missing_page.block_per_erased = abbot.block_per_erased
+	current.name_devourer.active_only = choir.balance_v8.name_devourer.active_only
+	current.matron.actions.flurry.damage = choir.balance_v8.matron.flurry_damage
+	current.scribe.actions.sentence.damage = choir.balance_v8.scribe.sentence_damage
+	return current
+
 static func valid_action(a: Variant) -> bool:
 	if not a is Dictionary or not a.get("name") is String or a.name.is_empty():
 		return false

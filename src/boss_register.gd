@@ -24,13 +24,20 @@ static func erase_one(fight, ai: Dictionary, capacity: int) -> void:
 		return
 
 static func wounded(fight, ai: Dictionary, loss: int, interval: int) -> void:
-	if ai.erased.is_empty(): return
+	var returned := restitutions(ai,loss,interval)
+	fight.hand.append_array(returned)
+	if fight.formation.phase: ai.returned += returned.size()
+
+# Également sur la copie de prévision si le poison franchit un palier.
+static func restitutions(ai: Dictionary, loss: int, interval: int) -> Array:
+	var returned := []
+	if ai.erased.is_empty(): return returned
 	ai.progress += loss
 	while ai.progress >= interval and not ai.erased.is_empty():
 		ai.progress -= interval
-		fight.hand.append(ai.erased.pop_front())
-		if fight.formation.phase: ai.returned += 1
+		returned.append(ai.erased.pop_front())
 	if ai.erased.is_empty(): ai.progress = 0
+	return returned
 
 static func release(ai: Dictionary, discard: Array) -> void:
 	discard.append_array(ai.erased)
@@ -39,7 +46,8 @@ static func release(ai: Dictionary, discard: Array) -> void:
 
 static func resolve(fight, unit: Dictionary, model: Dictionary, plan: Dictionary) -> void:
 	if plan.has("erase"):
-		erase_one(fight,unit.ai,model.capacity)
+		for i in mini(plan.get("erase_count",1),model.capacity-unit.ai.erased.size()):
+			erase_one(fight,unit.ai,model.capacity)
 	elif plan.has("effects"):
 		release(unit.ai,fight.discard)
 	elif plan.has("oblivion"):

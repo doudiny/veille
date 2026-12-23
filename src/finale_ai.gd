@@ -39,6 +39,10 @@ static func count_losses(units: Array, model: Dictionary) -> void:
 # Même groupe et mêmes effets pour la copie d'aperçu et l'action réelle.
 static func resolve(u: Dictionary, actors: Array, plan: Dictionary, model: Dictionary) -> void:
 	plan.intent = u.ai.intent
+	# Le registre contient encore les seules cartes non restituées. Les vider
+	# plus tard dans BossRegister donne le même montant au survol et en jeu.
+	if u.model == ABBOT and plan.has("block_per_erased"):
+		plan.block = plan.block_per_erased * u.ai.erased.size()
 	if u.model == ABBOT and plan.has("oblivion"):
 		u.ai.parasites += 1
 	if not plan.has("heal_per_candle"): return

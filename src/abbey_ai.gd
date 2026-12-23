@@ -64,6 +64,7 @@ static func support(u: Dictionary, actors: Array, models: Dictionary, plan: Dict
 
 static func died(dead: Dictionary, actors: Array, models: Dictionary) -> void:
 	if dead.model in THIEVES: dead.ai.held = 0
+	if models[dead.model].get("active_only",false): dead.ai.theft_loss = 0
 	dead.erase("support_block")
 	for other in actors:
 		if other.hp <= 0 or not other.has("ai"): continue
@@ -99,6 +100,7 @@ static func valid(u: Dictionary, model: Dictionary, actors: Array, acted: bool) 
 		if not ai.get("held") is int or ai.held < 0 or ai.held > (2 if u.model == "name_devourer" else 1): return false
 		if u.hp == 0 and ai.held != 0: return false
 	if u.model == "name_devourer":
+		if model.get("active_only",false) and ai.held == 0 and ai.get("theft_loss") != 0: return false
 		if not ai.get("theft_loss") is int or ai.theft_loss < 0 or ai.theft_loss >= model.release_every or ai.theft_loss > model.max_hp-u.hp:
 			return false
 	if u.model in ["confessor","scribe"]:

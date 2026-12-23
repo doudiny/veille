@@ -8,7 +8,7 @@ Complément à ROADMAP.md. Préserver le duel déjà réalisé dans le dépôt l
 
 Les [règles du bestiaire](BESTIAIRE.md#arbitrages-des-finales--3a4) sont jouables dans les duels et la v6. L’Abbé retire les exemplaires du circuit jusqu’à restitution en main par tranche de 25 PV perdus, déchirure du registre ou fin de combat. **Oubli** coûte 0 énergie et exige de défausser une autre carte au choix avant de s’épuiser. La demande peut être annulée ou reprise. La Veuve et les trois cierges ont des intentions séparées. Toute attaque de zone se termine avant le décompte des pertes. Voir [la recette et les limites du lot](Veille-3a4.md).
 
-Le [réglage validé du registre de l’Abbé](BESTIAIRE.md#registre-de-labbé--réglage-validé) reste à développer. Les valeurs ci-dessus sont celles de la v7 jouable.
+Le [réglage validé du registre de l’Abbé](BESTIAIRE.md#registre-de-labbé--réglage-validé) s’applique en v8. Les valeurs ci-dessus décrivent la v7, conservée en reprise.
 
 ## Vols du Dévoreur de noms
 

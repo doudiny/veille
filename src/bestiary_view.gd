@@ -35,9 +35,9 @@ const OBSERVATIONS = {
 	"dissonant_cantor":"Il renforce uniquement ses alliés. Une fois isolé, il hurle à chaque tour.",
 	"confessor":GUILT,
 	"headless_saint":"À 28 PV ou moins, il pose sa tête et tire son épée. Cette action lui donne 2 Rage. La tête reste au sol, hors du combat.",
-	"matron":"Chaque chien perdu lui donne 2 Rage. Seule, elle passe un tour à hurler son deuil, puis attaque. À sa mort, les chiens perdent la Rage reçue d’elle.",
+	"matron":"Elle soigne et protège sa meute. Elle peut aussi frapper elle-même.",
 	"name_devourer":"Il vise à chaque vol ta meilleure caractéristique. Tous les 25 PV que tu lui retires, il rend son plus ancien vol actif. La mort rend tout.",
-	"twins":"Le Scribe maudit, le Raturier vole. Le survivant déchire le registre. Il gagne alors 2 Rage et 10 armure, puis change de cycle.",
+	"twins":"Le survivant gagne 2 Rage et 10 armure. Le Raturier enchaîne avec Entaille (%d dégâts), le Scribe avec Accusation puis Sentence (%d dégâts).",
 	"scribe":GUILT,
 	"eraser":"Il vole 2 points à ta meilleure caractéristique, sans cumul. À sa mort, tu récupères les points volés.",
 	"study_watcher":"Le Guetteur répète trois frappes. Sa deuxième attaque est la plus forte. Prépare ta défense avant qu’il lève sa lanterne.",
@@ -65,6 +65,8 @@ const CHOIR_SECTIONS = {
 	"twins":"AVANT LA PERTE DU FRÈRE"
 }
 
+# Les fiches présentent les rencontres actuelles. En combat, lire la version de la partie.
+var models: Dictionary = Field.models_for(8)
 var preview := Control.new()
 var selected := ""
 var buttons := {}
@@ -83,6 +85,13 @@ var lead := 0
 var gesture_actors := []
 var gesture_phases := []
 var survivor := false
+
+static func _observation(key: String, model: Dictionary) -> String:
+	if key == "faceless_abbot" and model.actions.missing_page.has("block_per_erased"):
+		return "Registre de %d cartes. Retire-lui %d PV pour récupérer la plus ancienne. À %d PV, il gagne 2 Rage et %d armure par carte encore effacée." % [model.capacity,model.return_every,model.transition.hp,model.actions.missing_page.block_per_erased]
+	if key == "name_devourer" and model.get("active_only",false):
+		return "Il vole ta meilleure caractéristique. Tant qu’un vol est actif, retire-lui %d PV pour récupérer le plus ancien. Sa mort te rend tout." % model.release_every
+	return OBSERVATIONS[key]
 
 static func skin(fill: Color, rim: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -277,7 +286,7 @@ func inspect(key: String) -> void:
 	gesture_phases.clear()
 	lead = 1 if key == "matron" else 0
 	var actor: String = group.positions[lead]
-	var model: Dictionary = Field.MODELS[actor]
+	var model: Dictionary = models[actor]
 	# Pieds et échelle fixes, y compris lors d'une attaque. Les effets s'arrêtent au cadre.
 	var scales := {"watcher":1.06,"bell_ringer":1.00,"drowned_ringer":1.00,
 		"faceless_abbot":1.0,"candle_widow":1.0,
@@ -319,10 +328,16 @@ func inspect(key: String) -> void:
 	if key in ["pit_pack","twins"]:
 		hp = "%d × " % group.positions.size()+hp
 	elif key == "matron":
-		hp += "  ·  2 chiens à %d PV" % Field.MODELS.pit_hound.max_hp
+		hp += "  ·  2 chiens à %d PV" % models.pit_hound.max_hp
 	text_at(preview,hp,Rect2(340,562,371,25),17,TEAL).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text_at(details,"EN COMBAT",Rect2(747,87,346,26),13,GOLD)
-	var notes := text_at(details,OBSERVATIONS[key],Rect2(747,122,345,130),17,WHITE)
+	var description := _observation(key,model)
+	if key == "twins":
+		description = description % [models.eraser.actions.cleave.damage + 2,models.scribe.actions.sentence.damage + 2]
+	elif key == "matron":
+		var flurry: Dictionary = model.actions.flurry
+		description += " Rafale frappe %d fois pour %d dégâts de base par coup." % [flurry.hits,flurry.damage]
+	var notes := text_at(details,description,Rect2(747,122,345,130),17,WHITE)
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notes.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	var title := "PREMIER CYCLE   ·   VALEURS DE BASE"
@@ -335,7 +350,7 @@ func inspect(key: String) -> void:
 		moves = performers[lead].actions.duplicate()
 		if key == "faceless_abbot":
 			title = "LE REGISTRE   ·   AVANT LA DÉCHIRURE"
-			lines = ["Lecture · 12 armure","Rature · Efface une carte et frappe à 6","Plume acérée · 5 × 3 dégâts","Correction · 8 armure et Faiblesse 1"]
+			lines = ["Lecture · 12 armure","Rature · Jusqu’à %d cartes, %d dégâts" % [model.actions["erase"].erase_count,model.actions["erase"].damage],"Plume acérée · 5 × 3 dégâts","Correction · 8 armure et Faiblesse 1"]
 		elif key == "candle_widow":
 			title = "LES TROIS CIERGES   ·   14 PV CHACUN"
 			lines = ["Tour 1 · Invoque les trois cierges","Tour 2 · Étreinte, 10 dégâts","Père · 6 armure à la Veuve","Mère · 4 PV à la Veuve","Enfant · 4 dégâts"]
@@ -399,7 +414,7 @@ func _place_group(body: Node2D, i: int) -> void:
 # Conserver sa deuxième occurrence avec la posture de survivant.
 func _plan_gestures(index: int) -> void:
 	var body = performers[index]
-	var model: Dictionary = Field.MODELS[body.model_id]
+	var model: Dictionary = models[body.model_id]
 	for id in body.actions:
 		moves.append(id)
 		gesture_actors.append(index)
@@ -417,8 +432,8 @@ func _plan_gestures(index: int) -> void:
 
 func _choir_lines(key: String, model: Dictionary) -> Array:
 	if key == "twins":
-		var left: Dictionary = Field.MODELS.scribe.actions
-		var right: Dictionary = Field.MODELS.eraser.actions
+		var left: Dictionary = models.scribe.actions
+		var right: Dictionary = models.eraser.actions
 		return ["Scribe   ·   Malédiction en défausse",
 			"+%d armure aux deux, puis %d dégâts" % [left.protect.block,left.hit.damage],
 			"Raturier   ·   %d dégâts, vol de %d points" % [right.hit.damage,right.steal.steal],
@@ -454,7 +469,7 @@ func _actor_index() -> int:
 
 func _gesture_name() -> String:
 	var id: String = Field.Encounters.trials[selected].positions[_actor_index()]
-	return "Attaque" if id == "watcher" else Field.MODELS[id].actions[moves[move_index]].name
+	return "Attaque" if id == "watcher" else models[id].actions[moves[move_index]].name
 
 func _update_button() -> void:
 	var title := "Voir le geste" if selected != "twins" else ("Scribe" if _actor_index() == 0 else "Raturier")
@@ -510,7 +525,7 @@ static func intentions(ui, frame: Control) -> void:
 	for unit in units:
 		if unit.hp <= 0:
 			continue
-		var data: Dictionary = Field.MODELS[unit.model]
+		var data: Dictionary = fight.formation.models[unit.model]
 		var plan: Dictionary = plans.get(unit.id,{})
 		var settled: Dictionary = ending.get(unit.id,{})
 		var title: String = data.name + ("  ·  II" if unit.ai.phase == 2 else "")
@@ -520,7 +535,7 @@ static func intentions(ui, frame: Control) -> void:
 		var effect := PackedStringArray()
 		# L’aventure désigne un groupe, la fiche décrit l’adversaire qui agit.
 		var entry: String = "pit_pack" if fight.formation.encounter == "pit_pack" else unit.model
-		var note: String = OBSERVATIONS[entry].replace(". ",".\n")
+		var note: String = _observation(entry,data).replace(". ",".\n")
 		var guide := ""
 		if plan.has("damage"):
 			effect.append(("%d × %d" % [plan.hits,plan.damage] if plan.hits > 1 else str(plan.damage))+" dégâts")
@@ -566,7 +581,11 @@ static func intentions(ui, frame: Control) -> void:
 			effect.append("puis fond")
 		if plan.has("effects"):
 			action_name = plan.name if ui.known_transformation else "???"
-			if not plan.has("absorb"):
+			if unit.model == "faceless_abbot" and plan.has("block"):
+				guide = "Sans attaque  ·  +2 Rage"
+				if settled.get("block",plan.block) != plan.block:
+					note += "\nSi tu passes ce tour, il gagne %d armure." % settled.block
+			elif not plan.has("absorb"):
 				effect.append("Transformation sans attaque")
 			note += "\nLa transformation occupe toute son action."
 			if ui.known_transformation and unit.model == "great_ringer":
@@ -574,7 +593,7 @@ static func intentions(ui, frame: Control) -> void:
 			if ui.known_transformation and unit.model in ["scribe","eraser"]:
 				note += "\nLe survivant gagne 2 Rage et 10 armure."
 		if plan.get("erase",false):
-			guide = "Efface une carte si possible"
+			guide = "Efface jusqu’à %d cartes" % plan.erase_count if plan.get("erase_count",1) > 1 else "Efface une carte si possible"
 		if plan.has("oblivion"):
 			guide = "%d Malédictions temporaires" % plan.oblivion
 			note += "\nOubli · 0 énergie. Défausse une autre carte puis épuise cet exemplaire. Impossible sans autre carte."
@@ -585,7 +604,10 @@ static func intentions(ui, frame: Control) -> void:
 		if unit.model == "candle_widow" and unit.ai.get("pending_rage",0) > 0:
 			note += "\nÀ la prochaine intention, +%d Rage." % unit.ai.pending_rage
 		if unit.model == "name_devourer":
-			note += "\nDans %d PV retirés, restitution du plus ancien vol actif." % [data.release_every-unit.ai.theft_loss]
+			if data.get("active_only",false) and unit.ai.held == 0:
+				note += "\nAucun vol actif."
+			else:
+				note += "\nDans %d PV retirés, restitution du plus ancien vol actif." % [data.release_every-unit.ai.theft_loss]
 		if unit.model in ["blind_copyist","name_devourer","eraser"]:
 			for source in fight.modifiers.sources:
 				if source.get("owner") == unit.id:

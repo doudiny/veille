@@ -1,6 +1,7 @@
 extends Control
 
 # Les portraits et l'entrée n'utilisent que l'identité déjà tirée par la carte.
+const Field = preload("res://src/formation.gd")
 const Actor = preload("res://veille_visuals/enemies/abbey_cycles.tscn")
 const FontTitle = preload("res://veille_visuals/Lora_700Bold.ttf")
 const IVORY = Color("fff0d6")
@@ -12,7 +13,7 @@ const BOSSES = {
 	"great_ringer":["Sommet du beffroi","« Chaque geste de ta main fait vibrer ma cloche. »",
 		"Chaque carte renforce le Glas.\nPrépare des tours courts."],
 	"faceless_abbot":["Salle des noms","« Ton nom est ici. Il me reste à le rayer. »",
-		"Il efface tes cartes. Retire-lui\n25 PV pour en reprendre une."],
+		"Il efface tes cartes. Retire-lui\n%d PV pour en reprendre une."],
 	"candle_widow":["Chapelle des absents","« Laisse-les brûler. Je reconnais encore leurs voix. »",
 		"Ses cierges la protègent.\nLes briser nourrit sa Rage."]
 }
@@ -43,7 +44,10 @@ static func portrait(board, id: String, cx: int) -> void:
 	icon.scale = Vector2.ONE*.28
 	miniature.add_child(icon)
 	icon.set_process(false)
-	var hint: Label = board.text_at(BOSSES[id][2],cx-118,198,236,14,CYAN)
+	var text: String = BOSSES[id][2]
+	if id == "faceless_abbot":
+		text = text % Field.models_for(board.j.state.world.version).faceless_abbot.return_every
+	var hint: Label = board.text_at(text,cx-118,198,236,14,CYAN)
 	hint.name = "BossHint"
 
 func open(host, key: String, line: String) -> void:

@@ -10,6 +10,50 @@ const EDGE := Color("100f13")
 
 var side_tail := false
 
+# Même information sur la silhouette et le cartouche, avant la première mort.
+# La zone de survol laisse la visée et les clics au système de ciblage.
+class TwinHint extends PanelContainer:
+	var aim
+
+	func _init(targeting) -> void:
+		aim = targeting
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+
+	func _get_tooltip(_at_position: Vector2) -> String:
+		return "" if aim.selected >= 0 or aim.redirect else tooltip_text
+
+	func _make_custom_tooltip(for_text: String) -> Object:
+		if for_text.is_empty():
+			return null
+		var box := PanelContainer.new()
+		var skin := StyleBoxFlat.new()
+		skin.bg_color = Color("0b1922")
+		skin.border_color = Color("c5935c")
+		skin.set_border_width_all(1)
+		skin.set_corner_radius_all(5)
+		skin.set_content_margin_all(8)
+		box.add_theme_stylebox_override("panel", skin)
+		var column := VBoxContainer.new()
+		column.add_theme_constant_override("separation", 6)
+		box.add_child(column)
+		for section in for_text.split("\n\n", false):
+			var label := Label.new()
+			label.add_theme_font_size_override("font_size", 15)
+			label.add_theme_constant_override("line_spacing", 1)
+			label.add_theme_color_override("font_color", HONEY if section.begins_with("Si le ") else Color("f2f4ed"))
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.custom_minimum_size.x = 376
+			label.size.x = label.custom_minimum_size.x
+			label.text = section
+			column.add_child(label)
+		return box
+
+static func _twin_hint(model: String, models: Dictionary) -> String:
+	if model == "scribe":
+		return "Si le Scribe tombe, le Raturier déchire le registre.\n+2 Rage et 10 armure, puis Entaille · %d dégâts." % [models.eraser.actions.cleave.damage + 2]
+	var sentence: Dictionary = models.scribe.actions.sentence
+	return "Si le Raturier tombe, le Scribe déchire le registre.\n+2 Rage et 10 armure, puis Accusation.\nUne Malédiction rejoint ta défausse.\nEnsuite, Sentence · %d dégâts et %d armure." % [sentence.damage + 2, sentence.block]
+
 # La formation fournit le texte et le détail déjà calculés. Le dessin ne
 # consulte ni les intentions suivantes ni les tirages du combat.
 static func present(ui, frame: Control, id: String, zone: Rect2, title: String,
@@ -17,11 +61,24 @@ static func present(ui, frame: Control, id: String, zone: Rect2, title: String,
 		plan: Dictionary, active := false) -> void:
 	var count: int = ui.combat.formation.units.size() if ui.combat.group else 1
 	var limit := 390.0 if count == 1 else minf(326, floorf(828.0 / count) - 10)
-	var panel := PanelContainer.new()
+	var twins: bool = ui.combat.group and ui.combat.formation.encounter == "twins"
+	var hint := ""
+	if twins and ui.combat.living_targets().size() == 2:
+		var field = ui.combat.formation
+		hint = _twin_hint(field.find(id).model, field.models)
+		if not field.phase and ui.combat.hp > 0:
+			var hover := TwinHint.new(ui.aim)
+			hover.name = "TwinHint_" + id
+			hover.tooltip_text = hint
+			hover.accessibility_name = hint
+			hover.mouse_filter = MOUSE_FILTER_PASS
+			hover.position = zone.position + Vector2(0, 108) - ui.page.position
+			hover.size = Vector2(zone.size.x, zone.size.y - 108)
+			frame.add_child(hover)
+	var panel: PanelContainer = TwinHint.new(ui.aim) if twins else PanelContainer.new()
 	panel.name = "Intent_" + id
-	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	panel.tooltip_text = tooltip
-	panel.accessibility_name = tooltip
+	if not twins:
+		panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	frame.add_child(panel)
 
 	var font := panel.get_theme_default_font()
@@ -36,8 +93,11 @@ static func present(ui, frame: Control, id: String, zone: Rect2, title: String,
 	if not title.is_empty():
 		heading = 56 if stacked else 42
 		width = minf(limit, maxf(width, _length(font, marks, 13) + 22))
-		panel.tooltip_text += "\n" + life + ("  ·  " + marks if stacked else "")
-		panel.accessibility_name = panel.tooltip_text
+		tooltip += "\n" + life + ("  ·  " + marks if stacked else "")
+	if not hint.is_empty():
+		tooltip += "\n\n" + hint
+	panel.tooltip_text = tooltip
+	panel.accessibility_name = tooltip
 
 	var lines := _lines(intent, guide, limit - 49)
 	var main_px := 18 if lines[1].is_empty() else 15

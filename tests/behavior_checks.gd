@@ -19,7 +19,7 @@ static func check(directory: String) -> bool:
 		assert(Sim.parse(PackedStringArray(bad)).is_empty())
 	assert(Sim.parse(PackedStringArray()).version == 4)
 	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","6"])).version == 6)
-	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","8"])).is_empty())
+	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","9"])).is_empty())
 	for mode in ["legacy","special"]:
 		var options := Sim.parse(PackedStringArray(["1","1","all","all","runs","7",mode]))
 		assert(options.version == 7 and options.special == (mode == "special"))
@@ -27,7 +27,7 @@ static func check(directory: String) -> bool:
 	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","3"])).version == 3)
 	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","2"])).is_empty())
 	assert(visible_information() and opening() and accounting(3) and accounting(4))
-	assert(accounting(5) and accounting(6) and accounting(7))
+	assert(accounting(5) and accounting(6) and accounting(7) and accounting(8))
 	assert(diagnostic(directory.path_join("diagnostic")))
 	for hero in Sim.HEROES.size():
 		assert(replay(hero,directory.path_join(Sim.HEROES[hero])))

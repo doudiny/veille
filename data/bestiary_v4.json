@@ -1,5 +1,8 @@
 {
   "schema_version": 4,
+  "balance_v8": {
+    "faceless_abbot": {"erase_count":2, "return_every":35, "block_per_erased":6}
+  },
   "models": {
     "faceless_abbot": {
       "name":"Abbé sans visage","max_hp":175,"bodies":1,"capacity":3,"return_every":25,

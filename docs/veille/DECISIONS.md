@@ -4,11 +4,17 @@
 
 ## Décisions à conserver
 
+### Réception de 3a.5b.2b · 23 décembre 2026
+
+Le joueur valide [le lot jouable](Veille-3a5b2b.md) et son intégration sur `main`. Les [mesures du simulateur](RESULTATS-3a5b2b.md) dépassent le repère de 40 % chez le Guerrier et le Mage. Examiner ces deux classes dans cet ordre avec la QA avant tout nouvel arbitrage. Conserver les règles et les fréquences d’essai pendant le diagnostic.
+
 ### Combats longs et lot 3a.5b.2b · 23 décembre 2026
 
 Le joueur valide les [cinq décisions sur les combats longs](PILLEUR-COMBATS.md#cinq-décisions-validées). Le Pilleur gagne 251 mondes sur 600 avec le pilote intermédiaire. Les choix de cible et la capacité de reconnaître deux attaques décisives expliquent une partie des difficultés en finale. Conserver les classes et leurs ressources, améliorer la lecture des rencontres par le simulateur et mesurer les trois classes après les ajustements.
 
 Pour reconnaître deux attaques décisives, retenir 25 % chez le débutant, 60 % chez l’intermédiaire et 90 % chez l’expérimenté. Préserver les erreurs, les priorités défensives et la fouille. Les valeurs concernent le simulateur. Aucun automatisme de combat pour le joueur.
+
+Pour les essais, le joueur retient la priorité à l’Enfant puis à la Veuve dans 15 % des rencontres du débutant, 35 % de celles de l’intermédiaire et 65 % de celles de l’expérimenté. L’intermédiaire reconnaît le coup qui interrompt le Bourreau dans 50 % des occasions. Garder la décision habituelle dans les autres cas pour préserver les erreurs et la prise de risque. Ces taux concernent uniquement le simulateur.
 
 Le [lot 3a.5b.2b](Veille-3a5b2b.md) regroupe les décisions des trois finales et des cinq élites. La progression entre les parties et la portée de visibilité de la carte relèvent de lots ultérieurs.
 

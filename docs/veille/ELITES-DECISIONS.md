@@ -110,7 +110,7 @@ Les quatre variantes gagnent les 71 mêmes combats. La priorité au seul coup d�
 4. Garder le cycle de quatre tours, y compris Récupération après Chanceler. L’interruption réussie laisse un tour pour conclure. Suivre les combats qui atteignent une seconde Exécution.
 5. Pour un futur essai du pilote, donner à l’intermédiaire une chance de reconnaître le coup qui suffit à interrompre. Sinon, conserver son arbitrage entre attaque et défense. Garder les erreurs, distinguer les profils et valider sur des graines inédites avant de fixer une fréquence.
 
-Le joueur confirme les quatre règles jouables et valide le principe du futur essai du pilote. Aucune fréquence n’est fixée. Le pilote livré reste le témoin.
+Les règles du Bourreau restent inchangées. Pour [3a.5b.2b](Veille-3a5b2b.md), le joueur retient 50 % des occasions de reconnaissance de l’interruption chez l’intermédiaire en mode `modern`. `classic` conserve le témoin.
 
 ### Prieur aux mains liées
 
@@ -197,7 +197,7 @@ Les 147 arrivées couvrent 89 graines. Sur les **131 victoires communes**, le h�
 4. Au survol de chaque frère, préciser ce que fera le survivant, en incluant la Rage. Vérifier si cette information permet de comprendre le choix sans indiquer de cible « correcte ».
 5. Essayer séparément un pilote intermédiaire qui privilégie le Raturier avec une probabilité de 50 % par rencontre et garde son comportement actuel sinon. Fixer la tendance une fois par combat sans toucher aux tirages du jeu. Cette fréquence d’essai reste à confronter aux parties humaines. La priorité systématique ci-dessus sert à mesurer l’écart.
 
-Les deux premiers points sont jouables. Les trois suivants restent à développer. Le tableau de diagnostic porte sur la Sentence actuelle à 12 et la priorité systématique de l’essai.
+Les cinq décisions sont intégrées dans la v8 et son pilote. Le tableau de diagnostic porte sur la Sentence v7 à 12 et la priorité systématique de l’essai.
 
 ### Matrone des fosses
 

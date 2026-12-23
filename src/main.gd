@@ -354,6 +354,7 @@ func confirm(artifact: Dictionary) -> void:
 	run = Rules.start(run_seed, hero, artifact)
 	if not encounter.is_empty():
 		run.encounter = encounter
+		run.encounter_version = Journey.Map.VERSION
 		run.formation = Encounters.group(encounter).positions.duplicate()
 	elif group_size > 0:
 		run.formation = Combat.Formation.scenario(group_size)

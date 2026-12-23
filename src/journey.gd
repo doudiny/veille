@@ -23,7 +23,7 @@ func _init(chronicle) -> void:
 	book = chronicle
 
 func start(departure: Dictionary, version := Map.VERSION, special := false) -> bool:
-	if special and (version not in [6,7] or Relics.Catalog.models.is_empty()): return false
+	if special and (version not in [6,7,8] or Relics.Catalog.models.is_empty()): return false
 	var world := Map.generate(departure.seed,version)
 	if world.has("error"):
 		push_error(world.error)
@@ -153,6 +153,7 @@ func begin_encounter(key: String) -> bool:
 	var departure := run.duplicate(true)
 	departure.relics = state.get("relics", [])
 	departure.encounter = key
+	departure.encounter_version = 8 if state.world.version >= 8 else 7
 	departure.formation = Map.E.group(key).positions
 	if state.get("special",false):
 		departure.hp = state.hp
@@ -380,7 +381,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	if (s.mode == "combat") != active.has("combat") or s.visits.size() != s.path.size()-1:
 		return false
 	var enhanced: bool = s.get("special") == true
-	if s.has("special") and (not s.special is bool or not s.special or s.world.version not in [6,7]): return false
+	if s.has("special") and (not s.special is bool or not s.special or s.world.version not in [6,7,8]): return false
 	if enhanced != entry.get("special",false): return false
 	var awards := {}
 	var rolls := {}
@@ -420,8 +421,9 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 				if v.has("bounty_before") and (not v.bounty_before is int or v.bounty_before < 0 or v.bounty_before > s.bounty): return false
 				if not active.combat is Dictionary or active.combat.get("hp") != s.hp or not active.combat.get("formation") is Dictionary or active.combat.formation.get("encounter") != v.encounter:
 					return false
+				var formation: Dictionary = active.combat.formation
+				if formation.get("encounter_version",7) != (8 if s.world.version >= 8 else 7): return false
 				if s.world.version >= 3:
-					var formation: Dictionary = active.combat.formation
 					if formation.get("initial") != Map.E.group(v.encounter).positions: return false
 			elif v.has("loot"):
 				if not Rewards.valid(v,entry,id,"combat" if special else r.kind,catalog,mode,s.world.world,relics): return false

@@ -2,16 +2,16 @@
 
 ## Reprendre une session
 
-Le [lot 3a.5b.2b](Veille-3a5b2b.md) rassemble les réglages des finales, des élites et les décisions du pilote. Le [diagnostic des combats longs](PILLEUR-COMBATS.md#cinq-décisions-validées) précise les cinq arbitrages sur le Pilleur.
+Le [lot 3a.5b.2b](Veille-3a5b2b.md) est intégré sur `main` en v8. Il rassemble les réglages des finales, des élites et les décisions du pilote. Le [diagnostic des combats longs](PILLEUR-COMBATS.md#cinq-décisions-validées) précise les cinq arbitrages sur le Pilleur.
 
 1. Lire [AGENTS](../../AGENTS.md) et le [README](../../README.md). Vérifier la racine contenant `project.godot`, les worktrees, la branche, la révision et les changements suivis ou non. Protéger le travail graphique en cours.
 2. Consulter [PROGRESS](PROGRESS.md) pour le dernier état observé, puis la [feuille de route active](ROADMAP.md) pour les dépendances. Le [journal](DECISIONS.md) explique les choix remplacés et les arbitrages ouverts. Seule une demande explicite lance un lot.
 3. Comparer les fiches du domaine aux catalogues et aux [tests](../../tests/check.gd). Le comportement livré se vérifie dans les sources. La cible suit les décisions validées du domaine. Une règle future peut être validée sans être encore jouable.
 4. Pour lancer ou reprendre un lot validé, suivre le [workflow multi-agents](WORKFLOW.md). Le journal local permet de retrouver les tâches et les worktrees après interruption.
 
-[Registre de l’Abbé](BESTIAIRE.md#registre-de-labbé--réglage-validé) présente le réglage validé avec l’option A, à développer. Les [cinq décisions pour la Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées) et les [six décisions pour le Grand Sonneur](SONNEUR-DECISIONS.md#six-décisions-validées) maintiennent leurs règles et précisent les futurs travaux sur le pilote.
+[Registre de l’Abbé](BESTIAIRE.md#registre-de-labbé--réglage-validé) présente le réglage validé avec l’option A en v8. Les [cinq décisions pour la Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées) et les [six décisions pour le Grand Sonneur](SONNEUR-DECISIONS.md#six-décisions-validées) maintiennent leurs règles et précisent les choix du pilote.
 
-Le [compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée) est validé pour un essai isolé, à développer. Les décisions du [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau) et du [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservent les combats actuels. Les [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux), la [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone) et la [visibilité à quatre étapes](ELITES-DECISIONS.md#trois-ou-quatre-étapes-visibles) sont validés en conception. Le [diagnostic du Pilleur en combat long](PILLEUR-COMBATS.md) distingue l’ordre de ciblage, les ressources et les occasions de conclure.
+Le [compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée) a fait l’objet d’un essai isolé. Les décisions du [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau) et du [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservent les combats actuels. Les [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) et la [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone) sont intégrés. La [visibilité à quatre étapes](ELITES-DECISIONS.md#trois-ou-quatre-étapes-visibles) reste à venir. Le [diagnostic du Pilleur en combat long](PILLEUR-COMBATS.md) distingue l’ordre de ciblage, les ressources et les occasions de conclure.
 
 [XP de classe entre les traversées](ROADMAP.md#xp-de-classe-entre-les-traversées) distingue les déblocages demandés et leur placement proposé.
 

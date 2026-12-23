@@ -9,6 +9,12 @@ const PROFILES = ["beginner", "intermediate", "experienced"]
 const SALT := 0x50494C4F545F5631
 const TRAVEL_TIE_SALT := 0x524F5554455F5631
 
+# Les trois arbitrages ont des flux indépendants du risque et du jeu.
+const PAIR_CHANCES := [25,60,90]
+const CHILD_TRIAL := [15,35,65]
+const INTERRUPTION_TRIAL := 50
+
+var modern := false
 var profile: String
 var capture := false
 var last := {}
@@ -16,10 +22,11 @@ var trace := []
 var _seed: int
 var _step := 0
 
-func _init(selected: String, policy_seed: int) -> void:
+func _init(selected: String, policy_seed: int, use_new_rules := false) -> void:
 	assert(selected in PROFILES)
 	profile = selected
 	_seed = policy_seed
+	modern = use_new_rules
 
 # Le hasard du pilote dépend uniquement de sa propre graine et du numéro
 # de la décision validée. Relire un plan ne consomme aucun tirage.
@@ -29,13 +36,17 @@ func _roll() -> int:
 	return rng.randi_range(0, 99)
 
 func snapshot() -> Dictionary:
-	return {"profile":profile, "seed":str(_seed), "step":_step}
+	var state := {"profile":profile, "seed":str(_seed), "step":_step}
+	if modern: state.modern = true
+	return state
 
 func restore(state: Dictionary) -> bool:
 	if state.get("profile") not in PROFILES or not state.get("step") is int or state.step < 0:
 		return false
 	if not state.get("seed") is String or str(state.seed.to_int()) != state.seed:
 		return false
+	if not state.get("modern",false) is bool: return false
+	modern = state.get("modern",false)
 	profile = state.profile
 	_seed = state.seed.to_int()
 	_step = state.step
@@ -168,8 +179,30 @@ func reward(j) -> String:
 	_record(action)
 	return action.choice
 
+# La stratégie de ciblage reste fixe pendant le combat. Un aperçu répété
+# n'offre pas une nouvelle chance de repérer la même paire ou interruption.
+func _chance(encounter: String, purpose: String, turn: int) -> int:
+	return hash([_seed,encounter,purpose,turn]) % 100
+
+func options(f) -> Dictionary:
+	if not modern: return {}
+	var index := PROFILES.find(profile)
+	var code: String = f.formation.encounter
+	var priority := ""
+	var route := _chance(code,"target",0)
+	match code:
+		"candle_widow":
+			if route < CHILD_TRIAL[index]: priority = "child"
+		"twins":
+			if profile == "intermediate" and route < 50: priority = "eraser"
+		"matron":
+			if profile == "intermediate":
+				priority = "pit_hound" if route < 50 else "one" if route < 85 else "matron"
+	return {"priority":priority, "pair":_chance(code,"pair",f.turn) < PAIR_CHANCES[index],
+		"interrupt":profile == "intermediate" and _chance(code,"interrupt",f.turn) < INTERRUPTION_TRIAL}
+
 func plan(f) -> Dictionary:
-	var action := Tactics.select_action(f, profile, _roll())
+	var action := Tactics.select_action(f, profile, _roll(), options(f))
 	action.step = _step + 1
 	return action
 

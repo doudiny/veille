@@ -16,15 +16,23 @@ func _initialize() -> void:
 	quit(0 if OS.is_debug_build() and check(path) else 1)
 
 static func check(path: String) -> bool:
-	assert(M.VERSION == 7 and not M.supports({"version":7,"catalog":5}))
-	assert(not M.supports({"version":6,"catalog":6}) and M.generate(1,8).has("error"))
+	assert(M.VERSION == 8 and not M.supports({"version":7,"catalog":5}))
+	assert(not M.supports({"version":6,"catalog":6}) and M.generate(1,9).has("error"))
+	assert(not M.supports({"version":8,"catalog":6}) and not M.supports({"version":7,"catalog":7}))
 	var counts := {}
 	var groups := {}
 	for area in ["early","middle","late"]:
 		groups[area] = M.E.abbey.pools[area].merged(M.Roster.EXTRA[area])
 	for n in range(1,1001):
 		var old := M.generate(n,6)
-		var w := M.generate(n)
+		var w := M.generate(n,7)
+		var current := M.generate(n)
+		assert(current.version == 8 and current.catalog == 7 and M.supports(current))
+		# Pour une même graine, la v8 modifie les combats mais aucun tirage de carte.
+		var expected := w.duplicate()
+		expected.version = 8
+		expected.catalog = 7
+		assert(current == expected,str(n))
 		assert(w.version == 7 and w.catalog == 6 and M.supports(w))
 		assert(w.boss == old.boss and w.fallback == old.fallback and w.rooms.size() == old.rooms.size(),str(n))
 		if n <= 3:

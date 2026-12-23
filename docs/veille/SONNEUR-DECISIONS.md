@@ -111,4 +111,4 @@ Le 23 décembre 2026, le joueur confirme les quatre règles jouables et valide d
 5. Améliorer ultérieurement le pilote sur deux décisions. Lui permettre de provoquer la transition malgré la consigne de passer et lever cette consigne si la frappe reste mortelle. Préserver les prises de risque et les différences d’expérience.
 6. **Après les élites**, analyser séparément la capacité du Pilleur de tombes à terminer les combats longs, notamment son exposition au Dernier glas.
 
-Le pilote livré reste le témoin. Pour la future vérification, comparer les exceptions sur des graines inédites et examiner la cohérence entre le choix d’un sort et son effet immédiat ou différé. Les points de priorité et les fréquences ne sont pas fixés. L’étude du Pilleur ne présume aucun changement de puissance.
+Le pilote `classic` reste le témoin. Après le [premier comparatif avec le pilote d’essai](RESULTATS-3a5b2b.md), comparer les exceptions sur des graines inédites et examiner la cohérence entre le choix d’un sort et son effet immédiat ou différé. Les points de priorité et les fréquences ne sont pas fixés. L’étude du Pilleur ne présume aucun changement de puissance.

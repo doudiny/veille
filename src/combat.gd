@@ -132,6 +132,10 @@ func finish_effects() -> void:
 	if formation.encounter == Formation.Finals.ABBOT:
 		Register.release(formation.units.front().ai,discard)
 		if casting.choice.get("kind") == "oblivion": casting.choice.clear()
+	if formation.encounter == "name_devourer" and formation.models.name_devourer.get("active_only",false):
+		var ai: Dictionary = formation.units.front().ai
+		ai.held = 0
+		ai.theft_loss = 0
 	if outcome == Outcome.VICTORY: RogueEffects.reimburse(self, true)
 	rogue = Rogue.fresh()
 	choice.clear()
@@ -171,6 +175,7 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 		passive_id = Passives.for_hero(departure.hero).get("id", "")
 	formation.bodies_released.connect(_bodies_released)
 	formation.encounter = departure.get("encounter","")
+	formation.select_version(departure.get("encounter_version",7))
 	formation.initial = departure.get("formation", []).duplicate()
 	_seed = combat_seed
 	restart(true,observer)
@@ -236,7 +241,7 @@ func heard_knocks() -> bool:
 func register_remaining() -> int:
 	if formation.encounter != Formation.Finals.ABBOT: return 0
 	var ai: Dictionary = formation.units.front().ai
-	return 0 if ai.erased.is_empty() else Formation.MODELS.faceless_abbot.return_every-ai.progress
+	return 0 if ai.erased.is_empty() else formation.models.faceless_abbot.return_every-ai.progress
 
 func _shuffle() -> void:
 	# Array.shuffle() utiliserait le générateur global.
@@ -855,9 +860,9 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 			var player_loss := loss if source == Statuses.PLAYER and not formation.phase else 0
 			formation.damaged(focus, player_loss, wave)
 			if focus.model == Formation.Finals.ABBOT:
-				Register.wounded(self,focus.ai,loss,Formation.MODELS[focus.model].return_every)
+				Register.wounded(self,focus.ai,loss,formation.models[focus.model].return_every)
 			if source == Statuses.PLAYER and focus.model == "name_devourer":
-				Formation.Theft.wounded(focus,Formation.MODELS[focus.model],loss,modifiers)
+				Formation.Theft.wounded(focus,formation.models[focus.model],loss,modifiers)
 		if kind != Statuses.SELF_LOSS:
 			metrics.damage_dealt += loss
 			metrics.largest_hit = maxi(metrics.largest_hit, loss)
@@ -1002,7 +1007,7 @@ func advance_enemy() -> bool:
 	var plan := formation.resolve(focus,player_statuses,formation.units)
 	focus.action += 1
 	if focus.model == Formation.Finals.ABBOT:
-		Register.resolve(self,focus,Formation.MODELS[focus.model],plan)
+		Register.resolve(self,focus,formation.models[focus.model],plan)
 	for absorbed in plan.get("absorb",[]): modifiers.release(absorbed)
 	if plan.has("self_loss"):
 		_hit(Statuses.ENEMY, plan.self_loss, Statuses.SELF_LOSS, Statuses.ENEMY, -1, true)
@@ -1038,6 +1043,7 @@ func advance_enemy() -> bool:
 	if plan.get("restore",false):
 		modifiers.release(id)
 		unit.ai.held = 0
+		if formation.models[unit.model].get("active_only",false): unit.ai.theft_loss = 0
 	if outcome == Outcome.ACTIVE and enemy_hp > 0 and plan.get("suicide", false):
 		_hit(Statuses.ENEMY, enemy_hp, Statuses.SELF_LOSS, Statuses.ENEMY, -1, true)
 	if outcome == Outcome.ACTIVE:
@@ -1112,6 +1118,7 @@ func restore(state: Dictionary, counters: Dictionary) -> void:
 	player_statuses = state.get("player_statuses", {}).duplicate(true)
 	if state.has("formation"):
 		formation.restore(state.formation)
+		if formation.encounter_version >= 8: _start.encounter_version = formation.encounter_version
 		# Une reprise avant l'invocation doit redonner aux cierges le même flux.
 		formation.combat_seed = _seed
 		focus = formation.find(formation.living().front())

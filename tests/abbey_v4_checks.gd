@@ -11,9 +11,9 @@ func _initialize() -> void:
 	quit(0 if OS.is_debug_build() and check(directory) else 1)
 
 static func check(directory: String) -> bool:
-	assert(M.VERSION == 7 and World.graphs(4))
+	assert(M.VERSION == 8 and World.graphs(4))
 	assert(not M.supports({"version":4,"catalog":2}) and not M.supports({"version":3,"catalog":3}))
-	assert(M.supports({"version":4,"catalog":3}) and M.generate(219,8).has("error"))
+	assert(M.supports({"version":4,"catalog":3}) and M.generate(219,9).has("error"))
 	for hero in 3:
 		assert(World.payment(hero,directory,4))
 	assert(World.quest(directory,4) and World.groups(directory,4))

@@ -1,7 +1,7 @@
 extends RefCounted
 
 const E = preload("res://src/encounters.gd")
-const VERSION = 7
+const VERSION = 8
 const BOSSES = ["great_ringer","faceless_abbot","candle_widow"]
 const Roster = preload("res://src/abbey_roster.gd")
 const Routes = preload("res://src/abbey_routes.gd")
@@ -50,6 +50,7 @@ static func supports(world: Dictionary) -> bool:
 		5: return world.get("catalog") == 4 and E.valid_abbey(E.abbey) and Roster.valid(E) and E.valid_events(E.events)
 		6: return world.get("catalog") == 5 and supports({"version":5,"catalog":4}) and E.valid_finals(E.finals)
 		7: return world.get("catalog") == 6 and supports({"version":6,"catalog":5})
+		8: return world.get("catalog") == 7 and supports({"version":7,"catalog":6}) and E.valid_balance()
 	return false
 
 # Les quatre axes continus restent sans élite. Les passages du puits à la
@@ -82,7 +83,7 @@ static func final_boss(n: int) -> String:
 static func generate(n: int, version := VERSION) -> Dictionary:
 	if version == 1:
 		return legacy(n)
-	if version not in [2,3,4,5,6,7]:
+	if version not in [2,3,4,5,6,7,8]:
 		return {"error":"Version de l’abbaye indisponible."}
 	var current := version >= 3
 	var catalog: int = Roster.VERSION if version >= 4 else E.abbey.get("version",0) if current else data.version

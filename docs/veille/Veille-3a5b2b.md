@@ -1,6 +1,8 @@
 # Veille · 3a.5b.2b · Finales, élites et pilote
 
-Conception validée le 23 décembre 2026. Base de comparaison `7789dde`. Le joueur conserve la décision de réception du lot jouable. Les changements de ce lot ne concernent ni la progression, ni la portée de la carte, ni les cartes, caractéristiques, peuples, artefacts, services et récompenses.
+Conception validée le 23 décembre 2026. Base de comparaison `7789dde`. Le joueur a validé le lot jouable et son intégration sur `main`. Les changements de ce lot ne concernent ni la progression, ni la portée de la carte, ni les cartes, caractéristiques, peuples, artefacts, services et récompenses.
+
+Le lot issu de `29a2be1` utilise la v8 pour les nouvelles parties et le bestiaire. [Résultats comparés et limites](RESULTATS-3a5b2b.md).
 
 ## Combats
 
@@ -16,7 +18,7 @@ Conserver le témoin des campagnes précédentes. Les choix ne lisent ni les tir
 
 - [Trois classes](PILLEUR-COMBATS.md#cinq-décisions-validées). Reconnaître une paire d’attaques décisives à 25/60/90 % selon l’expérience. Préserver le risque, le blocage et la fouille en dehors des cas validés.
 - [Grand Sonneur](SONNEUR-DECISIONS.md#six-décisions-validées). Permettre le franchissement des 95 PV malgré la consigne de silence et ne pas bloquer les actions si passer reste mortel.
-- [Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées). Diversifier les priorités selon l’expérience en permettant de continuer à viser les cierges. [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau). Reconnaissance occasionnelle d’une interruption par le pilote intermédiaire. Fréquences à distinguer des valeurs déjà validées.
+- [Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées). Diversifier les priorités selon l’expérience en permettant de continuer à viser les cierges. [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau). Reconnaissance occasionnelle d’une interruption par le pilote intermédiaire. Pour les essais, le joueur retient la priorité à l’Enfant puis à la Veuve dans 15 % des rencontres du débutant, 35 % de celles de l’intermédiaire et 65 % de celles de l’expérimenté. L’intermédiaire reconnaît le coup qui interrompt le Bourreau dans 50 % des occasions. Garder la décision habituelle dans les autres cas pour préserver les erreurs et la prise de risque. Ces taux concernent uniquement le simulateur.
 - [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur). Lever la pénalité de dernière énergie pour le blocage face à une perte de PV prévue chez l’intermédiaire.
 - Pour l’intermédiaire, choisir la stratégie une fois par rencontre. Donner priorité au Raturier dans 50 % des rencontres des Jumeaux. Viser les deux chiens, un chien puis la Matrone ou la Matrone d’abord dans les proportions 50/35/15.
 

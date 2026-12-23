@@ -23,8 +23,9 @@ Le nouveau harnais lit les paramètres dans cet ordre après `--`.
 2. Profil parmi `beginner`, `intermediate`, `experienced` ou `all`.
 3. Classe parmi `rogue` (Pilleur), `mage`, `warrior` (Guerrier) ou `all`.
 4. Niveau de sortie. `summary` donne les totaux. `runs` ajoute une ligne JSON par aventure. `trace` détaille aussi les décisions. Les identifiants techniques permettent de retrouver les modèles indépendamment des libellés.
-5. Version de carte. `3` rejoue le témoin de 3a.1b, `4` reste la valeur par défaut de [3a.2](Veille-3a2.md), `5` ajoute les rencontres de 3a.3, `6` les trois boss de 3a.4 et `7` la progression de 3a.5b.2a.
-6. Récompenses. `legacy` par défaut préserve les séries historiques. `special` active les offres de 3a.5a sur les cartes v6 ou v7.
+5. Version de carte. `3` rejoue le témoin de 3a.1b, `4` reste la valeur par défaut de [3a.2](Veille-3a2.md), `5` ajoute les rencontres de 3a.3, `6` les trois boss de 3a.4, `7` la progression de 3a.5b.2a et `8` les réglages de 3a.5b.2b.
+6. Récompenses. `legacy` par défaut préserve les séries historiques. `special` active les offres de 3a.5a sur les cartes v6, v7 ou v8.
+7. Pilote. `classic` préserve les décisions historiques. `modern` active les choix de 3a.5b.2b. Le pilote par défaut est `modern` pour la v8 et `classic` pour les autres versions.
 
 La priorité des deux itinéraires du témoin historique est imposée. Comparer séparément les décisions du nouveau pilote, qui peut bifurquer. Ne pas agréger les deux itinéraires du témoin avec la nouvelle campagne.
 
@@ -66,21 +67,21 @@ Pour lire le détail d’un trajet, passer par exemple `1 2 intermediate rogue t
 
 ## Comment lire les choix
 
-Voir les analyses du [ciblage face à la Veuve](VEUVE-DECISIONS.md) et du [choix de jouer ou de passer face au Grand Sonneur](SONNEUR-DECISIONS.md). Les variantes sont des essais isolés à l’entrée du boss. Seul le témoin décrit le pilote livré.
+Voir les analyses du [ciblage face à la Veuve](VEUVE-DECISIONS.md) et du [choix de jouer ou de passer face au Grand Sonneur](SONNEUR-DECISIONS.md). Les variantes sont des essais isolés à l’entrée du boss. Le témoin `classic` reprend les décisions historiques. Les [essais de 3a.5b.2b](RESULTATS-3a5b2b.md) utilisent `modern`. La v8 emploie `modern` par défaut, les versions précédentes `classic`. On peut croiser règles et pilote en passant un huitième argument, par exemple `600 1 intermediate all runs 8 special classic`. Sans arguments, le banc conserve son témoin historique v4.
 
-Pour la Veuve, la [diversification des stratégies selon l’expérience](VEUVE-DECISIONS.md#cinq-décisions-validées) est validée pour la suite. Préserver les erreurs et les prises de risque. Les probabilités restent à fixer après observation.
+Pour la Veuve, la [diversification des stratégies selon l’expérience](VEUVE-DECISIONS.md#cinq-décisions-validées) est active avec `modern`. Pour les essais, le joueur retient la priorité à l’Enfant puis à la Veuve dans 15 % des rencontres du débutant, 35 % de celles de l’intermédiaire et 65 % de celles de l’expérimenté. L’intermédiaire reconnaît le coup qui interrompt le Bourreau dans 50 % des occasions. Garder la décision habituelle dans les autres cas pour préserver les erreurs et la prise de risque. Ces taux concernent uniquement le simulateur.
 
-Pour le Grand Sonneur, les [deux évolutions du pilote](SONNEUR-DECISIONS.md#six-décisions-validées) sont validées pour un développement ultérieur. Permettre une attaque qui peut déclencher la transition et lever la consigne de passer si l’aperçu de fin de tour reste mortel. Garder des profils distincts. Les seuils du tableau décrivent le témoin actuel.
+Pour le Grand Sonneur, les [deux évolutions du pilote](SONNEUR-DECISIONS.md#six-décisions-validées) sont actives avec `modern`. Permettre une attaque qui peut déclencher la transition et lever la consigne de passer si l’aperçu de fin de tour reste mortel. Garder des profils distincts. Les seuils du tableau décrivent le témoin actuel.
 
 Pour les [cinq élites](ELITES-DECISIONS.md), compter les décisions de trajet avant de comparer les combats. L’icône ne révèle pas l’identité de l’adversaire. Distinguer les embranchements où l’élite est évitable des situations où toutes les sorties du rang y mènent.
 
-Pour le [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau), le joueur valide un futur essai de reconnaissance occasionnelle du coup qui interrompt l’Exécution par l’intermédiaire. La fréquence reste ouverte. Pour le [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur), il valide un essai distinct qui lève la pénalité de 19 points si une carte de blocage dépense la dernière énergie alors qu’une perte de PV est prévue.
+Pour le [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau), la reconnaissance de l’interruption reste stable pendant le tour. Pour le [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur), il valide un essai distinct qui lève la pénalité de 19 points si une carte de blocage dépense la dernière énergie alors qu’une perte de PV est prévue.
 
 ### Reconnaître deux attaques décisives · 3a.5b.2b
 
 Le [diagnostic sur 600 départs du Pilleur](PILLEUR-COMBATS.md) a mesuré une reconnaissance systématique. Le joueur valide pour les trois classes un essai à 25 %, 60 % et 90 % selon l’expérience. Employer les informations accessibles au joueur, avec une décision reproductible sans consommer de tirage du jeu. Réévaluer la main après chaque action. Éviter de compter deux fois une remise, une prime de première attaque ou un bonus de prochain impact. Conserver le témoin pour distinguer les effets des choix du pilote de ceux des nouveaux réglages des ennemis.
 
-Pour les [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux), tester une priorité au Raturier dans 50 % des rencontres du profil intermédiaire. Fixer la tendance une seule fois par combat sans consommer les tirages du jeu. Dans les autres cas, garder le choix habituel. Comparer cet essai au témoin avant de modifier la Sentence. Le diagnostic initial mesure une priorité systématique. Aucun de ces essais n’est encore intégré au pilote.
+Pour les [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux), tester une priorité au Raturier dans 50 % des rencontres du profil intermédiaire. Fixer la tendance une seule fois par combat sans consommer les tirages du jeu. Dans les autres cas, garder le choix habituel. Comparer cet essai au témoin avant de modifier la Sentence. Le diagnostic initial mesure une priorité systématique. Ces essais sont actifs avec `modern`.
 
 Pour la [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone), le joueur valide un essai de répartition par combat. Viser les deux chiens en premier dans 50 % des cas, un chien puis la Matrone dans 35 %, et la Matrone en premier dans 15 %. Comparer à réglage de Rafale identique. Le [diagnostic du Pilleur](PILLEUR-COMBATS.md) utilise le pilote et les adversaires actuels pour la traversée, puis isole les décisions au boss.
 
