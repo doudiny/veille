@@ -93,6 +93,8 @@ func automatic_die() -> bool:
 	assert(f.energy == energy-1 and f.metrics.cards_played == count+1)
 	var entry := f.casting.find(id)
 	assert(entry.target == "foe_2" and entry.remaining == 1 and f.casting.entries.size() == 1)
+	assert(not f.mage.rolled and f.dice_log.since(0).is_empty())
+	assert(not scene.page.find_child("DiceOverlay",true,false))
 	return true
 
 func controls(full: bool) -> Array:

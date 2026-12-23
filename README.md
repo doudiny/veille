@@ -13,6 +13,22 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir un des trois corps, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Jets de D20 · 3a.6c
+
+Les [jets de combat](docs/veille/Veille-3a6c.md) sont intégrés sur `main`. Avec **F5** sans argument et la graine 2, vérifier la mention **PROFIL DE TEST**, puis ouvrir **Profils de test**. Les deux boutons en bas lancent des duels en mémoire contre le Guetteur, y compris si une aventure est en pause. « Retour aux profils » quitte l’essai.
+
+- **D20 · Pilleur**. Jouer **Le dé du destin** (2 énergies, Pacte unique qui impose de choisir entre deux D20 à chaque jet de combat, aucun jet à la pose), puis **Jet de fortune** (1 énergie, inflige à la cible le résultat ajusté du D20 en dégâts). Les faces 18 et 3 apparaissent ensemble. Cliquer sur un dé, ou le sélectionner avec ← ou → et valider avec Entrée.
+- **D20 · Reliquaire**. Jouer deux fois **Orage en bouteille** (1 énergie par exemplaire, après 1 tour inflige à une cible 8 + la moitié du D20 ajusté arrondie à l’inférieur, soit 8 à 18 dégâts de base). Terminer le tour. Le 7 et le 9 deviennent 8 et 10 grâce à la Chance, pour 12 puis 13 dégâts.
+
+Un clic pendant la rotation pose le dé. Pour choisir dans une paire, cliquer ensuite sur le dé voulu. **Effets réduits** montre les résultats sans rotation. Un 20 naturel s’illumine en or et un 1 naturel en rouge. La mention « max. » ou « min. » indique que la correction dépasse une borne.
+
+```sh
+godot --headless --script tests/dice_checks.gd
+godot --fixed-fps 60 --disable-vsync --script tests/dice_visuals.gd -- --test-profile
+```
+
+Vérifier la ligne `OK / D20 3a.6c` pour la logique, les trois tailles de fenêtre et les 78 captures. Les tests utilisent uniquement `user://tests/`.
+
 ## Incantations et cartes · 3a.6b
 
 Pour essayer le [lot 3a.6b](docs/veille/Veille-3a6b.md) sur `main`, utiliser **F5** sans argument, graine 2, puis **Bestiaire → Guetteur → Choisir mon personnage → Reliquaire → Cloche fendue → Entrer en combat**. Le bestiaire isole le duel de l’aventure. La Cloche fendue ajoute une carte à la première main.

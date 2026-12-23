@@ -28,6 +28,7 @@ static func purse(page: Control, row: HBoxContainer, fight) -> void:
 	if not r.get("mercenaries",[]).is_empty(): info.append("Mercenaires · %d" % r.mercenaries.size())
 	if not info.is_empty():
 		var note: Label = page.label_at(row,"   ·   ".join(info),14,GOLD)
+		note.name = "PurseDetails"
 		note.mouse_filter = Control.MOUSE_FILTER_STOP
 		note.tooltip_text = note.text
 	if not fight.effects.pacts.is_empty():
@@ -52,6 +53,7 @@ static func search(page: Control, row: Control, fight) -> void:
 
 static func choices(page: Control, row: HBoxContainer, fight) -> void:
 	var choice: Dictionary = fight.choice
+	if choice.kind == "die": return # Les dés eux-mêmes portent le choix.
 	row.add_theme_constant_override("separation", 12)
 	var no_refund := false
 	match choice.kind:
@@ -68,7 +70,6 @@ static func choices(page: Control, row: HBoxContainer, fight) -> void:
 			no_refund = plan.get("insurance", -1) == 0
 			if no_refund: warning += "  ·  Aucun remboursement"
 			page.label_at(row, warning, 17, DANGER if lethal else GOLD)
-		"die": page.label_at(row, "Choisis un dé  ·  Jet définitif", 16, GOLD)
 		"corpses": page.label_at(row, "Cadavres à consommer", 16, GOLD)
 	for value in choice.options:
 		var title := ""
@@ -84,10 +85,4 @@ static func choices(page: Control, row: HBoxContainer, fight) -> void:
 				for step in plan.steps:
 					if step.op == "draw": title += "  ·  Pioche %d" % step.amount
 				hint = "La réserve diminue seulement après confirmation."
-			"die":
-				var plan: Dictionary = fight.rogue_preview(value)
-				title = "Dé %d" % choice.dice[value]
-				if choice.dice[value] != choice.values[value]: title += " → %d" % choice.values[value]
-				title += ("  ·  %d dégâts" % plan.damage) if plan.attack else ("  ·  +%d armure" % plan.block)
-				hint = "Face naturelle puis résultat après application de la Chance."
 		_button(row,"RogueOption_%d" % value,title,page.choose_rogue.bind(value),hint)

@@ -8,6 +8,8 @@
 
 Le joueur valide les [six recommandations](Veille-3a6c.md#les-six-décisions). Le dé en obsidienne et la lecture de la Chance rendent les résultats compréhensibles. La rotation courte, le clic et les effets réduits préservent le rythme des combats. Le choix d’une paire se fait directement sur les dés. Les jets successifs restent ordonnés. L’or du 20 et le rouge du 1 dépendent de la face naturelle et ne modifient pas l’équilibrage. Les autres dés restent hors de ce lot.
 
+**Réception du 23 décembre 2026.** Le joueur valide le lot 3a.6c et demande son intégration sur `main`. Pour garder les séries courtes, la version reçue conserve 0,45 s de rotation et 0,30 s de lecture au premier jet, puis 0,22 s et 0,24 s aux suivants. Les couleurs des extrêmes apparaissent à la pose. La prochaine discussion porte sur la [carte verticale](ROADMAP.md#3a7a--carte-verticale).
+
 ### Incantations et manipulation des cartes · 3a.6b · 23 décembre 2026
 
 Le joueur valide les [six recommandations](Veille-3a6b.md). Le cercle runique rassemble les sorts près du personnage et libère le haut de l’écran. Le survol précise leur effet et souligne leur cible sans tirage. Le socle corrige les erreurs de clic tout en préservant l’obligation de défausser après une pioche acquise. Les trajets montrent la destination réelle des cartes sans ralentir les décisions. Conserver les effets réduits et une reprise immobile. Le D20 reste au lot 3a.6c.

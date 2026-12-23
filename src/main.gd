@@ -54,6 +54,8 @@ var known_transformation := false
 var aim := preload("res://src/targeting.gd").new()
 var actor_wait := 0.0
 var spells := preload("res://src/casting_display.gd").new()
+const DiceOverlay = preload("res://src/dice_overlay.gd")
+var dice: DiceOverlay
 var finishing := false
 var pause_after_fall := 0.0
 var fan: HandFan
@@ -179,6 +181,8 @@ func button_at(parent: Control, caption: String, action: Callable) -> void:
 	parent.add_child(item)
 
 func clear_page() -> void:
+	dice = null
+	aim.set_process_input(true)
 	spells.detach()
 	artifacts.clear()
 	page.add_theme_constant_override("separation", 10)
@@ -363,7 +367,7 @@ func show_classes() -> void:
 	if sandbox and map_store != null:
 		button_at(actions, "Bestiaire", show_bestiary)
 	if with_xp and ProfileSelector.allowed(profile_base):
-		button_at(actions, "Profils de test", ProfileSelector.open.bind(self))
+		button_at(actions, "Profils de test", preload("res://src/dice_trial.gd").open.bind(self))
 	if not (store and store.locked):
 		button_at(actions, "Statistiques", show_statistics)
 		if with_xp:
@@ -724,7 +728,7 @@ func status_badges(box: Control, states: Dictionary) -> void:
 			states[id].value, "charge(s)" if unit == "ch" else "tour(s)", definition.description]
 
 func deck_button(parent: Control) -> Button:
-	var deck: Dictionary = book.active.deck if book.active.has("deck") else combat.deck
+	var deck: Dictionary = book.active.deck if not trial_active and book.active.has("deck") else combat.deck
 	var count := 0
 	for item in deck.instances:
 		if not item.get("temporary",false):
@@ -733,7 +737,7 @@ func deck_button(parent: Control) -> Button:
 
 func browse_cards(key := "deck") -> void:
 	if has_node("DeckView"): return
-	var deck: Dictionary = book.active.deck if book.active.has("deck") else combat.deck
+	var deck: Dictionary = book.active.deck if not trial_active and book.active.has("deck") else combat.deck
 	var fight := combat if (stage.visible and journey == null) or (journey != null and journey.state.mode == "combat") else null
 	var browser := DeckView.new()
 	var gold: int = journey.state.gold if journey != null else 0
@@ -881,13 +885,13 @@ func choose_card(id: int) -> void:
 	var before := combat.block
 	if combat.choose_card(id):
 		after_action(true)
-		stage.present(combat, before, false)
+		_present(before, false)
 
 func choose_target(id: String) -> void:
 	var before := combat.block
 	if combat.choose_target(id):
 		after_action(true)
-		stage.present(combat, before, false)
+		_present(before, false)
 
 func cancel_choice() -> void:
 	if combat.cancel_choice():
@@ -897,12 +901,12 @@ func choose_rogue(value: int) -> void:
 	var before := combat.block
 	if combat.choose_rogue(value):
 		after_action(true)
-		if combat.choice.is_empty(): stage.present(combat,before,false)
+		if combat.choice.is_empty(): _present(before,false)
 
 func fouille() -> void:
 	if combat.fouille():
 		after_action(true)
-		stage.present(combat, combat.block, false)
+		_present(combat.block, false)
 
 func show_purse(top: Control, active: bool) -> void:
 	var row := centered_row(top)
@@ -969,7 +973,7 @@ func show_combat() -> void:
 		title = "Victoire" if combat.outcome == Combat.Outcome.VICTORY else "Défaite"
 		hint = "Duel terminé au tour %d." % combat.turn
 	if trial_active:
-		hint = "Essai du butin · Combat libre sans sauvegarde"
+		hint = "Essai D20 · Combat sans sauvegarde" if run.get("dice_trial",false) else "Essai du butin · Combat libre sans sauvegarde"
 	elif book.test_mode:
 		hint = "Revanche de test · Statistiques permanentes inchangées."
 	elif store and not store.notice.is_empty():
@@ -1031,7 +1035,7 @@ func show_combat() -> void:
 		elif active and combat.guilt_loss() > 0:
 			action = "Fin de tour · −%d PV hors armure" % combat.guilt_hp_loss()
 		var occupied: bool = (artifacts.bar != null and artifacts.bar.size.x > 460) or combat.formation.phase or not choice.is_empty() or (hero.id == "rogue" and combat.show_fouille())
-		if choice not in ["duality","oblivion","discard","accelerate"]:
+		if choice not in ["duality","oblivion","discard","accelerate","die"]:
 			var notice := centered_row(duel_band(frame, 91 if occupied else 56, 35, Color.TRANSPARENT))
 			aim.spell_notice = notice
 			label_at(notice,action,16,GOLD)
@@ -1164,6 +1168,56 @@ func show_combat() -> void:
 	if active and not book.test_mode and not trial_active:
 		button_at(actions, "Abandonner", confirm_abandon)
 	CombatHud.actions(actions)
+	_show_dice(frame)
+
+# La simulation et la sauvegarde sont déjà terminées. Le journal ne sert
+# qu'à présenter les vrais jets, y compris le dernier coup du combat.
+func _show_dice(frame: Control) -> void:
+	var logbook := combat.dice_log
+	var events := logbook.since(logbook.presented)
+	var restored := events.is_empty()
+	if restored:
+		var pending := combat.pending_dice()
+		if pending.is_empty(): return
+		events.append(pending)
+	logbook.presented = logbook.serial
+	dice = DiceOverlay.new()
+	dice.position = -page.position
+	frame.add_child(dice)
+	dice.setup(events,stage.impacts.reduced,restored)
+	aim.set_process_input(not dice.blocks_actions())
+	# Éviter que les bulles passent sous les dés et que le résultat final
+	# soit lisible dans les barres dès le premier tour de rotation.
+	for intent in frame.find_children("Intent_*","Control",false,false):
+		var bubble := intent.get_node_or_null("Identity/Bubble") as Control
+		if bubble and bubble.visible:
+			bubble.hide()
+			dice.completed.connect(bubble.show,CONNECT_ONE_SHOT)
+	if dice.rolling and not dice.pair:
+		for panel in frame.get_children():
+			if panel.name in ["HeroVitals","DuelVitals"] or panel.name.begins_with("Intent_"):
+				if panel.visible:
+					panel.hide()
+					dice.revealed.connect(panel.show,CONNECT_ONE_SHOT)
+		var details := frame.find_child("PurseDetails",true,false) as Label
+		if details:
+			details.hide()
+			dice.revealed.connect(details.show,CONNECT_ONE_SHOT)
+	dice.chosen.connect(choose_rogue)
+	dice.completed.connect(_close_dice)
+
+func _close_dice() -> void:
+	dice.get_parent().remove_child(dice)
+	dice.queue_free()
+	dice = null
+	aim.set_process_input(true)
+
+func _present(before: int, enemy_turn: bool) -> void:
+	if dice != null and dice.rolling and not dice.pair:
+		# L’impact reste synchronisé avec la révélation, même après un clic.
+		dice.revealed.connect(stage.present.bind(combat,before,enemy_turn),CONNECT_ONE_SHOT)
+	else:
+		stage.present(combat,before,enemy_turn)
 
 func after_action(animate := false) -> void:
 	if finishing: return
@@ -1194,6 +1248,7 @@ func after_action(animate := false) -> void:
 			bottom.add_child(fan)
 			spells.prepare_hand(self)
 			fan.present(combat,aim,memory)
+		_show_dice(frame)
 		pause_after_fall = .30
 	elif recorded:
 		save_progress()
@@ -1205,7 +1260,7 @@ func play_card(card: int, target := "") -> void:
 	if combat.play(card,target):
 		after_action(true)
 		if combat.casting.choice.is_empty() and combat.choice.is_empty():
-			stage.present(combat, before, false)
+			_present(before, false)
 
 func end_turn() -> void:
 	var before := combat.block
@@ -1213,10 +1268,11 @@ func end_turn() -> void:
 		after_action(true)
 		# Une victoire à la fin du tour ne passe pas par advance_enemy().
 		if not combat.group or combat.outcome != Combat.Outcome.ACTIVE or not combat.visual_hits.is_empty():
-			stage.present(combat, before, not combat.group)
+			_present(before, not combat.group)
 
 func _process(delta: float) -> void:
 	if has_node("RelicInventory") or artifacts.delivering: return
+	if dice != null: return
 	if finishing:
 		if not stage.finished(): return
 		pause_after_fall -= delta
@@ -1232,7 +1288,7 @@ func _process(delta: float) -> void:
 	var before := combat.block
 	if combat.advance_enemy():
 		after_action(true)
-		stage.present(combat,before,not combat.last_enemy_hit.is_empty())
+		_present(before,not combat.last_enemy_hit.is_empty())
 		actor_wait = maxf(actor_wait,stage.view.action_seconds+.02)
 
 func replay() -> void:

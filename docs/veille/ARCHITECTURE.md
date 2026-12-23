@@ -1,5 +1,13 @@
 # Veille · Architecture et contrôles
 
+### Jets de combat · 3a.6c
+
+Le [journal de présentation des dés](../../src/dice_log.gd) appartient au combat. Il reçoit le jet simple juste avant la dépense du Pilleur ou à la résolution effective du sort sur cible valide. Pour une paire, `Combat.pending_dice()` relit les faces engagées et le calcul des deux options. Le choix reste identifié par son indice. L’effet annoncé est la valeur prévue par le plan de carte, avant absorption par l’armure et autres réactions.
+
+La [présentation](../../src/dice_overlay.gd) lit une copie des jets depuis le dernier numéro affiché. La rotation n’avance aucun générateur. Le journal est borné et absent des sauvegardes. Une restauration le vide et présente uniquement la paire encore en attente en pose fixe. En cas de victoire, le combat est enregistré avant la présentation. Le dernier résultat déclenche l’impact avant la chute et le bilan.
+
+Les [duels D20](../../src/dice_trial.gd) utilisent le mode d’essai en mémoire du jeu sur profil isolé. Le deck et la revanche emploient les cinq exemplaires de l’essai. L’aventure en pause conserve son propre deck.
+
 ### Incantations et cartes · 3a.6b
 
 Le [combat](../../src/combat.gd) et les [incantations](../../src/incantations.gd) alimentent un [journal borné](../../src/card_motion_log.gd) hors sauvegarde. Les événements indiquent la source, la destination et l’exemplaire. Les deux lecteurs avancent indépendamment. La restauration vide les événements et une reconstruction ne les rejoue pas. Les [trajets](../../src/card_transitions.gd) ordonnent les mouvements d’un même exemplaire, notamment quand une fin de tour entraîne un mélange puis une nouvelle pioche. Pour chaque arrivée, le bouton reste invisible jusqu’au retrait de la copie animée. Un survol passif ne termine jamais le trajet.

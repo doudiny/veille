@@ -23,6 +23,12 @@ Le joueur valide les six recommandations et le lancement du lot le 23 décembre 
 
 Le [Pilleur](PILLEUR.md) et le [Reliquaire](MAGE.md) appliquent déjà la Chance. Les aperçus reprennent le calcul du moteur. L’animation lit les données du jet réellement effectué. Même graine et mêmes décisions doivent donner les mêmes résultats et états de générateurs avec ou sans animation.
 
+## Réception du 23 décembre 2026
+
+[Essayer les deux duels](../../README.md#jets-de-d20--3a6c) · [Voir la réalisation graphique](../../veille_visuals/D20.md). Le joueur a validé le lot et demandé son intégration sur `main`. Voir les [résultats de la recette](PROGRESS.md).
+
+Pour les lancers suivants d’une série, le jeu utilise 0,22 s de rotation puis 0,24 s de lecture. Un clic ou Espace pendant la rotation révèle le résultat. Le choix dans une paire exige un geste distinct. Les effets réduits affichent les résultats directement. Le cartouche donne les dégâts de la carte ou son armure. La perte réelle de PV tient aussi compte de la défense et des autres effets du combat.
+
 ## Vérification
 
 Comparer les jets simples, le blocage, la paire, les lancers en série et la résolution après redirection. Tester les deux extrêmes naturels et les plafonds atteints par la Chance. Vérifier le clic, le clavier, les effets réduits, la fin du combat et le retour aux profils. À la reprise, montrer la paire en attente directement, sans lancer ni paiement supplémentaire. Un résultat résolu ne rejoue aucune animation. Une revanche recommence normalement.

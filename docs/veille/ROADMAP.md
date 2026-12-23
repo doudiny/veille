@@ -176,7 +176,7 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.5c.2 · [Contenus par niveau](Veille-3a5c2.md) · intégré sur main | Paliers des trois classes, légendaires et sept artefacts validés. | Vérifier les offres sur profils débutants et complets. Intégrer le choix des voies au lot 4. |
 | 3a.6a · [Artefacts](Veille-3a6a.md) · intégré sur `main` | Fusionner reliques et artefacts de départ. Afficher les possessions et signaler les activations. | Retrouver chaque effet et son origine à la reprise, sans doublon. |
 | 3a.6b · [Incantations et cartes](Veille-3a6b.md) · intégré sur `main` | Cercles d’incantation, survol et choix par clic ou flèche, défausse à confirmer, animations de pioche et de défausse. | Permettre une correction avant validation et préserver les tirages. |
-| 3a.6c · [D20](Veille-3a6c.md) · lancement validé | Animer les jets de combat et rendre les paires cliquables. | Montrer le résultat du moteur une seule fois, même après reprise. |
+| 3a.6c · [D20](Veille-3a6c.md) · intégré sur `main` | Animer les jets de combat et rendre les paires cliquables. | Montrer le résultat du moteur une seule fois, même après reprise. |
 | 3a.7a et 3a.7b · [Carte de l’abbaye](#améliorations-de-labbaye) | Carte verticale et brume, puis génération de chemins plus organiques. | Tester séparément la lisibilité et l’effet sur les itinéraires. |
 | 3a.8a à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) | Arènes, événements indépendants illustrés et examen du bestiaire. | Vérifier les conséquences des événements et la variété des rencontres. |
 | 3a.9 · [Haltes et soins](#haltes-et-soins) | Définir la récupération de PV et le coût des soins dans l’abbaye. | Vérifier les pertes, les soins utiles et la réserve de vie à l’arrivée au boss. |
@@ -231,7 +231,7 @@ Le joueur a validé les [six arbitrages et les durées de référence](Veille-3a
 
 ### 3a.6c · Jets visibles
 
-Les [six décisions du 23 décembre 2026](Veille-3a6c.md) fixent la présentation, les durées, la lecture de la Chance et le traitement des paires. Le joueur a demandé le lancement avec les trois agents. La réception du lot jouable reste distincte.
+Les [six décisions du 23 décembre 2026](Veille-3a6c.md) fixent la présentation, les durées, la lecture de la Chance et le traitement des paires. Le joueur a validé le lot et demandé son intégration sur `main`. Les [deux duels d’essai](../../README.md#jets-de-d20--3a6c) restent disponibles depuis les profils de test.
 
 6. Montrer un D20 qui tourne puis se pose sur le résultat de chaque véritable jet. Le joueur cite Baldur’s Gate 3 pour la lisibilité du lancer. Concevoir une animation originale pour Veille. Le dé révèle le résultat déjà tiré. Aucun jet au survol, à la reprise ou en accélérant l’animation.
 

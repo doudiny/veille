@@ -2,6 +2,28 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Intégration de 3a.6c sur `main`
+
+Le joueur a validé les [jets de D20 en combat](Veille-3a6c.md) et demandé leur intégration avec un commit local. Le journal du lot `3a6c-d20` a confirmé la recette à jour sur la base `e8703d5` avant clôture. Les 39 fichiers de la livraison ont été copiés à l’identique. Seuls les documents de réception ont ensuite été actualisés. Les copies de travail et les résultats de recette sont conservés.
+
+**Contrôles sur `main` avec Godot 4.8 et profils isolés.** Avant transfert, le démarrage et la régression ont donné 51 marqueurs OK. Après `godot --headless --import`, `godot --headless --quit` et `godot --headless --script tests/check.gd` ont réussi avec 52 marqueurs OK, dont la nouvelle suite D20 et les 1 000 graines sur neuf combinaisons. Les codes de sortie valent 0.
+
+La commande `godot --fixed-fps 60 --disable-vsync --script tests/dice_visuals.gd -- --test-profile` a produit 78 captures sur `main` aux trois résolutions, de 1280 × 720 à 1920 × 1080. Les choix, les seuils, les reprises, les séries, le changement de cible et le dernier jet avant la victoire passent sur les graines 15 et 16. Aucun avertissement ni erreur Godot dans ces contrôles.
+
+**Prochaine discussion.** [3a.7a · Carte verticale et brume](ROADMAP.md#3a7a--carte-verticale). Les quatre étapes de visibilité sont déjà validées. La modification des chemins est réservée à 3a.7b. Aucun de ces lots n’est lancé.
+
+## 23 décembre 2026 · 3a.6c en copie de test
+
+Le commit documentaire `e8703d5` sur `main` fixe les [six décisions](Veille-3a6c.md). Le code, le rendu, les tests et le suivi de recette restent dans `3a6c-d20/integration`, sur cette base. [Essai depuis F5](../../README.md#jets-de-d20--3a6c). La réception jouable et les opérations Git sur le code attendent une demande du joueur.
+
+- **Moteur**. `combat.gd`, `rogue_actions.gd`, `rogue_plan.gd` et `dice_log.gd` relèvent les jets existants. La paire en attente est relue depuis le choix déjà sauvegardé. Aucun nouveau tirage, changement de règle ou champ de sauvegarde.
+- **Présentation**. `main.gd`, `rogue_view.gd`, `dice_overlay.gd`, `die_panel.gd` et `die_face_view.gd` relient le [D20 original](../../veille_visuals/D20.md) au combat. Le clic qui accélère n’engage pas de choix. Les jets suivants de la même série utilisent 0,22 s puis 0,24 s, réglage à apprécier en jeu. Après revue, le contour et la description accessible attendent la pose avant de révéler les extrêmes.
+- **Démonstrations**. `dice_trial.gd` donne accès à deux duels en mémoire sur profil isolé. À la graine 2, le Pilleur obtient 18 et 3. Les deux jets du Reliquaire donnent 12 puis 13 dégâts. Un parcours de contrôle externe a repris une aventure après ces essais en vérifiant l’identité du document en mémoire et sur disque. Dix-huit captures aux trois tailles.
+- **Automatisation**. Sur `85d3156`, démarrage et `tests/check.gd` réussis, 51 marqueurs OK. La nouvelle suite `tests/dice_checks.gd` est incluse dans `tests/check.gd` et passe séparément. Le journal du lot conserve le résultat et l’empreinte de la régression finale via `node tools/veille.mjs test` avec import, `godot --headless --quit` et `godot --headless --script tests/check.gd`.
+- **Fenêtres**. Godot 4.8 avec assertions, `--fixed-fps 60 --disable-vsync --script tests/<suite>.gd -- --test-profile`, profils sous `user://tests/`. Les suites `dice_visuals` et son auxiliaire `dice_ui_checks` couvrent notamment les graines 15 et 16, les deux modes d’effets, les paires égales, le clavier, les sauvegardes et la victoire. 78 captures en 1280 × 720, 1600 × 900 et 1920 × 1080. L’essai de redirection en groupe enregistre désormais les actions dans la chronique avant relecture. `feedback_visuals` (graine 5), `progression_visuals` et `rogue_general_visuals` (graine 2, offres 1, 2, 4 et 7) terminent les trois tailles. Le dernier scénario dispose de 180 secondes au lieu du délai de 60 secondes hérité du duel, atteint en 1920 × 1080. Aucun contrôle retiré.
+
+Prochaine étape proposée au joueur, évaluer le mouvement et le temps de lecture des séries. Les D6 d’événements, les critiques et les relances des spécialisations restent hors de ce lot.
+
 ## 23 décembre 2026 · Lancement de 3a.6c
 
 Depuis `85d3156`, le joueur valide les [six décisions sur les jets de D20](Veille-3a6c.md) et demande un commit documentaire puis le développement avec les trois agents. Le lot doit conserver le combat, les sauvegardes et les générateurs à résultats identiques. La livraison jouable sera contrôlée dans la copie d’intégration avant réception. Aucun transfert de code sur `main` ni publication demandé.

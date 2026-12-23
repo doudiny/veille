@@ -1,9 +1,11 @@
 extends RefCounted
 
 # Même correction pour les dés du Reliquaire, les dés du Pilleur et les choix déjà tirés.
+static func die_adjustment(luck: int) -> int:
+	return -1 if luck < 6 else clampi(floori(luck / 4.0) - 2, 0, 4)
+
 static func die_value(natural: int, luck: int) -> int:
-	var adjustment := -1 if luck < 6 else clampi(floori(luck / 4.0) - 2, 0, 4)
-	return clampi(natural + adjustment, 1, 20)
+	return clampi(natural + die_adjustment(luck), 1, 20)
 
 static func price(model: Dictionary, gold: int, rogue: Dictionary) -> Dictionary:
 	var full: int = model.gold_cost

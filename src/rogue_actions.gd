@@ -35,7 +35,9 @@ static func request(f, card: int, model: Dictionary, effect: Dictionary, target:
 	elif model.has("d20"):
 		if f.effects.total("fate") == 0:
 			var face := State.draw(f.rogue, f._seed, 1, 20, true)
-			f._commit(card, f.plan_instance(model, card, false, target, face), target)
+			var plan: Dictionary = f.plan_instance(model, card, false, target, face)
+			f.dice_log.single(card, target, face, f.stats().luck, plan)
+			f._commit(card, plan, target)
 			return true
 		var rng := RandomNumberGenerator.new()
 		rng.seed = f._seed ^ State.DIE_SALT
@@ -50,6 +52,7 @@ static func request(f, card: int, model: Dictionary, effect: Dictionary, target:
 	else:
 		return false
 	f.choice = pending
+	if pending.kind == "die": f.dice_log.record(f.pending_dice())
 	return true
 
 static func preview(f, id: int) -> Dictionary:

@@ -2,6 +2,14 @@ extends "res://tests/folio_visuals.gd"
 
 var base_folder: String
 
+func _initialize() -> void:
+	if not OS.is_debug_build() or not windowed or "--test-profile" not in OS.get_cmdline_user_args():
+		quit(1)
+		return
+	isolate_pointer()
+	create_timer(180).timeout.connect(func(): quit(1))
+	call_deferred("check")
+
 # Mains arrangées sur l'aventure graine 2. La scène, les clics et la reprise sont ceux du jeu.
 func prepare(keys: Array, section: String, gold := 0) -> void:
 	folder = base_folder.path_join(section)
@@ -110,13 +118,20 @@ func premium(lethal: bool) -> void:
 func fate() -> void:
 	await prepare(["l08","c07","c08","r04"],"des")
 	await use("l08")
+	assert(scene.combat.dice_log.since(0).is_empty() and not scene.page.find_child("DiceOverlay",true,false))
 	await use("c07")
+	var pair: Dictionary = scene.combat.pending_dice()
+	assert(pair.rolls.size() == 2 and scene.combat.dice_log.serial == 1)
 	await pending("die")
+	var layer := scene.page.find_child("DiceOverlay",true,false) as Control
+	assert(layer and layer.is_visible_in_tree() and layer.get("pair") and not layer.get("rolling"))
+	assert(scene.combat.pending_dice() == pair and scene.combat.dice_log.since(0).is_empty())
 	assert(not button("Annuler le choix"))
 	var amount: int = scene.combat.choice.values[1]
 	var hp: int = scene.combat.enemy_hp
 	await press_named("RogueOption_1")
 	assert(scene.combat.enemy_hp == hp-amount and scene.combat.energy == 0)
+	assert(scene.combat.pending_dice().is_empty() and scene.combat.dice_log.since(0).is_empty())
 	await prepare(["l09","r12","r21"],"heritage")
 	await use("l09")
 	await pending("heritage")

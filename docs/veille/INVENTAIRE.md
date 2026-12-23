@@ -264,6 +264,8 @@ Les 70 modèles correspondent à 15 + 30 + 25 selon les tableaux des fiches actu
 
 [Annexes 5.6 à 5.9](Veille-2b4-bis-v3.md#annexe-de-conception-56--malédictions-et-reliques-maudites) · [Contenu funéraire](PILLEUR.md#reliques-et-rencontres-futures)
 
+**[D20 · 3a.6c](Veille-3a6c.md) intégré sur `main`.** Jets réels du Pilleur et du Reliquaire, paire obligatoire cliquable, lecture de la Chance et des conséquences, reprise immobile et effets réduits. Les relances de spécialisation, les critiques et les D6 sont hors périmètre. [Règles et reprise](../../tests/dice_checks.gd) · [Parcours graphique](../../tests/dice_visuals.gd) · [Essai manuel](../../README.md#jets-de-d20--3a6c).
+
 **[Incantations et cartes · 3a.6b](Veille-3a6b.md) intégrées sur `main`.** Chaque sort dispose de son propre cercle de consultation et de sélection par clic ou glisser-déposer, jusqu’à quatre cercles. La pastille indique les tours restants. Le socle conserve le choix en attente tant que le joueur n’a pas confirmé. Le combat signale les mouvements de cartes sans les sauvegarder. [Contrôles et limites](PROGRESS.md) · [Recette en fenêtre](../../tests/casting_ui_visuals.gd).
 
 **[Artefacts · 3a.6a](Veille-3a6a.md) intégrés sur `main`.** Les 25 gravures sont actives par défaut. La collection comprend trois objets historiques communs, douze modèles de base, sept liés aux niveaux et trois exclusifs aux rencontres. Le sanctuaire propose un objet historique et deux autres communs accessibles. [Offres et reprises](../../tests/artifact_checks.gd) · [Acquisition, inventaire et barre hors carte](../../tests/artifact_visuals.gd). Les termes « relique » des fiches antérieures et les clés historiques désignent désormais les artefacts.

@@ -1,5 +1,9 @@
 # Veille · Direction artistique et narration
 
+### Jets de combat · 3a.6c
+
+[Composant et provenance](../../veille_visuals/D20.md) · [Six décisions](Veille-3a6c.md). Icosaèdre original en obsidienne, arêtes or, gravures ivoire. Le 6 et le 9 sont soulignés. L’aura suit la face naturelle, même si la Chance la modifie. La valeur corrigée et la conséquence restent écrites sous chaque dé. Le survol et le focus ajoutent un anneau et deux repères. Les intentions s’effacent pendant le jet. Les barres attendent la révélation du dernier résultat animé pour afficher les nouvelles valeurs.
+
 ### Incantations et cartes · 3a.6b
 
 Les [cercles et leurs huit signes originaux](../../veille_visuals/INCANTATIONS.md) occupent la gauche de la jauge du personnage. Les glyphes restent droits pendant la rotation du pourtour. Le petit chiffre affiche le nombre de tours restants, y compris si deux sorts ont le même délai. La position, la mise en évidence du cercle et la ligne survolée permettent de les distinguer. La liste illustrée s’ouvre sous les cercles. Pendant la visée, le cercle ciblé s’éclaire et un résumé remplace la liste. Elle recouvre temporairement le corps du personnage et laisse les ennemis visibles. La ligne survolée éclaire les cibles, y compris la jauge du personnage si le sort le concerne. La défausse choisie place un grand folio sur un socle de bronze, au-dessus de la main. Les intentions qui passeraient derrière le socle sont décalées pendant le choix. La pioche, les deux piles de sortie et le mélange suivent le trajet de chaque exemplaire. Le réglage des effets réduits est commun au combat, aux cartes et aux cercles.

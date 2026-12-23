@@ -26,6 +26,8 @@ var resolved_hits := []
 # Impacts élémentaires pour le geste en cours. Ni sauvegardés ni rejoués.
 var visual_hits := []
 var card_motion := preload("res://src/card_motion_log.gd").new()
+const DiceLog = preload("res://src/dice_log.gd")
+var dice_log := DiceLog.new()
 const RelicState = preload("res://src/combat_relics.gd")
 var relic_state := RelicState.new()
 var relics := []
@@ -118,6 +120,17 @@ func fouille() -> bool:
 func rogue_preview(id: int) -> Dictionary:
 	return RogueActions.preview(self, id)
 
+# Une paire déjà engagée se consulte à l'identique, même après reprise.
+# L'index, et non la valeur, distingue deux faces éventuellement égales.
+func pending_dice() -> Dictionary:
+	if choice.get("kind") != "die": return {}
+	var rolls := []
+	for index in choice.options:
+		var plan := rogue_preview(index)
+		if plan.is_empty(): return {}
+		rolls.append(DiceLog.roll(choice.dice[index],choice.values[index],choice.luck,plan))
+	return {"card":choice.card, "target":choice.target, "rolls":rolls}
+
 func choose_rogue(id: int) -> bool:
 	return RogueActions.choose(self, id)
 
@@ -196,6 +209,7 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 
 func restart(initial := false, observer = null) -> void:
 	card_motion.reset()
+	dice_log.reset()
 	casting.motion = card_motion
 	relic_state = RelicState.new()
 	relic_state.meter = observer
@@ -832,6 +846,7 @@ func _resolve_ready() -> void:
 		# Le D20 n'est tiré qu'après confirmation d'une cible valable.
 		var die := mage.roll_die() if model.get("die", false) else 0
 		var plan := plan_instance(model, card, true, spell.target, die)
+		if die > 0: dice_log.single(card, spell.target, die, stats().luck, plan)
 		var projections := {}
 		if group and model.target == "all_enemies":
 			for id in living:
@@ -1161,6 +1176,7 @@ func snapshot() -> Dictionary:
 
 func restore(state: Dictionary, counters: Dictionary) -> void:
 	card_motion.reset()
+	dice_log.reset()
 	relics = state.get("relics", []).duplicate()
 	relic_state.restore(state)
 	if not relics.is_empty(): _start.relics = relics.duplicate()
