@@ -190,6 +190,12 @@ func register(n: int) -> bool:
 	assert(f.snapshot() == pending and f.casting.choice.kind == "oblivion")
 	var other: int = f.hand[1] if f.hand[0] == curse else f.hand[0]
 	assert(point(scene.fan._buttons[other],true))
+	while scene.spells.socket.is_moving():
+		await process_frame
+	await capture("socle")
+	assert(f.snapshot() == pending and not button("Confirmer la défausse").disabled)
+	await click("Confirmer la défausse")
+	await layout()
 	await capture("defausse")
 	assert(other in f.discard and curse in f.exhausted and f.energy == before.energy)
 	assert(f.casting.choice.is_empty() and not f.choose_card(other))

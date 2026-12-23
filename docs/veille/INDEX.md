@@ -2,9 +2,9 @@
 
 ## Reprendre une session
 
-**Lancement validé** · [Incantations et manipulation des cartes, lot 3a.6b](Veille-3a6b.md). Les six décisions du joueur couvrent le cercle runique, la consultation, la confirmation de défausse et les animations.
+**Validé et intégré sur `main`** · [Incantations et manipulation des cartes, lot 3a.6b](Veille-3a6b.md). Chaque cercle indique le délai du sort et permet de le cibler. Voir le [parcours de deux tours](../../README.md#incantations-et-cartes--3a6b) et les [résultats des contrôles](PROGRESS.md). Prochaine discussion sur les [jets de D20 visibles, lot 3a.6c](ROADMAP.md#3a6c--jets-visibles).
 
-**Validé et intégré sur `main`** · [Artefacts et illustrations, lot 3a.6a](Veille-3a6a.md). La carte du monde conserve le raccourci de l’inventaire sans afficher la rangée. Voir [les contrôles du transfert](PROGRESS.md) et [le prochain sujet de conception](ROADMAP.md#3a6b--incantations-et-manipulation-des-cartes).
+**Validé et intégré sur `main`** · [Artefacts et illustrations, lot 3a.6a](Veille-3a6a.md). La carte du monde conserve le raccourci de l’inventaire sans afficher la rangée. Voir [les contrôles du transfert](PROGRESS.md).
 
 **Validé et intégré sur `main`** · [Contenus par niveau, lot 3a.5c.2](Veille-3a5c2.md). Le [Reliquaire](MAGE.md) est le nouveau nom du Mage.
 

@@ -2,12 +2,15 @@ extends Control
 
 const Combat = preload("res://src/combat.gd")
 const View = preload("res://src/group_view.gd")
+const Ring = preload("res://src/casting_ring_view.gd")
 const HERO = Rect2(106,115+View.FIELD_SHIFT,320,321)
 const IVORY = Color("fff0c8")
 const TEAL = Color("80ffe1")
 const INK = Color("0a131f")
 signal play_requested(card: int, target: String)
 signal redirect_requested(target: String)
+signal spell_requested(card: int, instance_id: int)
+signal spell_cancelled
 var fight: Combat
 var fan
 var buttons := {}
@@ -18,6 +21,12 @@ var press := Vector2.ZERO
 var cursor := Vector2.ZERO
 var anchor := Vector2.ZERO
 var redirect := false
+var spell_targets := []
+var spell_scope: Ring
+var spell_notice: Control
+var spell_summary := Rect2(432,94,416,48)
+var _hovered_spell := -1
+var _pressed_spell := -1
 var zones := {}
 var _badge := StyleBoxFlat.new()
 
@@ -28,16 +37,20 @@ func _ready() -> void:
 	_badge.set_corner_radius_all(13)
 
 func reset() -> void:
+	spell_scope = null
+	spell_notice = null
 	cancel()
 	fan = null
 	fight = null
 	buttons.clear()
 	zones.clear()
 	redirect = false
+	spell_targets = []
 
 func bind_combat(combat: Combat) -> void:
 	fight = combat
 	redirect = fight.casting.choice.get("kind") == "target"
+	if _choosing_spell(): _mark_spell(-1)
 	if fight.group:
 		for unit in fight.formation.units:
 			if unit.hp > 0:
@@ -47,6 +60,11 @@ func bind_combat(combat: Combat) -> void:
 	queue_redraw()
 
 func cancel() -> void:
+	if is_instance_valid(spell_scope):
+		spell_scope.set_targeting(_choosing_spell())
+	if is_instance_valid(spell_notice): spell_notice.show()
+	_pressed_spell = -1
+	_hovered_spell = -1
 	selected = -1
 	held = false
 	dragging = false
@@ -72,15 +90,21 @@ func _mode() -> String:
 		return "single_enemy" if fight.casting.choice.get("kind") == "target" else ""
 	if selected not in fight.hand or not buttons.has(selected) or buttons[selected].disabled:
 		return ""
+	if fight.needs_spell_target(selected): return "spell"
 	return fight.model_for(selected).target
 
 # La surface de prise reste généreuse. La scène éclaire uniquement les
 # silhouettes visées, sans tirage pour départager les cibles aléatoires.
 func highlighted() -> Array:
+	if can_process() and selected < 0 and not spell_targets.is_empty():
+		return spell_targets
+	return _play_targets()
+
+func _play_targets() -> Array:
 	if (selected < 0 and not redirect) or (held and not dragging) or not can_process():
 		return []
 	var mode := _mode()
-	if mode == "":
+	if mode in ["","spell"]:
 		return []
 	if mode == "self":
 		return ["self"] if HERO.has_point(cursor) and fight.hp > 0 else []
@@ -89,10 +113,79 @@ func highlighted() -> Array:
 		return []
 	return [id] if mode == "single_enemy" else fight.living_targets()
 
+func _choosing_spell() -> bool:
+	return fight != null and fight.casting.choice.get("kind") == "accelerate"
+
+func _spell_at(point: Vector2) -> int:
+	if not is_instance_valid(spell_scope) or not spell_scope.is_visible_in_tree(): return -1
+	return spell_scope.spell_at(point)
+
+func _mark_spell(id: int) -> void:
+	_hovered_spell = id
+	if is_instance_valid(spell_notice): spell_notice.visible = id < 0
+	if is_instance_valid(spell_scope):
+		spell_scope.set_targeting(true,id)
+	queue_redraw()
+
+func _cancel_action(event: InputEvent) -> bool:
+	return event.is_action_pressed("ui_cancel") or (event is InputEventMouseButton and
+			event.button_index == MOUSE_BUTTON_RIGHT and event.pressed)
+
+# Le premier clic a ouvert un choix sauvegardable. Seuls les cercles valident
+# le sort, les autres commandes (deck, retour et annulation) restent accessibles.
+func _spell_input(event: InputEvent) -> void:
+	if _cancel_action(event):
+		get_viewport().set_input_as_handled()
+		spell_cancelled.emit()
+		return
+	if event is InputEventMouse:
+		var id := _spell_at(event.position)
+		if id != _hovered_spell: _mark_spell(id)
+		if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT: return
+		if event.pressed:
+			_pressed_spell = id
+			if id >= 0: get_viewport().set_input_as_handled()
+		elif _pressed_spell >= 0:
+			get_viewport().set_input_as_handled()
+			var same := id == _pressed_spell
+			_pressed_spell = -1
+			if same: spell_requested.emit(fight.casting.choice.card,id)
+		return
+	if not event is InputEventKey or not event.pressed: return
+	var entries := fight.casting.entries
+	if entries.is_empty(): return
+	var index := 0
+	for i in entries.size():
+		if entries[i].instance_id == _hovered_spell: index = i
+	if event.is_action_pressed("ui_accept"):
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus is Button and not focus.disabled: return
+		get_viewport().set_input_as_handled()
+		spell_requested.emit(fight.casting.choice.card, entries[index].instance_id)
+		return
+	var stride := 0
+	if event.is_action_pressed("ui_right"): stride = 1
+	elif event.is_action_pressed("ui_left"): stride = -1
+	elif event.is_action_pressed("ui_down"): stride = 2
+	elif event.is_action_pressed("ui_up"): stride = -2
+	if stride == 0: return
+	# Après Tab, Entrée doit confirmer le cercle indiqué par les flèches.
+	get_viewport().gui_release_focus()
+	get_viewport().set_input_as_handled()
+	if absi(stride) == 2 and entries.size() < 3: stride = signi(stride)
+	var next := posmod(index + stride,entries.size())
+	_mark_spell(entries[next].instance_id)
+
 func _input(event: InputEvent) -> void:
 	if fight == null or not is_visible_in_tree():
 		return
-	if event.is_action_pressed("ui_cancel") or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed):
+	if _choosing_spell():
+		_spell_input(event)
+		return
+	if event is InputEventKey and is_instance_valid(spell_scope):
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused == spell_scope or (focused and spell_scope.is_ancestor_of(focused)): return
+	if _cancel_action(event):
 		if selected >= 0 or redirect:
 			cancel()
 			get_viewport().set_input_as_handled()
@@ -102,6 +195,16 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event is InputEventMouse:
 		return
+	# Le survol explicatif ne doit jamais valider un reciblage en attente.
+	if is_instance_valid(spell_scope) and spell_scope.is_visible_in_tree() and not held:
+		var list := spell_scope.get_node_or_null("CastingList") as Control
+		if list and (spell_scope.get_global_rect().has_point(event.position) or (
+				list.is_visible_in_tree() and list.get_global_rect().has_point(event.position))):
+			# Un saut direct depuis un ennemi ne traverse pas forcément le sol.
+			# Seule la ligne inspectée peut encore éclairer une cible.
+			cursor = Vector2.ZERO
+			queue_redraw()
+			return
 	cursor = event.position
 	if selected >= 0 or redirect:
 		queue_redraw()
@@ -110,6 +213,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if held and press.distance_to(cursor) >= 9:
 			dragging = true
+		if dragging and _mode() == "spell":
+			_mark_spell(_spell_at(cursor))
 		return
 	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -120,7 +225,7 @@ func _input(event: InputEvent) -> void:
 				return
 	var id := over(cursor)
 	if redirect:
-		if event.pressed and not highlighted().is_empty():
+		if event.pressed and not _play_targets().is_empty():
 			get_viewport().set_input_as_handled()
 			redirect_requested.emit(id)
 		return
@@ -149,6 +254,11 @@ func _input(event: InputEvent) -> void:
 		var card := selected
 		var mode := _mode()
 		var moved := dragging or cursor.distance_to(press) >= 9
+		if moved and mode == "spell":
+			var spell := _spell_at(cursor)
+			cancel()
+			if spell >= 0: spell_requested.emit(card,spell)
+			return
 		if not moved and mode == "single_enemy" and fight.living_targets().size() > 1:
 			return
 		var valid := mode != "" and (not moved or not highlighted().is_empty())
@@ -156,10 +266,32 @@ func _input(event: InputEvent) -> void:
 		if valid:
 			play_requested.emit(card,id if moved and mode == "single_enemy" and fight.group else "")
 
+func _draw_spell() -> void:
+	if _hovered_spell >= 0 and is_instance_valid(spell_scope):
+		for row in spell_scope.spells:
+			if row.instance_id != _hovered_spell: continue
+			var font := ThemeDB.fallback_font
+			var title := "%s · %d tour%s" % [row.name,row.delay,"s" if row.delay > 1 else ""]
+			var detail := "%s · %s" % [row.effect,row.target]
+			# Entre la barre des artefacts et les intentions, hors de la flèche.
+			draw_style_box(_badge,spell_summary)
+			var width := spell_summary.size.x - 20
+			if font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x > width:
+				detail = detail.replace("D20 automatique","D20")
+			draw_string(font,spell_summary.position+Vector2(10,20),title,HORIZONTAL_ALIGNMENT_CENTER,width,16,IVORY)
+			draw_string(font,spell_summary.position+Vector2(10,39),detail,HORIZONTAL_ALIGNMENT_CENTER,width,14,TEAL)
+			break
+	if dragging:
+		_arrow(TEAL if _hovered_spell >= 0 else IVORY)
+
 func _draw() -> void:
+	if _choosing_spell() or (dragging and _mode() == "spell"):
+		_draw_spell()
+		return
 	if (selected < 0 and not redirect) or (held and not dragging) or _mode() == "":
 		return
-	var targets := highlighted()
+	if redirect and not spell_targets.is_empty(): return
+	var targets := _play_targets()
 	if not targets.is_empty() and targets[0] != "self":
 		var hover := over(cursor)
 		var plan := fight.spell_preview(fight.casting.choice.card,hover) if redirect else fight.preview(selected,hover)

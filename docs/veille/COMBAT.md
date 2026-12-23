@@ -1,5 +1,9 @@
 # Veille · Combat
 
+## Défausse choisie · 3a.6b
+
+Depuis [3a.6b](Veille-3a6b.md), sélectionner un exemplaire éligible le place sur le socle. En sélectionner un autre remplace le premier. Cliquer sur le socle occupé le vide. **Confirmer la défausse** valide le choix. Une défausse obligatoire reste due après reprise, même si le joueur avait rempli le socle. Seules les utilisations déjà annulables proposent **Annuler le choix**. Les défausses automatiques restent immédiates.
+
 Le [bestiaire](BESTIAIRE.md) détaille les cycles et les cas particuliers des élites et des boss. Les [modèles à cycles](../../data/bestiary_v1.json) sont communs à la galerie et à l’aventure. La [distribution v4](../../src/abbey_roster.gd) ajoute les [modèles du Chœur](../../data/bestiary_v2.json) aux [groupes de la v3](../../data/abbey_encounters.json). L’affichage repose sur les acteurs de la formation sauvegardée. Il présente les indications propres aux élites et au boss et répartit les intentions des groupes mixtes sur les emplacements de leurs cibles. Les cinq duels de la galerie issus de l’aventure sont dérivés dans [les rencontres](../../src/encounters.gd), avec un identifiant `study_` par modèle. Ils gardent l’affichage des intentions du modèle historique, y compris le Guetteur sans état d’IA. Chaque duel conserve son propre dossier de test. Le [moteur](../../src/combat.gd) distingue l’intention en cours et la projection d’une fin de tour immédiate. La seconde tient compte du silence volontaire face au Grand Sonneur et de l’énergie restante face au Prieur. Ces lectures ne changent ni l’état ni les tirages. Les [compteurs](../../src/enemy_cycles.gd) appartiennent à chaque apparition. Les pertes volontaires de PV ne comptent pas comme dégâts ou éliminations du joueur.
 
 Complément à ROADMAP.md. Préserver le duel déjà réalisé dans le dépôt local. Les décisions ci-dessous remplacent les anciennes pistes de combat contradictoires.

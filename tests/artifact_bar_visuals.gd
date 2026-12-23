@@ -111,6 +111,10 @@ func combat_layout(expected: Array) -> bool:
 	important.append(scene.page.find_child("HeroVitals",true,false))
 	if visible_node("CastCapacity"):
 		important.append(scene.page.find_child("CastCapacity",true,false).get_parent())
+		important.append(scene.page.find_child("CastCapacity",true,false))
+		if not scene.combat.casting.entries.is_empty():
+			assert(visible_node("CastingRing"))
+			important.append(scene.page.find_child("CastingRing",true,false))
 	for b in scene.page.find_children("*","Button",true,false):
 		if b.is_visible_in_tree() and not b.disabled and not b is Card: important.append(b)
 	for element in important:
@@ -132,8 +136,16 @@ func full_row() -> bool:
 	await trial(f)
 	await create_timer(.55).timeout
 	assert(combat_layout(ids) and "4 / 4" in content(scene.page,"CastCapacity"))
+	var ring := scene.page.find_child("CastingRing",true,false) as Control
+	assert(ring and point_spell(10))
+	await create_timer(.25).timeout
+	assert(ring.get("inspected_id") == 10)
+	assert(visible_node("CastingList"))
+	assert(scene.page.find_children("CastRow_*","BaseButton",true,false).size() == 4)
 	for id in ids: assert(point(icon(id)),id)
 	assert(point(button("Terminer le tour")))
+	await create_timer(.25).timeout
+	assert(not visible_node("CastingList"))
 	await capture("rangee_25")
 	assert(await tip(ids[0]) and await tip(ids.back()))
 	await capture("survol_bord")

@@ -1,5 +1,11 @@
 # Veille · Architecture et contrôles
 
+### Incantations et cartes · 3a.6b
+
+Le [combat](../../src/combat.gd) et les [incantations](../../src/incantations.gd) alimentent un [journal borné](../../src/card_motion_log.gd) hors sauvegarde. Les événements indiquent la source, la destination et l’exemplaire. Les deux lecteurs avancent indépendamment. La restauration vide les événements et une reconstruction ne les rejoue pas. Les [trajets](../../src/card_transitions.gd) ordonnent les mouvements d’un même exemplaire, notamment quand une fin de tour entraîne un mélange puis une nouvelle pioche. Pour chaque arrivée, le bouton reste invisible jusqu’au retrait de la copie animée. Un survol passif ne termine jamais le trajet.
+
+[Le contrôleur de combat](../../src/casting_display.gd) prépare les lignes à partir de `spell_preview`. La [visée](../../src/targeting.gd) et `play` interrogent `needs_spell_target`. Les cercles et les trajets utilisent l’identifiant de l’exemplaire, indépendamment de sa position dans la file. Le badge lit le délai `remaining` transmis par la vue. Deux exemplaires au même délai restent deux cibles distinctes. Le clic reprend le choix du moteur. Un dépôt valide engage les deux étapes à la suite. Le survol utilise les identifiants de cible du combat et n’appelle jamais sa résolution. La présélection locale du socle ne déplace aucun exemplaire. Le bouton de confirmation appelle `choose_card` avec l’identifiant vérifié. Une reprise reconstruit le choix du moteur avec un socle vide.
+
 ### Artefacts et historique · 3a.6a
 
 [Le sanctuaire](../../src/artifact_rules.gd) dispose d’un tirage local déterministe par version, graine et classe. Les niveaux figés déterminent les communs éligibles. [Le départ](../../src/departure.gd) vérifie que le choix appartient à l’offre et [l’aventure](../../src/journey.gd) conserve ses trois identifiants dans `artifact_offers`. La révision `artifact_version = 1` associe la même liste ordonnée `relics` au départ et aux acquisitions ultérieures. Conserver `artifact_id` comme origine et les identifiants techniques des catalogues. Les anciennes parties sans cette révision gardent leur vivier et leur objet de départ à part.

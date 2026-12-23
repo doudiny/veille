@@ -4,7 +4,9 @@ const Instance = preload("res://src/card_instance.gd")
 const CAPACITY = 3
 const RelicState = preload("res://src/combat_relics.gd")
 
+const MotionLog = preload("res://src/card_motion_log.gd")
 var capacity := CAPACITY
+var motion: MotionLog
 
 static func slots(owned: Array) -> int:
 	return CAPACITY + int(RelicState.SEAL in owned)
@@ -26,10 +28,16 @@ func find(id: int) -> Dictionary:
 
 func launch(id: int, delay: int, target: String) -> void:
 	entries.append({"instance_id": id, "remaining": delay, "target": target})
+	if motion != null: motion.spell("cast",entries.back())
+
+func set_remaining(spell: Dictionary, remaining: int) -> void:
+	var before: int = spell.remaining
+	spell.remaining = remaining
+	if motion != null and remaining < before: motion.spell("tick",spell)
 
 func tick(amount := 1) -> void:
 	for spell in entries:
-		spell.remaining = maxi(0, spell.remaining - amount)
+		set_remaining(spell,maxi(0, spell.remaining - amount))
 
 func distort() -> void:
 	for spell in entries:
@@ -40,7 +48,7 @@ func distort() -> void:
 func advance_next() -> void:
 	for spell in entries:
 		if spell.remaining > 0:
-			spell.remaining -= 1
+			set_remaining(spell,spell.remaining - 1)
 			return
 
 func ready() -> Dictionary:

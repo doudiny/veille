@@ -82,6 +82,12 @@ func settled_hand() -> void:
 	if fan and fan.is_visible_in_tree() and fan.get_instance_id() != settled_fan_id:
 		settled_fan_id = fan.get_instance_id()
 		await create_timer(0.32).timeout
+		# Les images historiques sont prises au repos. Les nouveaux tests
+		# mesurent aussi le mouvement et les clics pendant la pioche.
+		var limit := create_timer(2.0)
+		while is_instance_valid(fan) and fan.find_child("Flight_*",false,false):
+			assert(limit.time_left > 0.0,"Trajet de carte inachevé")
+			await process_frame
 
 func point(item: Control, click := false) -> bool:
 	var position := control_center(item)
@@ -100,6 +106,46 @@ func point(item: Control, click := false) -> bool:
 			root.push_input(event, true)
 	return true
 
+# Les suites en fenêtre injectent leurs gestes dans le Viewport. Un mouvement
+# de la souris du bureau ne doit pas changer une cible entre deux images.
+func isolate_pointer() -> void:
+	if windowed and "--test-profile" in OS.get_cmdline_user_args() and not root.mouse_passthrough:
+		root.mouse_passthrough = true
+		DisplayServer.window_set_input_event_callback(Callable())
+
+# Chaque exemplaire possède son propre cercle, même pour deux sorts identiques.
+func point_spell(id: int, click := false) -> bool:
+	var ring := scene.page.find_child("CastingRing",true,false) as Control
+	assert(ring and ring.is_visible_in_tree())
+	var glyph := ring.find_child("CastGlyph_%d" % id,true,false) as Control
+	assert(glyph and glyph.is_visible_in_tree(),str(id))
+	var at := control_center(glyph)
+	var slot: Vector2 = ring.call("slot_center",id)
+	assert(at.distance_to(slot) < 1 and ring.call("spell_at",at) == id,str(id,slot,at))
+	if click:
+		assert(scene.combat.casting.choice.get("kind") == "accelerate" and ring.get("targeting"))
+		assert(button("Annuler le choix"))
+		for spell in scene.combat.casting.entries:
+			var old := "%s n°%d" % [scene.combat.model_for(spell.instance_id).name,spell.instance_id]
+			assert(not button(old),old)
+	return point(glyph,click)
+
+func casting_list_fits(list: Control) -> bool:
+	var ring := list.find_parent("CastingRing") as Control
+	if not ring or not ring.is_visible_in_tree(): return false
+	var top := control_bounds(ring).end.y
+	var area := control_bounds(list)
+	if not Rect2(10,top,414,466-top).encloses(area): return false
+	var reserved: Array = scene.page.find_children("Intent_*","Control",true,false)
+	for key in ["HeroVitals","DuelVitals","CastingRing"]:
+		var item := scene.page.find_child(key,true,false) as Control
+		if item: reserved.append(item)
+	for item in reserved:
+		if item.is_visible_in_tree() and area.intersects(control_bounds(item)): return false
+	for zone in scene.aim.zones.values():
+		if area.intersects(zone): return false
+	return true
+
 func layout() -> void:
 	await settled_hand()
 	for i in 5:
@@ -116,6 +162,14 @@ func layout() -> void:
 				# conserve son emplacement, y compris avec ses statuts.
 				var bottom := 267 if vitals.name == "HeroVitals" else 206
 				in_stage = not Rect2(-1,89,1282,bottom-89).encloses(panel) or not panel.grow(1).encloses(rect)
+			elif node.find_parent("CastingList"):
+				var spell_list := node.find_parent("CastingList") as Control
+				if not spell_list.is_visible_in_tree(): continue
+				var panel := control_bounds(spell_list)
+				in_stage = not casting_list_fits(spell_list) or not panel.grow(1).encloses(rect)
+			elif node.find_parent("DiscardSocket"):
+				# Le socle occupe volontairement le centre de la scène.
+				in_stage = node.is_visible_in_tree() and not Rect2(0,0,1280,720).encloses(rect)
 			elif node.find_parent("LeftPiles"):
 				in_stage = not Rect2(9,-1,126,722).encloses(rect)
 			elif node.find_parent("RightPiles"):

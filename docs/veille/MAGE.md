@@ -4,6 +4,10 @@ Le 23 décembre 2026, le joueur a renommé le Mage **Reliquaire**. Les sauvegard
 
 **Lot 2c.2d validé et jouable sur `main`** — le départ, les cinq passifs de peuple et le duel du Guetteur restent disponibles. La première version des récompenses de l’abbaye utilise [29 modèles généraux](../../data/cards/mage_general_v1.json). Cette fiche intègre [la v3](MAGE-v3.md), [les rares](Veille-Mage-Rares.md) et les [choix du joueur du 21 décembre 2026](DECISIONS.md#catalogue-du-mage). Pour essayer Mémoire ou le marché de la stèle, voir [le parcours en graine 2](../../README.md#essayer-le-catalogue-du-reliquaire).
 
+## Consultation en combat · 3a.6b
+
+Depuis [3a.6b](Veille-3a6b.md), la capacité reste affichée en haut de l’écran. Le chiffre de chaque cercle près de la vie du personnage indique le nombre de tours restants. Deux sorts prévus au prochain tour affichent donc tous deux « 1 ». À zéro, le sort est prêt et peut attendre une nouvelle cible. Survoler un cercle pour repérer la cible. Pour accélérer une incantation, cliquer sur la carte puis le cercle, ou faire glisser la flèche de la carte sur le cercle. Les résultats encore aléatoires conservent leur incertitude jusqu’à la résolution. Le quatrième emplacement du Quatrième sceau reprend cet affichage.
+
 ## Départ validé
 
 Conserver la dominante Intelligence et le générateur actuel. Avant variations et peuple, FOR 6, DEX 9, VIT 8, INT 15, CHC 11, CHA 11. CHC désigne la Chance et CHA le Charisme.

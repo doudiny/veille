@@ -12,6 +12,7 @@ func _initialize() -> void:
 		printerr("La recette du combat demande Godot avec assertions, en fenêtre et avec --test-profile.")
 		quit(1)
 		return
+	isolate_pointer()
 	create_timer(300).timeout.connect(func(): quit(1))
 	call_deferred("check")
 
@@ -375,7 +376,13 @@ func required_choice() -> void:
 	await settle()
 	assert(scene.fan.hovered == drawn and f.snapshot() == before)
 	await photo("defausse-imposee")
-	assert(point(cards.back(),true))
+	var confirm := button("Confirmer la défausse")
+	assert(confirm and confirm.disabled and point(cards.back(),true))
+	await create_timer(.35).timeout
+	assert(f.snapshot() == before and scene.spells.selected == drawn)
+	await photo("defausse-selection")
+	confirm = button("Confirmer la défausse")
+	assert(confirm and not confirm.disabled and point(confirm,true))
 	await layout()
 	assert(f.casting.choice.is_empty() and f.discard.back() == drawn and f.hand.size() == 7)
 	await expect_halo([])

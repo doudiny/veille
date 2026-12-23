@@ -1,5 +1,9 @@
 # Veille · Direction artistique et narration
 
+### Incantations et cartes · 3a.6b
+
+Les [cercles et leurs huit signes originaux](../../veille_visuals/INCANTATIONS.md) occupent la gauche de la jauge du personnage. Les glyphes restent droits pendant la rotation du pourtour. Le petit chiffre affiche le nombre de tours restants, y compris si deux sorts ont le même délai. La position, la mise en évidence du cercle et la ligne survolée permettent de les distinguer. La liste illustrée s’ouvre sous les cercles. Pendant la visée, le cercle ciblé s’éclaire et un résumé remplace la liste. Elle recouvre temporairement le corps du personnage et laisse les ennemis visibles. La ligne survolée éclaire les cibles, y compris la jauge du personnage si le sort le concerne. La défausse choisie place un grand folio sur un socle de bronze, au-dessus de la main. Les intentions qui passeraient derrière le socle sont décalées pendant le choix. La pioche, les deux piles de sortie et le mélange suivent le trajet de chaque exemplaire. Le réglage des effets réduits est commun au combat, aux cartes et aux cercles.
+
 ### Artefacts · 3a.6a
 
 Le [support des icônes](../../veille_visuals/relics/RELIQUES.md) conserve les dix-neuf gravures déjà acceptées. Le 23 décembre 2026, le joueur valide la rangée et les six gravures du sanctuaire et des rencontres. Les dessins du Cœur de cire, de la Cloche fendue, du Fil d’argent, de l’Éclat de bronze, du Sceau des oubliés et du Serment brisé s’affichent par défaut, de l’offre à l’inventaire. La planche reste disponible dans l’atelier.

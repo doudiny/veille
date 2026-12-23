@@ -2,6 +2,52 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Intégration de 3a.6b sur `main`
+
+Le joueur a validé [le lot et ses corrections](Veille-3a6b.md) et demandé un dernier ajustement. Le chiffre du cercle et de la vignette indique les tours restants. Le survol et la flèche désignent toujours l’exemplaire choisi. Un sort prêt dont la cible a disparu affiche « 0 » et sa ligne précise « Prêt » et « À rediriger ». Aucun changement du coût, du délai réel, des tirages ou du format de sauvegarde.
+
+**Transfert depuis `4c8600f`.** Le pilote a validé l’empreinte de la recette avant clôture. Les 50 fichiers ont été copiés à l’identique. Le suivi, l’index, le README, la feuille de route et l’inventaire ont ensuite été actualisés. Le [contrôle des finales](../../tests/finale_visuals.gd), conservé à part lors de la première recette, a rejoint la livraison. Il vérifie la reprise puis la présélection sans dépense avant confirmation de la défausse. La copie de recette et les traces du journal sont conservées.
+
+**Vérifications sur profils isolés.** Godot 4.8 standard, assertions actives. Avant transfert sur `main`, `godot --headless --quit` et `godot --headless --script tests/check.gd` ont donné 50 marqueurs OK. La recette (`node tools/veille.mjs test`) puis `main` après `godot --headless --import` en ont donné chacun 51, dont 1 000 graines et neuf combinaisons. Codes 0. Contrôles en fenêtre avec `--fixed-fps 60 --disable-vsync --script <suite> -- --test-profile` à 1 280 × 720, 1 600 × 900 et 1 920 × 1 080.
+
+- En intégration, la [suite des incantations](../../tests/casting_ui_visuals.gd) a produit 105 captures contrôlées par QA. Quatre délais identiques, passage de 2 et 2 à 1 et 2, délai nul après reprise sur la graine 4.
+- Sur les deux copies, scénario complémentaire de la graine 16, deux exemplaires à 1 tour sur deux Guetteurs distincts. Après accélération du deuxième sort, le deuxième Guetteur passe de 38 à 22 PV. Le premier reste à 38 PV et son sort conserve son délai d’un tour. Douze captures par copie.
+- Sur `main`, les trois finales passent à chaque résolution, y compris le registre de l’Abbé, le socle et les cierges.
+
+**Prochaine discussion.** [3a.6c · Jets visibles](ROADMAP.md#3a6c--jets-visibles). Le lancement de son développement reste soumis à une nouvelle demande du joueur.
+
+## 23 décembre 2026 · Retour d’essai 3a.6b · cercles individuels et pioche
+
+Sur la copie de test issue de `4c8600f`, le joueur a demandé un cercle par incantation et signalé la réapparition de la main après la défausse. Les trois agents ont repris leur domaine. La [visée](../../src/targeting.gd) utilise les [cercles numérotés](../../src/casting_ring_view.gd) pour le clic et la flèche. Un dépôt hors cible ne joue pas la carte. La sélection conserve l’identifiant du sort, y compris avec deux exemplaires identiques. Après lecture des premières images, le résumé a été placé sous la barre des artefacts pour ne plus croiser la flèche.
+
+**Reproduction sur la graine 2.** Guetteur, Reliquaire et Cloche fendue, sans jouer de carte au premier tour. Sur les 110 premières images du deuxième tour à 60 images par seconde, le contrôle a relevé 117 affichages prématurés de cartes, dont 40 avec la même face visible en vol et à sa place en main. Les [trajets](../../src/card_transitions.gd) séparent désormais la défausse de la pioche et la main attend le retrait de la copie animée. Même contrôle après correction, aucune apparition prématurée, aucun doublon et cinq cartes à l’arrivée. Les traces `main-avant-6br.log` et `main-apres-6br.log` sont conservées avec le journal extérieur.
+
+**Contrôles sur profils isolés.** La régression avant correction donne 51 marqueurs de succès. Après correction, la [logique](../../tests/casting_ui_checks.gd) passe. Sur le [parcours de deux tours](../../README.md#incantations-et-cartes--3a6b), le clic après reprise et le glisser direct amènent tous deux le Guetteur de 38 à 21 PV avec 2 énergies restantes. La [suite graphique](../../tests/casting_ui_visuals.gd) a produit 105 captures sur trois résolutions, avec trois marqueurs de succès et sans erreur. Elle vérifie aussi le renouvellement de la main à chaque image en mode normal et réduit, les annulations et le choix au clavier. Les fenêtres de recette automatisée isolent le pointeur du bureau sous `--test-profile`. F5 garde les gestes du joueur. Voir les résultats des commandes du README et de `node tools/veille.mjs test` dans le journal de cette révision.
+
+**Revue du raccord.** En fenêtre, les deux gestes, deux exemplaires identiques et le choix entre quatre sorts ont été contrôlés aux trois résolutions. La revue graphique a confirmé la lisibilité du résumé déplacé. QA a reproduit une annulation au clavier en redonnant le focus au bouton avant le déplacement aux flèches. Le scénario de clavier vérifie désormais qu’Entrée suit le cercle désigné. Face à l’Abbé, la largeur du résumé tient compte du registre. Sur le scénario isolé, le résumé s’arrête à x = 762 et le registre commence à x = 770 en coordonnées de référence. Les deux gestes aboutissent.
+
+**Suite.** Nouvel essai du joueur dans `integration`, sans modification d’équilibrage, de format de sauvegarde ni de branche principale.
+
+## 23 décembre 2026 · Copie de test de 3a.6b
+
+Depuis le commit documentaire `4c8600f`, l’orchestrateur a réuni les trois livraisons dans `3a6b-incantations/integration`. Le détail des gestes, des règles conservées et des durées figure dans la [fiche du lot](Veille-3a6b.md). Le [parcours F5](../../README.md#incantations-et-cartes--3a6b) se joue en deux tours sur la graine 2 du bestiaire. Le profil du joueur et les références de sauvegarde restent intacts.
+
+- `implementation` a raccordé le journal temporaire des déplacements et les animations aux piles réelles. Après un saut de plusieurs tours, les cartes réapparaissent directement à leur place. Chaque trajet possède sa propre fin, y compris si le même exemplaire est pioché plusieurs fois.
+- `art_director` a créé huit symboles, le cercle, la liste illustrée et le socle. Après un conflit de survol avec les intentions, la liste s’ouvre sous le cercle et couvre temporairement le corps du personnage. La jauge reste visible et s’éclaire si le sort vise le joueur.
+- `qa` a ajouté les contrôles du journal, des choix, des piles et des reprises. Les clics de la sélection, le pointage des cibles et les transitions normales ou réduites sont vérifiés en fenêtre. Les vues ne consomment aucun tirage de jeu.
+
+**Contrôles sur profils isolés.** Avant développement, Godot 4.8 a démarré puis exécuté `--headless --script tests/check.gd` sur `90a55bb` avec 50 marqueurs de succès. Sur la copie intégrée, `--headless --quit --script tests/casting_ui_checks.gd` passe avec 96 ouvertures et leurs revanches (graines 1 à 32, trois classes), état des générateurs, choix après sauvegarde et redirections. Les suites `mage_visuals`, `unlock_visuals` et `artifact_visuals` passent aux trois formats. Pour la rangée complète de 25 objets avec quatre sorts, lancer `artifact_visuals`. Exécuter directement son parent `artifact_bar_visuals` ne lance que les déblocages hérités. Le premier passage complet de `casting_ui_visuals` a produit 27 captures par format, dont la zone, la cible unique, le personnage, la reprise du reciblage, le délai, le mélange et les mains de 14 cartes. Après lecture des images, le socle central dégage aussi les intentions. Le duel les décale à droite et les groupes répartissent les panneaux concernés autour du socle pendant le choix. Les tests relèvent désormais les emprises des contrôles et le retour aux positions initiales. La suite de combat après correction du socle passe sur les trois formats avec 117 captures spécifiques et les scénarios complémentaires en groupe.
+
+Les trois finales passent à 1 280 × 720, 1 600 × 900 et 1 920 × 1 080 sur le projet intégré, avec le scénario de contrôle séparé indiqué ci-dessous.
+
+**Revue séparée de la finale.** Le plan initial a réservé le nom erroné `tests/boss_visuals.gd`. Le scénario historique se trouve dans `tests/finale_visuals.gd` et son ancienne assertion suppose encore une défausse au premier clic. Le correctif `ajustement-finale-3a6b.patch` est conservé avec le journal extérieur du lot. Il vérifie le choix en attente et le clic de confirmation avant toutes les assertions historiques. Au transfert autorisé, appliquer ce correctif au scénario, rejouer les finales puis le joindre au lot. Les tests de la défausse de l’Abbé font aussi partie de la [suite intégrée](../../tests/discard_visuals.gd).
+
+**Revue de la visée.** Après le dégagement des intentions, Godot a produit 81 captures d’incantations et 51 marqueurs `OK` sur `tests/check.gd`, dont 1 000 graines et neuf combinaisons. Un essai complémentaire de la graine 4 a reproduit un halo résiduel après un passage direct de l’ennemi au cercle lors d’une redirection. Le ciblage relâche le curseur à l’entrée du panneau. La reproduction ciblée passe et le scénario de reprise inclut désormais ce trajet. Le pilote consigne la régression finale sur les fichiers livrés avec `node tools/veille.mjs test`.
+
+**Reproduction.** Lancer les [commandes de contrôle](../../README.md#incantations-et-cartes--3a6b) avec les assertions actives. Le premier passage direct a enregistré des mouvements parasites du pointeur du bureau. Pour lever cette interférence, les lanceurs de contrôle locaux `controle-finale/gestes.gd` et `gestes-combat.gd` héritent des suites sans réécrire les scénarios. Ils désactivent les entrées physiques uniquement dans leur fenêtre de test. Les clics et déplacements passent par le même `Viewport`. Le jeu lancé avec F5 conserve toutes les entrées physiques. Le journal extérieur du lot relie les traces finales aux empreintes de l’intégration.
+
+**Suite.** Attendre la réception du joueur. Le développement reste dans la copie de test. Aucun transfert ni publication demandé. Le D20 animé reste en attente du lancement de 3a.6c.
+
 ## 23 décembre 2026 · Lancement de 3a.6b
 
 Depuis `90a55bb`, le joueur approuve les [six recommandations](Veille-3a6b.md), demande un commit documentaire, le développement en copies isolées avec les trois agents et la préparation de Godot 4.8 pour son essai. Le transfert du développement sur `main` reste distinct.

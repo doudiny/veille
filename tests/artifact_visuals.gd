@@ -3,6 +3,7 @@ extends "res://tests/artifact_bar_visuals.gd"
 # Lancement hérité, assertions actives, vraie fenêtre et --test-profile exigés.
 # Une seule chronique par scénario et résolution, toujours sous user://tests/.
 func check() -> void:
+	isolate_pointer()
 	folder = "user://tests/artifact_ui_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
 	print("Captures des artefacts · ",ProjectSettings.globalize_path(folder))
 	var elite := Samples.elite("wax")

@@ -23,6 +23,7 @@ func reopen() -> void:
 	assert(not scene.store.locked and scene.combat.snapshot() == state and view.show_mage)
 
 func check() -> void:
+	isolate_pointer()
 	folder = "user://tests/mage_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	print(ProjectSettings.globalize_path(folder))
 	for size in SIZES:
@@ -41,7 +42,14 @@ func check() -> void:
 		assert(scene.combat.casting.choice.kind == "discard")
 		await capture("defausse")
 		var drawn: int = scene.combat.hand.back()
-		assert(point(scene.page.find_children("*","Button",true,false).filter(func(b): return b is Card).back(),true))
+		var confirm := button("Confirmer la défausse")
+		assert(confirm and confirm.disabled)
+		var frozen: Dictionary = scene.combat.snapshot().duplicate(true)
+		assert(point(scene.fan._buttons[drawn],true))
+		await create_timer(.35).timeout
+		assert(scene.spells.selected == drawn and scene.combat.snapshot() == frozen)
+		confirm = button("Confirmer la défausse")
+		assert(confirm and not confirm.disabled and point(confirm,true))
 		assert(scene.combat.discard.back() == drawn and scene.combat.hand.size() == 7)
 		open_mage(19)
 		await layout()
@@ -54,7 +62,7 @@ func check() -> void:
 		await layout()
 		assert(point(card("mage.focus"),true))
 		await layout()
-		assert(point(button("Explosion arcanique n°7"),true))
+		assert(point_spell(7,true))
 		assert(scene.combat.enemy_hp == 22 and view.phase == "strike" and scene.combat.preview(6).block == 0)
 		advance(26)
 		await capture("acceleration")
@@ -69,7 +77,9 @@ func check() -> void:
 		scene.play_card(8)
 		reopen()
 		await capture("trois_sorts")
-		assert(point(button("Explosion arcanique n°11"),true))
+		assert(point_spell(11,true))
+		assert(scene.combat.casting.find(11).is_empty())
+		assert(not scene.combat.casting.find(10).is_empty() and not scene.combat.casting.find(7).is_empty())
 		assert(scene.combat.casting.entries.size() == 2 and scene.combat.enemy_hp == 22)
 		open_mage(4)
 		scene.play_card(7)

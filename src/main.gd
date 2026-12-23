@@ -53,6 +53,7 @@ var encounter := ""
 var known_transformation := false
 var aim := preload("res://src/targeting.gd").new()
 var actor_wait := 0.0
+var spells := preload("res://src/casting_display.gd").new()
 var finishing := false
 var pause_after_fall := 0.0
 var fan: HandFan
@@ -135,6 +136,8 @@ func _ready() -> void:
 	add_child(aim)
 	aim.play_requested.connect(play_card)
 	aim.redirect_requested.connect(choose_target)
+	aim.spell_requested.connect(_choose_spell)
+	aim.spell_cancelled.connect(cancel_choice)
 	page.position = Vector2(80, 45)
 	page.size = Vector2(1120, 630)
 	page.add_theme_constant_override("separation", 10)
@@ -176,6 +179,7 @@ func button_at(parent: Control, caption: String, action: Callable) -> void:
 	parent.add_child(item)
 
 func clear_page() -> void:
+	spells.detach()
 	artifacts.clear()
 	page.add_theme_constant_override("separation", 10)
 	aim.reset()
@@ -831,10 +835,9 @@ func duel_band(frame: Control, y: int, height: int, tint: Color) -> VBoxContaine
 
 func show_casts(top: Control) -> void:
 	var row := centered_row(top)
-	var spells := combat.casting
-	row.add_theme_constant_override("separation", 12)
-	label_at(row, "Incantations  %d / %d" % [spells.entries.size(), spells.capacity], 14, GOLD).name = "CastCapacity"
-	var compact := spells.entries.size() >= 3
+	var queue := combat.casting
+	row.add_theme_constant_override("separation",12)
+	label_at(row, "Incantations  %d / %d" % [queue.entries.size(),queue.capacity],14,GOLD).name = "CastCapacity"
 	if not combat.effects.pacts.is_empty():
 		var active_pacts := PackedStringArray()
 		for source in combat.effects.pacts:
@@ -842,42 +845,6 @@ func show_casts(top: Control) -> void:
 		var badge := label_at(row, "Pactes ×%d" % active_pacts.size(), 13, PALE)
 		badge.mouse_filter = Control.MOUSE_FILTER_STOP
 		badge.tooltip_text = "\n".join(active_pacts)
-	for spell in spells.entries:
-		var plan := combat.spell_preview(spell.instance_id)
-		var target: String = Combat.Data.WATCHER.name
-		if plan.target == "all_enemies":
-			target = "Tous"
-		elif plan.target == "self":
-			target = "Soi"
-		elif combat.group:
-			var unit := combat.formation.find(spell.target)
-			target = "À rediriger" if unit.is_empty() or unit.hp <= 0 else "Cible %d" % (unit.slot+1)
-		var value := "%d dégâts" % plan.damage if plan.attack else "+%d armure" % plan.block
-		if plan.has("damage_min"):
-			value = "%d–%d dégâts" % [plan.damage_min,plan.damage_max]
-		if plan.has("energy"):
-			value = "+%d énergie" % plan.energy
-		var text := "%s n°%d · %d t · %s · %s" % [plan.name, spell.instance_id, spell.remaining, target, value]
-		if plan.id == "mage.c10":
-			text = "%s · %d t · %s · D20 automatique · %s" % [plan.name, spell.remaining, target, value]
-		var caption := text
-		if spells.entries.size() == 4:
-			caption = "%s · %d t · %s" % [plan.name, spell.remaining, value]
-		var badge := label_at(row, caption, 12 if compact else 14, PALE)
-		if compact or plan.id in ["mage.c10","mage.l07"]:
-			badge.mouse_filter = Control.MOUSE_FILTER_STOP
-			badge.tooltip_text = text
-			if plan.id in ["mage.c10","mage.l07"]:
-				badge.tooltip_text += "\n" + CardButton.Summary.description(plan)
-		if compact:
-			badge.custom_minimum_size.x = 228 if spells.entries.size() == 4 else 310
-			if spells.entries.size() == 4:
-				var font := badge.get_theme_font("font")
-				if font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x > 228:
-					badge.text = "%d t · %s · %s" % [spell.remaining, value, plan.name]
-			badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	if spells.entries.is_empty():
-		label_at(row, "Aucun sort en attente", 14, MUTED)
 
 func choice_controls(row: Control, kind: String) -> void:
 	if kind == "oblivion":
@@ -891,19 +858,24 @@ func choice_controls(row: Control, kind: String) -> void:
 		return
 	if kind == "accelerate":
 		var ritual: bool = combat.model_for(combat.casting.choice.card).id == "mage.r08"
-		label_at(row, "Résoudre · −4 PV" if ritual else "Avancer de 1 tour", 17, GOLD)
-		row.add_theme_constant_override("separation", 10)
-		for spell in combat.casting.entries:
-			var button := Button.new()
-			button.text = "%s n°%d" % [combat.model_for(spell.instance_id).name, spell.instance_id]
-			button.add_theme_font_size_override("font_size", 15)
-			button.pressed.connect(choose_card.bind(spell.instance_id))
-			row.add_child(button)
+		var action := "Résoudre (−4 PV)" if ritual else "Avancer de 1 tour"
+		label_at(row, action + " · Choisis un cercle", 16, GOLD)
 		return
 	label_at(row, "Choisis une nouvelle cible", 17, GOLD)
 	if not combat.group:
 		for target in combat.living_targets():
 			button_at(row, target, choose_target.bind(target))
+
+# Le glisser direct valide les deux étapes du moteur en une seule action.
+# Au clic, la première est déjà sauvegardée et peut venir d’une reprise.
+func _choose_spell(card: int, instance_id: int) -> void:
+	if finishing or combat == null or combat.casting.find(instance_id).is_empty(): return
+	var pending := combat.casting.choice
+	if pending.is_empty():
+		if not combat.needs_spell_target(card) or not combat.play(card): return
+	elif pending.get("kind") != "accelerate" or pending.card != card:
+		return
+	choose_card(instance_id)
 
 func choose_card(id: int) -> void:
 	var before := combat.block
@@ -958,14 +930,14 @@ func show_piles(frame: Control) -> void:
 	var right := pile_column(frame,false)
 	label_at(left,"Énergie   %d / 3" % combat.energy,22,GOLD)
 	deck_button(left)
-	DeckView.shortcut(left,"Pioche · %d" % combat.draw_pile.size(),browse_cards.bind("draw"))
+	fan.draw_stack = DeckView.shortcut(left,"Pioche · %d" % combat.draw_pile.size(),browse_cards.bind("draw"))
 	fan.discard_pile = DeckView.shortcut(right,"Défausse · %d" % combat.discard.size(),browse_cards.bind("discard"))
 	fan.exhausted_pile = DeckView.shortcut(right,"Épuisées · %d" % combat.exhausted.size(),show_exhausted)
 	CombatHud.piles(left)
 	CombatHud.piles(right)
 
 func show_combat() -> void:
-	var memory := fan.snapshot() if is_instance_valid(fan) and fan.is_inside_tree() and fan.fight == combat else {}
+	var memory := spells.memory(self)
 	if not stage.visible:
 		stage.sync(combat, hero.get("race_id", ""), hero.get("id", ""))
 	clear_page()
@@ -1059,8 +1031,9 @@ func show_combat() -> void:
 		elif active and combat.guilt_loss() > 0:
 			action = "Fin de tour · −%d PV hors armure" % combat.guilt_hp_loss()
 		var occupied: bool = (artifacts.bar != null and artifacts.bar.size.x > 460) or combat.formation.phase or not choice.is_empty() or (hero.id == "rogue" and combat.show_fouille())
-		if choice not in ["duality","oblivion"]:
+		if choice not in ["duality","oblivion","discard","accelerate"]:
 			var notice := centered_row(duel_band(frame, 91 if occupied else 56, 35, Color.TRANSPARENT))
+			aim.spell_notice = notice
 			label_at(notice,action,16,GOLD)
 			CombatHud.counters(notice)
 	elif active:
@@ -1073,9 +1046,12 @@ func show_combat() -> void:
 	if not combat.group:
 		var enemy := Combat.Data.WATCHER
 		health_at(frame, enemy.name, combat.enemy_hp, enemy.max_hp, combat.enemy_block, combat.enemy_statuses, false)
+	# La liste reçoit les événements avant les info-bulles du champ de bataille.
+	if choice != "duality": spells.show_ring(self,frame)
 	# Le choix sauvegardé remplace les commandes de combat, y compris à la reprise.
 	# Ne pas réarmer la visée sous les cartes ni rejouer le geste d'origine.
 	if active and choice == "duality":
+		spells.suspend_hand(memory)
 		CombatHud.duality(frame,self)
 		return
 	if combat.formation.phase:
@@ -1087,6 +1063,7 @@ func show_combat() -> void:
 		if not memory.is_empty():
 			fan = HandFan.new()
 			bottom.add_child(fan)
+			spells.prepare_hand(self)
 			fan.present(combat,aim,memory)
 		actor_wait = 1.10 if not combat.last_enemy_hit.is_empty() else 0.48
 		return
@@ -1095,7 +1072,7 @@ func show_combat() -> void:
 		var reduce := CheckButton.new()
 		reduce.name = "ReduceEffects"
 		reduce.text = "Effets réduits"
-		reduce.tooltip_text = "Limiter les particules et désactiver les secousses pour cette session."
+		reduce.tooltip_text = "Limiter les transitions, les rotations, les particules et les secousses."
 		reduce.add_theme_font_size_override("font_size",13)
 		reduce.position = Vector2(1094,53) - page.position
 		var plate := StyleBoxFlat.new()
@@ -1106,6 +1083,7 @@ func show_combat() -> void:
 			reduce.add_theme_stylebox_override(state,plate)
 		reduce.button_pressed = stage.impacts.reduced
 		reduce.toggled.connect(stage.reduce_effects)
+		reduce.toggled.connect(spells.set_reduced.bind(self))
 		frame.add_child(reduce)
 		if hero.id == "rogue":
 			show_purse(top, true)
@@ -1128,10 +1106,14 @@ func show_combat() -> void:
 		var status := centered_row(controls)
 		fan = HandFan.new()
 		bottom.add_child(fan)
+		spells.prepare_hand(self)
 		if not combat.choice.is_empty():
 			RogueView.choices(self,status,combat)
 		elif not choice.is_empty():
 			choice_controls(status, choice)
+			if choice == "accelerate" and frame.has_node("BossRegister"):
+				# Bandeau de 32 px juste au-dessus du registre (y = 81).
+				controls.size.y = 32
 		else:
 			show_piles(frame)
 			if hero.id == "rogue": RogueView.search(self,status,combat)
@@ -1159,11 +1141,13 @@ func show_combat() -> void:
 					button.accessibility_description = button.tooltip_text
 				button.pressed.connect(choose_rogue.bind(card))
 			else:
-				button.pressed.connect(choose_card.bind(card) if discarding else play_card.bind(card))
+				button.pressed.connect(spells.select.bind(card,button,self) if discarding else play_card.bind(card))
 			fan.add_card(card,button)
 			if choice.is_empty():
 				aim.buttons[card] = button
 		fan.present(combat,aim,memory)
+		if choice in ["discard","oblivion"]:
+			spells.show_socket(self,frame)
 	var actions := centered_row(bottom)
 	actions.add_theme_constant_override("separation",14)
 	if not active or not choice.is_empty():
@@ -1195,9 +1179,21 @@ func after_action(animate := false) -> void:
 			header("Sauvegarde interrompue", store.notice)
 			button_at(page, "Réessayer", save_progress)
 			return
+		var memory := spells.memory(self)
 		clear_page()
 		finishing = true
 		artifacts.in_combat(self,combat)
+		# Les derniers déplacements accompagnent la chute, sans commande active.
+		var frame := Control.new()
+		frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		page.add_child(frame)
+		spells.show_ring(self,frame)
+		if not memory.is_empty():
+			var bottom := duel_band(frame,473,247,Color.TRANSPARENT)
+			fan = HandFan.new()
+			bottom.add_child(fan)
+			spells.prepare_hand(self)
+			fan.present(combat,aim,memory)
 		pause_after_fall = .30
 	elif recorded:
 		save_progress()

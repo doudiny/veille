@@ -9,6 +9,7 @@ const Folio = preload("res://veille_visuals/folio/folio.gd")
 const EMBLEMS = {"warrior.l05":"rampart","mage.l07":"midnight","rogue.l10":"share"}
 
 func check() -> void:
+	isolate_pointer()
 	folder = "user://tests/unlock_ui_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
 	print("Captures des déblocages · ",ProjectSettings.globalize_path(folder))
 	var pending := Unlocks.win(Cases.victories(1),"warrior")
@@ -184,26 +185,37 @@ func capacity() -> bool:
 	for i in 4: assert(f.play(10+i))
 	await trial(f)
 	assert("4 / 4" in content(scene.page,"CastCapacity"))
-	var title: String = f.model_for(10).name
-	var labels: Array = scene.page.find_children("*","Label",true,false)
-	assert(labels.any(func(l): return l.text.begins_with(title) and "24 dégâts" in l.tooltip_text and "12" in l.tooltip_text))
-	var row := scene.page.find_child("CastCapacity",true,false).get_parent() as Control
-	var slots := 0
-	for child in row.get_children():
-		if not child is Label or child.name == "CastCapacity": continue
-		var badge := child as Label
-		var value := "24 dégâts" if slots == 0 else "+2 énergie"
-		assert(badge.is_visible_in_tree() and value in badge.text and value in badge.tooltip_text,badge.text)
-		var font := badge.get_theme_font("font")
-		var px := badge.get_theme_font_size("font_size")
-		var width := font.get_string_size(badge.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
-		assert(width <= badge.size.x,str(badge.text," · ",width," / ",badge.size.x))
-		slots += 1
-	assert(slots == 4)
+	var ring := scene.page.find_child("CastingRing",true,false) as Control
+	var saved := f.snapshot().duplicate(true)
+	assert(ring and point_spell(10))
+	await create_timer(.30).timeout
+	assert(ring.get("inspected_id") == 10)
+	var list := scene.page.find_child("CastingList",true,false) as Control
+	assert(list and list.is_visible_in_tree())
+	var entries := list.find_children("CastRow_*","BaseButton",true,false)
+	assert(entries.size() == 4)
+	for index in 4:
+		var id := 10+index
+		var entry := entries[index] as BaseButton
+		assert(entry.is_visible_in_tree() and entry.name == "CastRow_%d" % id)
+		var title := entry.get_node("Title") as Label
+		var effect := entry.get_node("Effect") as Label
+		var value := "24 dégâts" if index == 0 else "+2 énergie"
+		assert(title.is_visible_in_tree() and title.text.begins_with(f.model_for(id).name))
+		assert(effect.is_visible_in_tree() and value in effect.text and value in entry.tooltip_text,effect.text)
+		assert(value in title.tooltip_text and (index > 0 or "12" in title.tooltip_text))
+		for line in [title,effect]:
+			var font: Font = line.get_theme_font("font")
+			var px: int = line.get_theme_font_size("font_size")
+			var width := font.get_string_size(line.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+			assert(width <= line.size.x,str(line.text," · ",width," / ",line.size.x))
+	assert(f.snapshot() == saved)
 	await capture("incantations")
 	await click("Rejouer · même graine")
 	await layout()
 	assert("0 / 4" in content(scene.page,"CastCapacity"))
+	var after := scene.page.find_child("CastingRing",true,false) as Control
+	assert(not after or not after.is_visible_in_tree())
 	return scene.book.document() == fixed
 
 func dig() -> bool:

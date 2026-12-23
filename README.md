@@ -13,6 +13,20 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir un des trois corps, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Incantations et cartes · 3a.6b
+
+Pour essayer le [lot 3a.6b](docs/veille/Veille-3a6b.md) sur `main`, utiliser **F5** sans argument, graine 2, puis **Bestiaire → Guetteur → Choisir mon personnage → Reliquaire → Cloche fendue → Entrer en combat**. Le bestiaire isole le duel de l’aventure. La Cloche fendue ajoute une carte à la première main.
+
+1. Jouer **Concentration** (0 énergie, avance une incantation de 1 tour ou, sans sort en attente, pioche 1 carte puis en défausse 1 au choix). Cliquer sur une carte, la remplacer, la retirer en cliquant sur le socle, puis sélectionner la dernière carte piochée. Confirmer et terminer le tour. Vérifier que les cartes de la nouvelle main apparaissent à leur arrivée, une seule fois.
+2. Jouer **Explosion arcanique** (1 énergie, inflige à un ennemi 10 + 40 % de l’Intelligence arrondis à l’inférieur après 1 tour, soit 17 dégâts annoncés dans cet essai). Survoler le cercle puis la ligne du sort. Le petit chiffre indique le nombre de tours restants, même pour deux sorts de même durée. Faire glisser **Concentration** (0 énergie, avance une incantation de 1 tour ou, sans sort, pioche 1 carte puis en défausse 1 au choix) sur le cercle. Pour essayer le clic à la place, relâcher d’abord hors du cercle, puis cliquer sur la carte et sur le cercle. Le Guetteur passe de 38 à 21 PV et il reste 2 énergies.
+
+Les commandes suivantes doivent afficher `OK / Incantations 3a.6b` une fois pour la logique, puis pour chaque taille de fenêtre.
+
+```sh
+godot --headless --quit --script tests/casting_ui_checks.gd
+godot --fixed-fps 60 --disable-vsync --script tests/casting_ui_visuals.gd -- --test-profile
+```
+
 ## Artefacts · 3a.6a
 
 Sur `main`, **F5 → Choisir → Emporter → Entrer dans l’abbaye**. Les nouvelles aventures proposent trois objets selon la classe et les accès du profil. Revenir au choix conserve la même offre. Le premier gain est enregistré avant le départ du mouvement. Sur la carte, ouvrir **Artefacts** pour consulter l’inventaire. En combat, pendant un événement ou sur une récompense, survoler la rangée en haut puis cliquer sur une icône pour ouvrir les détails.

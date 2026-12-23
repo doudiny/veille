@@ -25,6 +25,7 @@ var exhausted: Array[int] = []
 var resolved_hits := []
 # Impacts élémentaires pour le geste en cours. Ni sauvegardés ni rejoués.
 var visual_hits := []
+var card_motion := preload("res://src/card_motion_log.gd").new()
 const RelicState = preload("res://src/combat_relics.gd")
 var relic_state := RelicState.new()
 var relics := []
@@ -194,6 +195,8 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 	restart(true,observer)
 
 func restart(initial := false, observer = null) -> void:
+	card_motion.reset()
+	casting.motion = card_motion
 	relic_state = RelicState.new()
 	relic_state.meter = observer
 	relics = _start.get("relics", []).duplicate()
@@ -314,12 +317,14 @@ func _finish_draw() -> void:
 func _draw_one() -> bool:
 	if draw_pile.is_empty():
 		if discard.is_empty(): return false
+		card_motion.shuffle(discard)
 		draw_pile.assign(discard)
 		discard.clear()
 		_shuffle()
 		casting.draw_due += relic_state.reshuffle(relics)
 	var card: int = draw_pile.pop_back()
 	hand.append(card)
+	card_motion.move("draw",card,"draw")
 	if relic_state.meter != null: relic_state.meter.drawn(casting.draw_due)
 	var model := model_for(card)
 	if model.get("curse", false):
@@ -493,6 +498,13 @@ func duality_preview(mode: int) -> Dictionary:
 func _roll(chance: int) -> bool:
 	return chance == 100 or (chance > 0 and _crit_rng.randi_range(1, 100) <= chance)
 
+# La visée et l'engagement de la carte partagent cette condition de file.
+# Lire les opérations du modèle évite de recalculer un aperçu au survol.
+func needs_spell_target(card: int) -> bool:
+	if casting.entries.is_empty() or card not in hand: return false
+	var model := model_for(card)
+	return model.id in ["mage.c03","mage.r08"] or model.effects.any(func(op): return op.op == "focus")
+
 func play(card: int, target := "") -> bool:
 	if not hand.has(card) or formation.phase or outcome != Outcome.ACTIVE:
 		return false
@@ -519,15 +531,16 @@ func play(card: int, target := "") -> bool:
 	if model.id == "mage.r12":
 		casting.choice = {"kind":"memory","card":card}
 		return true
-	if (effect.has("focus") or model.id in ["mage.c03","mage.r08"]) and not casting.entries.is_empty():
+	if needs_spell_target(card):
 		casting.choice = {"kind":"accelerate", "card":card}
 		return true
 	_commit(card, effect, target)
 	return true
 
-func _put_away(card: int, exhaust: bool) -> void:
+func _put_away(card: int, exhaust: bool, source := "hand") -> void:
 	var item := Instance.find(deck, card)
 	if item.is_empty(): return # Temporaire retirée à la fin du combat.
+	card_motion.move("exhaust" if exhaust else "discard",card,source)
 	if not exhaust:
 		discard.append(card)
 		return
@@ -584,6 +597,7 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 	# Les pioches avant défausse ne peuvent pas recycler la carte jouée.
 	var deferred: bool = effect.has("next_attack") or effect.get("before_discard",false)
 	if not exhaust and not deferred:
+		card_motion.move("discard",card)
 		discard.append(card)
 	if effect.has("pact"):
 		effects.pacts.append(Effects.pact_source(model_for(card), card))
@@ -617,6 +631,7 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 			"memory":
 				discard.erase(selected)
 				hand.append(selected)
+				card_motion.move("draw",selected,"discard")
 				if selected not in mage.memory:
 					mage.memory.append(selected)
 			"distort": casting.distort()
@@ -624,7 +639,7 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 			"accelerate", "resolve_spell":
 				var spell := casting.find(selected)
 				if not spell.is_empty():
-					spell.remaining = 0 if step.op == "resolve_spell" else maxi(0, spell.remaining - step.amount)
+					casting.set_remaining(spell,0 if step.op == "resolve_spell" else maxi(0, spell.remaining - step.amount))
 			"energy":
 				energy += step.amount
 				if effect.id == "rogue.c17": rogue.extra_energy += step.amount
@@ -727,6 +742,7 @@ func cancel_choice() -> bool:
 func _discard_choice(id: int) -> void:
 	hand.erase(id)
 	discard.append(id)
+	card_motion.move("discard",id,"choice")
 	if effects.discounted == id:
 		effects.discounted = null
 
@@ -776,7 +792,7 @@ func choose_card(id: int) -> bool:
 			casting.choice.clear()
 			_commit(card, effect, "", id)
 			if effect.has("focus"):
-				spell.remaining -= 1
+				casting.set_remaining(spell,spell.remaining - 1)
 				_resolve_ready()
 			return true
 	return false
@@ -820,11 +836,12 @@ func _resolve_ready() -> void:
 		if group and model.target == "all_enemies":
 			for id in living:
 				projections[id] = plan_instance(model, card, true, id, die)
+		card_motion.spell("resolve",spell)
 		casting.entries.erase(spell)
 		_apply_steps(card, plan, spell.target, projections)
 		if model.get("critical_advance", false) and last_damage.get("critical", false):
 			casting.advance_next()
-		_put_away(card, "exhaust" in plan.keywords)
+		_put_away(card, "exhaust" in plan.keywords,"ring")
 
 static func _apply_breach(unit: Dictionary, states: Dictionary) -> void:
 	if unit.get("model") == "choir_knight":
@@ -992,6 +1009,7 @@ func end_turn() -> bool:
 		relic_state.mark(RelicState.GARGOYLE)
 		if relic_state.meter != null: relic_state.meter.block(RelicState.GARGOYLE,5)
 		gain_block(5)
+	for card in hand: card_motion.move("discard",card)
 	discard.append_array(hand)
 	hand.clear()
 	effects.discounted = null
@@ -1142,6 +1160,7 @@ func snapshot() -> Dictionary:
 	return state
 
 func restore(state: Dictionary, counters: Dictionary) -> void:
+	card_motion.reset()
 	relics = state.get("relics", []).duplicate()
 	relic_state.restore(state)
 	if not relics.is_empty(): _start.relics = relics.duplicate()
