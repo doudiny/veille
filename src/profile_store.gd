@@ -278,6 +278,7 @@ static func _valid(data: Dictionary) -> bool:
 	var state: Dictionary = data.active.combat
 	var owned: Array = last.get("relics", []) if last.get("adventure") == true else []
 	if not Chronicle.Combat.Relics.valid_combat(state, owned): return false
+	if not Chronicle.Combat.RelicState.valid(state, owned): return false
 	if state.has("formation"):
 		for unit in state.formation.units:
 			if unit.model == "faceless_brother" and unit.ai.mimic != last.class_id:
@@ -316,6 +317,12 @@ static func _valid_final_fragment(entry: Dictionary) -> bool:
 	if not entry.has("adventure_version"):
 		return not fragments.has(abbey.END)
 	if entry.adventure_version != 6 or entry.get("adventure") != true: return false
+	if entry.get("special") == true:
+		# Le fragment est versé avant le choix. Sauvegarder ou abandonner sur
+		# l’écran du boss ne le transforme pas en victoire supplémentaire.
+		if entry.get("relic_awards",{}).get(abbey.END) != entry.get("boss_choice",{}).get("relic"): return false
+		if entry.get("result") in ["active","abandoned"] and fragments.has(abbey.END):
+			return entry.get("depth") == 15 and fragments[abbey.END] == abbey.final_boss(entry.seed.to_int())
 	if entry.get("result") != "world_test": return not fragments.has(abbey.END)
 	return fragments.get(abbey.END) == abbey.final_boss(entry.seed.to_int())
 

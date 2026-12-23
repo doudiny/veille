@@ -13,6 +13,20 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir le Pilleur de tombes, le Mage ou le Guerrier, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Essayer le lot 3a.5a
+
+Sur `main`, **F5 → nouvelle aventure → élite** ouvre le butin après la victoire. Choisir ou passer une carte, prendre ou laisser la relique puis confirmer. Consulter **Reliques** sur la carte ou en combat. Une aventure créée avant ce lot conserve ses règles jusqu’à sa fin.
+
+Au sommet, choisir un seul des trois dons après la victoire. **Essayer le gain** ouvre un combat libre contre le Guetteur. Une revanche y conserve le gain sans modifier la partie terminée. La Spécialisation est prévue au lot 4.
+
+Pour reproduire les [choix et les reprises](docs/veille/Veille-3a5.md) sans terminer une aventure à la main, les tests suivants emploient des profils isolés. Le dernier parcourt les écrans en fenêtre à trois résolutions.
+
+```sh
+godot --headless --script tests/special_reward_checks.gd
+godot --headless --script tests/special_reward_stats.gd
+godot --script tests/special_reward_visuals.gd -- --test-profile
+```
+
 ## Essayer le lot 3a.4
 
 Sur `main`, **F5 → Bestiaire → Boss** donne accès aux finales. Essayer l’Abbé sans visage et terminer deux tours pour consulter son registre. Contre la Veuve aux cent cierges, terminer le premier tour pour faire apparaître les trois cibles. À l’entrée, « Passer » ou Échap abrège la présentation.
@@ -74,7 +88,7 @@ godot -- --test-profile --map --seed=2
 
 F5 sans arguments utilisateur suffit dans Godot. Pour imposer une autre graine, utiliser par exemple `--test-profile --map --seed=5`. Vérifier « ABBAYE » et « PROFIL DE TEST ». Choisir une classe, la Cloche fendue puis « Entrer dans l’abbaye ». Le jeu exporté garde son duel. Pour retrouver le Guetteur dans l’éditeur sur profil isolé, utiliser `--test-profile` seul. Une seule aventure est active dans `user://sandbox/map/`. Reprendre avec le même mode, même si la graine de lancement a changé.
 
-Une nouvelle aventure v6 propose quatre départs et annonce le boss tiré pour le monde dès le sanctuaire. La carte conserve les quinze étapes. Trois des cinq élites apparaissent sur des branches facultatives, à des étapes non consécutives. Une sauvegarde v3 conserve le Bourreau et le Prieur. Leur sceau indique « Élite » sans dévoiler leur identité. Il n’y a plus de mini-boss. Une sauvegarde v1 ou v2 conserve son tracé, ses anciennes catégories et sa finale. Les icônes révèlent les catégories des trois prochains déplacements accessibles. Survoler un sceau pour lire son nom. « Agrandir » centre la vue sur le trajet et « Vue complète » rétablit le cadrage initial. Ajouter `--fallback-map` pour tester le rendu de secours. Cliquer sur une destination éclairée pour avancer définitivement. Le journal garde la trace des découvertes du personnage. Après un combat ordinaire, prendre une carte ou passer. Les élites rapportent 20 à 30 PO. Le boss termine cette aventure de test sans déblocage permanent. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
+Une nouvelle aventure v6 propose quatre départs et annonce le boss tiré pour le monde dès le sanctuaire. La carte conserve les quinze étapes. Trois des cinq élites apparaissent sur des branches facultatives, à des étapes non consécutives. Une sauvegarde v3 conserve le Bourreau et le Prieur. Leur sceau indique « Élite » sans dévoiler leur identité. Il n’y a plus de mini-boss. Une sauvegarde v1 ou v2 conserve son tracé, ses anciennes catégories et sa finale. Les icônes révèlent les catégories des trois prochains déplacements accessibles. Survoler un sceau pour lire son nom. « Agrandir » centre la vue sur le trajet et « Vue complète » rétablit le cadrage initial. Ajouter `--fallback-map` pour tester le rendu de secours. Cliquer sur une destination éclairée pour avancer définitivement. Le journal garde la trace des découvertes du personnage. Après un combat ordinaire, prendre une carte ou passer. En nouvelle aventure, les élites rapportent 20 à 30 PO et proposent séparément une carte et une relique. Après le boss, choisir un don termine cette aventure de test sans déblocage permanent. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
 
 **Parcours court sur une nouvelle partie.** Graine 2, prendre le troisième départ depuis la gauche (1e) pour rencontrer le Croque-mort. Le deuxième départ (1c) garde le Sonneur sans langue. Pour les deux variantes du beffroi, partir à gauche, passer par le puits en 2a et rejoindre 8a. Le choix au puits décide entre le Sonneur noyé et le duo du Sonneur sans langue avec l’Enfant de cire.
 

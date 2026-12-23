@@ -25,6 +25,8 @@ var exhausted: Array[int] = []
 var resolved_hits := []
 # Impacts élémentaires pour le geste en cours. Ni sauvegardés ni rejoués.
 var visual_hits := []
+const RelicState = preload("res://src/combat_relics.gd")
+var relic_state := RelicState.new()
 var relics := []
 var bronze_attacks := 0
 var oath_spent := false
@@ -71,7 +73,7 @@ var casting := preload("res://src/incantations.gd").new()
 var modifiers := preload("res://src/stat_modifiers.gd").new()
 
 func base_stats(life := -1, maximum := -1) -> Dictionary:
-	var base: Dictionary = _start.hero.stats
+	var base: Dictionary = Relics.with_treasure(_start.hero.stats, relics, gold)
 	if deck.deck_id == Catalog.ROGUE_DECK:
 		return RogueEffects.adjusted_stats(self, base, life, maximum)
 	return base
@@ -168,6 +170,7 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 	restart(true)
 
 func restart(initial := false) -> void:
+	relic_state = RelicState.new()
 	relics = _start.get("relics", []).duplicate()
 	bronze_attacks = 0
 	oath_spent = false
@@ -179,7 +182,7 @@ func restart(initial := false) -> void:
 	mage.restore(_seed, {})
 	casting.restore({})
 	effects = Effects.new(Passives.catalog().get(passive_id, {}))
-	gold = effects.starting_gold()
+	gold = _start.get("gold", effects.starting_gold())
 	bounty_gold = 0
 	energy_credit = 0
 	metrics = {"damage_dealt": 0, "damage_taken": 0, "largest_hit": 0,
@@ -190,7 +193,7 @@ func restart(initial := false) -> void:
 	resolved_hits.clear()
 	visual_hits.clear()
 	modifiers.finish()
-	hp = max_hp()
+	hp = RelicState.entry_hp(relics, _start.get("hp",max_hp()), max_hp(), _start.get("room_kind",""))
 	focus = {"hp":Data.WATCHER.max_hp,"block":0,"statuses":{}}
 	if group:
 		formation.reset(formation.initial,_seed)
@@ -244,14 +247,16 @@ func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 		if pact.trigger == "stat_per_turn":
 			modifiers.grow(pact.instance_id, pact.amount)
 	var bonus := effects.on_turn_start(remaining_block, unhurt)
-	block = bonus.block
-	energy = 3 + energy_credit - int(formation.bound)
+	var retained := mini(remaining_block, effects.amount) if effects.effect == "retain_block" else 0
+	block = retained
+	gain_block(bonus.block - retained)
+	energy = 3 + energy_credit - int(formation.bound) + RelicState.energy_bonus(relics, turn, energy)
 	formation.bound = false
 	energy_credit = 0
 	effects.discounted = null
 	var count: int = _start.first_hand + effects.opening_draw() if turn == 1 else 5
 	if turn == 2 and Relics.SEAL in relics: count += Relics.SEAL_DRAW
-	casting.draw_due = count + bonus.draw
+	casting.draw_due = count + bonus.draw + relic_state.begin_turn(relics, turn)
 	casting.tick()
 	_resolve_ready()
 
@@ -274,6 +279,7 @@ func _draw_one() -> bool:
 		draw_pile.assign(discard)
 		discard.clear()
 		_shuffle()
+		casting.draw_due += relic_state.reshuffle(relics)
 	var card: int = draw_pile.pop_back()
 	hand.append(card)
 	var model := model_for(card)
@@ -305,11 +311,15 @@ func guilt_hp_loss() -> int:
 	var loss := maxi(0, guilt_loss() - modifiers.temporary_hp())
 	return loss - Relics.prevented(loss, 0) if oath_ready() else loss
 
+func gain_block(amount: int) -> void:
+	block += relic_state.defense(relics,amount,true)
+
 func intentions(ending := false) -> Dictionary:
 	var amount := guilt_loss() if ending and not formation.phase else 0
 	var reserve := modifiers.temporary_hp()
 	var saved := Relics.prevented(amount, reserve) if oath_ready() else 0
-	return formation.intentions(player_statuses, block, maxi(0,reserve-amount), effects.turn_state(),
+	var protection := block + (relic_state.end_block(self) if ending and not formation.phase else 0)
+	return formation.intentions(player_statuses, protection, maxi(0,reserve-amount), effects.turn_state(),
 		hp-maxi(0,amount-reserve-saved), energy, ending, self, oath_ready() and saved == 0)
 
 func next_bell(unit: Dictionary) -> Dictionary:
@@ -331,7 +341,7 @@ func incoming_damage() -> int:
 		return 0
 	var poison: int = Statuses.tick(player_statuses).get("amount", 0)
 	var hit := intention()
-	var protection := block + modifiers.temporary_hp()
+	var protection := block + modifiers.temporary_hp() + relic_state.end_block(self)
 	var saved := 0
 	if oath_ready():
 		saved = Relics.prevented(hit, protection) if hit > protection else Relics.prevented(poison, protection-hit)
@@ -385,6 +395,7 @@ func plan_instance(model: Dictionary, card: int, resolving := false, target := "
 			plan.cast_delay = spell.get("remaining", plan.delay)
 		else:
 			plan.cast_delay = maxi(0, plan.delay - (0 if mage.launched else effects.total("clock")))
+	if not relics.is_empty(): relic_state.preview(self,plan,target)
 	# Une incantation appartient au rang de son lancement, même après reciblage.
 	var charged: bool = spell.get("bronze", false) if resolving else bronze_attacks == 2
 	if plan.attack and charged and Relics.BRONZE in relics:
@@ -498,6 +509,7 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 	resolved_hits.clear()
 	visual_hits.clear()
 	metrics.cards_played += 1
+	if RelicState.MISSAL in relics: relic_state.played = mini(3,relic_state.played+1)
 	if effect.attack and Relics.BRONZE in relics:
 		bronze_attacks = mini(3, bronze_attacks + 1)
 	effects.on_card_played(effect.attack, cost, card)
@@ -512,7 +524,7 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 		if effect.get("bronze", false): spell.bronze = true
 		if exhaust and "exhaust" not in model.get("keywords", []): spell.exhaust = true
 		mage.launched = true
-		block += effect.on_play_block
+		gain_block(effect.on_play_block)
 		_resolve_ready()
 		return
 	if effect.has("focus"):
@@ -583,7 +595,7 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 			"next_attack":
 				effects.next_attack += step.amount
 			"gain_block":
-				block += step.amount
+				gain_block(step.amount)
 			"apply_status":
 				if group and step.target == "all_enemies":
 					for unit in formation.units:
@@ -609,6 +621,14 @@ func _apply_steps(card: int, effect: Dictionary, target_id := "", projections :=
 func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String, wave := false) -> void:
 	var critical: bool = step.has("critical_damage") and _roll(effect.critical.chance)
 	var value: int = step.critical_damage if critical else step.amount
+	if effect.attack and not relics.is_empty():
+		var first := true
+		for op in effect.steps:
+			if is_same(op, step): break
+			if op.op == "damage":
+				first = false
+				break
+		value += relic_state.impact(self,first) - step.get("relic_bonus",0)
 	var payout: int = effect.get("payout", 0) if not is_summoned() else 0
 	_hit(Statuses.ENEMY,value,Statuses.CARD,Statuses.PLAYER,card,false,wave,critical)
 	gold += payout if enemy_hp == 0 else step.get("steal", 0)
@@ -620,7 +640,7 @@ func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String,
 	resolved_hits.append(last_damage)
 	if effect.has("die"): last_damage.die = effect.die
 	if critical:
-		block += effects.total("critical_hit")
+		gain_block(effects.total("critical_hit"))
 		if deck.deck_id == Catalog.ROGUE_DECK and outcome == Outcome.ACTIVE:
 			RogueEffects.critical(self)
 
@@ -801,7 +821,7 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 			if effects.sacrificed == 0 and loss > 0 and hp > loss:
 				for pact in effects.pacts:
 					if pact.trigger == "cathedral":
-						block += floori(stats().vitality * pact.amount / 100.0)
+						gain_block(floori(stats().vitality * pact.amount / 100.0))
 			effects.sacrificed += loss
 		hp -= loss
 		if loss > 0: rogue.insurance = 0
@@ -901,6 +921,8 @@ func end_turn() -> bool:
 		_hit(Statuses.PLAYER,guilt,Statuses.ENVIRONMENT,Statuses.ENEMY)
 		last_damage.cause = "curse.guilt"
 		if outcome != Outcome.ACTIVE: return true
+	if RelicState.GARGOYLE in relics and effects.attacks == 0:
+		gain_block(5)
 	discard.append_array(hand)
 	hand.clear()
 	if Formation.Encounters.finals.groups.has(formation.encounter):
@@ -1047,10 +1069,12 @@ func snapshot() -> Dictionary:
 		state.relics = relics.duplicate()
 		state.bronze_attacks = bronze_attacks
 		state.oath_spent = oath_spent
+		relic_state.save_into(state,relics)
 	return state
 
 func restore(state: Dictionary, counters: Dictionary) -> void:
 	relics = state.get("relics", []).duplicate()
+	relic_state.restore(state)
 	if not relics.is_empty(): _start.relics = relics.duplicate()
 	bronze_attacks = state.get("bronze_attacks", 0)
 	oath_spent = state.get("oath_spent", false)

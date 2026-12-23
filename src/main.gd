@@ -25,6 +25,11 @@ const CombatResult = preload("res://src/combat_result_view.gd")
 const BestiaryView = preload("res://src/bestiary_view.gd")
 const BossView = preload("res://src/boss_view.gd")
 const RegisterView = preload("res://src/boss_register_view.gd")
+const Inventory = preload("res://src/relic_inventory_view.gd")
+const SpecialReward = preload("res://src/special_reward_view.gd")
+const RelicTrial = preload("res://src/relic_trial.gd")
+const RewardPreview = preload("res://src/boss_reward_preview.gd")
+var trial_active := false
 var intro_pending := ""
 var just_traveled := false
 var map_store: Store
@@ -224,6 +229,7 @@ func passive_at(box: Control, definition: Dictionary) -> void:
 	text.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 func show_classes() -> void:
+	trial_active = false
 	intro_pending = ""
 	finishing = false
 	journey = null
@@ -392,9 +398,42 @@ func show_journey() -> void:
 		combat = journey.fight
 		show_combat()
 	elif journey.state.mode in ["reward","death","complete"]:
-		CombatResult.new().open(self)
+		show_outcome()
 	else:
 		AbbeyView.new().build(self)
+
+func show_outcome() -> void:
+	if journey != null and journey.state.get("special",false):
+		if journey.state.mode == "complete":
+			RelicTrial.new().open(self)
+			return
+		if journey.state.mode == "reward" and journey.room.kind in ["elite","boss"]:
+			SpecialReward.new().open(self)
+			return
+	CombatResult.new().open(self)
+
+func boss_preview(offer: Dictionary, compact := false) -> String:
+	return RewardPreview.describe(journey,offer,compact)
+
+func start_relic_trial() -> void:
+	if journey == null or journey.state.mode != "complete": return
+	var sample := journey.trial_run()
+	if sample.is_empty(): return
+	# L’incarnation est clôturée. Cet essai en mémoire ne reçoit aucune sauvegarde.
+	trial_active = true
+	journey = null
+	run = sample
+	hero = sample.hero
+	combat = Combat.new(sample,sample.seed,sample.deck)
+	stage.sync(combat,hero.race_id,hero.id)
+	show_combat()
+
+func browse_relics() -> void:
+	if has_node("RelicInventory") or has_node("DeckView"): return
+	if journey != null and journey.state.mode != "combat":
+		Inventory.new().open(self,journey.state.relics,journey.state.gold)
+	elif combat != null and not combat.formation.phase:
+		Inventory.new().open(self,combat.relics,combat.gold)
 
 func map_journal() -> void:
 	AbbeyView.new().build(self,true)
@@ -417,6 +456,8 @@ func map_action(kind: String, arg: Variant) -> void:
 					intro_pending = journey.state.world.boss
 		"choice": changed = journey.choose(arg)
 		"reward": changed = journey.reward(arg)
+		"elite_reward": changed = journey.claim_elite(arg.card,arg.take)
+		"boss_reward": changed = journey.claim_boss(arg)
 	if changed:
 		var story: bool = intro_pending.is_empty() and kind in ["choice","travel"] and journey.visit.has("result_text")
 		save_progress(story)
@@ -424,7 +465,7 @@ func map_action(kind: String, arg: Variant) -> void:
 func enter_combat() -> void:
 	if map_mode:
 		journey = Journey.new(book)
-		if journey.start(run):
+		if journey.start(run,Journey.Map.VERSION,true):
 			save_progress()
 		else:
 			header("Aventure indisponible","Vérifier le catalogue de rencontres.")
@@ -558,7 +599,10 @@ func browse_cards(key := "deck") -> void:
 	var fight := combat if (stage.visible and journey == null) or (journey != null and journey.state.mode == "combat") else null
 	var browser := DeckView.new()
 	var gold: int = journey.state.gold if journey != null else 0
-	browser.open(self,DeckView.Index.new(deck,hero,fight,gold),key)
+	var displayed := hero.duplicate(true)
+	if journey != null and fight == null and journey.state.get("special",false):
+		displayed.stats = journey.effective_stats()
+	browser.open(self,DeckView.Index.new(deck,displayed,fight,gold),key)
 	var screen := page.get_child(0)
 	if screen is AbbeyView and screen.focused_offer != null:
 		browser.previous_focus = screen.focused_offer
@@ -807,7 +851,9 @@ func show_combat() -> void:
 	if not active:
 		title = "Victoire" if combat.outcome == Combat.Outcome.VICTORY else "Défaite"
 		hint = "Duel terminé au tour %d." % combat.turn
-	if book.test_mode:
+	if trial_active:
+		hint = "Essai du butin · Combat libre sans sauvegarde"
+	elif book.test_mode:
 		hint = "Revanche de test · Statistiques permanentes inchangées."
 	elif store and not store.notice.is_empty():
 		hint = store.notice
@@ -916,12 +962,9 @@ func show_combat() -> void:
 		reduce.toggled.connect(stage.reduce_effects)
 		frame.add_child(reduce)
 		if not combat.relics.is_empty():
-			var badge := label_at(frame,"◆  Reliques  ·  %d" % combat.relics.size(),15,GOLD)
+			var badge := Inventory.shortcut(self,frame,combat.relics)
 			badge.position = Vector2(24,53)-page.position
 			badge.add_theme_stylebox_override("normal",plate)
-			badge.mouse_filter = Control.MOUSE_FILTER_STOP
-			for relic in combat.relics:
-				badge.tooltip_text += Combat.Relics.name_of(relic)+" · "+Combat.Relics.effect(relic)+"\n"
 		if hero.id == "rogue":
 			show_purse(top, true)
 		elif hero.id == "mage" or not combat.casting.entries.is_empty():
@@ -986,18 +1029,18 @@ func show_combat() -> void:
 		button_at(actions, "Terminer le tour", end_turn)
 	elif choice in ["accelerate","memory","oblivion","copy","heritage","corpses","debt"]:
 		button_at(actions, "Annuler le choix", cancel_choice)
-	if map_mode:
+	if map_mode and not trial_active:
 		button_at(actions, "Journal", map_journal)
 	else:
 		button_at(actions, "Rejouer · même graine", replay)
 	button_at(actions, "Retour aux profils", show_classes)
-	if active and not book.test_mode:
+	if active and not book.test_mode and not trial_active:
 		button_at(actions, "Abandonner", confirm_abandon)
 	CombatHud.actions(actions)
 
 func after_action(animate := false) -> void:
 	if finishing: return
-	var recorded := journey.record() if journey != null else book.record(combat)
+	var recorded := false if trial_active else (journey.record() if journey != null else book.record(combat))
 	if animate and combat.outcome != Combat.Outcome.ACTIVE and stage.visible:
 		# Le dénouement est irréversible avant même la première image du geste.
 		if recorded and store != null and not store.save(book):
@@ -1033,7 +1076,7 @@ func _process(delta: float) -> void:
 		pause_after_fall -= delta
 		if pause_after_fall <= 0:
 			finishing = false
-			CombatResult.new().open(self)
+			show_outcome()
 		return
 	if combat == null or not stage.visible or not combat.formation.phase:
 		return
@@ -1048,7 +1091,10 @@ func _process(delta: float) -> void:
 
 func replay() -> void:
 	finishing = false
-	book.replay(combat)
+	if trial_active:
+		combat = Combat.new(run,run.seed,run.deck)
+	else:
+		book.replay(combat)
 	stage.sync(combat, hero.race_id, hero.id)
 	show_combat()
 

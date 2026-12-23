@@ -1,8 +1,20 @@
 # Veille · Journal des arbitrages
 
-État actualisé au 22 décembre 2026. Les versions portent sur des domaines différents. Un numéro de version plus élevé ne suffit pas à départager deux fiches. Consulter [l’inventaire](INVENTAIRE.md) pour distinguer les règles jouables, les essais isolés et le travail restant.
+État actualisé au 23 décembre 2026. Les versions portent sur des domaines différents. Un numéro de version plus élevé ne suffit pas à départager deux fiches. Consulter [l’inventaire](INVENTAIRE.md) pour distinguer les règles jouables, les essais isolés et le travail restant.
 
 ## Décisions à conserver
+
+### Réception de 3a.5a · 23 décembre 2026
+
+Le joueur valide le lot des [récompenses spéciales](Veille-3a5.md) et demande la correction du chevauchement du Balancier du beffroi dans l’inventaire, puis le transfert sur `main` et un commit local. Le cadrage laisse de l’espace avant le texte sans modifier le dessin ni le gain d’énergie. La discussion des arbitrages de 3a.5b précède le lancement de ce lot.
+
+### Clou de cercueil et Missel raturé · 23 décembre 2026
+
+Après examen de l’inventaire, le joueur juge le Clou difficile à reconnaître et signale une erreur de perspective du Missel. Il valide les deux nouvelles [gravures](../../veille_visuals/relics/relic_art.gd) pour la copie de test de 3a.5a. La tête pleine et le fût droit distinguent le Clou d’une vis ou d’un marteau. La couverture, le dos et les pages du Missel forment un seul volume. Les effets restent inchangés.
+
+### Illustrations des reliques · 22 décembre 2026
+
+Le joueur reconnaissait difficilement la Gargouille de chevet sur la première planche. Il valide les douze [gravures](../../veille_visuals/relics/RELIQUES.md) une fois la Gargouille présentée de face, ailes déployées et griffes sur la corniche. La validation porte sur les illustrations dans la copie de test. La réception du lot reste distincte.
 
 ### Lancement de 3a.5a · 22 décembre 2026
 

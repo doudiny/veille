@@ -1,5 +1,11 @@
 # Veille · Architecture et contrôles
 
+### Récompenses spéciales · 3a.5a
+
+Le démarrage d’une nouvelle aventure de test active `special` dans le parcours et l’historique. Le graphe reste en v6. Les parcours dépourvus de ce champ gardent leurs distributions et leur fin de partie. [Journey](../../src/journey.gd) conserve l’offre dans la visite, valide les actions et enregistre un seul choix définitif. Les sélections avant confirmation restent locales à l’écran. [SpecialRewards](../../src/special_rewards.gd) sépare les tirages par lieu, emplacement et usage, sans état de combat partagé.
+
+[CombatRelics](../../src/combat_relics.gd) sépare prévision et consommation. La reprise vérifie les cibles déjà touchées, les usages uniques et le nombre de cartes jouées pour le Missel. Le Trésor dépend de l’or courant. [Les tests de reprise](../../tests/special_reward_checks.gd) couvrent aussi l’historique de fin de partie et l’essai sans progression.
+
 [Index](INDEX.md) · [Moteur de cartes](CARD_ENGINE.md) · [Commandes](../../README.md) · [Rapports historiques](archives/rapport-2b1.md)
 
 Les scripts sans chemin se trouvent dans `src/`. La version de référence est Godot 4.8, avec scripts GDScript et catalogues JSON.

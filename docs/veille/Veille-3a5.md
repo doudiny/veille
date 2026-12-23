@@ -1,6 +1,6 @@
 # Récompenses spéciales et équilibrage · 3a.5
 
-**Lot 3a.5a validé pour développement le 22 décembre 2026.** Le joueur demande le lancement avec les trois agents. La [version de départ 3a.4](REWARDS.md) paie seulement l’or des élites et clôt le test après le boss en enregistrant son fragment. Les réglages de 3a.5b restent hors périmètre.
+**Lot 3a.5a validé et intégré sur `main` le 23 décembre 2026.** Les nouvelles aventures de test ouvrent les [écrans de butin](../../src/special_reward_view.gd). Les parties déjà commencées gardent leurs règles. La [version de départ 3a.4](REWARDS.md) paie seulement l’or des élites et clôt le test après le boss en enregistrant son fragment. Les réglages de 3a.5b restent hors périmètre.
 
 ## 3a.5a · Récompenses du premier monde
 
@@ -39,7 +39,7 @@ Inverser les transferts sous 10. Les borner séparément pour conserver des poid
 
 **Déclenchement passif.** Une fois la relique acceptée, son effet s’applique automatiquement dès que ses conditions sont remplies. Le joueur n’a pas à l’activer en combat. Voir le [journal des décisions](DECISIONS.md#reliques-passives--22-décembre-2026).
 
-**5 communes, 5 rares, 2 légendaires.** Les douze modèles sont validés pour les trois classes. Leur mise en jeu reste à développer. Pour qu’une offre unique d’élite soit utile aux trois classes, garder les synergies de Malédictions et les effets liés aux cadavres dans des catalogues dédiés. Les artefacts de départ, les exclusivités événementielles et les reliques maudites restent à part.
+**5 communes, 5 rares, 2 légendaires.** Les douze modèles sont validés pour les trois classes. Le [catalogue jouable](../../data/relics.json) associe chaque modèle à un identifiant stable. Pour qu’une offre unique d’élite soit utile aux trois classes, garder les synergies de Malédictions et les effets liés aux cadavres dans des catalogues dédiés. Les artefacts de départ, les exclusivités événementielles et les reliques maudites restent à part.
 
 | Rareté | Répartition retenue | Modèles validés |
 | --- | --- | ---: |
@@ -53,7 +53,7 @@ Inverser les transferts sous 10. Les borner séparément pour conserver des poid
 
 #### Communes validées
 
-Le 22 décembre 2026, le joueur valide ces cinq effets pour les trois classes. Ils ne sont pas encore jouables.
+Le 22 décembre 2026, le joueur valide ces cinq effets pour les trois classes. Ils sont disponibles dans les nouvelles aventures de test.
 
 | N° | Relique | Effet validé | Cas de contrôle |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ Vérifier les reprises avant et après chaque déclenchement, en particulier la 
 
 #### Rares validées
 
-Le 22 décembre 2026, le joueur valide les cinq rares ci-dessous, dont le Calice de l’hospice en option A. Elles se déclenchent automatiquement. Leurs effets restent à développer et à mesurer.
+Le 22 décembre 2026, le joueur valide les cinq rares ci-dessous, dont le Calice de l’hospice en option A. Elles se déclenchent automatiquement. Leur impact sur les parcours sera mesuré en 3a.5b.
 
 | N° | Relique | Effet validé | Cas de contrôle |
 | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ Le 22 décembre 2026, le joueur valide les cinq rares ci-dessous, dont le Calice
 | R04 | **Calice de l’hospice** · soins | Au début de chaque combat contre **une élite ou un boss**, récupérer **5 PV** dans la limite des PV maximum. | À 58 PV sur 60, remonter à 60. Aucun soin en combat ordinaire ni à la victoire. |
 | R05 | **Sablier des vêpres** · énergie | Conserver **jusqu’à 1 énergie inutilisée** pour le tour suivant. Le report ne se cumule pas et disparaît en fin de combat. | Avec 3 énergies de base et sans autre bonus, finir à 0 donne 3 au tour suivant. Finir à 1, 2 ou 3 donne 4. |
 
-**Essais à prévoir.** Avec la Gargouille, le Missel et le Sablier, passer sans jouer avec 1 énergie restante doit donner 5 de blocage avant les ennemis puis, si le combat continue, une carte et une énergie de plus au tour suivant. Vérifier la reprise de part et d’autre de ce changement de tour, sans double gain. Contrôler aussi le cumul du Calice et du Pain du pèlerin. Évaluer toutes les conditions de soin sur les PV d’entrée avant d’appliquer les gains cumulés, plafonnés au maximum. Avec les deux reliques, un personnage entrant à 28/60 contre une élite passe à 36/60, dans les deux ordres d’acquisition.
+**Cas de régression.** Avec la Gargouille, le Missel et le Sablier, passer sans jouer avec 1 énergie restante doit donner 5 de blocage avant les ennemis puis, si le combat continue, une carte et une énergie de plus au tour suivant. Vérifier la reprise de part et d’autre de ce changement de tour, sans double gain. Contrôler aussi le cumul du Calice et du Pain du pèlerin. Évaluer toutes les conditions de soin sur les PV d’entrée avant d’appliquer les gains cumulés, plafonnés au maximum. Avec les deux reliques, un personnage entrant à 28/60 contre une élite passe à 36/60, dans les deux ordres d’acquisition.
 
 #### Légendaires validées
 
@@ -110,7 +110,7 @@ Sur [ces 900 départs](PROGRESS.md#simulation-intermédiaire), le Pilleur gagne 
 
 ## Reliques déjà conçues
 
-Les [fiches du Pilleur](PILLEUR.md#reliques-et-rencontres-futures), les [annexes sur les Malédictions](Veille-2b4-bis-v3.md#reliques-maudites--sept-modèles-retenus) et les [règles de la forge](ROADMAP.md#cartes-déjà-améliorées--propositions-à-tester) décrivent les **20 modèles antérieurs**. Les [cinq communes validées](#communes-validées), les [cinq rares validées](#rares-validées) et le [Balancier du beffroi](#légendaires-validées) portent le total à 31 concepts futurs. Le Trésor est déjà compté parmi les vingt. Les quatre objets funéraires maudits sont des cartes d’événement. Les quatre reliques événementielles déjà jouables sont recensées séparément.
+Les [fiches du Pilleur](PILLEUR.md#reliques-et-rencontres-futures), les [annexes sur les Malédictions](Veille-2b4-bis-v3.md#reliques-maudites--sept-modèles-retenus) et les [règles de la forge](ROADMAP.md#cartes-déjà-améliorées--propositions-à-tester) décrivent les **20 modèles antérieurs**. Les [cinq communes validées](#communes-validées), les [cinq rares validées](#rares-validées) et le [Balancier du beffroi](#légendaires-validées) portent le total à 31 concepts, dont les douze modèles du lot. Le Trésor est déjà compté parmi les vingt. Les quatre objets funéraires maudits sont des cartes d’événement. Les quatre reliques événementielles déjà jouables sont recensées séparément.
 
 ### Reliques universelles
 

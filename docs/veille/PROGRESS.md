@@ -1,6 +1,31 @@
 # Veille · Suivi des lots
 
-État local au 22 décembre 2026 · Godot 4.8 stable
+État local au 23 décembre 2026 · Godot 4.8 stable
+
+## 23 décembre 2026 · 3a.5a validé et intégré sur `main`
+
+Le joueur valide le [lot des récompenses spéciales](Veille-3a5.md) issu de `2770913`, avec correction du chevauchement du Balancier du beffroi. La vignette de l’inventaire est recentrée dans un cadre de 64 px. Les autres écrans, les douze gravures et les effets sont conservés.
+
+- **Régression visuelle.** Avec Godot 4.8 standard sur profil isolé, `godot --script tests/special_reward_visuals.gd -- --test-profile` mesure la position du dessin en comparant le rendu avec et sans icône. Avant correction, en graine 3 à 1280 × 720, le test échoue avec un débordement de 8 px sur la zone du texte. Après correction, les marges avant le texte sont respectivement de 6, 8 et 9 px à 1280 × 720, 1600 × 900 et 1920 × 1080. Les trois parcours couvrent aussi les choix, la reprise et la revanche en graine 1.
+- **Référence.** Sur `main` avant transfert, `godot --headless --quit` et `godot --headless --script tests/check.gd` passent avec 42 marqueurs de succès. La suite du lot ajoute les contrôles des reliques passives et du butin.
+- **Suite à discuter.** [3a.5b](Veille-3a5.md#6-3a5b--mesurer-avant-de-régler) reste en attente. Le simulateur historique en v6 conserve les anciennes récompenses. Les résultats de 3a.4 servent de référence. Le branchement des nouveaux choix et le comportement du pilote restent à préciser avant la prochaine campagne.
+
+## 23 décembre 2026 · Deux retouches de 3a.5a dans `integration`
+
+Sur la base `2770913`, le joueur valide [le Clou de cercueil et le Missel raturé](DECISIONS.md#clou-de-cercueil-et-missel-raturé--23-décembre-2026) après comparaison à 121, 86 et 64 px. Seuls les tracés `nail()` et `book()` de [relic_art.gd](../../veille_visuals/relics/relic_art.gd) changent dans le jeu. Les dix autres dessins, les règles et la sauvegarde sont inchangés.
+
+- **Contrôle ciblé sur profil isolé.** Le scénario local `verification-clou-missel.gd` du dossier de recette reprend des offres d’élite en graine 1, salle `8d` pour le Clou et `10f` pour le Missel. Prendre la relique, passer les cartes, confirmer, ouvrir puis fermer l’inventaire. Parcours effectué à 1280 × 720, 1600 × 900 et 1920 × 1080.
+- **Référence.** Avant les retouches, `godot --headless --quit` et `godot --headless --script tests/check.gd` passent avec 44 marqueurs de succès. Le [pilote](WORKFLOW.md) conserve les résultats de la régression après intégration. La réception du lot jouable reste ouverte.
+
+## 22 décembre 2026 · 3a.5a en recette dans `integration`
+
+Base `2770913` sur `main` après le commit documentaire demandé. Développement local coordonné avec les trois agents. Le joueur a validé la [planche de douze illustrations](../../veille_visuals/relics/RELIQUES.md) après la révision de la Gargouille de chevet. La réception du lot jouable reste ouverte.
+
+- **Moteur.** [Douze reliques passives](../../data/relics.json), [gains d’élite et de boss](REWARDS.md), inventaire sur la carte et en combat, reprise des offres et combat libre après le boss. Les aventures antérieures à 3a.5a gardent leurs règles et leurs offres. Aucun plafond de collection. Le cas de réserve intégralement vide n’est provoqué que dans les tests.
+- **Régression.** Sur profils isolés, `godot --headless --quit` et `godot --headless --script tests/check.gd` passent sur la base (42 marqueurs) puis avec `node tools/veille.mjs test` sur la copie intégrée (import et deux commandes, 44 marqueurs, codes 0). Contrôle des 1 000 graines et des neuf combinaisons. [Déclenchements](../../tests/relic_combat_checks.gd) et [reprises](../../tests/special_reward_checks.gd) vérifiés, notamment le Balancier sur six tours, l’Obole en graine 3 et le Trésor en graine 38.
+- **Distributions.** `godot --headless --script tests/special_reward_stats.gd` sur les graines 1 à 20 000, Guerrier du premier monde, CHC 10, sans possession. Pour les élites, 12 997 reliques communes, 6 633 rares, 370 légendaires et 9 862 fragments. Sur 60 000 emplacements de cartes, 27 192 communes, 29 777 rares et 3 031 légendaires. Pour le boss, sur 60 000 emplacements, 26 730 bonus de +2, 3 060 de +3, 9 116 communes, 20 530 rares et 564 légendaires. Aucun réglage de difficulté.
+- **Fenêtres.** `godot --script tests/special_reward_visuals.gd -- --test-profile` passe aux formats 1280 × 720, 1600 × 900 et 1920 × 1080. Graine 3, deux décisions d’élite, consultation du deck et du journal, 4 PO versées une seule fois et inventaire. Graine 1, choix du boss, aperçu de Dextérité raccourci après contrôle des captures, essai et revanche sans modification de l’historique. Vérification locale supplémentaire en 1280 × 720 avec combats abrégés, animation avant les deux dialogues, vue des douze reliques et essai de la Gargouille.
+- **Suite.** Les validations et l’intégration sont consignées le 23 décembre. La mesure des parcours en 3a.5b et les voies au lot 4 restent hors de cette livraison.
 
 ## 22 décembre 2026 · Dévoreur corrigé sur `main` et conception de 3a.5
 

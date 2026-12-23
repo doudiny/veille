@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "coffin_nail",
+      "rarity": "common",
+      "name": "Clou de cercueil",
+      "effect": "+2 dégâts au premier impact de ta première attaque contre chaque ennemi initial."
+    },
+    {
+      "id": "gate_buckle",
+      "rarity": "common",
+      "name": "Boucle du portier",
+      "effect": "+3 de blocage à ton premier gain de blocage du combat."
+    },
+    {
+      "id": "copyist_marker",
+      "rarity": "common",
+      "name": "Signet du copiste",
+      "effect": "Pioche 1 carte en plus au premier remélange de la défausse du combat."
+    },
+    {
+      "id": "pilgrim_bread",
+      "rarity": "common",
+      "name": "Pain du pèlerin",
+      "effect": "Au début du combat, à la moitié de tes PV maximum ou moins, récupère 3 PV."
+    },
+    {
+      "id": "beggar_coin",
+      "rarity": "common",
+      "name": "Obole du quêteur",
+      "effect": "+4 PO si tu refuses les trois cartes après une victoire, dès cette acquisition."
+    },
+    {
+      "id": "hound_fang",
+      "rarity": "rare",
+      "name": "Croc du limier",
+      "effect": "Une fois par tour, +4 dégâts au premier impact contre une cible à mi-vie ou moins."
+    },
+    {
+      "id": "bedside_gargoyle",
+      "rarity": "rare",
+      "name": "Gargouille de chevet",
+      "effect": "+5 de blocage en fin de tour si tu n’as joué aucune carte d’attaque."
+    },
+    {
+      "id": "crossed_missal",
+      "rarity": "rare",
+      "name": "Missel raturé",
+      "effect": "Si tu joues 2 cartes ou moins, pioche 1 carte en plus au prochain tour."
+    },
+    {
+      "id": "hospice_chalice",
+      "rarity": "rare",
+      "name": "Calice de l’hospice",
+      "effect": "Récupère 5 PV au début de chaque combat contre une élite ou un boss."
+    },
+    {
+      "id": "vespers_hourglass",
+      "rarity": "rare",
+      "name": "Sablier des vêpres",
+      "effect": "Conserve jusqu’à 1 énergie inutilisée pour le tour suivant."
+    },
+    {
+      "id": "dead_kings_treasure",
+      "rarity": "legendary",
+      "name": "Le Trésor des rois morts",
+      "effect": "+1 Dextérité et +1 Chance par tranche de 100 PO possédées, même hors combat."
+    },
+    {
+      "id": "belfry_pendulum",
+      "rarity": "legendary",
+      "name": "Le Balancier du beffroi",
+      "effect": "+1 énergie au début de chaque tour pair. Le cycle repart à chaque combat."
+    }
+  ]
+}

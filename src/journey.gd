@@ -5,6 +5,9 @@ const Rewards = preload("res://src/rewards.gd")
 const C = preload("res://src/combat.gd")
 const Events = preload("res://src/event_journey.gd")
 const Relics = preload("res://src/event_relics.gd")
+const Rules = preload("res://src/departure.gd")
+const Special = preload("res://src/special_rewards.gd")
+var _trial := {}
 var book
 var run: Dictionary
 var state: Dictionary
@@ -17,7 +20,8 @@ var visit: Dictionary:
 func _init(chronicle) -> void:
 	book = chronicle
 
-func start(departure: Dictionary, version := Map.VERSION) -> bool:
+func start(departure: Dictionary, version := Map.VERSION, special := false) -> bool:
+	if special and (version != 6 or Relics.Catalog.models.is_empty()): return false
 	var world := Map.generate(departure.seed,version)
 	if world.has("error"):
 		push_error(world.error)
@@ -28,7 +32,13 @@ func start(departure: Dictionary, version := Map.VERSION) -> bool:
 	run = departure
 	state = {"world":world,"path":[Map.START],"mode":"map","hp":initial.hp,"max_hp":initial.max_hp(),
 		"gold":initial.gold,"bounty":0,"facts":[],"journal":[],"quest":"","visits":{}}
+	_trial = {}
 	book.active.journey = state
+	if special:
+		state.special = true
+		book.history.back().special = true
+		book.history.back().relic_awards = {}
+		book.history.back().relics = []
 	if version >= 5:
 		state.fragments = {}
 		state.relics = []
@@ -53,6 +63,7 @@ static func current_options(options: Array) -> Array:
 	return result
 
 func resume() -> void:
+	_trial = {}
 	state = book.active.journey
 	state.journal = state.journal.filter(func(line): return line != "Le sentier du beffroi est désormais hors d’atteinte.")
 	state.journal = state.journal.map(func(line): return OLD_NOTES.get(line,line))
@@ -123,9 +134,16 @@ func begin_encounter(key: String) -> bool:
 	departure.relics = state.get("relics", [])
 	departure.encounter = key
 	departure.formation = Map.E.group(key).positions
+	if state.get("special",false):
+		departure.hp = state.hp
+		departure.gold = state.gold
+		departure.room_kind = room.kind
 	fight = C.new(departure,visit.seed,book.active.deck)
-	fight.hp = state.hp
-	fight.gold = state.gold
+	if state.get("special",false):
+		state.hp = fight.hp
+	else:
+		fight.hp = state.hp
+		fight.gold = state.gold
 	fight.bounty_gold = state.bounty
 	fight.metrics = book.history.back().metrics.duplicate()
 	if Events.FACTS.has(key):
@@ -198,9 +216,12 @@ func record() -> bool:
 	if state.world.version >= 5:
 		Events.victory(self)
 		Relics.grant(self)
+	var enhanced: bool = state.get("special",false)
 	if room.kind == "boss":
-		state.mode = "complete"
-		return book._finish("world_test")
+		if not enhanced:
+			state.mode = "complete"
+			return book._finish("world_test")
+		state.hp = state.max_hp
 	if state.path.back() == Map.BELL and state.quest == "open":
 		state.quest = "resolved"
 		visit.revelation = "Le registre du noyé porte le nom de la fillette, rayé aujourd’hui." if "appel_repondu" in state.facts else "La corde nouée révèle le nom brodé au poignet du Sonneur, « Agathe »."
@@ -209,7 +230,7 @@ func record() -> bool:
 	var category: String = "ordinary" if room.kind in ["combat","event"] else room.kind
 	var rewards := Rewards.new(fight.catalog,run.hero.id)
 	var loot := rewards.generate(run.seed,state.world.world,state.path.back(),category,
-		fight.stats().luck,fight.formation.initial)
+		fight.stats().luck,fight.formation.initial,state.get("relics",[]),enhanced)
 	# Un seul enregistrement atomique après victoire, avant tout choix de carte.
 	visit.loot = loot
 	loot.run_id = book.active.id
@@ -218,10 +239,15 @@ func record() -> bool:
 	state.gold += loot.gold
 	loot.paid = true
 	sync_wallet()
-	if category == "ordinary":
+	if enhanced and category == "boss":
+		visit.offers = []
+		state.mode = "reward"
+	elif category == "ordinary" or (enhanced and category == "elite"):
 		var entry: Dictionary = book.history.back()
 		if not entry.has("fragment_rolls"): entry.fragment_rolls = {}
 		entry.fragment_rolls[loot.room] = loot.get("source","")
+		if enhanced and loot.fragment and not state.fragments.has(loot.room):
+			Events.grant(self,loot.source)
 		visit.offers = loot.slots.map(func(slot): return slot.id)
 		state.mode = "reward"
 	else:
@@ -229,9 +255,37 @@ func record() -> bool:
 		fight = null
 	return true
 
+func effective_stats() -> Dictionary:
+	return Relics.with_treasure(run.hero.stats,state.get("relics",[]),state.gold)
+
+# Un aperçu ne verse rien. L’Obole nouvellement acceptée s’applique dès ce refus.
+func reward_gold(card_id: String, take: bool) -> int:
+	if state.mode != "reward" or room.kind == "boss" or not state.get("special",false): return 0
+	var owned: Array = state.relics.duplicate()
+	if take and room.kind == "elite":
+		owned.append(visit.loot.relic)
+	return Relics.bonus_gold(card_id,owned)
+
+func claim_elite(card_id: String, take: bool) -> bool:
+	if state.mode != "reward" or not state.get("special",false) or room.kind != "elite": return false
+	var relic: String = visit.loot.relic
+	if take and (relic in state.relics or not Relics.Catalog.models.has(relic)): return false
+	return _claim_card(card_id,take)
+
 func reward(card: String) -> bool:
-	if state.mode != "reward" or visit.has("reward") or (card != "" and card not in visit.offers):
-		return false
+	if state.mode != "reward" or room.kind in ["elite","boss"]: return false
+	return _claim_card(card,false)
+
+func _claim_card(card: String, take: bool) -> bool:
+	if visit.has("reward") or (card != "" and card not in visit.offers): return false
+	if state.get("special",false):
+		visit.obol = reward_gold(card,take)
+		if room.kind == "elite":
+			visit.take_relic = take
+			if take: Relics.acquire(self,visit.loot.relic)
+		if visit.obol:
+			state.gold += visit.obol
+			state.journal.append("Obole du quêteur · +%d PO." % visit.obol)
 	visit.reward = card
 	if card != "":
 		C.Instance.create(book.active.deck,card)
@@ -240,6 +294,49 @@ func reward(card: String) -> bool:
 	state.mode = "map"
 	fight = null
 	return true
+
+# La copie projetée sert aussi de départ pour l’essai hors historique.
+# Les statistiques du Trésor seront appliquées par Combat selon le solde.
+func boss_preview(index: int) -> Dictionary:
+	if state.mode != "reward" or not state.get("special",false) or room.kind != "boss": return {}
+	var offers: Array = visit.loot.boss_offers
+	if index < 0 or index >= offers.size() or not Special.valid_offers(offers,state.relics): return {}
+	var offer: Dictionary = offers[index]
+	var preview := run.duplicate(true)
+	preview.deck = book.active.deck.duplicate(true)
+	preview.relics = state.relics.duplicate()
+	preview.gold = state.gold
+	preview.room_kind = "combat"
+	if offer.has("relic"):
+		preview.relics.append(offer.relic)
+	else:
+		preview.hero.stats[offer.stat] += offer.amount
+		if offer.stat == "vitality": preview.max_hp += 2 * offer.amount
+	preview.hp = preview.max_hp
+	return preview
+
+func trial_run() -> Dictionary:
+	return _trial.duplicate(true)
+
+func claim_boss(index: int) -> bool:
+	var preview := boss_preview(index)
+	if preview.is_empty() or book.active.is_empty(): return false
+	var offer: Dictionary = visit.loot.boss_offers[index]
+	visit.boss_index = index
+	var entry: Dictionary = book.history.back()
+	entry.boss_choice = offer.duplicate()
+	if offer.has("relic"):
+		Relics.acquire(self,offer.relic)
+	else:
+		state.journal.append("%s · +%d." % [Rules.STAT_LABELS[offer.stat], offer.amount])
+	# L’incarnation d’origine et l’entrée de départ du profil restent intactes.
+	_trial = preview
+	run = preview.duplicate(true)
+	state.max_hp = preview.max_hp
+	state.hp = preview.hp
+	state.mode = "complete"
+	fight = null
+	return book._finish("world_test")
 
 static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	if not s is Dictionary or not s.get("world") is Dictionary or s.world.get("seed") != entry.seed:
@@ -261,6 +358,11 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	var catalog := C.Catalog.revision(active.deck.catalog_version)
 	if (s.mode == "combat") != active.has("combat") or s.visits.size() != s.path.size()-1:
 		return false
+	var enhanced: bool = s.get("special") == true
+	if s.has("special") and (not s.special is bool or not s.special or s.world.version != 6): return false
+	if enhanced != entry.get("special",false): return false
+	var awards := {}
+	var rolls := {}
 	var cursed := false
 	var grants := {}
 	var relics := []
@@ -274,6 +376,9 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 		var v: Dictionary = s.visits[id]
 		var mode: String = s.mode if id == s.path.back() else "map"
 		var special: bool = r.get("scene") in Events.SCENES
+		if v.has("take_relic") and (not enhanced or r.kind != "elite" or mode != "map"): return false
+		if v.has("obol") and (not enhanced or not v.has("loot") or not v.has("reward")): return false
+		if v.has("boss_index"): return false
 		if v.has("relic"):
 			if not r.has("base") and not special: return false
 			if s.world.version < 5 or not v.has("loot") or not v.get("encounter") is String: return false
@@ -281,7 +386,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 			if not v.relic is String or expected.is_empty() or expected != v.relic or expected in relics: return false
 			relics.append(expected)
 		if special:
-			if not Events.valid_visit(r.scene,id,v,entry,mode,cursed): return false
+			if not Events.valid_visit(r.scene,id,v,entry,mode,cursed,relics): return false
 			if v.has("offering"): grants[id] = "last_faithful"
 			if v.has("choice") and v.options[v.choice].action == "confess" and v.success:
 				purified = true
@@ -298,8 +403,22 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 					var formation: Dictionary = active.combat.formation
 					if formation.get("initial") != Map.E.group(v.encounter).positions: return false
 			elif v.has("loot"):
-				if not Rewards.valid(v,entry,id,"combat" if special else r.kind,catalog,mode,s.world.world): return false
-				if Events.FACTS.has(v.encounter): grants[id] = v.encounter
+				if not Rewards.valid(v,entry,id,"combat" if special else r.kind,catalog,mode,s.world.world,relics): return false
+				if enhanced:
+					if v.loot.fragment: grants[id] = v.loot.source
+					if r.kind == "boss":
+						if s.hp != s.max_hp: return false
+					else:
+						rolls[id] = v.loot.get("source","")
+						if mode == "map":
+							if r.kind == "elite":
+								if not v.get("take_relic") is bool: return false
+								if v.take_relic:
+									if v.loot.relic.is_empty(): return false
+									awards[id] = v.loot.relic
+									relics.append(v.loot.relic)
+							if not v.get("obol") is int or v.obol != Relics.bonus_gold(v.reward,relics): return false
+				elif Events.FACTS.has(v.encounter): grants[id] = v.encounter
 				if v.has("flame_heal"):
 					if spent or "last_faithful" not in grants.values() or not v.flame_heal is int or v.flame_heal not in range(1,16): return false
 					spent = true
@@ -331,6 +450,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 					cursed = true
 				if event.choices.any(func(o): return o.has("test")) and v.get("roll") != Map.local_seed(entry.seed.to_int(),"event",id)%6+1:
 					return false
+	if enhanced and (entry.get("relic_awards") != awards or entry.get("fragment_rolls",{}) != rolls): return false
 	if cursed != ("souvenir_noye" in s.facts): return false
 	if not s.get("relics", []) is Array or not entry.get("relics", []) is Array: return false
 	if relics != s.get("relics", []) or relics != entry.get("relics", []): return false

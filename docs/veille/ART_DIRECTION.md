@@ -1,5 +1,11 @@
 # Veille · Direction artistique et narration
 
+### Reliques · 3a.5a
+
+[Douze gravures originales](../../veille_visuals/relics/RELIQUES.md) dessinées dans Godot, avec une silhouette et des couleurs propres à chaque objet. La rareté est lisible en toutes lettres. Le joueur valide la planche le 22 décembre après révision de la Gargouille de chevet. Le 23 décembre, il valide deux retouches. À 86 px dans l’inventaire, le Clou de cercueil doit se lire de la tête martelée à la pointe sans être masqué par du bois. Pour le Missel raturé, le dos à gauche et la tranche en bas suivent un même décalage entre les plats. Pour contrôler la silhouette de la Gargouille à 440, 128 et 64 px, lancer `godot --script veille_visuals/relics/relic_plate.gd -- --test-profile --gargoyle`.
+
+Dans l’[inventaire](../../src/relic_inventory_view.gd), les graduations du Balancier du beffroi dépassent le carré de référence du dessin. Son cadre de 64 px, centré comme les autres gravures de 86 px, laisse une marge avant le texte. Contrôler la silhouette effectivement dessinée aux trois résolutions avec le [test en fenêtre](../../tests/special_reward_visuals.gd).
+
 [Univers](UNIVERS.md) · [Exploration](EXPLORATION.md) · [État des intégrations](PROGRESS.md)
 
 Ce guide donne les intentions visuelles et les critères de contrôle. Le brief historique ne commande aucune nouvelle livraison.

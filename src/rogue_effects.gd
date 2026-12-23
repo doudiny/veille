@@ -33,13 +33,13 @@ static func critical(f) -> void:
 	for pact in f.effects.pacts:
 		if pact.trigger == "reflex":
 			@warning_ignore("integer_division")
-			f.block += f.stats().dexterity * pact.amount / 100
+			f.gain_block(f.stats().dexterity * pact.amount / 100)
 
 static func honored(f) -> void:
 	f.rogue.bonus_dex += f.effects.total("last_contract")
 	for pact in f.effects.pacts:
 		if pact.trigger == "ledger":
-			f.block += pact.amount
+			f.gain_block(pact.amount)
 			f._draw(2)
 
 static func reimburse(f, victory := false) -> void:

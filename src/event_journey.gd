@@ -75,7 +75,7 @@ static func open(j) -> void:
 		for item in j.book.active.deck.instances:
 			if item.card_id == "curse.drowned" and not item.get("temporary",false):
 				v.curse_id = item.instance_id
-	v.options = options(j.room.scene,j.run.hero.stats,j.run.dialogue_bonus,v.wallet,v.get("curse_id",-1),false)
+	v.options = options(j.room.scene,j.effective_stats(),j.run.dialogue_bonus,v.wallet,v.get("curse_id",-1),false)
 
 static func choose(j, index: int) -> bool:
 	var v: Dictionary = j.visit
@@ -94,7 +94,7 @@ static func choose(j, index: int) -> bool:
 	if action == "offer" and s.gold < 15: return false
 	if action == "inspect" and v.has("examined"): return false
 	var die: int = v.inspection_roll if action == "inspect" else v.roll
-	var score := bonus(action,j.run.hero.stats,j.run.dialogue_bonus)+die
+	var score := bonus(action,j.effective_stats(),j.run.dialogue_bonus)+die
 	var ok: bool = score >= CHECKS[action][2]
 	var note := "%s · D6 %d · total %d/%d · %s" % [choice.label,die,score,CHECKS[action][2],"Réussite" if ok else "Échec"]
 	if action == "inspect":
@@ -200,21 +200,22 @@ static func victory(j) -> void:
 		s.journal.append("La dernière flamme · +%d PV. La lanterne se rallumera au prochain monde." % v.flame_heal)
 
 # Reconstituer les choix à partir des conditions d’entrée, jamais du solde après paiement.
-static func valid_visit(scene: String, id: String, v: Dictionary, entry: Dictionary, mode: String, cursed: bool) -> bool:
+static func valid_visit(scene: String, id: String, v: Dictionary, entry: Dictionary, mode: String, cursed: bool, owned: Array = []) -> bool:
 	if v.get("version") != 1 or not v.get("wallet") is int or v.wallet < 0: return false
 	if v.has("curse_id") != (cursed and scene == "confessional"): return false
 	if v.has("curse_id") and (not v.curse_id is int or v.curse_id < 0): return false
 	var seed_value: int = entry.seed.to_int()
 	if v.get("roll") != Map.local_seed(seed_value,"event",id)%6+1: return false
 	var dialogue := 2 if entry.artifact_id == "thread" else 0
+	var stats := preload("res://src/event_relics.gd").with_treasure(entry.stats,owned,v.wallet)
 	var failed := false
 	if scene == "votive":
 		if v.get("inspection_roll") != Map.local_seed(seed_value,"inscriptions",id)%6+1: return false
 		if v.has("examined"):
 			if v.examined != true: return false
-			failed = entry.stats.intelligence + v.inspection_roll < CHECKS.inspect[2]
+			failed = stats.intelligence + v.inspection_roll < CHECKS.inspect[2]
 	elif v.has("examined") or v.has("inspection_roll"): return false
-	if v.get("options") != options(scene,entry.stats,dialogue,v.wallet,v.get("curse_id",-1),failed): return false
+	if v.get("options") != options(scene,stats,dialogue,v.wallet,v.get("curse_id",-1),failed): return false
 	if not v.get("result_text","") is String or not v.get("inspection_note","") is String: return false
 	if not v.has("encounter") and (v.has("loot") or v.has("offers") or v.has("reward")): return false
 	if mode == "scene":
@@ -225,7 +226,7 @@ static func valid_visit(scene: String, id: String, v: Dictionary, entry: Diction
 	if action == "leave":
 		return mode == "map" and not v.has("success") and not v.has("encounter") and not v.has("offering")
 	var die: int = v.inspection_roll if action == "inspect" else v.roll
-	if v.get("success") != (bonus(action,entry.stats,dialogue)+die >= CHECKS[action][2]): return false
+	if v.get("success") != (bonus(action,stats,dialogue)+die >= CHECKS[action][2]): return false
 	if action in ["listen","snuff"]:
 		return not v.has("offering") and v.get("encounter") == ("faceless_brother" if action == "listen" else "last_faithful")
 	if mode != "map" or v.has("encounter"): return false

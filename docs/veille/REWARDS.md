@@ -1,10 +1,16 @@
-# Récompenses de combat · 2c.2b et 2c.2c
+# Récompenses de combat · jusqu’au lot 3a.5a
 
 [Décisions](Veille-2c2b.md) · [Données](../../data/rewards.json) · [Tirages](../../src/rewards.gd) · [Aventure](../../src/journey.gd) · [Écran](../../src/abbey_view.gd)
 
 ## Gains et choix
 
-**Cible validée pour 3a.5a.** La [fiche 3a.5a](Veille-3a5.md) détaille les récompenses d’élite et de boss, la Chance et les douze reliques. La Spécialisation sera ajoutée au lot 4 dès la fin du premier monde. Les règles ci-dessous décrivent les versions jouables.
+**Nouvelles aventures de test avec `special`.** Le [tirage](../../src/special_rewards.gd) suit la [fiche 3a.5a](Veille-3a5.md). Une victoire d’élite crédite 20 à 30 PO, avec 50 % de chance de fragment. Les trois cartes et la relique unique se décident séparément puis se confirment ensemble. L’Obole du quêteur rapporte 4 PO en passant les cartes, même si on l’accepte sur cet écran. Ce bonus vaut aussi en salle ordinaire ou après un combat événementiel avec offre de cartes.
+
+Au sommet, le joueur récupère tous ses PV, 50 à 75 PO et un fragment garanti. Il choisit un seul des trois dons proposés, caractéristique +2 ou +3 ou relique. La confirmation inscrit le gain dans l’historique et termine le parcours. Le [combat d’essai](../../src/relic_trial.gd) et ses revanches restent en mémoire. La Spécialisation sera ajoutée au lot 4 dès la fin du premier monde.
+
+Les [douze reliques](../../data/relics.json) sont passives. Le catalogue peut grandir sans plafond de possession. Seuls les modèles acquis ou déjà présentés dans la même offre sont écartés. Une relique refusée reste admissible, sans relance de l’offre courante.
+
+### Versions précédentes et reprises sans `special`
 
 En [3a.4](Veille-3a4.md), la victoire au sommet de la v6 clôt l’aventure de test et enregistre un fragment garanti dans l’historique. Le Grand Sonneur donne Dernier glas, l’Abbé donne Souvenir et la Veuve donne Dernière bénédiction. Le lieu et la source distinguent ces gains de ceux des rencontres facultatives. Les cierges invoqués ne donnent aucun gain propre. Les autres récompenses de boss attendent 3a.5.
 
@@ -12,7 +18,7 @@ Le [lot 3a.3b](Veille-3a3b.md#un-gain-annoncé-avant-le-risque) ajoute une reliq
 
 En [3a.3](Veille-3a3.md), une victoire événementielle donne les gains ordinaires et un fragment garanti qui remplace le tirage à 30 %. L’historique et le parcours actif conservent dans `fragments` le lieu et la source. La paix aux trois cierges accorde uniquement la lanterne, le fragment et la révélation narrative. L’activation des fragments reste prévue en 3b. La lanterne, elle, soigne déjà de 15 PV à la première victoire en vie sous 25 % des PV du monde, y compris celle de son acquisition.
 
-Le [lot 3a.1](Veille-3a1.md) conserve seulement les élites pour les nouvelles aventures. Les lignes de mini-boss restent nécessaires aux reprises v1 et v2. En 3a.5a, l’élite proposera une carte parmi trois de rareté améliorée et, séparément, une seule relique à prendre ou à laisser. Le tirage de fragment passera à 50 % pour ces combats.
+Le [lot 3a.1](Veille-3a1.md) conserve seulement les élites pour les nouvelles aventures. Les lignes de mini-boss restent nécessaires aux reprises v1 et v2. Les aventures antérieures à 3a.5a conservent les règles ci-dessous.
 
 Les bornes d’or sont inclusives, avec tirage entier uniforme. La catégorie est celle du lieu de combat dans le graphe. Le même groupe peut servir à plusieurs catégories. L’office noyé remplace la composition d’une salle ordinaire. Une élite verse son or puis ramène à la carte, sans écran dédié, carte ou fragment. La même règle s’applique aux mini-boss des cartes historiques. La victoire finale clôt le parcours de test sans paiement en or.
 
@@ -21,7 +27,7 @@ Les bornes d’or sont inclusives, avec tirage entier uniforme. La catégorie es
 | Ordinaire | 10–15 | 15–20 | 20–25 |
 | Élite | 20–30 | 30–40 | 40–50 |
 | Mini-boss, v1 et v2 uniquement | 30–45 | 45–60 | 60–75 |
-| Boss réel, réservé | 50–75 | 75–100 | 100–125 |
+| Boss, monde 1 à partir de 3a.5a | 50–75 | 75–100 | 100–125 |
 
 Les primes déjà versées restent acquises. La salle verse une seule fois son or à la victoire. En combat ordinaire, le joueur peut prendre un exemplaire ou passer sans compensation. Le bouton Deck conserve l’offre et le focus de carte. Un double clic ou une reprise après décision ne peut plus déclencher la prise.
 

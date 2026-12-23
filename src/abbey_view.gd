@@ -112,13 +112,17 @@ func show_routes() -> void:
 		route_note = Ritual.lantern(s)
 	hover_label = text_at(route_note,515,588,520,15,GOLD)
 	ui.deck_button(self).position = Vector2(1058,581)
+	var instruction_width := 660
+	if not s.get("relics",[]).is_empty():
+		instruction_width = 510
+		ui.Inventory.shortcut(ui,self,s.relics).position = Vector2(458,624)
 	if s.world.version >= 5 and M.BELL in j.exits() and "appel_repondu" in s.facts:
-		var promise := text_at("Beffroi  ·  " + Ritual.promise("drowned_bell"),-64,618,660,14,GOLD)
+		var promise := text_at("Beffroi  ·  " + Ritual.promise("drowned_bell"),-64,618,instruction_width,14,GOLD)
 		promise.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		promise.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		promise.size.y = 44
 	else:
-		text_at("Clique sur un sceau doré pour avancer. Aucun retour possible.",-64,630,660,16,PALE)
+		text_at("Clique sur un sceau doré pour avancer. Aucun retour possible.",-64,630,instruction_width,16,PALE)
 	action("Journal",612,620,145,ui.map_journal)
 	action("Retour aux profils",769,620,205,ui.show_classes)
 	action("Abandonner",986,620,190,ui.confirm_abandon)

@@ -74,8 +74,14 @@ func resume(scenario := {}) -> Dictionary:
 		if active.journey.mode != "combat":
 			return {"run":run,"combat":null}
 		seed_value = active.journey.visits[active.journey.path.back()].seed
-	_fight = Combat.new(run, seed_value, active.deck, scenario)
+	var start := run.duplicate(true)
+	if active.get("journey",{}).get("special",false):
+		start.relics = active.journey.relics
+		start.gold = active.journey.gold
+		start.room_kind = active.journey.world.rooms[active.journey.path.back()].kind
+	_fight = Combat.new(start, seed_value, active.deck, scenario)
 	_fight.restore(active.combat, entry.metrics)
+	if active.has("journey"): _fight.gold = active.journey.gold
 	test_mode = false
 	return {"run": run, "combat": _fight}
 

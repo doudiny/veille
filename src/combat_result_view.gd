@@ -120,7 +120,9 @@ func show_reward() -> void:
 		text_at(J.Relics.effect(id),160,165,800,15,PALE)
 	else:
 		text_at(headline,160,150,800,19,PALE,true)
+	var obol := j.reward_gold("",false)
 	var note := "Choisis une carte ou passe sans compensation."
+	if obol > 0: note = "Obole du quêteur   ·   +%d PO si tu passes." % obol
 	if loot.get("provisional",false): note += "    ·    Cartes de départ et rareté provisoires"
 	if j.visit.offers.is_empty(): note = "Aucune carte disponible. Passe pour continuer."
 	if j.visit.has("relic"): note = headline
@@ -131,7 +133,7 @@ func show_reward() -> void:
 		var model: Dictionary = catalog.models[key]
 		# Une offre a un prix de base, hors remises limitées au combat.
 		var effects := J.C.Effects.new({})
-		var plan := J.C.Resolver.plan(model,j.run.hero.stats,0,effects,{},{},false,-1,false,false,{"gold":j.state.gold})
+		var plan := J.C.Resolver.plan(model,j.effective_stats(),0,effects,{},{},false,-1,false,false,{"gold":j.state.gold})
 		var b := Card.new(plan,false,"Cible",0,model)
 		b.name = "Offer"+str(i)
 		b.focus_entered.connect(func(): focused_offer = b)
@@ -146,4 +148,4 @@ func show_reward() -> void:
 			b.tooltip_text = (rarity+"\n"+b.tooltip_text).strip_edges()
 			b.accessibility_name += " · "+rarity
 		b.pressed.connect(ui.map_action.bind("reward",key))
-	action("Passer",430,487,260,ui.map_action.bind("reward",""))
+	action("Passer  ·  +%d PO" % obol if obol else "Passer",430,487,260,ui.map_action.bind("reward",""))

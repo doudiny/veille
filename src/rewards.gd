@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Encounters = preload("res://src/encounters.gd")
+const Special = preload("res://src/special_rewards.gd")
 const RANKS = ["common","rare","legendary"]
 const LABELS = ["Commune","Rare","Légendaire"]
 const SYMBOLS = ["◆","◆◆","◆◆◆"]
@@ -56,26 +57,38 @@ static func key(seed_value: int, world: int, room: String) -> String:
 	return "reward/%d/%d/%d/%s/" % [rules.version,seed_value,world,room]
 
 static func draw(prefix: String, purpose: String, low: int, high: int) -> int:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (prefix+purpose).hash()
-	return rng.randi_range(low,high)
+	return Special.draw(prefix,purpose,low,high)
 
-func generate(seed_value: int, world: int, room: String, category: String, luck: int, initial: Array) -> Dictionary:
+func generate(seed_value: int, world: int, room: String, category: String, luck: int, initial: Array,
+		owned: Array = [], special := false) -> Dictionary:
 	var prefix := key(seed_value,world,room)
 	var bounds: Array = rules.gold[category][world-1]
 	var result := {"version":rules.version,"catalog":version,"category":category,
 		"gold":draw(prefix,"gold",bounds[0],bounds[1]),"paid":false}
-	if category != "ordinary": return result
+	var elite := special and category == "elite"
+	if special and category in ["elite","boss"]:
+		result.relic_version = Special.Catalog.VERSION
+		result.luck = luck
+		if category == "boss":
+			result.boss_offers = Special.boss_offers(prefix,luck,owned)
+			result.fragment = true
+			if not initial.is_empty(): result.source = initial[0]
+			return result
+		var rank := rank_for(Special.elite_weights(luck),draw(prefix,"relic/rank",0,SCALE-1))
+		result.relic_roll = rank
+		result.relic = Special.choose_relic(prefix+"relic/",rank,owned)
+		if result.relic.is_empty(): result.gold += Special.RESERVE_GOLD
+	if category != "ordinary" and not elite: return result
 	result.luck = luck
 	# À la victoire tous les membres initiaux sont vaincus. Les invocations
 	# n'appartiennent jamais à cette liste, même après réutilisation d'une place.
 	var guaranteed: bool = initial.size() == 1 and Encounters.events.models.has(initial[0])
-	result.fragment = guaranteed or draw(prefix,"fragment",0,SCALE-1) < rules.fragment
+	result.fragment = guaranteed or draw(prefix,"fragment",0,SCALE-1) < (Special.FRAGMENT if elite else rules.fragment)
 	if guaranteed:
 		result.source = initial[0]
 	elif result.fragment and not initial.is_empty():
 		result.source = initial[draw(prefix,"source",0,initial.size()-1)]
-	var distribution := weights(world,luck)
+	var distribution := Special.card_weights(luck) if elite else weights(world,luck)
 	var rolls := []
 	for slot in 3:
 		rolls.append(rank_for(distribution,draw(prefix,"rank/%d" % slot,0,SCALE-1)))
@@ -102,16 +115,32 @@ func choose(prefix: String, rolls: Array) -> Array:
 	return slots
 
 # Lire le reçu sauvegardé sans relancer un tirage, même si le vivier s'étoffe.
-static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, catalog: Dictionary, mode: String, world: int) -> bool:
+static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, catalog: Dictionary, mode: String, world: int,
+		owned: Array = []) -> bool:
 	var category := "ordinary" if kind == "combat" else kind
-	if category not in ["ordinary","elite","mini"] or not v.loot is Dictionary: return false
+	var enhanced: bool = entry.get("special",false) and category in ["elite","boss"]
+	if not v.loot is Dictionary or (not enhanced and category not in ["ordinary","elite","mini"]): return false
 	var receipt: Dictionary = v.loot
 	if receipt.get("version") not in [1,rules.version] or receipt.get("catalog") != catalog.version: return false
 	if receipt.get("run_id") != entry.id or receipt.get("room") != room or receipt.get("category") != category: return false
 	var bounds: Array = rules.gold[category][world-1]
-	if receipt.get("paid") != true or not receipt.get("gold") is int or receipt.gold < bounds[0] or receipt.gold > bounds[1]: return false
+	if receipt.get("paid") != true or not receipt.get("gold") is int: return false
 	if not receipt.get("bounty") is int or receipt.bounty < 0 or receipt.bounty > entry.bounty_gold: return false
-	if category != "ordinary":
+	var gold: int = receipt.gold
+	if enhanced:
+		if receipt.get("relic_version") != Special.Catalog.VERSION or not receipt.get("luck") is int or receipt.luck < 0: return false
+		if category == "elite":
+			if not receipt.get("relic") is String or receipt.relic in owned or receipt.get("relic_roll") not in [0,1,2]: return false
+			if receipt.relic == "":
+				if not Special.Catalog.models.keys().all(func(key): return key in owned): return false
+				gold -= Special.RESERVE_GOLD
+			elif not Special.Catalog.models.has(receipt.relic): return false
+		elif mode != "reward" or v.has("reward") or v.get("offers") != []: return false
+	elif receipt.has("relic_version") or receipt.has("relic") or receipt.has("boss_offers"): return false
+	if gold < bounds[0] or gold > bounds[1]: return false
+	if category == "boss":
+		return receipt.get("fragment") == true and receipt.get("source") == v.encounter and Special.valid_offers(receipt.get("boss_offers"),owned)
+	if category != "ordinary" and not enhanced:
 		return mode == "map" and not v.has("offers") and not v.has("reward") and not receipt.has("fragment")
 	if not receipt.get("luck") is int or receipt.luck < 0 or not receipt.get("fragment") is bool: return false
 	if receipt.fragment != receipt.has("source"): return false
