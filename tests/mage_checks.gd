@@ -37,6 +37,9 @@ static func saved(f: Combat, directory: String, scenario := {}) -> Combat:
 	var loaded := reader.load_profile()
 	assert(not reader.locked and not loaded.active.is_empty())
 	var other: Combat = loaded.resume(scenario).combat
+	if f._start.hero.id == "mage":
+		assert(loaded.history.back().class_id == "mage")
+		assert(other._start.hero.id == "mage" and other._start.hero.name == "Reliquaire")
 	assert(other.snapshot() == f.snapshot() and other.metrics == f.metrics and other.deck == f.deck)
 	Saves.clean(store.path)
 	return other
@@ -45,6 +48,7 @@ static func _starts() -> bool:
 	var covered := {}
 	for n in range(1,101):
 		var f := fight(n)
+		assert(f._start.hero.id == "mage" and f._start.hero.name == "Reliquaire")
 		var race: String = f._start.hero.race_id
 		covered[race] = true
 		assert(f.deck.deck_id == "prototype.mage" and f.deck.catalog_version == 3)
@@ -238,5 +242,5 @@ static func _history() -> bool:
 static func check(directory: String) -> bool:
 	assert(_starts() and _spells(directory) and _focus(directory))
 	assert(_passives(directory) and _queue(directory) and _targets(directory) and _validation() and _history())
-	print("OK / Mage, 100 départs, cinq passifs, incantations, choix, cibles, reprise et revanche")
+	print("OK / Reliquaire, 100 départs, cinq passifs, incantations, choix, cibles, reprise et revanche")
 	return true

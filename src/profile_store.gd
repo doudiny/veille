@@ -2,6 +2,7 @@ extends RefCounted
 
 const Chronicle = preload("res://src/chronicle.gd")
 const Rules = preload("res://src/departure.gd")
+const Unlocks = preload("res://src/class_unlocks.gd")
 const Catalog = preload("res://src/card_catalog.gd")
 const Instance = preload("res://src/card_instance.gd")
 const Passives = preload("res://src/passives.gd")
@@ -145,6 +146,9 @@ func _read(file: String) -> Dictionary:
 		if catalog.is_empty() or deck.get("deck_id") != catalog.deck_id or deck.catalog_version != catalog.version:
 			return _unavailable(str(deck.get("deck_id")) + " v" + str(deck.catalog_version))
 		if data.active.has("combat"): catalog = Catalog.for_combat(catalog)
+		if journey is Dictionary and journey.has("content"):
+			if not Unlocks.valid_snapshot(journey.content): return {}
+			catalog = Unlocks.apply_to(catalog, journey.content)
 		if deck.get("instances") is Array:
 			for item in deck.instances:
 				if item is Dictionary and not catalog.models.has(item.get("card_id")):
@@ -297,9 +301,9 @@ static func _valid(data: Dictionary) -> bool:
 				var visit: Dictionary = journey.visits[journey.path.back()]
 				var effect := "extra_energy" if unit.model == "last_faithful" else "reduced_theft"
 				if unit.ai.get(effect) != visit.get("success"): return false
-	if not _valid_abbey_effects(state,data.active.deck): return false
+	if not _valid_abbey_effects(state,data.active.deck,last.get("content",{})): return false
 	if deck_id == Catalog.ROGUE_DECK:
-		var rogue_catalog := Catalog.for_combat(Catalog.revision(Catalog.ROGUE_VERSION))
+		var rogue_catalog := Unlocks.apply_to(Catalog.for_combat(Catalog.revision(Catalog.ROGUE_VERSION)),last.get("content",{}))
 		if not preload("res://src/rogue_state.gd").valid(state, data.active.deck, rogue_catalog):
 			return false
 		for key in ["gold", "bounty_gold", "next_attack", "energy_credit"]:
@@ -317,7 +321,12 @@ static func _valid(data: Dictionary) -> bool:
 	if not effects.valid_state(state.get("passive_state")):
 		return false
 	var discount = state.passive_state.get("discounted")
-	return discount == null or discount in state.hand
+	if discount == null or discount in state.hand: return true
+	# Les anciennes salles ordinaires conservaient la remise du Gobelin
+	# pendant la phase ennemie, après la défausse de la main entière.
+	return last.passive_id == "mage.goblin" and last.get("adventure") == true \
+		and not last.has("content") and state.get("formation",{}).get("phase") == true \
+		and discount in state.discard
 
 static func _valid_final_fragment(entry: Dictionary) -> bool:
 	var abbey := preload("res://src/abbey.gd")
@@ -340,7 +349,7 @@ static func _integer_string(value: Variant) -> bool:
 
 # Une accusation crée exactement un exemplaire, conservé même après épuisement.
 # Les copies du Pilleur sont contrôlées séparément par RogueState.
-static func _valid_abbey_effects(state: Dictionary, deck: Dictionary) -> bool:
+static func _valid_abbey_effects(state: Dictionary, deck: Dictionary, content: Dictionary) -> bool:
 	var remaining := 0
 	var oblivion := 0
 	if state.has("formation"):
@@ -352,7 +361,7 @@ static func _valid_abbey_effects(state: Dictionary, deck: Dictionary) -> bool:
 			if unit.model == "faceless_abbot":
 				var model: Dictionary = models[unit.model]
 				oblivion = unit.ai.parasites * model.actions.parasites.oblivion
-				var catalog := Catalog.for_combat(Catalog.revision(deck.catalog_version))
+				var catalog := Unlocks.apply_to(Catalog.for_combat(Catalog.revision(deck.catalog_version)),content)
 				for id in unit.ai.erased:
 					var item := Instance.find(deck,id)
 					if not Chronicle.Combat.Register.eligible(item,catalog.models[item.card_id]): return false
@@ -370,7 +379,7 @@ static func _valid_abbey_effects(state: Dictionary, deck: Dictionary) -> bool:
 static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary) -> bool:
 	if not state is Dictionary or not state.get("exhausted", []) is Array or not state.get("pacts", []) is Array:
 		return false
-	if state.has("turn_effects") and not _valid_turn(state.turn_effects,deck,catalog):
+	if state.has("turn_effects") and not _valid_turn(state.turn_effects,deck,catalog,state.get("exhausted")):
 		return false
 	if catalog.uses_crit or state.has("crit_rng_state"):
 		if not _integer_string(state.get("crit_rng_state")):
@@ -416,10 +425,11 @@ static func _valid_powers(state: Variant, deck: Dictionary, catalog: Dictionary)
 		return false
 	return preload("res://src/stat_modifiers.gd").valid(state.get("modifiers", {}), expected, state.turn)
 
-static func _valid_turn(turn: Variant, deck: Dictionary, catalog: Dictionary) -> bool:
+static func _valid_turn(turn: Variant, deck: Dictionary, catalog: Dictionary, exhausted: Variant) -> bool:
 	if not catalog.has("general") or not turn is Dictionary: return false
 	for key in ["attacks","sacrificed","extra_draw"]:
 		if not turn.get(key) is int or turn[key] < 0: return false
+	var sieges := []
 	for key in ["reactions","boosts"]:
 		if not turn.get(key) is Array: return false
 		for item in turn[key]:
@@ -430,6 +440,10 @@ static func _valid_turn(turn: Variant, deck: Dictionary, catalog: Dictionary) ->
 			for step in catalog.models[instance.card_id].effects:
 				if step.value.base != item.get("amount"): continue
 				if key == "reactions" and step.op == "reaction" and item.get("mode") == step.mode:
+					if step.mode == "siege":
+						if not item.get("amount") is int or not exhausted is Array: return false
+						if item.card not in exhausted or item.card in sieges: return false
+						sieges.append(item.card)
 					valid = true
 				if key == "boosts" and step.op == "attack_boost" and item.get("charges") is int and item.charges in range(1,step.charges+1):
 					valid = true

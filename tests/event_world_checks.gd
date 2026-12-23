@@ -152,7 +152,7 @@ static func confession(directory: String) -> bool:
 		assert(j.state.journal.any(func(line): return "masque parfaitement lisse" in line))
 	var prior := [{"id":1,"class_id":"mage","result":"death","death_cause":"poison"},
 		{"id":2,"class_id":"warrior","result":"abandoned"},{"id":3,"result":"active"}]
-	assert("Mage" in Story.mask(prior) and "poison" in Story.mask(prior))
+	assert("Reliquaire" in Story.mask(prior) and "poison" in Story.mask(prior))
 	return true
 
 static func offerings(directory: String) -> bool:

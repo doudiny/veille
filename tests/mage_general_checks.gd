@@ -5,7 +5,7 @@ const C = M.Combat
 const Deck = preload("res://src/deck_index.gd")
 const CURSE = "curse.drowned"
 
-# Mage humain, sans bonus de dégâts. Main arrangée pour isoler les règles de chaque modèle.
+# Reliquaire humain, sans bonus de dégâts. Main arrangée pour isoler les règles de chaque modèle.
 static func battle(ids: Array, enemies := [], catalog := {}) -> C:
 	var run := M.start(16)
 	run.hero.stats.merge({"strength":6,"dexterity":9,"vitality":10,"intelligence":15,"luck":10,"charisma":11},true)
@@ -21,7 +21,7 @@ static func check(path: String) -> bool:
 	assert(basics() and duality(path) and casting(path))
 	assert(chance(path) and overload(path) and memory(path))
 	assert(pacts(path) and curses(path) and book(path))
-	print("OK / Mage 2c.2d, Dualité, Surcharge, D20, accélération, Distorsion, Mémoire, Pactes et Malédiction")
+	print("OK / Reliquaire 2c.2d, Dualité, Surcharge, D20, accélération, Distorsion, Mémoire, Pactes et Malédiction")
 	return true
 
 static func basics() -> bool:
@@ -238,7 +238,7 @@ static func pacts(path: String) -> bool:
 		assert(catalyst.enemy_hp == (4 if stacked else 38))
 		assert(catalyst.casting.entries.is_empty() == stacked)
 		if not stacked: assert(catalyst.casting.find(12).remaining == 1)
-		print("Essai Pactes Mage ",mode," · INT ",knowledge.stats().intelligence," · PV max ",knowledge.max_hp()," · dégâts Météore ",38-catalyst.enemy_hp)
+		print("Essai Pactes Reliquaire ",mode," · INT ",knowledge.stats().intelligence," · PV max ",knowledge.max_hp()," · dégâts Météore ",38-catalyst.enemy_hp)
 	var f := battle(["l02","c05","c06"])
 	assert(f.play(10) and f.play(11) and f.block == 5)
 	assert(f.play(12) and f.block == 18)

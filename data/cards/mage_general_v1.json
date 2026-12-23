@@ -717,7 +717,7 @@
       "cost": 2,
       "target": "self",
       "hint": "Une carte par tour",
-      "description": "Pacte. Chaque début de tour, crée une carte générale du Mage hors Grimoire, à −1 énergie (minimum 0) avec Épuisement. Elle disparaît après le combat.",
+      "description": "Pacte. Chaque début de tour, crée une carte générale du Reliquaire hors Grimoire, à −1 énergie (minimum 0) avec Épuisement. Elle disparaît après le combat.",
       "keywords": [
         "pact"
       ],

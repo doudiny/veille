@@ -1,5 +1,9 @@
 # Veille · Direction artistique et narration
 
+### Gravures de maîtrise · 3a.5c.2
+
+Les [dix gravures originales](../../veille_visuals/relics/RELIQUES.md) sont validées en l’état le 23 décembre 2026 pour la copie de test. Les trois emblèmes distinguent les légendaires de niveau 10. Le bilan reprend les illustrations du jeu et donne le texte de l’effet sur chaque page. Le niveau, le coût ou la portée et la rareté restent lisibles sans survol. Les sept artefacts emploient les mêmes dessins dans le bilan et l’inventaire.
+
 ### Reliques · 3a.5a
 
 [Douze gravures originales](../../veille_visuals/relics/RELIQUES.md) dessinées dans Godot, avec une silhouette et des couleurs propres à chaque objet. La rareté est lisible en toutes lettres. Le joueur valide la planche le 22 décembre après révision de la Gargouille de chevet. Le 23 décembre, il valide deux retouches. À 86 px dans l’inventaire, le Clou de cercueil doit se lire de la tête martelée à la pointe sans être masqué par du bois. Pour le Missel raturé, le dos à gauche et la tranche en bas suivent un même décalage entre les plats. Pour contrôler la silhouette de la Gargouille à 440, 128 et 64 px, lancer `godot --script veille_visuals/relics/relic_plate.gd -- --test-profile --gargoyle`.
@@ -62,7 +66,7 @@ Laisser les objets et les lieux raconter ce qui s’est passé. La corde, les co
 
 ## Repères visuels
 
-Fantasy gothique dessinée en 2D. Partir des silhouettes déjà retenues dans le projet, du Guetteur, du Guerrier, du Mage C2 et du Déterreur B. Les références d’ambiance évoquées sont Hollow Knight, Dark Souls et Esoteric Ebb. Concevoir des personnages, costumes, icônes et décors originaux. Préférer les silhouettes franches, les ombres en aplats, les hachures regroupées et un grain discret. Éviter la brillance uniforme, les ornements répétitifs et les détails illisibles en jeu.
+Fantasy gothique dessinée en 2D. Partir des silhouettes déjà retenues dans le projet, du Guetteur, du Guerrier, du Reliquaire C2 et du Déterreur B. Les références d’ambiance évoquées sont Hollow Knight, Dark Souls et Esoteric Ebb. Concevoir des personnages, costumes, icônes et décors originaux. Préférer les silhouettes franches, les ombres en aplats, les hachures regroupées et un grain discret. Éviter la brillance uniforme, les ornements répétitifs et les détails illisibles en jeu.
 
 La carte ressemble à une note du Fossoyeur sur la garde d’un registre funéraire. Encre bleu-noir, pierre désaturée, ivoire, cire ocre et rouge sombre réservé au boss. Cloître et cimetière en bas, nef effacée en haut. Garder le centre lisible. Placer chemins, nœuds et brume sur des couches indépendantes. Le recul de la brume conserve la position des lieux. Lora pour les intitulés, textes séparés des images, icônes lisibles à 24, 32 et 48 px.
 
@@ -88,7 +92,7 @@ La respiration est presque imperceptible. Au moment du vol, la tête s’incline
 | Corps actuel imité | Détail visible en combat |
 |---|---|
 | Guerrier | Épaulière et épée grossièrement façonnées dans la cire. |
-| Mage | Fissures lumineuses et éclats de cristal. |
+| Reliquaire | Fissures lumineuses et éclats de cristal. |
 | Pilleur de tombes | Capuche déformée et lame recourbée. |
 
 Le [Visage de cire](BESTIAIRE.md#victoire-au-confessionnal) obtenu après le combat évoque la dernière incarnation décédée. Avant la première mort, il reste entièrement lisse.
@@ -117,14 +121,14 @@ Le cadre B du Reliquaire associe une ogive de vitrail, un filet de laiton et un 
 
 | Famille | Visuel |
 |---|---|
-| Départ et peuple | [18 illustrations](../../veille_visuals/folio/depart/index.gd) pour les quatre modèles du Guerrier, les cinq du Mage, les quatre du Pilleur et les cinq peuples initiaux. |
+| Départ et peuple | [18 illustrations](../../veille_visuals/folio/depart/index.gd) pour les quatre modèles du Guerrier, les cinq du Reliquaire, les quatre du Pilleur et les cinq peuples initiaux. |
 | Guerrier | [24 illustrations](../../veille_visuals/folio/guerrier/index.gd) pour les récompenses. Le heaume de secours reste hors du catalogue. |
-| Mage | Les 29 récompenses portent un motif de reliquaire partagé. Les cinq cartes de départ conservent leurs illustrations individuelles. |
-| Souvenir noyé | Motif provisoire, distinct des cartes du Mage. La croix signale une Malédiction. |
+| Reliquaire | Les 29 récompenses portent un motif de reliquaire partagé. Les cinq cartes de départ conservent leurs illustrations individuelles. |
+| Souvenir noyé | Motif provisoire, distinct des cartes du Reliquaire. La croix signale une Malédiction. |
 
 Le [bouton](../../src/card_button.gd) transmet le [résumé de la carte](../../src/card_summary.gd) au [cadre](../../veille_visuals/folio/folio.gd). La vue utilise l’identifiant du modèle pour retrouver le dessin et la projection de l’exemplaire pour son coût et ses effets. Les chiffres d’exemple du banc graphique restent hors du jeu. Comparer les mains, les offres et les détails avec le [parcours de contrôle](../../README.md#essayer-les-cartes-du-reliquaire).
 
-Le joueur a évoqué « Le Reliquaire » comme nom possible du Mage. La classe conserve son nom et la clé `mage` en attendant une décision distincte.
+Le 23 décembre 2026, le joueur confirme le nom **Reliquaire** pour la classe auparavant appelée Mage. Conserver la clé `mage`, le portrait, la palette violette et les motifs approuvés. La légendaire de maîtrise possède son propre emblème.
 
 ## Motifs du Pilleur
 

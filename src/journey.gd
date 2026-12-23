@@ -2,6 +2,7 @@ extends RefCounted
 
 const Map = preload("res://src/abbey.gd")
 const Rewards = preload("res://src/rewards.gd")
+const Unlocks = preload("res://src/class_unlocks.gd")
 const C = preload("res://src/combat.gd")
 const Events = preload("res://src/event_journey.gd")
 const Relics = preload("res://src/event_relics.gd")
@@ -30,6 +31,9 @@ func start(departure: Dictionary, version := Map.VERSION, special := false, prog
 	if world.has("error"):
 		push_error(world.error)
 		return false
+	if progression:
+		departure = departure.duplicate(true)
+		departure.content = Unlocks.snapshot(book.profile, departure.hero.id)
 	var initial := C.new(departure,departure.seed)
 	if not book.begin(departure,initial):
 		return false
@@ -38,6 +42,9 @@ func start(departure: Dictionary, version := Map.VERSION, special := false, prog
 		"gold":initial.gold,"bounty":0,"facts":[],"journal":[],"quest":"","visits":{}}
 	_trial = {}
 	book.active.journey = state
+	if progression:
+		state.content = departure.content.duplicate(true)
+		book.history.back().content = departure.content.duplicate(true)
 	# L’éligibilité dépend du départ, jamais des options de relance.
 	if progression or custom_seed:
 		state.progression = progression
@@ -263,7 +270,7 @@ func record() -> bool:
 	var category: String = "ordinary" if room.kind in ["combat","event"] else room.kind
 	var rewards := Rewards.new(fight.catalog,run.hero.id)
 	var loot := rewards.generate(run.seed,state.world.world,state.path.back(),category,
-		fight.stats().luck,fight.formation.initial,state.get("relics",[]),enhanced)
+		fight.stats().luck,fight.formation.initial,state.get("relics",[]),enhanced,state.get("content",{}))
 	# Un seul enregistrement atomique après victoire, avant tout choix de carte.
 	visit.loot = loot
 	loot.run_id = book.active.id
@@ -303,6 +310,7 @@ func claim_elite(card_id: String, take: bool) -> bool:
 	if state.mode != "reward" or not state.get("special",false) or room.kind != "elite": return false
 	var relic: String = visit.loot.relic
 	if take and (relic in state.relics or not Relics.Catalog.models.has(relic)): return false
+	if take and not Unlocks.allows_relic(relic, state.get("content", {})): return false
 	return _claim_card(card_id,take)
 
 func reward(card: String) -> bool:
@@ -311,6 +319,7 @@ func reward(card: String) -> bool:
 
 func _claim_card(card: String, take: bool) -> bool:
 	if not _active() or visit.has("reward") or (card != "" and card not in visit.offers): return false
+	if not Unlocks.allows_card(card, state.get("content", {})): return false
 	if state.get("special",false):
 		visit.obol = reward_gold(card,take)
 		if room.kind == "elite":
@@ -334,7 +343,7 @@ func _claim_card(card: String, take: bool) -> bool:
 func boss_preview(index: int) -> Dictionary:
 	if state.mode != "reward" or not state.get("special",false) or room.kind != "boss": return {}
 	var offers: Array = visit.loot.boss_offers
-	if index < 0 or index >= offers.size() or not Special.valid_offers(offers,state.relics): return {}
+	if index < 0 or index >= offers.size() or not Special.valid_offers(offers,state.relics,state.get("content",{})): return {}
 	var offer: Dictionary = offers[index]
 	var preview := run.duplicate(true)
 	preview.deck = book.active.deck.duplicate(true)
@@ -397,7 +406,12 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 			return false
 		if s.has(flag) and not s[flag] is bool:
 			return false
-	var catalog := C.Catalog.revision(active.deck.catalog_version)
+	if s.has("content") != entry.has("content") or s.get("content") != entry.get("content"): return false
+	if s.has("content") and not s.content is Dictionary: return false
+	var content: Dictionary = s.get("content", {})
+	var catalog := Unlocks.apply_to(C.Catalog.revision(active.deck.catalog_version), content)
+	for item in active.deck.instances:
+		if not Unlocks.allows_card(item.card_id,content): return false
 	if (s.mode == "combat") != active.has("combat") or s.visits.size() != s.path.size()-1:
 		return false
 	var enhanced: bool = s.get("special") == true

@@ -12,7 +12,7 @@ const NAVY = Color("101923")
 const JADE = Color("175645")
 const PALETTE = {
 	"Guerrier": [Color("8f332a"), Color("ee8d6e")],
-	"Mage": [Color("66437e"), Color("c5a0ee")],
+	"Reliquaire": [Color("66437e"), Color("c5a0ee")],
 	"Pilleur": [Color("525f2f"), Color("bccb7d")],
 	"Peuple": [Color("196667"), Color("80d6ca")],
 	"Malédiction": [Color("124755"), Color("72dcce")]
@@ -56,27 +56,36 @@ func present_card(snapshot: Dictionary, variant: int = 1, selected := false) -> 
 	var colors: Array = PALETTE.get(model.source, PALETTE.Peuple)
 	dark = colors[0]
 	light = colors[1]
-	var key: String = model.id
-	var texture: Texture2D = Depart.IMAGES.get(key)
-	if texture != null:
-		art_kind = "depart"
-	elif key in ["curse.drowned", "curse.numb", "curse.omen", "curse.greed"]:
-		art_kind = "souvenir"
-	elif Motifs.Rogue.KINDS.has(key):
-		art_kind = Motifs.Rogue.KINDS[key]
-	elif key.begins_with("mage."):
-		art_kind = "reliquaire"
-	else:
-		texture = Warrior.illustration(key)
-		art_kind = "guerrier" if Warrior.IMAGES.has(key) else "fallback"
-		if texture == null and model.source == "Guerrier":
-			texture = Warrior.FALLBACK
+	var art := illustration(model.id,model.source)
+	art_kind = art.kind
+	var texture: Texture2D = art.texture
 	model.art = texture
 	model.region = Rect2(Vector2.ZERO, texture.get_size()) if texture else Rect2()
 	model.dark = dark
 	model.light = light
 	model.dye = dark
 	refresh()
+
+# Même texture ou motif pour la main, les offres, le deck et le bilan.
+static func illustration(key: String, source := "") -> Dictionary:
+	var texture: Texture2D = Depart.IMAGES.get(key)
+	var kind: String
+	if texture != null:
+		kind = "depart"
+	elif key in ["curse.drowned", "curse.numb", "curse.omen", "curse.greed"]:
+		kind = "souvenir"
+	elif Motifs.Mastery.EMBLEMS.has(key):
+		kind = Motifs.Mastery.EMBLEMS[key]
+	elif Motifs.Rogue.KINDS.has(key):
+		kind = Motifs.Rogue.KINDS[key]
+	elif key.begins_with("mage."):
+		kind = "reliquaire"
+	else:
+		texture = Warrior.illustration(key)
+		kind = "guerrier" if Warrior.IMAGES.has(key) else "fallback"
+		if texture == null and source == "Guerrier":
+			texture = Warrior.FALLBACK
+	return {"texture":texture, "kind":kind}
 
 func set_marked(active: bool) -> void:
 	if mark == active: return

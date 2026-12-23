@@ -4,9 +4,9 @@
 
 ## Provenance des illustrations
 
-- [Départ](depart/index.gd) reprend les 18 images référencées par `Veille-Relais/Cartes/DEPART.md`. Les quatre cartes Guerrier, cinq Mage, quatre Pilleur et cinq de peuple sont prioritaires sur les motifs de classe.
+- [Départ](depart/index.gd) reprend les 18 images référencées par `Veille-Relais/Cartes/DEPART.md`. Les quatre cartes Guerrier, cinq Reliquaire, quatre Pilleur et cinq de peuple sont prioritaires sur les motifs de classe.
 - [Guerrier](guerrier/index.gd) reprend les 24 récompenses et le heaume de secours `warrior.fallback.png` du lot décrit dans `Veille-Relais/Cartes/Guerrier/LIRE-MOI.md`.
-- [Motifs](motifs.gd) dessine une châsse violette pour les 29 récompenses Mage et un médaillon englouti pour les quatre Malédictions. Une étoile sert de secours hors des banques connues.
+- [Motifs](motifs.gd) dessine une châsse violette pour les 29 récompenses Reliquaire et un médaillon englouti pour les quatre Malédictions. Une étoile sert de secours hors des banques connues.
 - [Motifs du Pilleur](rogue_motifs.gd) associe les 37 identifiants de récompense à [six silhouettes provisoires](../../docs/veille/ART_DIRECTION.md#motifs-du-pilleur). Les dessins originaux sont réalisés directement en GDScript, sans texture supplémentaire ni tirage aléatoire. Garder le fichier `.gd.uid` avec la source.
 
 | Famille | Silhouette | `art_kind` | Modèles |

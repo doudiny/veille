@@ -1,13 +1,24 @@
 extends RefCounted
 
 const Encounters = preload("res://src/encounters.gd")
+const Unlocks = preload("res://src/class_unlocks.gd")
 const VERSION := 1
 const RANKS := ["common", "rare", "legendary"]
 static var models := _load()
 
 static func _load() -> Dictionary:
 	var data := Encounters.read("relics")
-	if not valid(data):
+	var extra := Encounters.read("unlock_relics")
+	if not valid(data) or extra.get("version") != VERSION or not extra.get("models") is Array:
+		push_error("Données des artefacts absentes ou incompatibles")
+		return {}
+	var expected := []
+	for tiers in Unlocks.RELICS.values(): expected.append_array(tiers.values())
+	for model in extra.models:
+		if not model is Dictionary or not model.get("id") in expected: return {}
+		expected.erase(model.id)
+	data.models = data.models + extra.models
+	if not expected.is_empty() or not valid(data):
 		push_error("Catalogue de reliques invalide")
 		return {}
 	var index := {}
@@ -28,10 +39,10 @@ static func valid(data: Dictionary) -> bool:
 		tiers[model.rarity] = true
 	return tiers.size() == RANKS.size()
 
-static func ids(rank: int) -> Array:
+static func ids(rank: int, content := {}) -> Array:
 	var result := []
 	if rank >= 0 and rank < RANKS.size():
 		for id in models:
-			if models[id].rarity == RANKS[rank]: result.append(id)
+			if models[id].rarity == RANKS[rank] and Unlocks.allows_relic(id,content): result.append(id)
 		result.sort()
 	return result

@@ -4,7 +4,7 @@
 
 ## Rejouer les conséquences
 
-Sur une nouvelle aventure de test, suivre le [lancement de l’abbaye](../../README.md#essayer-labbaye) avec la graine 2, le Mage et la Cloche fendue. Prendre le sanctuaire de gauche, puis le puits. Couper la corde, rester à gauche à l’étape 3, prendre la deuxième destination depuis la gauche à l’étape 4 puis la sacristie. Comparer avec une autre aventure où le personnage répond par trois coups et rejoint le beffroi. Une reprise conserve son graphe d’origine.
+Sur une nouvelle aventure de test, suivre le [lancement de l’abbaye](../../README.md#essayer-labbaye) avec la graine 2, le Reliquaire et la Cloche fendue. Prendre le sanctuaire de gauche, puis le puits. Couper la corde, rester à gauche à l’étape 3, prendre la deuxième destination depuis la gauche à l’étape 4 puis la sacristie. Comparer avec une autre aventure où le personnage répond par trois coups et rejoint le beffroi. Une reprise conserve son graphe d’origine.
 
 Le [rapport bis](archives/rapport-2c1-bis.md) détaille les parcours en fenêtre et les mesures historiques. Pour apprécier les choix en jeu, relever aussi le moment où les voies convergent et ce qui reste lisible sous la brume.
 
@@ -112,7 +112,7 @@ Le puits est facultatif au rang 2. Répondre inscrit `appel_repondu`. Le beffroi
 
 À la stèle **Le nom effacé**, une nouvelle visite propose trois choix aux trois classes. Les deux premiers conservent leurs effets, récupérer 10 PV ou recevoir 10 PO. Le dernier donne **30 PO et Souvenir noyé** ensemble, une fois. Une visite ancienne déjà enregistrée conserve ses deux options. Sur la carte de révision 2, graine 2, la suite `0a → 1a → 2a → 3a → 4a → 5a → 6a → 7a → 8a → 9a` mène à la stèle.
 
-[Souvenir noyé](../../data/cards/curses_v1.json) reste dans le deck jusqu’à la fin de l’incarnation. La première pioche de chaque combat applique −2 INT, y compris dans la main initiale. Jouer la carte pour 1 énergie neutralise le malus et épuise l’exemplaire pour le combat. La défausse seule ne suffit pas. Les [règles du Mage](MAGE.md#règles-des-rares-du-lot-2c2d) précisent son interaction avec Catalyseur.
+[Souvenir noyé](../../data/cards/curses_v1.json) reste dans le deck jusqu’à la fin de l’incarnation. La première pioche de chaque combat applique −2 INT, y compris dans la main initiale. Jouer la carte pour 1 énergie neutralise le malus et épuise l’exemplaire pour le combat. La défausse seule ne suffit pas. Les [règles du Reliquaire](MAGE.md#règles-des-rares-du-lot-2c2d) précisent son interaction avec Catalyseur.
 
 Les cinq autres scènes courtes sont la veillée, le repas, la stèle, le colporteur et la barque. Leur placement par paires de rangs empêche les répétitions. Garder le pain ajoute 12 PV à la prochaine halte puis consomme la ration. Le passeur utilise le Charisme, le bonus de dialogue et un D6 local fixé à l’entrée. Le journal conserve les conséquences connues. Le Fossoyeur tient le sanctuaire et présente les corps. L’origine du cycle reste ouverte.
 

@@ -12,7 +12,7 @@ Les règles générales figurent dans COMBAT.md. Les classes détaillées sont d
 
 ## Contrat de jeu
 
-Le prototype propose à chaque départ le Pilleur de tombes, le Mage et le Guerrier. La [progression de classe demandée](#xp-de-classe-entre-les-traversées) limitera d’abord la sélection au Guerrier. Chaque classe dispose de son propre ensemble de cartes. Six caractéristiques modifient leurs valeurs ou leurs effets. On choisit ensuite un artefact parmi trois. Une spécialisation peut être acquise pendant la partie. Voir aussi UNIVERS.md pour les peuples et passifs de combinaison.
+Dans l’abbaye, la [progression de classe](#xp-de-classe-entre-les-traversées) ouvre d’abord le Guerrier, puis le Reliquaire et le Pilleur de tombes. Les anciens profils ayant déjà joué gardent les trois classes. Chaque classe dispose de son propre ensemble de cartes. Six caractéristiques modifient leurs valeurs ou leurs effets. On choisit ensuite un artefact parmi trois. Le lot 4 prévoit le choix d’une spécialisation pendant la partie. Voir aussi UNIVERS.md pour les peuples et passifs de combinaison.
 
 Chaque traversée compte exactement trois mondes. Le premier garde son identité. Après chacun des deux premiers boss, le joueur choisit entre deux destinations distinctes. Le troisième boss conclut la partie. Des événements aléatoires peuvent se poursuivre dans un monde ultérieur. Remporter une première victoire débloque la création de classe.
 
@@ -26,9 +26,9 @@ Chaque classe de base définit neuf exemplaires fixes, doublons compris. Chaque 
 | --- | --- | --- | --- |
 | Guerrier | Gardien | Berserker | Maître d’armes |
 | Pilleur de tombes | Chasseur de primes | Profanateur | Flambeur |
-| Mage | Élémentaliste | Nécromancien | Illusionniste |
+| Reliquaire | Élémentaliste | Nécromancien | Illusionniste |
 
-Pour le Guerrier, une spécialisation donne un passif et ouvre cinq cartes exclusives aux récompenses futures. La [v3 du Mage](MAGE.md#spécialisations) prévoit dix cartes par voie et trois offres communes facultatives à son acquisition. La [v2 du Pilleur](PILLEUR.md#spécialisations-futures) prévoit trois choix initiaux indépendants, dix cartes du Chasseur, quinze du Profanateur et un catalogue du Flambeur à définir. Ces spécialisations restent à développer.
+Pour le Guerrier, une spécialisation donne un passif et ouvre cinq cartes exclusives aux récompenses futures. La [v3 du Reliquaire](MAGE.md#spécialisations) prévoit dix cartes par voie et trois offres communes facultatives à son acquisition. La [v2 du Pilleur](PILLEUR.md#spécialisations-futures) prévoit trois choix initiaux indépendants, dix cartes du Chasseur, quinze du Profanateur et un catalogue du Flambeur à définir. Ces spécialisations restent à développer.
 
 ## Pilleur de tombes
 
@@ -106,16 +106,16 @@ Exemple à tester — Coup d’épée coûte 1 énergie et inflige 3 + 40 % de l
 - Relique rare « Marteau des trois serments » — dès son acquisition, améliorer automatiquement les trois prochaines cartes permanentes éligibles ajoutées au deck. Inclure les achats et événements. Exclure les cartes déjà améliorées, temporaires ou sans amélioration, ainsi que les souvenirs. Une carte refusée ne consomme aucune charge. Pour les rares cartes à branches, laisser choisir la branche lors de l’acquisition. Les évolutions exclusives d’événement restent réservées à leur rencontre.
 - Afficher l’effet de la relique avant le choix. Sauvegarder simultanément l’exemplaire et la charge. Un gain déjà amélioré au monde 3 ne consomme aucune charge. Aucun effet sur les tarifs de la forge.
 
-## Mage · Duel et suite de la conception
+## Reliquaire · Duel et suite de la conception
 
-Le Mage affronte le Guetteur avec trois Projectiles arcaniques, trois Barrières magiques, Parole interdite, Explosion arcanique, Concentration et une carte de peuple. Les dégâts subis n’interrompent pas les incantations. Concentration est une carte de choix et d’accélération. Voir [MAGE.md](MAGE.md) pour les coefficients et les effets.
+Le Reliquaire affronte le Guetteur avec trois Projectiles arcaniques, trois Barrières magiques, Parole interdite, Explosion arcanique, Concentration et une carte de peuple. Les dégâts subis n’interrompent pas les incantations. Concentration est une carte de choix et d’accélération. Voir [MAGE.md](MAGE.md) pour les coefficients et les effets.
 
 Le [catalogue général retenu](DECISIONS.md#catalogue-du-mage) comporte 12 communes, 12 rares et 5 légendaires. Résonance remplace Éclat d’obsidienne. Geste vif et Voix du caveau sont conservées. Les récompenses, la Dualité, la Surcharge et le marché de Souvenir noyé sont jouables depuis le lot 2c.2d. Voir les [règles des rares](MAGE.md#règles-des-rares-du-lot-2c2d). Les sorts interdits et les voies restent séparés de ce catalogue. Pour l’[Illusionniste](MAGE.md#illusionniste), Double de brume interceptera le premier coup entier. Les intentions cachées restent en discussion.
 
 ### Tests de conception
 
 1. Comparer plusieurs graines pour chacun des quinze couples de départ. Toujours dix exemplaires, dont exactement une carte du peuple. Un mage nain et un pilleur de tombes nain reçoivent la même carte de peuple et deux passifs distincts.
-2. Comparer le deck avant et après spécialisation. Pour le Mage, essayer les huit combinaisons des trois offres initiales et vérifier la reprise sans double attribution.
+2. Comparer le deck avant et après spécialisation. Pour le Reliquaire, essayer les huit combinaisons des trois offres initiales et vérifier la reprise sans double attribution.
 3. Vérifier les deux sources de cartes neutres pour chaque classe et leur exclusion de toute table de butin de combat.
 4. Améliorer un Coup d’épée et détruire la carte de peuple. Recharger la visite. Les trois autres Coups d’épée restent inchangés, le tarif a augmenté et la destruction reste bloquée. Vérifier la remise à zéro à la forge suivante.
 5. Si l’Illusionniste est testé, vérifier qu’un leurre face à 3 × 4 laisse passer 8 dégâts avant armure. Un leurre sacrifié ne déclenche aucune riposte. Tester Seconde silhouette avec et sans leurre au tour suivant.
@@ -148,7 +148,7 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 2b.3 bis · Interface et cartes | Deuxième tranche partielle. Le joueur a validé le [cadre du Reliquaire et les cartes illustrées](ART_DIRECTION.md#cartes-du-reliquaire) en l’état. La refonte des contrôles et des jauges reste à faire. | Préserver l’accès aux infobulles, aux piles, aux Pactes, aux intentions et aux deux valeurs de dégâts. |
 | 2b.4 · Guerrier et peuples | [Départ du Guerrier et cinq cartes partagées](Veille-2b4.md) intégrés. | Neuf exemplaires de classe, un de peuple, quinze profils de calcul et compatibilité des reprises et revanches. |
 | 2b.4 bis · Caractéristiques dynamiques | [Sources signées et durées](MODIFIERS.md), Pactes fixes, progression d’essai, vols par instance, échange et PV temporaires. | Vérifier la reprise entre deux effets, les intentions visibles, le plafonnement des PV sans soin, la restitution et les revanches. |
-| 2b.5 · Mage jouable | [Deck initial, cinq passifs et trois emplacements](MAGE.md). | Lancer, accélérer, défausser au choix, reprendre et rejouer sans second paiement. |
+| 2b.5 · Reliquaire jouable | [Deck initial, cinq passifs et trois emplacements](MAGE.md). | Lancer, accélérer, défausser au choix, reprendre et rejouer sans second paiement. |
 | 2b.6 · Pilleur de tombes | [Deck, critiques, Feinte, Contrat, bourse et quatre passifs actifs](Veille-2b6.md). | Vérifier durée, primes, reprises, historique et revanches sans transfert d’or. |
 | 2b.7 · Combats multiples | [Un à cinq ennemis](Veille-2b7.md), clic et glissement, intentions individuelles, résolution de gauche à droite et reprise par acteur. | Sur profil de test, vérifier la cinquième cible, les morts simultanées, la redirection et la reprise après le deuxième acteur. |
 | 2b.8 · Comportements et rencontres | [Trois prototypes, transformation et cinq rencontres](Veille-2b8.md) sur profil isolé. | Tester Rage, l’ordre des actions, les choix pondérés et la reprise avant et après la chute. |
@@ -158,7 +158,7 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 2c.2b · Récompenses | [Or, offres et fragments](REWARDS.md) selon [la fiche validée](Veille-2c2b.md). | Contrôler les distributions, les substitutions et la reprise sans double gain. |
 | 2b.9 · Équilibrage | Simulations automatiques et essais comparatifs des trois classes. | Comparer les décisions tactiques au deuxième tour sur cinq graines communes et évaluer le plaisir de jeu. |
 | 2c.2c · Guerrier | [24 récompenses générales](Veille-2c2c.md), ripostes et compteurs de tour. Tirages communs de salle v2. | Vérifier [les trois raretés en aventure](GUERRIER.md#essais-du-lot-2c2c), les reprises et les offres historiques. |
-| 2c.2d · Mage validé | [29 récompenses générales et Souvenir noyé](MAGE.md#règles-des-rares-du-lot-2c2d). | Contrôler les tirages, les reprises, les choix de carte, le paiement unique à la stèle et la neutralisation. |
+| 2c.2d · Reliquaire validé | [29 récompenses générales et Souvenir noyé](MAGE.md#règles-des-rares-du-lot-2c2d). | Contrôler les tirages, les reprises, les choix de carte, le paiement unique à la stèle et la neutralisation. |
 | 2c.2e · Pilleur validé | [Catalogue jouable](PILLEUR.md#arbitrages-du-lot-2c2e) de 16 communes, 16 rares et 5 légendaires. | [Corrections validées le 22 décembre](DECISIONS.md#catalogue-du-pilleur) pour l’Épuisement et les mises avec sacrifice. Contrôler les reprises, les offres provisoires et le scénario de la graine 19. |
 | 3a.1 · Validé sur main · [L’abbaye et le Grand Sonneur](Veille-3a1.md) | Neuf ordinaires, deux élites, le Grand Sonneur et la quête existante. | Tester les quinze étapes et la reprise. Mesurer les trois classes après un véritable parcours. |
 | 3a.1b · Validé sur main · [Simulation comportementale](Veille-3a1b.md) | Trois niveaux d’expérience, choix imparfaits et prise de risque sur l’Abbaye v3. [Protocole](SIMULATION.md). | Comparer les décisions aux parties humaines et mesurer les trois classes. Cible intermédiaire de 40 % après environ dix parties. |
@@ -171,9 +171,9 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.5b.1 · [Diagnostic du monde 1](DIAGNOSTIC-3a5b1.md) · validé sur main | Deux campagnes de 2 700 départs avec et sans les nouvelles récompenses. | Mesurer les écarts à conditions égales. Aucun réglage. |
 | 3a.5b.2a · [Courbe des rencontres](EXPLORATION.md#courbe-des-rencontres-3a5b2a) · [validé sur main](COURBE-3a5b2a.md) | Répartir les duos et les groupes difficiles, reporter deux rencontres du rang 11 et éviter les répétitions. | Comparer à la v6 à graines égales. Aucun autre changement de difficulté. |
 | 3a.5b.2b · [Finales, élites et pilote](Veille-3a5b2b.md) · intégré sur `main` | [Réglage de l’Abbé](BESTIAIRE.md#registre-de-labbé--réglage-validé) en v8. [Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées) et [Grand Sonneur](SONNEUR-DECISIONS.md#six-décisions-validées) conservés. | Examiner [les effets séparés et cumulés](RESULTATS-3a5b2b.md). Pour la Veuve, diversifier le ciblage et vérifier la compréhension de la Rage et du Dernier deuil. Pour le Sonneur, permettre la transition et éviter les attentes mortelles. Préserver les erreurs et prises de risque des profils. |
-| 3a.5b.2b · Élites et combats longs · validé | [Compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée) comparé seul à la v7. [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau) et [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservés. [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) avec Sentence à 14 et survol. [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone) avec Rafale à 24 et découverte en combat sans explication au survol. | Comparer les décisions du pilote, dont les priorités à 50/35/15 pour la Matrone. [Détection de deux attaques](PILLEUR-COMBATS.md#cinq-décisions-validées) à 25/60/90 %. Analyser les écarts du Guerrier puis du Mage avec la QA avant tout ajustement. |
-| 3a.5c.1 · [XP de classe](Veille-3a5c1.md) · intégré sur main | Profil, bilan de partie et accès au Mage puis au Pilleur de tombes. | Préserver les anciens profils et le versement unique. |
-| 3a.5c.2 · [Contenus par niveau](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2) · développement demandé | Paliers des trois classes, légendaires et sept artefacts validés. | Vérifier les offres sur profils débutants et complets. Intégrer le choix des voies au lot 4. |
+| 3a.5b.2b · Élites et combats longs · validé | [Compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée) comparé seul à la v7. [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau) et [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservés. [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) avec Sentence à 14 et survol. [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone) avec Rafale à 24 et découverte en combat sans explication au survol. | Comparer les décisions du pilote, dont les priorités à 50/35/15 pour la Matrone. [Détection de deux attaques](PILLEUR-COMBATS.md#cinq-décisions-validées) à 25/60/90 %. Analyser les écarts du Guerrier puis du Reliquaire avec la QA avant tout ajustement. |
+| 3a.5c.1 · [XP de classe](Veille-3a5c1.md) · intégré sur main | Profil, bilan de partie et accès au Reliquaire puis au Pilleur de tombes. | Préserver les anciens profils et le versement unique. |
+| 3a.5c.2 · [Contenus par niveau](Veille-3a5c2.md) · intégré sur main | Paliers des trois classes, légendaires et sept artefacts validés. | Vérifier les offres sur profils débutants et complets. Intégrer le choix des voies au lot 4. |
 | 3a.6a · [Artefacts](#améliorations-de-labbaye) | Fusionner reliques et artefacts de départ. Afficher les possessions et signaler les activations. | Retrouver chaque effet et son origine à la reprise, sans doublon. |
 | 3a.6b · [Incantations et cartes](#améliorations-de-labbaye) | Sigle et survol des incantations, défausse à confirmer, animations de pioche et de défausse. | Permettre une correction avant validation et préserver les tirages. |
 | 3a.6c · [D20](#améliorations-de-labbaye) | Animer les jets. | Montrer le résultat du moteur une seule fois, même après reprise. |
@@ -183,7 +183,7 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
 | 3d · [Deuxième passe d’équilibrage](#deuxième-passe-déquilibrage) | Réévaluer le premier monde après les changements de contenu, de soins et de services. | Comparer les classes, les peuples et les niveaux d’accès. Confronter aux parties humaines avant arbitrage. |
-| 4 · Spécialisation | Trois voies par classe, accessibles par événement ou contre la récompense de fin de monde. Appliquer les règles de chaque classe, dont les trois offres facultatives du Mage. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |
+| 4 · Spécialisation | Trois voies par classe, accessibles par événement ou contre la récompense de fin de monde. Appliquer les règles de chaque classe, dont les trois offres facultatives du Reliquaire. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |
 | 5 · Traversée | Monde fixe A puis deux choix successifs parmi B, C et D. Une règle de terrain et un boss par destination. | Tester les six parcours ordonnés admissibles sur plusieurs graines. Aucun monde répété, aucune quatrième étape. |
 | 6 · Récits | Tester la rencontre du Flambeur, deux événements courts et une chaîne en trois temps. Tests de caractéristiques et conséquences persistantes. | Une promesse peut être tenue ou rompue quel que soit l’itinéraire. Recharger ne rejoue aucun gain. |
 | 6b · Souvenirs | Rencontre du Fossoyeur et cartes liées aux incarnations passées | Tester le seuil de cinq morts, la reprise et la consommation définitive. |
@@ -199,8 +199,8 @@ Livrer un lot à la fois. Après le lot 2, vérifier le plaisir du combat avant 
 | Condition | Accès permanent |
 | --- | --- |
 | Nouveau profil | Guerrier seul |
-| Guerrier niveau 2 | Mage |
-| Mage niveau 2 | Pilleur de tombes |
+| Guerrier niveau 2 | Reliquaire |
+| Reliquaire niveau 2 | Pilleur de tombes |
 | Paliers de la fiche 3a.5c.1 | Certaines cartes, certains artefacts et certaines spécialisations, y compris du contenu à créer |
 
 **Placement validé.** Introduire l’XP avant les nouveaux événements de 3a.8, le marchand de 3c et les spécialisations du lot 4. Les nouvelles sources de contenu pourront ainsi consulter la même liste d’éléments accessibles. La [fiche 3a.5c.1](Veille-3a5c1.md) fixe le rythme et les paliers des récompenses.
@@ -218,7 +218,9 @@ Le joueur valide cet ordre le 23 décembre 2026. Signaler les conséquences sur 
 ### 3a.6a · Artefacts
 
 1. Réunir les reliques et les objets de départ dans une seule famille d’**artefacts**. Distinguer l’origine de chaque objet. Préserver les noms propres, les identifiants des sauvegardes et les archives. La composition de l’offre de départ et les objets accessibles ensuite restent à définir.
-2. Afficher tous les artefacts acquis en haut de l’écran, sur une rangée horizontale. Signaler brièvement chaque activation sur son icône. Prévoir le débordement sans plafonner les possessions.
+2. **Demandes confirmées le 23 décembre 2026.** Tous les artefacts possédés restent visibles ensemble, sur une rangée horizontale permanente en haut de l’écran pendant la traversée. À l’acquisition, une courte animation déplace l’icône depuis la récompense jusqu’à sa place dans la barre. Signaler séparément chaque activation sur son icône. Ne pas plafonner les possessions.
+
+**À trancher avant le lancement.** Déterminer les objets proposés au sanctuaire et leur disponibilité ultérieure, l’ordre et le dimensionnement des icônes quand la rangée se remplit, la consultation des effets et les signaux d’acquisition et d’activation. Une reprise doit retrouver l’objet à sa place sans attribution supplémentaire. Le lot reste en conception.
 
 ### 3a.6b · Incantations et manipulation des cartes
 

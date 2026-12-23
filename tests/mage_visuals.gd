@@ -102,7 +102,7 @@ func check() -> void:
 		assert(view.phase == "lost")
 		await capture("defaite")
 		assert(not layout_failed)
-		print("OK / Mage ", size, " — cinq peuples, huit cartes, choix, animation et reprise")
+		print("OK / Reliquaire ", size, " — cinq peuples, huit cartes, choix, animation et reprise")
 		if not windowed:
 			break
 	quit(1 if layout_failed else 0)

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "cards": [
+    {
+      "id": "warrior.l05",
+      "class_id": "warrior",
+      "name": "Sortie de siège",
+      "rarity": "legendary",
+      "type": "defense",
+      "cost": 2,
+      "target": "self",
+      "hint": "Armure restante ×2",
+      "description": "Gagne 12 d’armure. Au début du prochain tour, juste avant de perdre ton armure, inflige à tous les ennemis le double de l’armure restante. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "effects": [
+        {
+          "op": "gain_block",
+          "value": {
+            "base": 12
+          }
+        },
+        {
+          "op": "reaction",
+          "mode": "siege",
+          "value": {
+            "base": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage.l07",
+      "class_id": "mage",
+      "name": "Messe de minuit",
+      "rarity": "legendary",
+      "type": "attack",
+      "cost": 2,
+      "target": "all_enemies",
+      "hint": "Seconde vague",
+      "description": "Incantation 1. Inflige 12 dégâts à tous les ennemis. Si une autre incantation attend encore à la résolution, inflige 12 dégâts de plus à tous. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "delay": 1,
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 12
+          }
+        },
+        {
+          "op": "damage",
+          "when": "another_pending",
+          "value": {
+            "base": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue.l10",
+      "class_id": "rogue",
+      "name": "Le grand partage",
+      "rarity": "legendary",
+      "type": "attack",
+      "cost": 2,
+      "target": "all_enemies",
+      "hint": "Butin de groupe",
+      "description": "Inflige 14 dégâts à tous les ennemis. Gagne 10 PO par ennemi non invoqué tué par cette attaque. Épuisement.",
+      "keywords": [
+        "exhaust"
+      ],
+      "payout": 10,
+      "effects": [
+        {
+          "op": "damage",
+          "value": {
+            "base": 14
+          }
+        }
+      ]
+    }
+  ]
+}

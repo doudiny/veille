@@ -3,7 +3,8 @@ extends RefCounted
 const Abbey = preload("res://src/abbey.gd")
 const RANK_XP = 5
 const BOSS_XP = 25
-const THRESHOLDS = [0, 100, 200, 325, 475, 650, 850, 1075, 1325, 1600]
+const Unlocks = preload("res://src/class_unlocks.gd")
+const THRESHOLDS = Unlocks.THRESHOLDS
 const MAX_LEVEL = 10
 const REQUIREMENTS = {"mage": "warrior", "rogue": "mage"}
 const UNLOCK_LEVEL = 2
@@ -22,10 +23,7 @@ static func threshold(rank: int) -> int:
 	return THRESHOLDS[rank - 1] if rank >= 1 and rank <= MAX_LEVEL else 0
 
 static func level(xp: int) -> int:
-	for rank in range(MAX_LEVEL, 1, -1):
-		if xp >= threshold(rank):
-			return rank
-	return 1
+	return Unlocks.level(xp)
 
 static func unlocked(profile: Dictionary, id: String) -> bool:
 	if not REQUIREMENTS.has(id):
@@ -57,10 +55,14 @@ static func report(profile: Dictionary, entry: Dictionary) -> Dictionary:
 	var next_id = REQUIREMENTS.find_key(id)
 	if next_id != null and not unlocked(profile, next_id) and after >= threshold(UNLOCK_LEVEL):
 		opened.append(next_id)
-	return {
+	var receipt := {
 		"class_id": id, "before": before, "after": after, "gained": gained,
 		"depth": entry.depth, "boss": boss, "unlocked": opened,
 	}
+	# Les anciens bilans restent lisibles sans publicité rétroactive.
+	if entry.has("content") or entry.has("unlock_version"):
+		receipt.rewards = Unlocks.rewards(id, before, after)
+	return receipt
 
 # Rejouer uniquement les reçus d’XP, dans l’ordre des incarnations déjà
 # contrôlé par le stockage. Les anciennes entrées restent sans crédit.
@@ -83,6 +85,14 @@ static func valid_history(profile: Dictionary, history: Array) -> bool:
 				return false
 			if entry.progression and not unlocked(expected, entry.class_id):
 				return false
+		if entry.has("content"):
+			if not entry.get("progression", false) or not entry.content is Dictionary: return false
+			if entry.content != Unlocks.snapshot(expected, entry.class_id): return false
+		if entry.has("unlock_version"):
+			if entry.unlock_version != Unlocks.VERSION or entry.has("content") or entry.result == "active": return false
+			if not entry.get("progression", false) or entry.get("custom_seed", false): return false
+		for relic in entry.get("relics", []):
+			if not Unlocks.allows_relic(relic, entry.get("content", {})): return false
 		var receipt := report(expected, entry)
 		if receipt.is_empty():
 			if entry.has("experience"):

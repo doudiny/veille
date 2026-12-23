@@ -37,7 +37,7 @@ static func describe(j, offer: Dictionary, compact := false) -> String:
 	if key == "charisma":
 		lines.append("Dialogue   +%d" % offer.amount)
 	var deck: Dictionary = j.book.active.deck
-	var models: Dictionary = C.Catalog.revision(deck.catalog_version).models
+	var models: Dictionary = preload("res://src/class_unlocks.gd").apply_to(C.Catalog.revision(deck.catalog_version),j.state.get("content",{})).models
 	var considered := {}
 	var changes := PackedStringArray()
 	for item in deck.instances:

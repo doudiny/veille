@@ -4,7 +4,7 @@
 
 Pour coordonner un lot, consulter le [workflow multi-agents](docs/veille/WORKFLOW.md). Depuis la racine, `node tools/veille.mjs status` affiche le travail actif. Node.js 20.10 ou supérieur sert au pilotage uniquement. Le jeu se lance toujours avec Godot.
 
-Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b](docs/veille/Veille-3a2b.md) est intégrée sur `main`. L’abbaye propose quinze adversaires ordinaires, [trois rencontres événementielles](docs/veille/Veille-3a3.md), trois élites parmi cinq par aventure et [un boss parmi trois](docs/veille/Veille-3a4.md). Les offres comprennent 37 récompenses du Pilleur de tombes, 29 du Mage et 24 du Guerrier dans l’aventure de 15 étapes. Le Guerrier, le Mage et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
+Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b](docs/veille/Veille-3a2b.md) est intégrée sur `main`. L’abbaye propose quinze adversaires ordinaires, [trois rencontres événementielles](docs/veille/Veille-3a3.md), trois élites parmi cinq par aventure et [un boss parmi trois](docs/veille/Veille-3a4.md). Selon le niveau, les offres de l’abbaye puisent dans 31 à 38 modèles pour le Pilleur de tombes, 23 à 30 pour le Reliquaire et 18 à 25 pour le Guerrier. Le Guerrier, le Reliquaire et le Pilleur de tombes sont jouables contre le Guetteur ou dans les groupes d’essai. Testé avec Godot 4.8 standard.
 
 ## Démarrer sous Windows
 
@@ -13,11 +13,24 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir un des trois corps, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Contenus par niveau · 3a.5c.2
+
+Dans un **profil de test** de l’abbaye, consulter **Dernier bilan** après avoir franchi un palier. À 200 XP dans une classe, une commune et une rare entrent dans les offres possibles de la prochaine aventure. Le deck de départ reste identique. Les [paliers et effets détaillés](docs/veille/Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2) précisent la répartition complète.
+
+Pour contrôler les dix niveaux sans faire monter un profil à la main, lancer après import les deux scripts depuis la racine, un à la fois.
+
+```sh
+godot --headless --quit --script tests/unlock_checks.gd
+godot --fixed-fps 60 --disable-vsync --script tests/unlock_visuals.gd -- --test-profile
+```
+
+[État du lot et limites](docs/veille/Veille-3a5c2.md)
+
 ## Essayer la progression de classe · 3a.5c.1
 
 Dans l’éditeur, lancer **F5 sans arguments → Profils de test → Nouvel essai**. Trois Guerriers de peuples différents sont proposés. Les profils qui avaient déjà commencé à jouer gardent les trois classes. Chaque essai dispose de son propre dossier dans `user://sandbox/map/essais/`. À la prochaine ouverture, retrouver l’essai par son numéro dans **Profils de test**. Le lancement par défaut utilise le profil habituel de la carte.
 
-**Choisir → Emporter → Entrer dans l’abbaye**. Avancer d’un rang, puis **Abandonner → Confirmer l’abandon**. Le bilan donne 5 XP et le compteur des morts reste inchangé. On peut aussi abandonner une aventure en pause depuis le sanctuaire. **Dernier bilan** relit les gains enregistrés. [Les dix niveaux](docs/veille/Veille-3a5c1.md) sont indépendants pour chaque classe. À 100 XP, le Guerrier débloque le Mage et le Mage débloque le Pilleur de tombes. Les essais du bestiaire gardent les trois classes et ne donnent aucune XP.
+**Choisir → Emporter → Entrer dans l’abbaye**. Avancer d’un rang, puis **Abandonner → Confirmer l’abandon**. Le bilan donne 5 XP et le compteur des morts reste inchangé. On peut aussi abandonner une aventure en pause depuis le sanctuaire. **Dernier bilan** relit les gains enregistrés. [Les dix niveaux](docs/veille/Veille-3a5c1.md) sont indépendants pour chaque classe. À 100 XP, le Guerrier débloque le Reliquaire et le Reliquaire débloque le Pilleur de tombes. Les essais du bestiaire gardent les trois classes et ne donnent aucune XP.
 
 Après import, lancer les vérifications ciblées dans le dossier du projet, la seconde en fenêtre.
 
@@ -64,7 +77,7 @@ Avec F5 sur le profil de test, ouvrir **Bestiaire → Événements**, choisir un
 
 Pour les reliques, lancer une aventure v8 ou reprendre une v5, v6 ou v7. Avec la graine 2, répondre par trois coups au puits 2a, rejoindre le beffroi 8a et vaincre le Sonneur noyé. L’offre de cartes et la relique sont déjà sauvées pendant la chute. Consulter le Journal ou survoler **Reliques** au combat suivant pour relire les effets. [Règles, commandes et contrôles](docs/veille/Veille-3a3b.md).
 
-Le [parcours du Mage](docs/veille/Veille-3a3b.md#vérifier-le-choix-du-mage) permet de tester les deux grandes cartes de Dualité dès la graine 3 et le D20 automatique à la graine 5.
+Le [parcours du Reliquaire](docs/veille/Veille-3a3b.md#vérifier-le-choix-du-mage) permet de tester les deux grandes cartes de Dualité dès la graine 3 et le D20 automatique à la graine 5.
 
 ## Essayer les rencontres du lot 3a.3
 
@@ -86,9 +99,9 @@ La [recette de combat](tests/combat_ui_visuals.gd) demande une fenêtre et les a
 
 Dans Godot 4.8, attendre la fin de l’import des textures, puis lancer avec F5. Ouvrir **Deck** pour voir les illustrations de départ et sélectionner une carte pour lire son détail. Les coûts et valeurs en combat tiennent compte des effets actifs.
 
-- **Mage, graine 2, Cloche fendue, salle 1c** — comparer les cinq illustrations de classe aux récompenses proposées après la victoire. Les récompenses du Mage partagent un motif de reliquaire.
+- **Reliquaire, graine 2, Cloche fendue, salle 1c** — comparer les cinq illustrations de classe aux récompenses proposées après la victoire. Les 29 récompenses initiales du Reliquaire partagent un motif de châsse. La légendaire de maîtrise a son propre emblème.
 - **Guerrier, graine 84, salle 1c** — examiner les récompenses et choisir la légendaire du milieu. Vérifier son cadre dans le deck.
-- **Souvenir noyé** — suivre le [parcours de la stèle](#essayer-le-catalogue-du-mage). La Malédiction porte un dessin provisoire.
+- **Souvenir noyé** — suivre le [parcours de la stèle](#essayer-le-catalogue-du-reliquaire). La Malédiction porte un dessin provisoire.
 
 Sur une copie neuve, lancer `godot --headless --import` avant les tests. Le [contrôle en fenêtre](tests/folio_visuals.gd) s’exécute avec `godot --fixed-fps 60 --script tests/folio_visuals.gd -- --test-profile`. Voir aussi la [direction artistique](docs/veille/ART_DIRECTION.md#cartes-du-reliquaire).
 
@@ -157,7 +170,7 @@ Avec F5, commencer une nouvelle aventure sur la graine 2, choisir la Cloche fend
 | Classe | Or de salle | Fragment enregistré | Cartes dans l’ordre |
 | --- | ---: | --- | --- |
 | Pilleur de tombes | 14 PO | Aucun | Mort ou vif, Coup précis, Feinte |
-| Mage | 14 PO | Aucun | Geste vif, Mémoire fragmentée, Aiguilles de verre |
+| Reliquaire | 14 PO | Aucun | Geste vif, Mémoire fragmentée, Aiguilles de verre |
 | Guerrier | 14 PO | Aucun | Mise en joue, Sentence, Pommeau |
 
 Ouvrir le deck, fermer avec Échap, revenir aux profils puis reprendre l’aventure. Comparer les trois propositions et la bourse. Cliquer sur une carte pour passer de 10 à 11 exemplaires, ou sur **Passer** pour rester à 10. L’or et le fragment restent acquis. Les fragments ne sont pas utilisables à ce stade. Les trois classes reçoivent maintenant leurs modèles généraux. Les offres sauvegardées avant cette évolution restent identiques. Voir les [règles et mesures](docs/veille/REWARDS.md).
@@ -190,7 +203,7 @@ Avec F5 et la graine 2, choisir une classe et la Cloche fendue. Sur la carte, le
 
 1. Survoler une destination sans cliquer. Ouvrir le deck, chercher un nom ou saisir `#0` pour le premier exemplaire. Filtrer par coût, type ou origine, inverser le tri et cliquer sur une carte pour lire sa fiche. La grille et la fiche défilent séparément.
 2. Fermer avec Échap ou **Fermer**. Le personnage doit être au même endroit. Passer par le sanctuaire de gauche puis le puits pour vérifier la consultation en plein événement.
-3. En combat, inspecter les six onglets. La pioche est classée par nom à l’ouverture. Vérifier qu’un choix de cible, de défausse ou d’accélération reste disponible après fermeture. Avec le Mage, jouer Explosion arcanique puis consulter Incantations avant la résolution.
+3. En combat, inspecter les six onglets. La pioche est classée par nom à l’ouverture. Vérifier qu’un choix de cible, de défausse ou d’accélération reste disponible après fermeture. Avec le Reliquaire, jouer Explosion arcanique puis consulter Incantations avant la résolution.
 4. Ouvrir le deck devant une récompense. Le total augmente uniquement après avoir pris une carte. Passer conserve le total.
 5. Pour les Pactes, lancer `godot -- --test-profile --powers` et suivre le scénario de la graine 4 décrit plus bas. Les deux Remparts ont chacun un numéro. Leurs sources apparaissent dans Pactes et leurs cartes dans Épuisées.
 
@@ -240,7 +253,7 @@ Sans identifiant, la rencontre est `derniere_procession`. Ces essais choisissent
 
 - **Le dernier office** · Guerrier, graine 5, Cloche fendue. Passer six tours. Le Sonneur gagne 5 armure, frappe à 12, se repose et recommence.
 - **Le fardeau** · Guerrier humain, graine 2, Cloche fendue. Jouer exactement trois Coups d’épée. À 24 PV, « ??? » remplace Marche funèbre. Fermer et reprendre avec `--known` pour simuler la connaissance d’Enfin libre. Terminer le tour. Le porteur passe en phase II sans toucher au joueur. Vérifier Rage 2 et Acharnement à 3 × 4. Fermer et reprendre encore. Sans défense, passer donne une perte de 12 PV.
-- **La dernière procession** · Cloche fendue. Au premier tour, lire Armure +5, Faiblesse 1 et Attaque 6. Viser le troisième ennemi avec Projectile arcanique (Mage 4), Mort ou vif (Pilleur 9) ou Coup d’épée (Guerrier 5). Tester au clic puis par glissement après une revanche.
+- **La dernière procession** · Cloche fendue. Au premier tour, lire Armure +5, Faiblesse 1 et Attaque 6. Viser le troisième ennemi avec Projectile arcanique (Reliquaire 4), Mort ou vif (Pilleur 9) ou Coup d’épée (Guerrier 5). Tester au clic puis par glissement après une revanche.
 
 ~~~sh
 godot --headless --script tests/encounter_checks.gd
@@ -285,8 +298,8 @@ Les silhouettes partagent le dessin du Guetteur. Le numéro au-dessus de chaque 
 ### Parcours à cinq adversaires avec la Cloche fendue
 
 1. **Pilleur gobelin, graine 9.** Jouer Feinte. Viser le cinquième avec Mort ou vif et annuler. Le bonus et les trois énergies restent disponibles. Confirmer le geste. Le cinquième passe à 10 PV avec Contrat 2 tours, le premier garde 18 PV. Terminer le tour sans autre carte. Le Marqueur applique Vulnérabilité au joueur. L’attaque du Guetteur passe de 6 à 9. La perte du tour est de 19 PV. La Sentinelle gagne 5 armure puis annonce trois coups de 4.
-2. **Mage nain, graine 4.** Cibler le Marqueur n°2 avec Explosion arcanique, Parole interdite puis Projectile arcanique. Sa disparition ramène l’attaque prévue du Guetteur à 6. Terminer le tour et fermer au choix de remplacement. Reprendre, choisir le Guetteur n°3. Il reste à 22 PV et la main est renouvelée sans second paiement.
-3. **Mage humain, graine 16.** Vérifier les huit cartes et la lisibilité des cinq intentions. Pour le Guerrier, essayer la graine 5 à trois adversaires et viser le Guetteur central avec Coup d’épée.
+2. **Reliquaire nain, graine 4.** Cibler le Marqueur n°2 avec Explosion arcanique, Parole interdite puis Projectile arcanique. Sa disparition ramène l’attaque prévue du Guetteur à 6. Terminer le tour et fermer au choix de remplacement. Reprendre, choisir le Guetteur n°3. Il reste à 22 PV et la main est renouvelée sans second paiement.
+3. **Reliquaire humain, graine 16.** Vérifier les huit cartes et la lisibilité des cinq intentions. Pour le Guerrier, essayer la graine 5 à trois adversaires et viser le Guetteur central avec Coup d’épée.
 
 ### Tests du lot 2b.7
 
@@ -378,9 +391,9 @@ godot --fixed-fps 60 --script tests/rogue_visuals.gd -- --test-profile "--restar
 
 Les captures et profils de ces scripts restent dans le dossier `user://tests/` annoncé par Godot. Vérifier « OK / Pilleur, 300 départs », une ligne de rendu par taille puis « OK / Relance Godot ».
 
-## Essayer le catalogue du Mage
+## Essayer le catalogue du Reliquaire
 
-Dans une nouvelle aventure de test, utiliser F5 ou `godot -- --test-profile --map --seed=2`. Choisir le Mage et la Cloche fendue.
+Dans une nouvelle aventure de test, utiliser F5 ou `godot -- --test-profile --map --seed=2`. Choisir le Reliquaire et la Cloche fendue.
 
 1. Prendre la destination **1c** et vaincre le Sonneur. Choisir **Mémoire fragmentée**. Dans un combat ultérieur, vérifier qu’elle reste injouable avec une défausse vide. Dès qu’une carte est défaussée, ouvrir le choix, annuler puis recommencer. Après confirmation, l’exemplaire récupéré est gratuit et s’épuise s’il est joué ce tour.
 2. Dans une autre aventure de même graine, suivre la branche **1a à 9a**. Au puits, choisir « Écouter puis repartir ». À l’étape 9, la stèle « Le nom effacé » propose trois choix. Le troisième choix annonce +30 PO et **Souvenir noyé**. Après reprise, comparer le deck et l’or. À la première pioche de la Malédiction, vérifier le malus de 2 INT puis dépenser 1 énergie pour le retirer jusqu’au prochain combat.
@@ -393,11 +406,11 @@ godot --headless --script tests/reward_stats.gd
 
 Pour essayer les trois raretés dans la même aventure, choisir la graine **1**, la Cloche fendue, **1c**, puis **2b** et la branche **3a à 15a**. À chaque scène, prendre le premier choix. Les six offres permettent de recruter dans l’ordre Ordre du silence, Encre vive, Cathédrale de chair, Mémoire fragmentée, Voix du roi mort et Connaissance interdite. Les PV restants dépendent des décisions de combat.
 
-Voir les [règles du Mage](docs/veille/MAGE.md#contrôles-du-catalogue) et les [contrôles des anciennes offres](tests/mage_reward_checks.gd).
+Voir les [règles du Reliquaire](docs/veille/MAGE.md#contrôles-du-catalogue) et les [contrôles des anciennes offres](tests/mage_reward_checks.gd).
 
-## Essayer le Mage
+## Essayer le Reliquaire
 
-Lancer `godot -- --test-profile`, choisir le Mage et la **Cloche fendue**. Utiliser « Nouvelle graine » pour atteindre la graine souhaitée avec les cinq peuples initiaux. Les scénarios spéciaux du Guerrier ne sont pas nécessaires.
+Lancer `godot -- --test-profile`, choisir le Reliquaire et la **Cloche fendue**. Utiliser « Nouvelle graine » pour atteindre la graine souhaitée avec les cinq peuples initiaux. Les scénarios spéciaux du Guerrier ne sont pas nécessaires.
 
 - **4 · Nain** — Jouer Explosion arcanique, Parole interdite puis Projectile arcanique. Parole ajoute 3 de blocage. Terminer le tour. L’Explosion se résout avant la pioche, le Guetteur conserve 7 PV. Achever le duel et rejouer avec la même graine.
 - **19 · Gobelin** — Parole coûte 0 ce tour. Lancer Explosion puis Concentration. Fermer et relancer avec le même argument, reprendre et sélectionner Explosion n°7. Le Guetteur passe de 38 à 22 PV immédiatement. Parole n’accorde plus de blocage.
@@ -414,7 +427,7 @@ godot --headless --script tests/test_mage.gd
 godot --fixed-fps 60 --script tests/mage_visuals.gd -- --test-profile
 ```
 
-Vérifier « OK / Mage, 100 départs » puis « OK Mage C2 » et une ligne « OK / Mage » par résolution. Les captures sont dans le dossier indiqué par le script.
+Vérifier « OK / Reliquaire, 100 départs » puis « OK Reliquaire C2 » et une ligne « OK / Reliquaire » par résolution. Les captures sont dans le dossier indiqué par le script.
 
 ## Jouer le duel du Guerrier
 
@@ -489,7 +502,7 @@ Depuis la racine, utiliser `godot -- --test-profile --statuses`. Les mentions «
 
 Pour tester sans modifier le profil habituel, lancer depuis la racine `godot -- --test-profile`. Vérifier la mention « PROFIL DE TEST ». Ce profil séparé persiste dans `user://sandbox/`. Les tests automatisés emploient leurs propres dossiers sous `user://tests/`. Le lancement sans fenêtre de la scène seule reste en mémoire.
 
-À la graine 1 avec les cinq races initiales, vérifier le Pilleur gobelin (total 62, 48 PV), le Mage nain (61, 50 PV) et le Guerrier elfe (62, 58 PV). Le Pilleur affiche 16 en Dextérité et 6 dégâts. À la graine 2, le Pilleur et le Mage sont tous deux elfes. Le Pilleur affiche 13 en Dextérité et 5 dégâts. Relancer le projet pour revenir à la graine 1.
+À la graine 1 avec les cinq races initiales, vérifier le Pilleur gobelin (total 62, 48 PV), le Reliquaire nain (61, 50 PV) et le Guerrier elfe (62, 58 PV). Le Pilleur affiche 16 en Dextérité et 6 dégâts. À la graine 2, le Pilleur et le Reliquaire sont tous deux elfes. Le Pilleur affiche 13 en Dextérité et 5 dégâts. Relancer le projet pour revenir à la graine 1.
 
 ### Vérifier les passifs
 
@@ -557,4 +570,4 @@ Le [préréglage Windows](export_presets.cfg) inclut les JSON lus directement, d
 
 Le [générateur](src/departure.gd) utilise des caractéristiques nommées et des tirages bornés. Les [règles du duel](src/combat.gd) utilisent un générateur aléatoire dédié et le même calcul pour l’aperçu et la résolution. Le [catalogue](data/cards/prototype_v2.json) définit les modèles et le [deck](data/decks/prototype_v2.json) définit leur ordre initial. Chaque exemplaire garde son identifiant en changeant de pile. Le [guide technique](docs/veille/CARD_ENGINE.md) décrit l’ajout de cartes en JSON et le versionnement. Le Fil d’argent conserve son bonus de dialogue, sans effet dans ce combat.
 
-Le mode duel se termine après le Guetteur. Dans [l’abbaye](docs/veille/EXPLORATION.md), l’aventure de test dure 15 étapes. Les primes de Contrat sont distinctes des [récompenses ordinaires](docs/veille/REWARDS.md). Le Guerrier dispose de 24 modèles généraux, le Mage de 29 et le Pilleur de 37. Les pouvoirs de fragments et les déblocages narratifs restent à développer. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).
+Le mode duel se termine après le Guetteur. Dans [l’abbaye](docs/veille/EXPLORATION.md), l’aventure de test dure 15 étapes. Les primes de Contrat sont distinctes des [récompenses ordinaires](docs/veille/REWARDS.md). Le Guerrier dispose de 24 modèles généraux, le Reliquaire de 29 et le Pilleur de 37. Les pouvoirs de fragments et les déblocages narratifs restent à développer. L’équilibrage et la présentation restent à évaluer. Voir la [feuille de route active](docs/veille/ROADMAP.md) et le [suivi des lots](docs/veille/PROGRESS.md).

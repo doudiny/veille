@@ -7,7 +7,7 @@ const PILES = {"deck":"Deck", "draw":"Pioche", "discard":"Défausse", "exhausted
 const FIELDS = {"number":"Acquisition", "name":"Nom", "cost":"Coût", "type":"Type",
 	"origin":"Origine", "upgrade":"Amélioration", "rarity":"Rareté"}
 const TYPES = {"attack":"Attaque", "defense":"Défense", "skill":"Technique", "power":"Pacte"}
-const CLASSES = {"warrior":"Guerrier","mage":"Mage","rogue":"Pilleur de tombes"}
+const CLASSES = {"warrior":"Guerrier","mage":"Reliquaire","rogue":"Pilleur de tombes"}
 const TARGETS = {"self":"Soi", "single_enemy":"Un ennemi", "all_enemies":"Tous les ennemis", "random_enemy":"Ennemi aléatoire"}
 const OPS = {"damage":"Dégâts", "gain_block":"Armure", "draw":"Pioche", "next_attack":"Prochaine attaque"}
 var piles := {}
@@ -19,10 +19,10 @@ var in_combat := false
 var multi := false
 
 # Chaque ligne possède sa projection. Aucun tableau de pile du combat ne sort de ce constructeur.
-func _init(deck: Dictionary, hero: Dictionary, fight: C = null, gold := 0) -> void:
+func _init(deck: Dictionary, hero: Dictionary, fight: C = null, gold := 0, content := {}) -> void:
 	in_combat = fight != null
 	stats = fight.stats() if fight else hero.stats.duplicate()
-	var catalog := fight.catalog if fight else C.Catalog.revision(deck.catalog_version)
+	var catalog := fight.catalog if fight else preload("res://src/class_unlocks.gd").apply_to(C.Catalog.revision(deck.catalog_version),content)
 	var effects := fight.effects if fight else C.Effects.new(C.Passives.for_hero(hero))
 	turn = effects
 	critical_bonus = effects.critical_bonus()

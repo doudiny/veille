@@ -35,7 +35,7 @@ Un test de fragment à 30 % par victoire ordinaire. Faute d’inventaire, le pro
 
 ## Reproductibilité et sauvegarde
 
-**Enquête graine 2.** Trois nouvelles aventures, carte v2, Cloche fendue, monde 1, chemin `0a → 1c`, rencontre ordinaire `dernier_office`, troupe initiale `[bell_ringer]`. L’ancien préfixe `reward/1/{catalogue}/2/1/1c/` incluait indirectement la classe. Révision 2 du Guerrier, 12 PO sans fragment. Révision 3 du Mage, 14 PO sans fragment. Révision 4 du Pilleur, 13 PO et un fragment du Sonneur, plus 10 PO de Contrat sur le parcours testé.
+**Enquête graine 2.** Trois nouvelles aventures, carte v2, Cloche fendue, monde 1, chemin `0a → 1c`, rencontre ordinaire `dernier_office`, troupe initiale `[bell_ringer]`. L’ancien préfixe `reward/1/{catalogue}/2/1/1c/` incluait indirectement la classe. Révision 2 du Guerrier, 12 PO sans fragment. Révision 3 du Reliquaire, 14 PO sans fragment. Révision 4 du Pilleur, 13 PO et un fragment du Sonneur, plus 10 PO de Contrat sur le parcours testé.
 
 Les nouveaux reçus v2 utilisent le préfixe commun `reward/2/2/1/1c/` (version, graine, monde, lieu), puis `gold`, `fragment`, `source` ou `rank/i`. Résultat vérifié pour chaque classe, 14 PO sans fragment. Seul le choix des modèles ajoute `catalog/{révision}/model/i`. La Chance modifie les seuils des rangs. Les anciennes offres v1 restent figées, y compris une offre provisoire du Guerrier déjà payée. Les salles futures utilisent la version 2. Or, fragment, source, rareté et modèle de chaque emplacement disposent de tirages séparés. Les trois rangs sont fixés avant la sélection. Les deux premiers emplacements resteront généraux. Une future voie pourra modifier le vivier du troisième par un tirage séparé à 50 %. Aucune spécialisation active ici.
 
@@ -49,15 +49,15 @@ Exemple de la transmission — au monde 1, CHC 12 déplace 180 unités des commu
 
 Un modèle de classe éligible est tiré uniformément dans son rang par identifiant trié, sans doublon. Si besoin, chercher d’abord les rangs inférieurs du plus proche au plus éloigné puis les supérieurs. Épuisement du vivier possible, même avec zéro carte le joueur peut passer. Les candidats sont indépendants des cartes possédées. Les cartes neutres, de peuple, funéraires et les sorts interdits sont exclus.
 
-Le Guerrier v2 tire exclusivement parmi ses 12 communes, 8 rares et 4 légendaires. Le Mage v3 tire parmi ses [12 communes, 12 rares et 5 légendaires](MAGE.md#suite-de-la-conception). La révision 4 du Pilleur tire parmi ses [16 communes, 16 rares et 5 légendaires](PILLEUR.md#récompenses-générales). Le prototype historique v1 garde ses communes provisoires. Les Malédictions sont exclues des tirages.
+Le Guerrier v2 tire exclusivement parmi ses 12 communes, 8 rares et 4 légendaires. Le Reliquaire v3 tire parmi ses [12 communes, 12 rares et 5 légendaires](MAGE.md#suite-de-la-conception). La révision 4 du Pilleur tire parmi ses [16 communes, 16 rares et 5 légendaires](PILLEUR.md#récompenses-générales). Le prototype historique v1 garde ses communes provisoires. Les Malédictions sont exclues des tirages.
 
-**Reprise du Mage.** Les nouvelles offres ordinaires du Mage portent `pool_version = 1` dans le reçu v2. Les anciens reçus provisoires sans ce champ conservent leurs trois modèles de départ. [Les contrôles de reprise](../../tests/mage_reward_checks.gd) couvrent les offres en attente, prises et passées ainsi que les salles quittées, sur les deux révisions de la carte. Une reprise conserve le paiement et l’ordre affiché.
+**Reprise du Reliquaire.** Les nouvelles offres ordinaires du Reliquaire portent `pool_version = 1` dans le reçu v2. Les anciens reçus provisoires sans ce champ conservent leurs trois modèles de départ. [Les contrôles de reprise](../../tests/mage_reward_checks.gd) couvrent les offres en attente, prises et passées ainsi que les salles quittées, sur les deux révisions de la carte. Une reprise conserve le paiement et l’ordre affiché.
 
 **Reprise du Pilleur.** Le reçu v2 des nouvelles offres porte aussi `pool_version = 1`. Les modèles de départ restent utilisables pour [relire les offres provisoires](../../tests/rogue_reward_checks.gd). Ne jamais recomposer une offre déjà enregistrée. Les dépenses en combat modifient le solde, sans soustraire les primes de l’historique. Une copie du combat ne constitue pas une acquisition permanente.
 
 ## Résultats statistiques
 
-[Essai reproductible](../../tests/reward_stats.gd) avec Godot 4.8, graines 1 à 100 000, lieu 1c, Chance 10. Pour chaque monde, comparer 100 000 offres du catalogue isolé de neuf modèles (trois de chaque rang) à 100 000 offres du Guerrier, 100 000 du Mage et 100 000 du Pilleur de révision 4 avec les mêmes clés de tirage. Les mondes 2 et 3 sont simulés uniquement. Les fréquences par emplacement portent sur 300 000 cartes par monde.
+[Essai reproductible](../../tests/reward_stats.gd) avec Godot 4.8, graines 1 à 100 000, lieu 1c, Chance 10. Pour chaque monde, comparer 100 000 offres du catalogue isolé de neuf modèles (trois de chaque rang) à 100 000 offres du Guerrier, 100 000 du Reliquaire et 100 000 du Pilleur de révision 4 avec les mêmes clés de tirage. Les mondes 2 et 3 sont simulés uniquement. Les fréquences par emplacement portent sur 300 000 cartes par monde.
 
 | Monde | Communes observées / prévues | Rares | Légendaires | Offres avec ≥ 1 légendaire observées / attendues | Fragments | Or moyen |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -65,7 +65,7 @@ Le Guerrier v2 tire exclusivement parmi ses 12 communes, 8 rares et 4 légendair
 | 2 | 64,989 % / 65 % | 30,952 % / 31 % | 4,059 % / 4 % | 11,679 % / 11,5264 % | 29,997 % | 17,508 |
 | 3 | 54,940 % / 55 % | 38,053 % / 38 % | 7,007 % / 7 % | 19,574 % / 19,5643 % | 29,902 % | 22,507 |
 
-Les taux par rareté du tableau sont identiques après sélection pour les trois classes. Les 24 modèles du Guerrier, les 29 du Mage et les 37 du Pilleur sont apparus dans chaque monde. Aucune substitution sur les trois catalogues actuels ni sur le catalogue de test.
+Les taux par rareté du tableau sont identiques après sélection pour les trois classes. Les 24 modèles du Guerrier, les 29 du Reliquaire et les 37 du Pilleur sont apparus dans chaque monde. Aucune substitution sur les trois catalogues actuels ni sur le catalogue de test.
 
 | Monde simulé | Communes par classe | Rares | Légendaires | Offres avec au moins une légendaire |
 |---|---:|---:|---:|---:|

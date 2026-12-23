@@ -2,6 +2,27 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Réception de 3a.5c.2 et renommage du Mage
+
+Le joueur valide [les déblocages des trois classes](Veille-3a5c2.md). Journal du lot `3a5c2-deblocages` clos sur régression à jour. Les 70 fichiers de la livraison sur `35c0168` ont été transférés sur `main` et contrôlés par empreinte avant les changements de nom. Les copies de travail sont conservées.
+
+La classe s’appelle désormais **Reliquaire** dans les données de départ, les écrans, les cartes, les événements et le bilan. Les identifiants et les fichiers historiques restent inchangés. Les tests vérifient le nom au départ et à la reprise avec la clé `mage`. Les archives et les bilans antérieurs conservent la terminologie de leur date.
+
+**Contrôles sur main, Godot 4.8 standard, profils isolés.** Avant transfert, `godot --headless --quit` puis `godot --headless --script tests/check.gd` ont donné 48 marqueurs de réussite. Après intégration et renommage, `godot --headless --import` puis les deux mêmes commandes ont réussi, avec 49 marqueurs dont les déblocages et les 1 000 graines. Codes 0, aucune erreur ni alerte Godot.
+
+Les scripts `tests/unlock_visuals.gd`, `tests/progression_visuals.gd` et `tests/mage_visuals.gd` ont été exécutés avec `--fixed-fps 60 --disable-vsync --quit-after 4500 --script <script> -- --test-profile`. Chacun a réussi en 1 280 × 720, 1 600 × 900 et 1 920 × 1 080. Contrôle de captures du sanctuaire, du bilan, de la file de quatre incantations et du combat, notamment aux graines 2 et 16. Les trois suites sont automatisées. Aucun nouvel essai individuel du joueur n’est présumé.
+
+La [barre horizontale permanente et le mouvement à l’acquisition](ROADMAP.md#3a6a--artefacts) sont demandés pour 3a.6a. Prochaine étape, trancher les règles de distribution et la présentation avant tout lancement. Aucun réglage d’équilibrage engagé.
+
+## 23 décembre 2026 · Recette locale de 3a.5c.2
+
+[Contenus par niveau](Veille-3a5c2.md) sur la base `35c0168`. Copie jouable dans `../Veille-worktrees/3a5c2-deblocages/integration`. Les trois agents ont livré le moteur, les vues et les tests dans leurs copies respectives. Les paliers, les trois légendaires et les sept artefacts sont actifs dès le départ suivant. Les dix gravures sont validées en l’état. La réception du lot jouable et sa publication restent séparées.
+
+- **Automatisation sur profils isolés** · [Commandes](../../README.md#contenus-par-niveau--3a5c2) sous Godot 4.8 standard. Les suites ciblées de progression et de butin historiques puis `tests/unlock_checks.gd` passent. Comparaison de 2 880 offres sur les trois classes, les dix niveaux, les graines 1 à 32 et les trois types de salle à Chance 10. Ancienne offre de la graine 2 conservée. Acquisition de maîtrise en 1c et reprise en 2c pour les graines 104, 60 et 4, dans l’ordre Guerrier, Mage et Pilleur.
+- **Reprise** · Le premier essai de la graine 60 a révélé une remise du Mage gobelin conservée sur une carte défaussée. La remise expire désormais à la fin du tour. Vérifications réussies sur une ancienne transition reconstituée et sur les sauvegardes actuelles, avec rejet des états incohérents.
+- **Interface** · `tests/progression_visuals.gd` et `tests/unlock_visuals.gd` passent aux formats 1 280 × 720, 1 600 × 900 et 1 920 × 1 080. Navigation entre les deux cartes d’un palier, reprise du bilan, 28 illustrations, offre de maîtrise, inventaire, file de quatre incantations et fouille à zéro énergie. Vérification visuelle sur une sélection des 45 captures de la seconde suite. Les duels préparés de la graine 16 utilisent une main contrôlée. Les libellés de la file ont été raccourcis pour conserver le montant et son unité.
+- **Reprise du travail** · Lire `node tools/veille.mjs status` pour l’empreinte de la régression complète et le journal Godot. Les essais ne mesurent pas le rythme de progression sur des parties réelles. Le pilote d’équilibrage reste en pause et ne tient pas encore compte de la gratuité de la fouille. Aucun essai manuel du joueur n’est présumé. Le nom « Le Reliquaire » reste à confirmer pour la classe. Attendre la réception avant transfert sur main.
+
 ## 23 décembre 2026 · Réception de 3a.5c.1 sur main
 
 Après validation explicite du joueur, les 28 fichiers contrôlés sur la base `e3858ff` ont été transférés et comparés avant mise à jour du suivi. Le joueur valide aussi [les déblocages des trois classes](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2) et demande de lancer 3a.5c.2 avec les trois agents. Aucun essai manuel du joueur n’est présumé.
@@ -401,7 +422,7 @@ Sur la base `48f5ac4`, le développement de ce lot n’a pas commencé. Le dépa
 
 ## 21 décembre 2026 · Lot 2c.2d du Mage validé
 
-**Réception du joueur le 21 décembre 2026.** Après les contrôles des trois rôles sur la base documentaire `ea9c9f0`, le lot `2c2d-mage` a été clôturé. La livraison a été transférée sur `main` et les copies de travail ont été conservées. [Parcours de test](../../README.md#essayer-le-catalogue-du-mage).
+**Réception du joueur le 21 décembre 2026.** Après les contrôles des trois rôles sur la base documentaire `ea9c9f0`, le lot `2c2d-mage` a été clôturé. La livraison a été transférée sur `main` et les copies de travail ont été conservées. [Parcours de test](../../README.md#essayer-le-catalogue-du-reliquaire).
 
 - **Mage** — [29 modèles distribués](../../data/cards/mage_general_v1.json), dont 12 communes, 12 rares et 5 légendaires. Dualité, Surcharge, D20, accélérations et Pactes. Distorsion amplifie chaque incantation une fois. Mémoire exige une défausse non vide. Son bonus suit l’exemplaire même après défausse et remélange dans le tour. Le Grimoire laisse le deck permanent intact.
 - **Abbaye** — Les trois classes peuvent recevoir 30 PO et [Souvenir noyé](../../data/cards/curses_v1.json) à la stèle. Première pioche de chaque combat, −2 INT. Neutralisation pour 1 énergie. Le Catalyseur avance les sorts à chaque pioche effective. Les anciennes visites, les offres provisoires déjà payées et les trois départs sont conservés.
@@ -490,7 +511,7 @@ Suivre l’[ordre de réalisation](ROADMAP.md#ordre-de-réalisation). À chaque 
 | 2b.3 bis · Présentation du combat | Décor animé, cinq variantes du Guerrier, Guetteur, attaque, garde, blocage, blessure, critiques et fins de duel. | — | Deuxième tranche à réaliser après essai de la première. Interface, cartes et lisibilité des nombreux effets. |
 | 2b.4 · Guerrier et peuples | Neuf exemplaires de classe, une carte de peuple, pioche conditionnelle et sauvegarde des copies. | — | Évaluer l’intérêt de Frappe lourde face à deux Coups d’épée. |
 | 2b.4 bis · Caractéristiques dynamiques | [Sources, durées, Pactes, vols, échange et PV temporaires](MODIFIERS.md). Scénario isolé et reprise v2. | — | Évaluer les commandes et infobulles en jeu. Préciser les interactions de Vitalité et les échanges multiples. |
-| 2b.5 · Mage jouable | [Dix cartes, trois emplacements, Concentration](MAGE.md), cinq passifs, prévisions, animations, reprise et revanche. | — | Essayer les [graines du Mage](../../README.md#essayer-le-mage). |
+| 2b.5 · Mage jouable | [Dix cartes, trois emplacements, Concentration](MAGE.md), cinq passifs, prévisions, animations, reprise et revanche. | — | Essayer les [graines du Mage](../../README.md#essayer-le-reliquaire). |
 | 2b.6 · Pilleur de tombes | [Deck, critiques, Feinte, Contrat, bourse et quatre passifs](PILLEUR.md), reprise, historique et revanche. | — | Essayer les [graines du Pilleur](../../README.md#essayer-le-pilleur-de-tombes). Déterreur B intégré. Négociateur en attente du marchand. |
 | 2b.7 · Combats multiples | [Un à cinq ennemis](Veille-2b7.md), intentions, visée, reprise par acteur, primes et redirection. | — | Évaluer le [confort du ciblage](../../README.md#essayer-les-combats-multiples) et confirmer Feinte sur une zone. |
 | 2b.8 · Comportements et rencontres | [Trois prototypes, cinq compositions](Veille-2b8.md), intentions engagées, soins, Rage, transformation et reprise. | — | [Essais en jeu](../../README.md#essayer-les-rencontres), illustration des trois acteurs, réglages et limites d’apparition. |

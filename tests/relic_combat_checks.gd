@@ -160,6 +160,6 @@ static func treasure() -> bool:
 		var expected := base.duplicate()
 		for key in ["dexterity","luck"]: expected[key] += floori(gold / 100.0)
 		assert(f.stats() == expected and f._start.hero.stats == base)
-		# Le portefeuille d’un Mage est relu par Journey (voir fortune()).
+		# Le portefeuille d’un Reliquaire est relu par Journey (voir fortune()).
 		assert(battle(["dead_kings_treasure"],"combat",60,["watcher"],gold).stats() == expected)
 	return true

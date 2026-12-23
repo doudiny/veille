@@ -1,6 +1,8 @@
-# Veille · Mage
+# Veille · Reliquaire
 
-**Lot 2c.2d validé et jouable sur `main`** — le départ, les cinq passifs de peuple et le duel du Guetteur restent disponibles. Les nouvelles récompenses de l’abbaye utilisent [29 modèles généraux](../../data/cards/mage_general_v1.json). Cette fiche intègre [la v3](MAGE-v3.md), [les rares](Veille-Mage-Rares.md) et les [choix du joueur du 21 décembre 2026](DECISIONS.md#catalogue-du-mage). Pour essayer Mémoire ou le marché de la stèle, voir [le parcours en graine 2](../../README.md#essayer-le-catalogue-du-mage).
+Le 23 décembre 2026, le joueur a renommé le Mage **Reliquaire**. Les sauvegardes et les identifiants de classe, de cartes et de passifs gardent la clé `mage`. Depuis [3a.5c.2](Veille-3a5c2.md), 23 modèles sont accessibles au niveau 1, les 29 du catalogue initial au niveau 7 et 30 avec la maîtrise au niveau 10.
+
+**Lot 2c.2d validé et jouable sur `main`** — le départ, les cinq passifs de peuple et le duel du Guetteur restent disponibles. La première version des récompenses de l’abbaye utilise [29 modèles généraux](../../data/cards/mage_general_v1.json). Cette fiche intègre [la v3](MAGE-v3.md), [les rares](Veille-Mage-Rares.md) et les [choix du joueur du 21 décembre 2026](DECISIONS.md#catalogue-du-mage). Pour essayer Mémoire ou le marché de la stèle, voir [le parcours en graine 2](../../README.md#essayer-le-catalogue-du-reliquaire).
 
 ## Départ validé
 
@@ -19,9 +21,9 @@ Concentration améliorée avance une incantation de 1 et pioche 1 carte. À 15 I
 
 ### Références du moteur
 
-Le [catalogue du Mage](../../data/cards/prototype_v3.json) et son [deck](../../data/decks/prototype_v3.json) utilisent la révision 3 et la clé `prototype.mage`. Les modèles de départ sont `mage.projectile`, `mage.barrier`, `mage.word`, `mage.explosion` et `mage.focus`. La carte du peuple conserve son identifiant et sa définition de révision 2. Les coefficients utilisent les caractéristiques effectives et la partie entière. Les améliorations restent hors du duel.
+Le [catalogue du Reliquaire](../../data/cards/prototype_v3.json) et son [deck](../../data/decks/prototype_v3.json) utilisent la révision 3 et la clé `prototype.mage`. Les modèles de départ sont `mage.projectile`, `mage.barrier`, `mage.word`, `mage.explosion` et `mage.focus`. La carte du peuple conserve son identifiant et sa définition de révision 2. Les coefficients utilisent les caractéristiques effectives et la partie entière. Les améliorations restent hors du duel.
 
-Le [moteur](CARD_ENGINE.md) sépare les exemplaires et les définitions. Les règles de pioche, de critique et de statut du Guerrier restent communes. Le [composant de présentation](../../src/duel_stage.gd) sélectionne le Mage C2 existant et présente l’impact différé après l’attaque ennemie. Voir les [essais reproductibles](../../README.md#essayer-le-mage).
+Le [moteur](CARD_ENGINE.md) sépare les exemplaires et les définitions. Les règles de pioche, de critique et de statut du Guerrier restent communes. Le [composant de présentation](../../src/duel_stage.gd) sélectionne le Reliquaire C2 existant et présente l’impact différé après l’attaque ennemie. Voir les [essais reproductibles](../../README.md#essayer-le-reliquaire).
 
 ### Magie
 
@@ -62,7 +64,7 @@ Le principe des sorts interdits est validé. Conserver les exemples suivants à 
 
 Geste vif et Voix du caveau conservent leurs clés historiques `mage.c03` et `mage.c11`. Réserver `mage.c01` à Éclat d’obsidienne, `mage.r05` à Présage et `mage.l03` à l’ancienne légendaire Le dernier mot. Résonance utilise `mage.c13`. Le sort interdit Le Dernier Mot a une autre fonction. `mage.r08` désignait Rituel interdit, désormais Rituel du sang. Les numéros des rares indiquent seulement l’ordre de lecture.
 
-29 récompenses générales, 30 cartes de spécialisation, 5 modèles de départ et 3 sorts interdits donnent 67 modèles propres au Mage. Les cartes de peuple et les Pactes neutres sont séparés. Ne pas réattribuer un identifiant utilisé dans une sauvegarde. Les valeurs de forge sont des cibles de test. Les intentions cachées restent suspendues.
+29 récompenses générales, 30 cartes de spécialisation, 5 modèles de départ et 3 sorts interdits donnent 67 modèles propres au Reliquaire. Les cartes de peuple et les Pactes neutres sont séparés. Ne pas réattribuer un identifiant utilisé dans une sauvegarde. Les valeurs de forge sont des cibles de test. Les intentions cachées restent suspendues.
 
 ### 12 communes
 
@@ -127,7 +129,7 @@ Les cinq cartes ci-dessous sont retenues ensemble. Grimoire vivant appartient au
 | Cathédrale de chair · `mage.l02` | 2 | Pacte. Au premier sacrifice de PV de chaque tour, gagne 50 % de ta VIT en armure. | Coût 1 |
 | Mains de l’horloger · `mage.l04` | 2 | Pacte. Avance de 1 la première incantation lancée chaque tour. | Coût 1 |
 | Voix du roi mort · `mage.l05` | 2 | Surcharge. Un coup de 2 × CHA. Faiblesse 1 tour si la cible survit. | +6 dégâts |
-| Grimoire vivant · `mage.l06` | 2 | Pacte. Au début de chaque tour, ajoute en main une carte générale aléatoire du Mage hors Grimoire. Elle coûte 1 de moins, minimum 0, et gagne Épuisement. Elle disparaît après le combat. | Choisis parmi deux |
+| Grimoire vivant · `mage.l06` | 2 | Pacte. Au début de chaque tour, ajoute en main une carte générale aléatoire du Reliquaire hors Grimoire. Elle coûte 1 de moins, minimum 0, et gagne Épuisement. Elle disparaît après le combat. | Choisis parmi deux |
 
 ### Contrôles du catalogue
 
@@ -171,7 +173,7 @@ Après une victoire offrant des cartes, proposer trois choix, avec une seule pri
 
 **Dernières volontés** — débloque les cadavres et Fouiller. Une fois par tour, consommer 1 cadavre sans dépense d’énergie pour avancer une incantation de 1. Fouiller coûte 1 énergie et crée 1 cadavre une fois par tour à réserve vide, même contre un boss seul. Ressource réservée au Pilleur et au Nécromancien, perdue en fin de combat. Les invocations mortes ne fournissent aucun cadavre. Grimoire d’os et lueurs vertes.
 
-Deux invocations simultanées au maximum. Elles ont des PV et une attaque, sans caractéristiques. Elles agissent en fin de tour du joueur, par ordre d’arrivée, contre un ennemi vivant aléatoire sauf indication. Afficher les cibles ennemies. Si une invocation ciblée disparaît avant l’action, l’ennemi choisit une nouvelle cible valide selon sa règle habituelle. Si seul le Mage reste, il est visé. Actualiser l’intention dès le changement et conserver la cible après reprise. Ne pas retirer deux fois les ressources.
+Deux invocations simultanées au maximum. Elles ont des PV et une attaque, sans caractéristiques. Elles agissent en fin de tour du joueur, par ordre d’arrivée, contre un ennemi vivant aléatoire sauf indication. Afficher les cibles ennemies. Si une invocation ciblée disparaît avant l’action, l’ennemi choisit une nouvelle cible valide selon sa règle habituelle. Si seul le Reliquaire reste, il est visé. Actualiser l’intention dès le changement et conserver la cible après reprise. Ne pas retirer deux fois les ressources.
 
 | Carte | Coût | Effet | Forge |
 |---|---:|---|---|
@@ -186,11 +188,11 @@ Deux invocations simultanées au maximum. Elles ont des PV et une attaque, sans 
 | Abomination | 3 | Consomme tous les cadavres, minimum 2, sans plafond. Invoque une créature avec 8 PV et 3 dégâts par cadavre. Épuisement. | 10 PV et 4 dégâts par cadavre |
 | Le Roi sans tombe | 2 | Pacte. À la première mort d’une invocation alliée chaque tour, sacrifice inclus, invoque gratuitement un Soldat oublié. | Soldat amélioré |
 
-**Soutien des invocations** — principe validé. Variantes de forge à tester en remplacement du gain d’armure supplémentaire de chaque carte, une seule amélioration par carte. Appel du caveau conserve ses 4 armure et soigne une invocation de 5 PV sans dépasser son maximum. Rempart conserve sa base de 5 et son option VIT, et accorde 6 armure à une invocation jusqu’au prochain tour du Mage. Les deux restent jouables sans invocation. Ces variantes sont des propositions.
+**Soutien des invocations** — principe validé. Variantes de forge à tester en remplacement du gain d’armure supplémentaire de chaque carte, une seule amélioration par carte. Appel du caveau conserve ses 4 armure et soigne une invocation de 5 PV sans dépasser son maximum. Rempart conserve sa base de 5 et son option VIT, et accorde 6 armure à une invocation jusqu’au prochain tour du Reliquaire. Les deux restent jouables sans invocation. Ces variantes sont des propositions.
 
 ### Illusionniste
 
-**Double de brume** — un leurre au début du combat, puis un après chaque troisième incantation lancée. Remettre le compteur à zéro même si un leurre existe déjà. Un seul leurre persistant. Il intercepte entièrement le premier coup reçu et ses malus associés avant l’armure. Aucun excédent ne touche le Mage. Les coups suivants passent. Le poison périodique et les sacrifices ignorent le leurre. Montrer un double spectral qui se brise à l’impact.
+**Double de brume** — un leurre au début du combat, puis un après chaque troisième incantation lancée. Remettre le compteur à zéro même si un leurre existe déjà. Un seul leurre persistant. Il intercepte entièrement le premier coup reçu et ses malus associés avant l’armure. Aucun excédent ne touche le Reliquaire. Les coups suivants passent. Le poison périodique et les sacrifices ignorent le leurre. Montrer un double spectral qui se brise à l’impact.
 
 | Carte | Coût | Effet | Forge |
 |---|---:|---|---|

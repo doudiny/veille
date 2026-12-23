@@ -1,7 +1,7 @@
 extends "res://tests/map_visuals.gd"
 
 const Cases = preload("res://tests/progression_checks.gd")
-const NAMES = {"warrior":"Guerrier","mage":"Mage","rogue":"Pilleur"}
+const NAMES = {"warrior":"Guerrier","mage":"Reliquaire","rogue":"Pilleur"}
 
 func _initialize() -> void:
 	if not OS.is_debug_build() or not windowed or "--test-profile" not in OS.get_cmdline_user_args():
@@ -117,9 +117,9 @@ func summary(key: String, before: int, after: int, gained: int, opened := "") ->
 		assert(entry.experience.unlocked.is_empty())
 	var next := content(panel,"XPNext")
 	if not Cases.XP.status(scene.book.profile,"mage").unlocked:
-		assert("Mage" in next and "Guerrier" in next)
+		assert("Reliquaire" in next and "Guerrier" in next)
 	elif not Cases.XP.status(scene.book.profile,"rogue").unlocked:
-		assert("Pilleur" in next and "Mage" in next)
+		assert("Pilleur" in next and "Reliquaire" in next)
 	assert(scene.book.active.is_empty() and scene.book.history.back().experience.gained == gained)
 	var fixed: Dictionary = scene.book.document().duplicate(true)
 	assert(scene.store.load_profile().document() == fixed and not scene.store.locked)
@@ -196,7 +196,7 @@ func defeat() -> bool:
 		while scene.combat.formation.phase and scene.combat.outcome == Tests.C.Outcome.ACTIVE and timer.time_left > 0:
 			await process_frame
 		if scene.combat.outcome == Tests.C.Outcome.DEFEAT: break
-	assert(await summary("mage",95,100,5,"Mage"))
+	assert(await summary("mage",95,100,5,"Reliquaire"))
 	assert(scene.page.has_node("CombatResult") and scene.book.profile.deaths == 2)
 	await click("Retour aux profils")
 	await layout()

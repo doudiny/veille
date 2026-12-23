@@ -86,6 +86,6 @@ func check() -> void:
 		if windowed: root.size = size
 		await choices()
 		await bargain()
-		print("OK / Mage 2c.2d ",size," · Dualité, annulation, Mémoire, neutralisation, stèle et reprise")
+		print("OK / Reliquaire 2c.2d ",size," · Dualité, annulation, Mémoire, neutralisation, stèle et reprise")
 		if not windowed: break
 	quit()

@@ -91,6 +91,7 @@ func resume(scenario := {}) -> Dictionary:
 	var run := Rules.start(seed_value, hero, artifact)
 	# L’absence d’identifiant dans une ancienne incarnation vaut absence de passif.
 	run.passive_id = entry.get("passive_id", "")
+	if entry.has("content"): run.content = entry.content.duplicate(true)
 	if active.has("journey"):
 		if active.journey.mode != "combat":
 			return {"run":run,"combat":null}
@@ -102,6 +103,10 @@ func resume(scenario := {}) -> Dictionary:
 		start.room_kind = active.journey.world.rooms[active.journey.path.back()].kind
 	_fight = Combat.new(start, seed_value, active.deck, scenario)
 	_fight.restore(active.combat, entry.metrics)
+	# Remise périmée des anciennes transitions. Préserver le document lu.
+	if not entry.has("content") and entry.get("passive_id") == "mage.goblin" \
+			and _fight.formation.phase and _fight.effects.discounted in _fight.discard:
+		_fight.effects.discounted = null
 	if active.has("journey"): _fight.gold = active.journey.gold
 	test_mode = false
 	return {"run": run, "combat": _fight}
@@ -157,6 +162,10 @@ func _finish(result: String, cause := "") -> bool:
 	entry.result = result
 	entry.death_cause = cause
 	# Le reçu, le cumul et la fermeture appartiennent au même document.
+	# Une aventure 3a.5c.1 reprise conserve ses anciens tirages, mais
+	# rend compte des paliers franchis à sa clôture dans cette version.
+	if entry.get("progression", false) and not entry.get("custom_seed", false) and not entry.has("content"):
+		entry.unlock_version = Progression.Unlocks.VERSION
 	var receipt := Progression.report(profile, entry)
 	if not receipt.is_empty():
 		entry.experience = receipt

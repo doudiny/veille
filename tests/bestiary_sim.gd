@@ -4,7 +4,7 @@ const Q = preload("res://tests/bestiary_checks.gd")
 const C = Q.C
 const N = 100
 const TURN_LIMIT = 50
-const CLASSES = ["Pilleur","Mage","Guerrier"]
+const CLASSES = ["Pilleur","Reliquaire","Guerrier"]
 
 # Profils tirés par le jeu, pleine vie, Cloche fendue, dix cartes initiales.
 # Le pilote voit les intentions et sa main. Aucune lecture de la pioche ou des tirages futurs.

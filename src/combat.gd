@@ -77,10 +77,15 @@ var mage := preload("res://src/mage_state.gd").new()
 var casting := preload("res://src/incantations.gd").new()
 var modifiers := preload("res://src/stat_modifiers.gd").new()
 
-func base_stats(life := -1, maximum := -1) -> Dictionary:
-	var base: Dictionary = Relics.with_treasure(_start.hero.stats, relics, gold)
+func base_stats(life := -1, maximum := -1, consuming := false) -> Dictionary:
+	# Une consommation est payée avant les dégâts. Projeter aussi un éventuel
+	# franchissement de palier du Trésor, sans toucher au solde ni aux usages.
+	var balance := gold + (relic_state.corpse_gold(relics) if consuming else 0)
+	var base: Dictionary = Relics.with_treasure(_start.hero.stats, relics, balance)
 	if deck.deck_id == Catalog.ROGUE_DECK:
-		return RogueEffects.adjusted_stats(self, base, life, maximum)
+		if outcome == Outcome.ACTIVE: base.dexterity += relic_state.needle_dex
+		if consuming: base.dexterity += relic_state.corpse_dex(relics)
+		return RogueEffects.adjusted_stats(self, base, life, maximum, balance)
 	return base
 
 func stats() -> Dictionary:
@@ -89,13 +94,19 @@ func stats() -> Dictionary:
 func show_fouille() -> bool:
 	return RogueActions.show_fouille(self)
 
+func dig_cost() -> int:
+	return 0 if RelicState.SHOVEL in relics else 1
+
 func can_fouille() -> bool:
-	return RogueActions.ready(self) and choice.is_empty() and not rogue.searched and rogue.corpses == 0 and energy > 0 and show_fouille()
+	return RogueActions.ready(self) and choice.is_empty() and not rogue.searched and rogue.corpses == 0 and energy >= dig_cost() and show_fouille()
 
 func fouille() -> bool:
 	if not can_fouille(): return false
-	energy -= 1
-	if relic_state.meter != null: relic_state.meter.paid(energy)
+	var cost := dig_cost()
+	energy -= cost
+	if relic_state.meter != null:
+		if cost == 0: relic_state.meter.grant(RelicState.SHOVEL, 1)
+		relic_state.meter.paid(energy)
 	rogue.searched = true
 	rogue.corpses += 1
 	resolved_hits.clear()
@@ -167,6 +178,7 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 	else:
 		deck = saved_deck.duplicate(true)
 	catalog = Catalog.for_combat(catalog)
+	catalog = preload("res://src/class_unlocks.gd").apply_to(catalog, departure.get("content", {}))
 	_start = departure.duplicate(true)
 	modifiers.restore(departure.get("run_modifiers", catalog.get("run_modifiers", {})))
 	if departure.has("passive_id"):
@@ -192,7 +204,7 @@ func restart(initial := false, observer = null) -> void:
 	rogue = Rogue.fresh()
 	choice.clear()
 	mage.restore(_seed, {})
-	casting.restore({})
+	casting.restore({"relics":relics})
 	effects = Effects.new(Passives.catalog().get(passive_id, {}))
 	gold = _start.get("gold", effects.starting_gold())
 	bounty_gold = 0
@@ -253,6 +265,14 @@ func _shuffle() -> void:
 
 func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 	turn += 1
+	# Le Poison de début de tour a déjà été résolu. Chaque exemplaire épuise
+	# sa propre réaction, avant la conservation ou la perte de l’armure.
+	if remaining_block > 0 and not effects.reactions.is_empty():
+		for item in effects.reactions.duplicate():
+			if item.mode == "siege":
+				effects.reactions.erase(item)
+				retaliation_wave(remaining_block * item.amount, item.card)
+				if outcome != Outcome.ACTIVE: return
 	if deck.deck_id == Catalog.ROGUE_DECK: RogueEffects.begin(self)
 	mage.launched = false
 	mage.grimoire(deck, catalog, hand, effects.total("grimoire"))
@@ -383,7 +403,7 @@ func plan_instance(model: Dictionary, card: int, resolving := false, target := "
 	var spell := casting.find(card)
 	var item := Instance.find(deck, card)
 	var context := {
-		"cost":_base_cost(model, card), "energy":energy, "pending":casting.entries.size(),
+		"cost":_base_cost(model, card), "energy":energy, "pending":casting.entries.size() - int(not spell.is_empty()),
 		"exhaust":item.get("temporary", false) or card in mage.memory or spell.get("exhaust", false),
 		"amplified":spell.get("amplified", false)
 	}
@@ -402,7 +422,10 @@ func plan_instance(model: Dictionary, card: int, resolving := false, target := "
 				if op.op == "break_block" and op.value.base >= unit.block:
 					states = states.duplicate(true)
 					_apply_breach(unit,states)
-	var plan := Resolver.plan(model, stats(), block, effects, player_statuses, states,
+	var consuming: bool = model.has("consumption") and rogue.corpses > 0 \
+		and RogueActions.Plan.consumption(model, rogue.corpses, selected) > 0
+	var projected_stats := modifiers.effective(base_stats(-1, -1, true)) if consuming else stats()
+	var plan := Resolver.plan(model, projected_stats, block, effects, player_statuses, states,
 		not casting.entries.is_empty(), card, resolving,
 		group and formation.units.any(func(u): return u.hp > 0 and u.statuses.has("weakness")),context)
 	if plan.has("delay"):
@@ -411,7 +434,7 @@ func plan_instance(model: Dictionary, card: int, resolving := false, target := "
 			plan.cast_delay = spell.get("remaining", plan.delay)
 		else:
 			plan.cast_delay = maxi(0, plan.delay - (0 if mage.launched else effects.total("clock")))
-	if not relics.is_empty(): relic_state.preview(self,plan,target)
+	if not relics.is_empty(): relic_state.preview(self,plan,target,resolving)
 	# Une incantation appartient au rang de son lancement, même après reciblage.
 	var charged: bool = spell.get("bronze", false) if resolving else bronze_attacks == 2
 	if plan.attack and charged and Relics.BRONZE in relics:
@@ -529,6 +552,8 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 	if RelicState.MISSAL in relics: relic_state.played = mini(3,relic_state.played+1)
 	if effect.attack and Relics.BRONZE in relics:
 		bronze_attacks = mini(3, bronze_attacks + 1)
+	if not relics.is_empty():
+		gain_block(relic_state.played_block(self, effect, true))
 	effects.on_card_played(effect.attack, cost, card)
 	if group:
 		formation.remember("card")
@@ -917,11 +942,28 @@ func _start_phase(target: String, states: Dictionary) -> bool:
 	Statuses.expire(states, "after_poison", hold)
 	return true
 
+# Les dégâts déclenchés ne jouent aucune attaque et ne consomment pas ses bonus.
+func retaliate(amount: int, card: int, wave := false) -> void:
+	var damage := Statuses.damage(amount, Statuses.RETALIATION, {}, enemy_statuses)
+	_hit(Statuses.ENEMY, damage, Statuses.RETALIATION, Statuses.PLAYER, card, true, wave)
+	last_damage.critical = false
+	if group: last_damage.target_id = focus.id
+	resolved_hits.append(last_damage)
+
+func retaliation_wave(amount: int, card: int) -> void:
+	if not group:
+		retaliate(amount, card)
+		return
+	for id in living_targets():
+		focus = formation.find(id)
+		retaliate(amount, card, true)
+	_close_wave()
+
 func _respond(total: int, absorbed: int, loss: int) -> void:
-	if outcome != Outcome.ACTIVE or effects.reactions.is_empty(): return
-	for hit in effects.respond(total,absorbed,loss,enemy_statuses):
+	if outcome != Outcome.ACTIVE: return
+	for hit in relic_state.respond(effects,relics,total,absorbed,loss,enemy_statuses):
 		if outcome != Outcome.ACTIVE or enemy_hp <= 0: break
-		_hit(Statuses.ENEMY,hit.amount,Statuses.RETALIATION,Statuses.PLAYER,hit.card,true)
+		_hit(Statuses.ENEMY,hit.amount,hit.get("kind",Statuses.RETALIATION),Statuses.PLAYER,hit.card,true)
 		last_damage.critical = false
 		if group: last_damage.target_id = focus.id
 		resolved_hits.append(last_damage)
@@ -944,8 +986,7 @@ func end_turn() -> bool:
 		gain_block(5)
 	discard.append_array(hand)
 	hand.clear()
-	if Formation.Encounters.finals.groups.has(formation.encounter):
-		effects.discounted = null
+	effects.discounted = null
 	Statuses.expire(player_statuses, "action_end")
 	if deck.deck_id == Catalog.ROGUE_DECK:
 		RogueEffects.end_player(self)

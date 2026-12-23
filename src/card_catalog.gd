@@ -13,10 +13,11 @@ const COMBAT_CURSES := ROGUE_CURSES + ENEMY_CURSES
 const ROGUE_RANKS := {
 	"common":"c01 c02 c03 c04 c05 c13 c07 c08 c09 c10 c11 c14 c15 c16 c17 c18",
 	"rare":"l04 r09 r10 r11 r12 r13 c06 r14 r15 r16 r04 r17 r18 r19 r20 r21",
-	"legendary":"l05 l06 l07 l08 l09"
+	"legendary":"l05 l06 l07 l08 l09 l10"
 }
 const ROGUE_PACTS := {"l04":"ledger","r09":"wealth","r10":"interest","r11":"purse",
 	"r13":"reflex","r18":"overdue","r20":"cornered","l05":"last_contract","l08":"fate"}
+const MASTERY := {"warrior":"warrior.l05","mage":"mage.l07","rogue":"rogue.l10"}
 const DECK_CLASSES = {DECK_ID:"warrior", MAGE_DECK:"mage", ROGUE_DECK:"rogue"}
 static var _cache := {}
 
@@ -95,6 +96,12 @@ static func revision(version: int) -> Dictionary:
 		push_error("prototype_v%d.json — %s" % [version, result.error])
 		return {}
 	if version in [2, MAGE_VERSION, ROGUE_VERSION]:
+		# La révision historique garde ses modèles et sa liste de tirage. Seul
+		# un départ ayant acquis la maîtrise rend cette carte éligible.
+		result.mastery = _mastery(DECK_CLASSES[deck_id])
+		if result.mastery.is_empty() or result.models.has(result.mastery.id):
+			push_error("Catalogue de maîtrise invalide · " + deck_id)
+			return {}
 		result.general = []
 		var counts := {"common":0, "rare":0, "legendary":0}
 		for item in general:
@@ -105,7 +112,7 @@ static func revision(version: int) -> Dictionary:
 			counts[model.rarity] += 1
 			result.general.append(model)
 		if version == MAGE_VERSION and counts != {"common":12, "rare":12, "legendary":5}:
-			push_error("Répartition des cartes générales du Mage invalide")
+			push_error("Répartition des cartes générales du Reliquaire invalide")
 			return {}
 		if version == ROGUE_VERSION and counts != {"common":16, "rare":16, "legendary":5}:
 			push_error("Répartition des cartes générales du Pilleur invalide")
@@ -121,6 +128,29 @@ static func revision(version: int) -> Dictionary:
 	_freeze(result)
 	_cache[version] = result
 	return result
+
+static func _mastery(class_id: String) -> Dictionary:
+	var doc = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/mastery_v1.json"))
+	if not _fields(doc, ["schema_version","cards"]) or doc.schema_version != 1 \
+			or not doc.cards is Array or doc.cards.size() != MASTERY.size():
+		return {}
+	var models := {}
+	for card in doc.cards:
+		if not card is Dictionary or not MASTERY.has(card.get("class_id")) or models.has(card.class_id):
+			return {}
+		if card.get("id") != MASTERY[card.class_id] or card.get("rarity") != "legendary" \
+				or card.get("keywords") != ["exhaust"] or not _card_error(card).is_empty():
+			return {}
+		var ops: Array = card.effects.map(func(step): return step.op)
+		match card.class_id:
+			"warrior":
+				if card.type != "defense" or card.has("delay") or ops != ["gain_block","reaction"]: return {}
+			"mage":
+				if not card.has("delay") or card.target != "all_enemies" or ops != ["damage","damage"]: return {}
+			"rogue":
+				if card.has("delay") or card.target != "all_enemies" or ops != ["damage"]: return {}
+		models[card.class_id] = card
+	return models[class_id]
 
 static func for_combat(catalog: Dictionary) -> Dictionary:
 	var version: int = catalog.get("version",0)
@@ -180,7 +210,7 @@ static func _rogue_error(card: Dictionary) -> String:
 			return "pact.trigger"
 		if (card.pact.get("mode") == "unique") != (key in ["r10","l05","l08"]): return "pact.mode"
 	if card.has("gold_cost") != (key in ["c05","c13","c06","r14"]): return "gold_cost"
-	if card.has("payout") != (key == "c05"): return "payout"
+	if card.has("payout") != (key in ["c05","l10"]): return "payout"
 	for field in ["gold_cost","payout"]:
 		if card.has(field) and not _number(card,field,1): return field
 	var dice := {"c07":"damage","c08":"block","r04":"threshold"}
@@ -227,7 +257,7 @@ static func _card_error(card: Dictionary) -> String:
 		elif card.cost != 1 or card.get("keywords") != ["exhaust"] or card.effects[0].get("op") != "neutralize": return "curse.neutralize"
 	for flag in ["die","critical_advance","overload","duality","pending_bonus","paid_bonus"]:
 		if card.has(flag) and not mage:
-			return "extension du Mage"
+			return "extension du Reliquaire"
 	for flag in ["die","critical_advance","overload"]:
 		if card.has(flag) and (card[flag] != true or card.type != "attack"):
 			return flag
@@ -306,6 +336,9 @@ static func _card_error(card: Dictionary) -> String:
 		elif effect is Dictionary and effect.get("op") == "damage":
 			var extras := ["unarmored_bonus","kill_energy","double_if"]
 			if rogue: extras.append_array(["gold_step","high","steal"])
+			if card.id == MASTERY.mage and i == 1:
+				if effect.get("when") != "another_pending": return "damage.when"
+				extras.append("when")
 			if not _fields(effect, ["op", "value"], extras):
 				return "effects[%d].damage" % i
 			if effect.has("kill_energy") and not _number(effect,"kill_energy",1): return "kill_energy"
@@ -327,7 +360,11 @@ static func _card_error(card: Dictionary) -> String:
 		elif effect.op in ["sacrifice","energy","attack_boost","reaction"]:
 			has_support = true
 			if effect.op == "reaction":
-				if not _fields(effect,["op","value","mode"]) or effect.mode not in ["next","wounded","each","reflect","blocked_draw"]: return "reaction"
+				if not _fields(effect,["op","value","mode"]): return "reaction"
+				if card.id == MASTERY.warrior:
+					if effect.mode != "siege": return "reaction.mode"
+				elif effect.mode not in ["next","wounded","each","reflect","blocked_draw"]:
+					return "reaction.mode"
 			elif effect.op == "attack_boost":
 				if not _fields(effect,["op","value","charges"]) or not _number(effect,"charges",1): return "charges"
 			elif not _fields(effect,["op","value"]): return effect.op

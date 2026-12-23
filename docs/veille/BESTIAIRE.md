@@ -34,7 +34,7 @@ Le 22 décembre 2026, le joueur valide les [six arbitrages de conception](DECISI
 
 **Vols.** Le Copiste, le Dévoreur et le Raturier visent la caractéristique effective la plus élevée au moment de chaque vol. En cas d’égalité, tirer parmi les ex æquo de façon reproductible à partir de la graine. Plusieurs voleurs peuvent agir indépendamment. À la mort de l’un, restituer immédiatement ses seuls prélèvements. Chaque point de Vitalité volé réduit les PV maximum de 2. Plafonner les PV actuels sans toucher aux réserves temporaires. Rétablir le maximum sans soigner à la restitution. Voir les [règles de restitution](MODIFIERS.md#vol-échange-et-pv).
 
-**Malédiction du Confesseur et du Scribe.** **Culpabilité** (Malédiction temporaire, 1 énergie pour l’épuiser) fait perdre 3 PV par exemplaire encore en main en fin de tour, en ignorant l’armure. Une défausse volontaire avant le contrôle de fin de tour évite la perte pour cet exemplaire. La carte suit les interactions habituelles du Mage avec les Malédictions et disparaît à la fin du combat.
+**Malédiction du Confesseur et du Scribe.** **Culpabilité** (Malédiction temporaire, 1 énergie pour l’épuiser) fait perdre 3 PV par exemplaire encore en main en fin de tour, en ignorant l’armure. Une défausse volontaire avant le contrôle de fin de tour évite la perte pour cet exemplaire. La carte suit les interactions habituelles du Reliquaire avec les Malédictions et disparaît à la fin du combat.
 
 ## Ennemis ordinaires
 
@@ -171,7 +171,7 @@ Le joueur peut **quitter le confessionnal** librement, sans test ni effet. Pour 
 | Classe imitée | Attaque | Effet |
 |---|---|---|
 | Guerrier | Force empruntée | Inflige 12 dégâts et gagne 6 armure. |
-| Mage | Savoir emprunté | Inflige 5 impacts de 3 dégâts chacun. |
+| Reliquaire | Savoir emprunté | Inflige 5 impacts de 3 dégâts chacun. |
 | Pilleur de tombes | Larcin emprunté | Inflige 9 dégâts. Si le joueur perd au moins 1 PV réel, dérobe jusqu’à 10 PO disponibles. |
 
 **Or dérobé.** Afficher le montant possible dans l’intention avec une bourse. L’armure et les PV temporaires peuvent empêcher le vol. Chaque attaque qui entame les PV réels peut prélever de nouveau, sans rendre le solde négatif. Les sommes retenues par le Frère sont indisponibles pour l’Avarice et les mises. À sa mort, les restituer intégralement une seule fois, séparément du butin.

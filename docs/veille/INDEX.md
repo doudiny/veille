@@ -2,6 +2,8 @@
 
 ## Reprendre une session
 
+**Validé et intégré sur `main`** · [Contenus par niveau, lot 3a.5c.2](Veille-3a5c2.md). Le [Reliquaire](MAGE.md) est le nouveau nom du Mage. Le [lot 3a.6a](ROADMAP.md#3a6a--artefacts) reste en conception. Pour les contrôles et les limites de la livraison, consulter [le suivi](PROGRESS.md).
+
 **Validé et intégré sur `main`** · [Expérience de classe, lot 3a.5c.1](Veille-3a5c1.md). Le joueur a validé [l’ordre des lots jusqu’à 3d](ROADMAP.md#ordre-de-réalisation). Le barème et les déblocages rapides sont validés. Un abandon conserve l’XP gagnée.
 
 Le [lot 3a.5b.2b](Veille-3a5b2b.md) est intégré sur `main` en v8. Il rassemble les réglages des finales, des élites et les décisions du pilote. Le [diagnostic des combats longs](PILLEUR-COMBATS.md#cinq-décisions-validées) précise les cinq arbitrages sur le Pilleur.
@@ -15,7 +17,7 @@ Le [lot 3a.5b.2b](Veille-3a5b2b.md) est intégré sur `main` en v8. Il rassemble
 
 Le [compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée) a fait l’objet d’un essai isolé. Les décisions du [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau) et du [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservent les combats actuels. Les [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) et la [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone) sont intégrés. La [visibilité à quatre étapes](ELITES-DECISIONS.md#trois-ou-quatre-étapes-visibles) reste à venir. Le [diagnostic du Pilleur en combat long](PILLEUR-COMBATS.md) distingue l’ordre de ciblage, les ressources et les occasions de conclure.
 
-[XP de classe entre les traversées](ROADMAP.md#xp-de-classe-entre-les-traversées) distingue les responsabilités des lots 3a.5c.1, 3a.5c.2 et 4. Les [déblocages des trois classes](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2) sont validés pour le développement de 3a.5c.2.
+[XP de classe entre les traversées](ROADMAP.md#xp-de-classe-entre-les-traversées) distingue les responsabilités des lots 3a.5c.1, 3a.5c.2 et 4. Les [déblocages des trois classes](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2) sont intégrés avec 3a.5c.2.
 
 [Courbe des rencontres · 3a.5b.2a validée sur main](EXPLORATION.md#courbe-des-rencontres-3a5b2a) détaille les sept choix de distribution validés. Voir les [mesures comparées des cartes v6 et v7](COURBE-3a5b2a.md).
 
@@ -44,13 +46,13 @@ Le [compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée)
 | Question | Référence et contrôle |
 |---|---|
 | Quelles décisions sont déjà jouables et lesquelles restent à développer ? | [Inventaire par domaine](INVENTAIRE.md), avec preuves, limites du prototype et vérifications à prévoir. Voir aussi les [arbitrages ouverts](DECISIONS.md#arbitrages-encore-ouverts). |
-| Quelle liste de récompenses du Mage fait foi ? | [Choix du 21 décembre](DECISIONS.md#catalogue-du-mage), [29 modèles](MAGE.md#suite-de-la-conception) et [règles des rares](MAGE.md#règles-des-rares-du-lot-2c2d). Les pièces originales ci-dessous conservent les variantes antérieures. |
+| Quelle liste de récompenses du Reliquaire fait foi ? | [Choix du 21 décembre](DECISIONS.md#catalogue-du-mage), [29 modèles](MAGE.md#suite-de-la-conception) et [règles des rares](MAGE.md#règles-des-rares-du-lot-2c2d). Les pièces originales ci-dessous conservent les variantes antérieures. |
 | Pourquoi l’âme change-t-elle de corps ? | [Univers et déblocages](UNIVERS.md), [peuples](../../data/races.json), [passifs](PASSIFS.md), [chronique](../../src/chronicle.gd) |
-| Que contient le départ ? | [Guerrier](GUERRIER.md), [Mage](MAGE.md), [Pilleur](PILLEUR.md). Comparer les decks [v2](../../data/decks/prototype_v2.json), [v3](../../data/decks/prototype_v3.json) et [v4](../../data/decks/prototype_v4.json) aux modèles. Les valeurs de forge restent des cibles de conception. |
+| Que contient le départ ? | [Guerrier](GUERRIER.md), [Reliquaire](MAGE.md), [Pilleur](PILLEUR.md). Comparer les decks [v2](../../data/decks/prototype_v2.json), [v3](../../data/decks/prototype_v3.json) et [v4](../../data/decks/prototype_v4.json) aux modèles. Les valeurs de forge restent des cibles de conception. |
 | Quels adversaires ont été conçus et lesquels sont jouables ? | [Bestiaire du monde 1](BESTIAIRE.md), [23 combats de test](../../README.md#essayer-le-bestiaire) et [planches des gestes](../../tests/bestiary_motion.gd). |
 | Comment résoudre une action ? | [Combat](COMBAT.md), [statuts](STATUSES.md), [critiques, Épuisement et Pactes](POWERS.md), [caractéristiques dynamiques](MODIFIERS.md), [moteur de cartes et piles](CARD_ENGINE.md) |
 | Comment conserver une partie ? | [Architecture](ARCHITECTURE.md), [stockage](../../src/profile_store.gd), [reprise](../../tests/save_checks.gd), [duels historiques](../../tests/duel_regression_checks.gd) |
-| Comment explorer et gagner des cartes ? | [Abbaye](EXPLORATION.md), [récompenses](REWARDS.md), catalogues généraux du [Guerrier](../../data/cards/warrior_general_v1.json) et du [Mage](../../data/cards/mage_general_v1.json). Pour la forge, les reliques, les fragments, les voies et les souvenirs, consulter la [progression v9](ROADMAP.md#règles-de-progression--version-9). |
+| Comment explorer et gagner des cartes ? | [Abbaye](EXPLORATION.md), [récompenses](REWARDS.md), catalogues généraux du [Guerrier](../../data/cards/warrior_general_v1.json) et du [Reliquaire](../../data/cards/mage_general_v1.json). Pour la forge, les reliques, les fragments, les voies et les souvenirs, consulter la [progression v9](ROADMAP.md#règles-de-progression--version-9). |
 | Comment intégrer les illustrations ? | [Cartes du Reliquaire](ART_DIRECTION.md#cartes-du-reliquaire), [carte de l’abbaye](Veille-2c1-bis.md), [test des acteurs](../../tests/art_enemies/integration.gd) |
 
 ## Transmission du 21 décembre 2026

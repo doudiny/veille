@@ -2,9 +2,10 @@ extends Control
 
 # Le reçu de l’incarnation reste la seule source des gains, y compris en relecture.
 const Progression = preload("res://src/class_progression.gd")
+const Gallery = preload("res://src/unlock_view.gd")
 const TITLE = preload("res://veille_visuals/Lora_700Bold.ttf")
 const ABBEY = preload("res://veille_visuals/abbey.png")
-const NAMES = {"warrior":"Guerrier", "mage":"Mage", "rogue":"Pilleur de tombes"}
+const NAMES = {"warrior":"Guerrier", "mage":"Reliquaire", "rogue":"Pilleur de tombes"}
 const RESULTS = {"death":"Mort définitive", "abandoned":"Abandon", "world_test":"Abbaye traversée"}
 const IVORY = Color("f4efdd")
 const GOLD = Color("f1ca82")
@@ -26,6 +27,7 @@ var milestones: Label
 var unlock: Label
 var cap_notice: Label
 var first_level: int
+var gallery: Gallery
 
 static func _label(parent: Control, key: String, value: String, rect: Rect2, px: int, tint: Color,
 		serif := false, align := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
@@ -106,14 +108,19 @@ func open(ui, entry: Dictionary, back: Callable) -> void:
 	ui.page.add_child(self)
 	var receipt: Dictionary = entry.experience
 	var role: String = receipt.class_id
-	var actor := Portrait.new()
-	actor.name = "Incarnation"
-	add_child(actor)
-	actor.set_process(false)
-	actor.motion = false
-	actor.set_hero_class(role)
-	actor.sync_state(entry.get("race_id","human"),0)
-	actor.position = Vector2(236,406) - Vector2(286,431)
+	if receipt.get("rewards",[]).is_empty():
+		var actor := Portrait.new()
+		actor.name = "Incarnation"
+		add_child(actor)
+		actor.set_process(false)
+		actor.motion = false
+		actor.set_hero_class(role)
+		actor.sync_state(entry.get("race_id","human"),0)
+		actor.position = Vector2(236,406) - Vector2(286,431)
+	else:
+		gallery = Gallery.new()
+		add_child(gallery)
+		gallery.open(role,receipt.rewards)
 	_label(self,"XPClass",NAMES[role],Rect2(48,450,376,45),31,IVORY,true)
 	level_label = _label(self,"XPLevel","",Rect2(48,498,376,34),23,GOLD,true)
 	var record := "Incarnation n° %d" % entry.id if entry.has("id") else ""
@@ -268,7 +275,7 @@ func _draw() -> void:
 	_diamond(self,Vector2(740,126),6,GOLD)
 	draw_line(Vector2(460,213),Vector2(1020,213),Color("3e545d"))
 	draw_line(Vector2(460,379),Vector2(1020,379),Color("3e545d"))
-	_arch()
+	if not gallery: _arch()
 
 # Une fenêtre sur l’abbaye, cadrée pour laisser apparaître la lune au-dessus du visage.
 func _arch() -> void:

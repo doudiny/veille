@@ -26,5 +26,5 @@ func run():
         assert(view.mage_actor.skeleton.self_modulate.a == 1)
     view.set_hero_class("warrior")
     assert(not view.mage_actor.visible)
-    print("OK Mage C2 · 5 peuples, événements, reprise et retour au Guerrier")
+    print("OK Reliquaire C2 · 5 peuples, événements, reprise et retour au Guerrier")
     quit()

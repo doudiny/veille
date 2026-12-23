@@ -4,7 +4,7 @@ extends RefCounted
 const Rogue = preload("res://src/rogue_summary.gd")
 const Statuses = preload("res://src/statuses.gd")
 const Modifiers = preload("res://src/stat_modifiers.gd")
-const SOURCES = {"warrior":"Guerrier", "mage":"Mage", "rogue":"Pilleur", "race":"Peuple",
+const SOURCES = {"warrior":"Guerrier", "mage":"Reliquaire", "rogue":"Pilleur", "race":"Peuple",
 	"curse":"Malédiction", "neutral":"Neutre", "test":"Essai"}
 const RARITIES = {"common":1, "rare":2, "legendary":3}
 const REFUSALS = {"Énergie insuffisante":"Énergie requise", "Aucune incantation":"Aucun sort",
@@ -63,6 +63,14 @@ static func build(effect: Dictionary, model: Dictionary = {}) -> Dictionary:
 	}
 
 static func _summary(e: Dictionary, model: Dictionary) -> Array:
+	if e.get("id", model.get("id")) == "warrior.l05":
+		return ["+%d armure" % e.block, "Tour suivant", "Reste ×2 sur tous"]
+	if e.get("id", model.get("id")) == "mage.l07":
+		var wait: int = e.get("cast_delay", e.get("delay", 1))
+		var waves: Array = e.get("steps", []).filter(func(step): return step.op == "damage")
+		var total := "%d dégâts · tous" % e.damage
+		if waves.size() == 2: total = "%d + %d · tous" % [waves[0].amount, waves[1].amount]
+		return [total, "Immédiat" if wait == 0 else "Incantation %d" % wait, "2e si autre sort"]
 	if e.get("id", model.get("id")) == "curse.oblivion":
 		return ["Défausse", "une autre carte", "Puis épuisement"]
 	if e.get("id", model.get("id")) == "mage.c10" and e.has("damage_min"):

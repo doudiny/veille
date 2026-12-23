@@ -57,6 +57,7 @@ static func lines(e: Dictionary, m: Dictionary) -> Array:
 		"rogue.r21": return ["Copie en main","−%d énergie" % first.value.base,"Épuisement"]
 		"rogue.l06": return ["Dépenses à 0","Ce tour","Gain net seul"]
 		"rogue.l07": return [hit,"Tous les corps",crit + " / coup"]
+		"rogue.l10": return [hit + " · tous","+%d PO / tué" % e.payout,"Hors invocations"]
 		"rogue.l09": return ["Coût à 0","Pour ce combat","+1 Malédiction"]
 		"curse.numb","curse.omen":
 			return ["Neutraliser","Malus de %d %s" % [first.value.base,"DEX" if id == "curse.numb" else "CHC"]]

@@ -34,7 +34,7 @@ La génération des personnages reste indépendante. Les considérations de clas
 
 - Le champ `version` du profil vaut 2.
 - Le champ `schema_version` des fichiers de données vaut 1 et décrit la structure JSON.
-- Le champ `catalog_version` désigne une révision explicite des règles du duel. [current.json](../../data/decks/current.json) choisit la révision des nouveaux duels du Guerrier. Le Mage emploie la révision 3 et le Pilleur la révision 4.
+- Le champ `catalog_version` désigne une révision explicite des règles du duel. [current.json](../../data/decks/current.json) choisit la révision des nouveaux duels du Guerrier. Le Reliquaire emploie la révision 3 et le Pilleur la révision 4.
 
 Le prototype historique porte le numéro 1. Pour un changement de gameplay approuvé, préparer les deux fichiers `prototype_vN.json` de même numéro dans `data/cards/` et `data/decks/`, renseigner leur `catalog_version` et changer ce numéro dans `current.json`. Conserver les anciens fichiers. Corriger une illustration, un nom ou une aide dans la révision concernée ne demande aucune copie. Redémarrer le jeu pour recharger les données mises en cache.
 
@@ -54,7 +54,7 @@ Le format du profil reste en v2. La position du Pilleur enregistre `next_attack`
 
 ## Incantation et Concentration · 2b.5
 
-La [révision 3](../../data/cards/prototype_v3.json) contient cinq modèles de classe. `CardCatalog.starting` sélectionne le catalogue par classe et `revision` recharge celui de la sauvegarde. Les cinq références raciales du Mage proviennent du catalogue figé de révision 2. Le [deck](../../data/decks/prototype_v3.json) contient neuf exemplaires de classe puis un du peuple.
+La [révision 3](../../data/cards/prototype_v3.json) contient cinq modèles de classe. `CardCatalog.starting` sélectionne le catalogue par classe et `revision` recharge celui de la sauvegarde. Les cinq références raciales du Reliquaire proviennent du catalogue figé de révision 2. Le [deck](../../data/decks/prototype_v3.json) contient neuf exemplaires de classe puis un du peuple.
 
 - `delay` est un entier strictement positif. Une carte différée quitte la main et occupe une place dans [Incantations](../../src/incantations.gd). Les trois emplacements sont indépendants des caractéristiques. Les exemplaires en attente sont exclus de la pioche et du remélange.
 - Le coût, la remise, le passif de carte jouée et les compteurs sont engagés une seule fois, au lancement. Le résolveur recalcule les effets avec les valeurs effectives à la résolution. Le gain de blocage conditionnel de Parole utilise `when = casting`. Gravure runique ne s’applique pas une deuxième fois.
@@ -73,7 +73,7 @@ Pour une mise de protection, le [plan](../../src/rogue_plan.gd) indique la somme
 
 [Les effets déclenchés](../../src/rogue_effects.gd) couvrent les Contrats, l’or et les modificateurs. Quand une prime déclenche une pioche en phase ennemie, conserver ces cartes en main et créditer l’énergie au début du prochain tour. [Scénarios de reprise](../../tests/rogue_save_checks.gd).
 
-## Incantations et exemplaires du Mage · 2c.2d
+## Incantations et exemplaires du Reliquaire · 2c.2d
 
 [Les 29 récompenses](../../data/cards/mage_general_v1.json) complètent les définitions de révision 3 sans modifier le deck de départ. [Souvenir noyé](../../data/cards/curses_v1.json) est accessible aux révisions 2, 3 et 4 uniquement par le marché de la stèle.
 

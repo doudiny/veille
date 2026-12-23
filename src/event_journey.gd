@@ -177,7 +177,7 @@ static func mask(history: Array) -> String:
 		if old.result != "death": continue
 		var races := Rules.Races.catalog(Rules.STAT_KEYS)
 		var people: String = races.get(old.get("race_id",""),{}).get("name","")
-		var job: String = {"rogue":"Pilleur de tombes","warrior":"Guerrier","mage":"Mage"}.get(old.class_id,"")
+		var job: String = {"rogue":"Pilleur de tombes","warrior":"Guerrier","mage":"Reliquaire"}.get(old.class_id,"")
 		var cause: String = Map.E.models.get(old.get("death_cause",""),{}).get("name","")
 		var hint := " Tu te souviens du dernier coup du %s." % cause if not cause.is_empty() else ""
 		if old.get("death_cause") == "poison": hint = " Tu retrouves sur ta langue le goût du poison."

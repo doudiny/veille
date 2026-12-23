@@ -7,7 +7,7 @@ const Warrior = preload("res://veille_visuals/folio/guerrier/index.gd")
 const MageTests = preload("res://tests/mage_general_checks.gd")
 const WarriorTests = preload("res://tests/general_checks.gd")
 const STATS = {"strength":13,"dexterity":14,"vitality":12,"intelligence":15,"luck":10,"charisma":11}
-const ORIGINS = {"warrior":"Guerrier","rogue":"Pilleur","mage":"Mage","race":"Peuple","curse":"Malédiction"}
+const ORIGINS = {"warrior":"Guerrier","rogue":"Pilleur","mage":"Reliquaire","race":"Peuple","curse":"Malédiction"}
 const MOTIFS = {
 	"scroll":["c01","c02","l04","r18","l05"],
 	"chest":["c03","c04","r09","r10"],
@@ -71,7 +71,7 @@ static func costs() -> bool:
 		var unavailable := Summary.build(f.preview(11),f.model_for(11))
 		assert(unavailable.disabled and unavailable.reason == "Défausse vide")
 		assert(before == f.snapshot())
-	# Réduction du Mage elfe avant la Surcharge, puis récupération gratuite par Mémoire.
+	# Réduction du Reliquaire elfe avant la Surcharge, puis récupération gratuite par Mémoire.
 	f = MageTests.M.fight(2)
 	f.hand.append(C.Instance.create(f.deck,"mage.r03"))
 	f.energy = 1

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "watch_gauntlet",
+      "rarity": "common",
+      "name": "Gantelet du guet",
+      "effect": "La première fois du combat que tu joues deux attaques au même tour, gagne 4 d’armure."
+    },
+    {
+      "id": "rampart_spur",
+      "rarity": "rare",
+      "name": "Éperon du rempart",
+      "effect": "La première attaque ennemie entièrement bloquée du combat inflige 10 dégâts à son auteur."
+    },
+    {
+      "id": "vigil_inkwell",
+      "rarity": "common",
+      "name": "Encrier de veille",
+      "effect": "Gagne 4 d’armure au lancement de ta première incantation du combat."
+    },
+    {
+      "id": "fourth_seal",
+      "rarity": "rare",
+      "name": "Quatrième sceau",
+      "effect": "Gagne 1 emplacement d’incantation, soit 4 au lieu de 3."
+    },
+    {
+      "id": "gold_tooth",
+      "rarity": "common",
+      "name": "Dent en or",
+      "effect": "La première consommation de cadavres du combat rapporte 10 PO."
+    },
+    {
+      "id": "gravedigger_shovel",
+      "rarity": "rare",
+      "name": "Pelle du Fossoyeur",
+      "effect": "Fouiller coûte 0 énergie. À réserve vide, crée 1 cadavre une fois par tour."
+    },
+    {
+      "id": "mortician_needle",
+      "rarity": "rare",
+      "name": "Aiguille du croque-mort",
+      "effect": "La première consommation de cadavres de chaque tour donne +1 Dextérité pour le combat."
+    }
+  ]
+}

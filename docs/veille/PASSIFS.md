@@ -21,10 +21,10 @@ Les identifiants proposés utilisent les clés de classe et de peuple. Vérifier
 | mage.human | Érudit | Commence chaque combat avec 2 cartes supplémentaires. |
 | mage.elf | Maîtrise arcanique | La première carte du combat coûtant au moins 2 énergies coûte 1 énergie de moins. |
 | mage.dwarf | Gravure runique | Chaque carte coûtant au moins 2 énergies octroie 4 points d’armure après utilisation. |
-| mage.orc | Magie brutale | Les attaques infligent 2 dégâts supplémentaires tant que le Mage ne possède aucune armure. |
+| mage.orc | Magie brutale | Les attaques infligent 2 dégâts supplémentaires tant que le Reliquaire ne possède aucune armure. |
 | mage.goblin | Magie instable | Au début de chaque tour, une carte aléatoire de la main coûte 1 énergie de moins pendant ce tour. |
 
-## Application au Mage · 2b.5
+## Application au Reliquaire · 2b.5
 
 Érudit et la Cloche fendue portent la première main à huit cartes. Maîtrise arcanique reste disponible tant qu’aucune carte de coût au moins 2 n’a été jouée. Le départ elfe ne contient aucune carte de ce coût. Le Serment de pierre nain en coûte 2 et déclenche Gravure runique. Magie brutale vérifie l’armure lors de chaque impact. Magie instable choisit après la pioche de début de tour, avec une remise liée à un exemplaire et conservée à la reprise. Voir [les tests](../../tests/mage_checks.gd).
 
@@ -39,6 +39,6 @@ Les identifiants proposés utilisent les clés de classe et de peuple. Vérifier
 
 - Guerrier orc — trois attaques consécutives gagnent respectivement 0, 2 et 4 dégâts. Une autre carte ou la fin du tour interrompt la série. Compter une attaque multiple comme une seule carte et appliquer le bonus au premier coup par cible.
 - Guerrier nain — avec 7 points restants, en conserver 4 avant les gains du nouveau tour. Avec 2, en conserver 2. Guerrier elfe — un coup entièrement absorbé ne retire aucun PV.
-- Mage gobelin — tirer après la pioche parmi les cartes dont le coût actuel est positif. Sans cible éligible, aucun effet. Le coût reste positif ou nul. Après rechargement conserver le même exemplaire et son coût. La remise expire à la fin du tour.
+- Reliquaire gobelin — tirer après la pioche parmi les cartes dont le coût actuel est positif. Sans cible éligible, aucun effet. Le coût reste positif ou nul. Après rechargement conserver le même exemplaire et son coût. La remise expire à la fin du tour.
 - Pilleur elfe — borner à 100 % et ne jamais rendre éligible une carte sans critique. Pilleur gobelin — attribuer les 40 PO une seule fois à la création de la partie. Négociateur concerne le marchand, la forge conserve ses prix.
-- Comparer à graine identique les résultats avec et sans passif pour le Guerrier orc et le Mage gobelin. Relever les dégâts supplémentaires et l’énergie effectivement économisée avant de modifier les valeurs.
+- Comparer à graine identique les résultats avec et sans passif pour le Guerrier orc et le Reliquaire gobelin. Relever les dégâts supplémentaires et l’énergie effectivement économisée avant de modifier les valeurs.

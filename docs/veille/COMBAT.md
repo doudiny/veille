@@ -143,14 +143,14 @@ Le [scénario de test](../../README.md#essayer-les-combats-multiples) utilise [F
 
 Mort ou vif pose [Contrat](STATUSES.md) avant ses dégâts. Une mort éligible sous Contrat verse 10 PO (15 pour le Nain) et 1 énergie. La marque est retirée au paiement. L’or figure au bilan de l’incarnation, sans monnaie permanente.
 
-## Incantations du Mage
+## Incantations du Reliquaire
 
 Trois places indépendantes de l’Intelligence. Le lancement paie une seule fois et sort l’exemplaire des piles. Les coups reçus ne l’interrompent pas. Au début du tour, après renouvellement de l’armure et de l’énergie, résoudre les sorts arrivés à zéro dans l’ordre de lancement avant de piocher. Recalculer les valeurs au moment de chaque résolution. Une victoire met immédiatement fin à cette phase. [Concentration](MAGE.md) avance un sort choisi ou, sans sort, fait piocher puis défausser manuellement une carte.
 
-Les [récompenses du Mage](MAGE.md#suite-de-la-conception) ouvrent la Dualité et la Surcharge. La Dualité laisse le mode immédiat disponible lorsque les trois places sont prises. Une carte marquée Surcharge consomme l’énergie disponible après les remises, puis sacrifie 3 PV par énergie manquante. L’aperçu montre ce coût, même mortel. Le sacrifice létal interrompt la suite des effets.
+Les [récompenses du Reliquaire](MAGE.md#suite-de-la-conception) ouvrent la Dualité et la Surcharge. La Dualité laisse le mode immédiat disponible lorsque les trois places sont prises. Une carte marquée Surcharge consomme l’énergie disponible après les remises, puis sacrifie 3 PV par énergie manquante. L’aperçu montre ce coût, même mortel. Le sacrifice létal interrompt la suite des effets.
 
 Mémoire fragmentée exige une défausse non vide. Elle restitue le même exemplaire. Sa gratuité et l’Épuisement ajouté le suivent jusqu’à son utilisation ou la fin du tour, même en cas de défausse intermédiaire. Un sort récupéré puis lancé ce tour s’épuise à sa résolution.
 
 ## Pacte et Épuisement
 
-Un Pacte payé active son pouvoir et épuise l’exemplaire. Le mode par défaut `stack` cumule les contributions. Le mode `unique` bloque les doublons du même modèle avant paiement. Les pouvoirs expirent à la fin du combat. Pour le Mage, les [essais avec deux exemplaires](MAGE.md#contrôles-du-catalogue) mesurent l’effet du cumul. Une carte avec Épuisement seul ne crée aucun pouvoir. La pile épuisée est consultable et exclue du remélange. Voir [POWERS.md](POWERS.md) pour les déclencheurs et le scénario isolé.
+Un Pacte payé active son pouvoir et épuise l’exemplaire. Le mode par défaut `stack` cumule les contributions. Le mode `unique` bloque les doublons du même modèle avant paiement. Les pouvoirs expirent à la fin du combat. Pour le Reliquaire, les [essais avec deux exemplaires](MAGE.md#contrôles-du-catalogue) mesurent l’effet du cumul. Une carte avec Épuisement seul ne crée aucun pouvoir. La pile épuisée est consultable et exclue du remélange. Voir [POWERS.md](POWERS.md) pour les déclencheurs et le scénario isolé.

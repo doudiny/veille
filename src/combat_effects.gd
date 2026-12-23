@@ -34,6 +34,10 @@ func respond(total: int, absorbed: int, loss: int, statuses: Dictionary) -> Arra
 	for item in reactions:
 		var amount: int = item.amount
 		match item.mode:
+			"siege":
+				# Reste en attente pendant toute la phase ennemie.
+				kept.append(item)
+				continue
 			"blocked_draw":
 				if total > 0 and total == absorbed:
 					extra_draw += amount

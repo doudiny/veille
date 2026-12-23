@@ -114,6 +114,10 @@ static func plan(model: Dictionary, stats: Dictionary, block: int, effects: Effe
 				result.steps.append({"op": effect.op, "status_id": effect.status_id, "amount": value, "target": recipient})
 				continue
 			"damage":
+				# Le plan est figé avant la première vague. Un autre sort prêt
+				# compte tant qu’il n’a pas encore quitté la file.
+				if effect.get("when") == "another_pending" and context.get("pending", 0) == 0:
+					continue
 				if effect.has("double_if") and target.has(effect.double_if): value *= 2
 				if model.has("pending_bonus"):
 					value += model.pending_bonus * context.get("pending", 0)

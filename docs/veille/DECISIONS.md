@@ -4,6 +4,20 @@
 
 ## Décisions à conserver
 
+### Réception de 3a.5c.2 et nom de classe · 23 décembre 2026
+
+Le joueur valide le lot et confirme **Reliquaire** comme nom de la classe précédemment appelée Mage. Ce choix reprend l’identité visuelle de la classe. Garder `mage` dans les sauvegardes, les identifiants et les chemins de ressources pour préserver les profils, les decks et les offres. Le nom dans les anciens comptes rendus désigne la même classe.
+
+### Barre d’artefacts · demandes pour 3a.6a · 23 décembre 2026
+
+Le joueur veut voir tous ses artefacts simultanément, sur une rangée horizontale permanente en haut de l’écran. Lorsqu’il en reçoit un, une courte animation emmène son icône depuis l’objet reçu jusqu’à sa place dans la barre. Cette arrivée doit être distincte du signal d’activation déjà prévu. La [feuille de route](ROADMAP.md#3a6a--artefacts) distingue ces demandes des choix de répartition et de présentation encore ouverts. Aucun développement de 3a.6a à ce stade.
+
+### Illustrations de maîtrise et nom du Mage · 23 décembre 2026
+
+Le joueur accepte pour l’instant les [dix dessins](../../veille_visuals/relics/RELIQUES.md) de la copie de recette. Les trois nouvelles légendaires ont chacune leur propre emblème. Les sept artefacts ont chacun leur gravure. La réception de la version jouable reste distincte.
+
+Le joueur revient sur le nom de classe « Le Reliquaire » évoqué lors du premier lot graphique. La [fiche artistique](ART_DIRECTION.md#cartes-du-reliquaire) le consignait comme possibilité. Aucune décision distincte de renommer la classe n’a été retrouvée. La copie conserve le libellé « Mage » et la clé technique `mage`.
+
 ### Réception de 3a.5c.1 et lancement de 3a.5c.2 · 23 décembre 2026
 
 Le joueur valide la progression de classe et [la répartition des trois classes](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2). Dix-huit cartes existantes réparties en paires, trois légendaires inédites de maîtrise et sept artefacts passifs élargissent les choix à partir du départ suivant. Conserver les douze artefacts initiaux, les decks de départ, la rareté des offres et les parcours déjà lancés. Le bilan affiche les contenus effectivement débloqués. L’ordre des voies est validé pour le lot 4. Réexaminer cette répartition lors des extensions futures.

@@ -119,7 +119,7 @@ Compter les départs, l’entrée au rang 8, l’arrivée au sommet, la victoire
 | Battre le boss, parmi les arrivées | 433/817 · 53,0 % | 53 % |
 | Finir le monde, par départ | 433/900 · 48,1 % | 40 %, de 35 à 45 % par classe |
 
-Sur [ces 900 départs](PROGRESS.md#simulation-intermédiaire), le Pilleur gagne 104/300 (34,7 %), le Mage 151/300 (50,3 %) et le Guerrier 178/300 (59,3 %). Parmi les arrivées, l’Abbé est vaincu 173/245 fois (70,6 %), le Grand Sonneur 148/304 (48,7 %) et la Veuve 112/268 (41,8 %). Examiner d’abord les pertes avant le sommet et l’écart de l’Abbé. Aucun renforcement général des boss n’est décidé.
+Sur [ces 900 départs](PROGRESS.md#simulation-intermédiaire), le Pilleur gagne 104/300 (34,7 %), le Reliquaire 151/300 (50,3 %) et le Guerrier 178/300 (59,3 %). Parmi les arrivées, l’Abbé est vaincu 173/245 fois (70,6 %), le Grand Sonneur 148/304 (48,7 %) et la Veuve 112/268 (41,8 %). Examiner d’abord les pertes avant le sommet et l’écart de l’Abbé. Aucun renforcement général des boss n’est décidé.
 
 ## Reliques déjà conçues
 
@@ -150,7 +150,7 @@ Ces cinq reliques ne sont pas elles-mêmes maudites. Elles récompensent la pré
 
 ### Cadavres
 
-Ces six modèles concernent le Pilleur de tombes et, à terme, le Mage spécialisé Nécromancien. Les autres personnages n’ont pas accès à cette ressource.
+Ces six modèles concernent le Pilleur de tombes et, à terme, le Reliquaire spécialisé Nécromancien. Les autres personnages n’ont pas accès à cette ressource.
 
 | Modèle | Rareté envisagée | Effet conçu |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ Ces sept modèles comportent une contrepartie. Leurs raretés restent à défini
 
 ### Autres règles liées aux reliques
 
-- Le [Mage](MAGE.md) dispose de trois emplacements d’incantation. Des reliques pourront en ajouter. Aucun modèle nommé ni valeur à ajouter au décompte.
+- Le [Reliquaire](MAGE.md) dispose de trois emplacements d’incantation. Des reliques pourront en ajouter. Aucun modèle nommé ni valeur à ajouter au décompte.
 - Le [Reliquaire des condamnés](Veille-2b4-bis-v3.md#annexe-58--le-reliquaire-des-condamnés) propose notamment une légendaire aléatoire contre deux Malédictions permanentes. La purification de certaines reliques maudites par [l’Exorciste](Veille-2b4-bis-v3.md#annexe-59--exorciste) reste une piste à décider au cas par cas.
 - Les salles ordinaires n’accordent aucune relique de combat. Les élites ont remplacé les mini-boss. Les offres des élites et des boss sont sans relance. L’effet de la Chance sur la qualité des reliques de boss est défini plus haut. Sa formule pour les élites reste ouverte.
 

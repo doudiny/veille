@@ -179,6 +179,11 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 		energy := 0, ending := false, fight = null, oath := false) -> Dictionary:
 	var effects := preload("res://src/combat_effects.gd").new({})
 	effects.restore_turn(turn_state)
+	var relic_state := preload("res://src/combat_relics.gd").new()
+	var owned: Array = []
+	if fight != null:
+		owned = fight.relics
+		relic_state.spent = fight.relic_state.spent.duplicate()
 	var projected := player.duplicate(true)
 	var plans := {}
 	var actors := units.duplicate(true)
@@ -248,7 +253,7 @@ func intentions(player: Dictionary, armor: int, reserve: int, turn_state := {}, 
 			if plan.has("steal_gold") and fight != null:
 				plan.steal_gold = Events.gold_taken(plan,plan.loss,fight.gold)
 			if hp > 0:
-				for hit in effects.respond(total,absorbed,plan.loss,unit.statuses):
+				for hit in relic_state.respond(effects,owned,total,absorbed,plan.loss,unit.statuses):
 					var blocked := mini(unit.block,hit.amount)
 					unit.block -= blocked
 					var lost := mini(unit.hp,hit.amount-blocked)

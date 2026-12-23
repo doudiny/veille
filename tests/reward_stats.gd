@@ -90,7 +90,7 @@ func measure() -> bool:
 		assert(rogue_ids.size()==37 and rogue_ranks==rolls)
 		assert(actual==[3*N,0,0] and substitutions==rolls[1]+rolls[2])
 		print("Pilleur ",rogue_ranks," · 37 modèles, 0 substitution")
-		print("Mage ",mage_ranks," · 29 modèles, 0 substitution")
+		print("Reliquaire ",mage_ranks," · 29 modèles, 0 substitution")
 		print("Guerrier ",general," · 0 substitution")
 		print("Monde ",world," · tirages ",rolls," · avec légendaire ",offers_legendary,
 			" · ancien Pilleur ",actual," · substitutions ",substitutions," · fragments ",fragments," · or moyen ",float(gold)/N)

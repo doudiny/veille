@@ -2,6 +2,7 @@ extends "res://src/abbey_view.gd"
 
 # Deux décisions indépendantes, une seule commande passée à Journey.
 const Art = preload("res://veille_visuals/relics/relic_art.gd")
+const Unlocks = preload("res://src/class_unlocks.gd")
 const Rules = preload("res://src/departure.gd")
 const RANK_TINT := [Color("c4d2d0"),Color("90c7ff"),Color("ffd284")]
 const PANEL := Rect2(298,-9,864,648)
@@ -61,8 +62,9 @@ func open(host) -> void:
 	deck.size = Vector2(144,40)
 	command("BackProfiles","Retour aux profils",X+554,journal.position.y,214,ui.show_classes)
 	update_selection()
-	modulate.a = 0
-	create_tween().tween_property(self,"modulate:a",1.0,.19)
+	if not ui.stage.impacts.reduced:
+		modulate.a = 0
+		create_tween().tween_property(self,"modulate:a",1.0,.19)
 
 func caption(parent: Control, value: String, x: float, y: float, w: float, h: float, pts: int, tint: Color, serif := false) -> Label:
 	var item: Label = ui.label_at(parent,value,pts,tint)
@@ -126,6 +128,7 @@ func build_cards():
 	if chosen_relic == 1 and relic_id == J.Relics.TREASURE:
 		stats = J.Relics.with_treasure(j.run.hero.stats,j.state.relics+[relic_id],j.state.gold)
 	var catalog := J.C.Catalog.revision(ui.book.active.deck.catalog_version)
+	catalog = Unlocks.apply_to(catalog,j.state.get("content",{}))
 	for i in j.visit.offers.size():
 		var model: Dictionary = catalog.models[j.visit.offers[i]]
 		var plan := J.C.Resolver.plan(model,stats,0,J.C.Effects.new({}),{},{},false,-1,false,false,{"gold":j.state.gold})

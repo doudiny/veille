@@ -3,7 +3,8 @@ extends RefCounted
 const State = preload("res://src/rogue_state.gd")
 const Statuses = preload("res://src/statuses.gd")
 
-static func adjusted_stats(f, base: Dictionary, life := -1, maximum := -1) -> Dictionary:
+static func adjusted_stats(f, base: Dictionary, life := -1, maximum := -1, balance := -1) -> Dictionary:
+	if balance < 0: balance = f.gold
 	if life < 0: life = f.hp
 	if maximum < 0: maximum = f.max_hp()
 	var stats := base.duplicate()
@@ -12,7 +13,7 @@ static func adjusted_stats(f, base: Dictionary, life := -1, maximum := -1) -> Di
 		match pact.trigger:
 			"wealth":
 				@warning_ignore("integer_division")
-				stats.strength += f.gold / pact.amount
+				stats.strength += balance / pact.amount
 			"cornered":
 				if life * 100 < 30 * maximum:
 					stats.dexterity += pact.amount
@@ -61,27 +62,13 @@ static func begin(f) -> void:
 		var selected: Dictionary = available[State.draw(f.rogue, f._seed, 0, available.size() - 1)]
 		Statuses.apply(selected.statuses, "contract", 2, Statuses.PLAYER)
 
-# Les dégâts déclenchés sont des effets indépendants de la prochaine attaque.
-static func _strike(f, amount: int, card: int, wave: bool) -> void:
-	var damage := Statuses.damage(amount, Statuses.RETALIATION, {}, f.enemy_statuses)
-	f._hit(Statuses.ENEMY, damage, Statuses.RETALIATION, Statuses.PLAYER, card, true, wave)
-	f.last_damage.critical = false
-	if f.group: f.last_damage.target_id = f.focus.id
-	f.resolved_hits.append(f.last_damage)
-
 static func end_player(f) -> void:
 	f.rogue.debt = false
 	f.rogue.free = false
 	for hire in f.rogue.mercenaries:
 		var value: int = f.model_for(hire.card).effects[0].value.base
 		hire.remaining -= 1
-		if f.group:
-			for id in f.living_targets():
-				f.focus = f.formation.find(id)
-				_strike(f, value, hire.card, true)
-			f._close_wave()
-		else:
-			_strike(f, value, hire.card, false)
+		f.retaliation_wave(value, hire.card)
 		if f.outcome != f.Outcome.ACTIVE: return
 	f.rogue.mercenaries = f.rogue.mercenaries.filter(func(h): return h.remaining > 0)
 
@@ -92,5 +79,5 @@ static func expire(f, unit: Dictionary) -> void:
 	for pact in f.effects.pacts:
 		if pact.trigger == "overdue":
 			f.focus = unit
-			_strike(f, pact.amount, pact.instance_id, false)
+			f.retaliate(pact.amount, pact.instance_id)
 			if unit.hp == 0: return

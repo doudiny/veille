@@ -12,6 +12,15 @@ const MISSAL := "crossed_missal"
 const CHALICE := "hospice_chalice"
 const HOURGLASS := "vespers_hourglass"
 const PENDULUM := "belfry_pendulum"
+const GAUNTLET := "watch_gauntlet"
+const SPUR := "rampart_spur"
+const INKWELL := "vigil_inkwell"
+const SEAL := "fourth_seal"
+const TOOTH := "gold_tooth"
+const SHOVEL := "gravedigger_shovel"
+const NEEDLE := "mortician_needle"
+const LIMITED := [GAUNTLET, SPUR, INKWELL, TOOTH, NEEDLE]
+const Statuses = preload("res://src/statuses.gd")
 
 var meter
 var nailed := []
@@ -19,6 +28,8 @@ var buckle_spent := false
 var marker_spent := false
 var fang_spent := false
 var played := 0
+var spent := {}
+var needle_dex := 0
 
 static func entry_hp(owned: Array, hp: int, maximum: int, kind: String, observer = null) -> int:
 	var heal := 3 if BREAD in owned and hp * 2 <= maximum else 0
@@ -41,6 +52,7 @@ func begin_turn(owned: Array, turn: int) -> int:
 	if meter != null and draw > 0: meter.schedule(MISSAL)
 	played = 0
 	fang_spent = false
+	spent.erase(NEEDLE)
 	return draw
 
 func reshuffle(owned: Array) -> int:
@@ -63,6 +75,51 @@ func end_block(fight) -> int:
 		return defense(fight.relics, 5)
 	return 0
 
+func available(owned: Array, id: String) -> bool:
+	return id in owned and not spent.has(id)
+
+# Les incantations comptent au lancement, quelle que soit la date de l’impact.
+func played_block(fight, plan: Dictionary, consume := false) -> int:
+	var amount := 0
+	for id in [GAUNTLET, INKWELL]:
+		if not available(fight.relics, id): continue
+		if id == GAUNTLET and (not plan.attack or fight.effects.attacks != 1): continue
+		if id == INKWELL and not plan.has("delay"): continue
+		amount += 4
+		if consume:
+			spent[id] = true
+			if meter != null: meter.block(id, 4)
+	return amount
+
+# Une rafale constitue une seule attaque. Les PV temporaires ne sont pas de
+# l’armure. Les intentions disposent de leur propre copie des usages.
+func respond(effects, owned: Array, total: int, absorbed: int, loss: int, statuses: Dictionary) -> Array:
+	var hits: Array = effects.respond(total, absorbed, loss, statuses)
+	if total > 0 and total == absorbed and available(owned, SPUR):
+		spent[SPUR] = true
+		var amount := Statuses.damage(10, Statuses.RELIC, {}, statuses)
+		hits.push_front({"card":-1,"amount":amount,"kind":Statuses.RELIC})
+		if meter != null: meter.grant(SPUR, amount)
+	return hits
+
+func corpse_gold(owned: Array) -> int:
+	return 10 if available(owned, TOOTH) else 0
+
+func corpse_dex(owned: Array) -> int:
+	return 1 if available(owned, NEEDLE) else 0
+
+func consume_corpses(fight) -> void:
+	var coins := corpse_gold(fight.relics)
+	var dex := corpse_dex(fight.relics)
+	if coins > 0:
+		spent[TOOTH] = true
+		fight.gold += coins
+		if meter != null: meter.grant(TOOTH, coins)
+	if dex > 0:
+		spent[NEEDLE] = true
+		needle_dex += dex
+		if meter != null: meter.grant(NEEDLE, dex)
+
 func eligible_fang(fight, unit: Dictionary) -> bool:
 	if fang_spent or FANG not in fight.relics or unit.hp <= 0:
 		return false
@@ -76,7 +133,13 @@ func _nail(fight, unit: Dictionary) -> bool:
 
 # Le bonus fixe se place après les multiplicateurs. La projection n’écrit
 # jamais dans les compteurs, même sur la vue de plusieurs cibles.
-func preview(fight, plan: Dictionary, target: String) -> void:
+func preview(fight, plan: Dictionary, target: String, resolving := false) -> void:
+	if not resolving:
+		var extra_block := played_block(fight, plan)
+		plan.block += extra_block
+		if plan.has("block_min"):
+			plan.block_min += extra_block
+			plan.block_max += extra_block
 	if plan.block > 0 and not buckle_spent and BUCKLE in fight.relics:
 		plan.block = defense(fight.relics, plan.block)
 		if plan.has("block_min"):
@@ -121,12 +184,17 @@ func impact(fight, first: bool) -> int:
 	return extra
 
 static func tracks(owned: Array) -> bool:
+	for id in LIMITED:
+		if id in owned: return true
 	return NAIL in owned or BUCKLE in owned or MARKER in owned or FANG in owned or MISSAL in owned
 
 func save_into(state: Dictionary, owned: Array) -> void:
 	if tracks(owned):
 		state.relic_state = {"nailed":nailed.duplicate(), "buckle":buckle_spent,
 			"marker":marker_spent, "fang":fang_spent, "played":played if MISSAL in owned else 0}
+		for id in LIMITED:
+			if id in owned: state.relic_state[id] = spent.has(id)
+		if NEEDLE in owned: state.relic_state.needle_dex = needle_dex
 
 func restore(state: Dictionary) -> void:
 	var saved: Dictionary = state.get("relic_state", {})
@@ -135,6 +203,10 @@ func restore(state: Dictionary) -> void:
 	marker_spent = saved.get("marker", false)
 	fang_spent = saved.get("fang", false)
 	played = saved.get("played", 0)
+	spent.clear()
+	for id in LIMITED:
+		if saved.get(id, false): spent[id] = true
+	needle_dex = saved.get("needle_dex", 0)
 
 static func valid(state: Dictionary, owned: Array) -> bool:
 	if not tracks(owned): return not state.has("relic_state")
@@ -142,6 +214,23 @@ static func valid(state: Dictionary, owned: Array) -> bool:
 	var saved: Dictionary = state.relic_state
 	if not saved.get("played") is int or saved.played < 0 or saved.played > 3: return false
 	if saved.played and MISSAL not in owned: return false
+	for id in LIMITED:
+		if saved.has(id) != (id in owned) or not saved.get(id, false) is bool: return false
+	if GAUNTLET in owned and not saved[GAUNTLET]:
+		var effects = state.get("turn_effects", {})
+		if not effects is Dictionary or not effects.get("attacks", 0) is int or effects.get("attacks", 0) >= 2:
+			return false
+	if INKWELL in owned and not saved[INKWELL]:
+		var mage = state.get("mage", {})
+		var casting = state.get("casting", {})
+		if not mage is Dictionary or mage.get("launched", false) or not casting is Dictionary or casting.get("entries", []) != []:
+			return false
+	if saved.has("needle_dex") != (NEEDLE in owned): return false
+	if NEEDLE in owned:
+		if not saved.needle_dex is int or not state.get("turn") is int: return false
+		var previous: int = saved.needle_dex - int(saved[NEEDLE])
+		if previous < 0 or previous >= state.turn: return false
+		if TOOTH in owned and saved[TOOTH] != (saved.needle_dex > 0): return false
 	var flags := {"buckle":BUCKLE,"marker":MARKER,"fang":FANG}
 	for key in flags:
 		if not saved.get(key) is bool or (saved[key] and flags[key] not in owned): return false

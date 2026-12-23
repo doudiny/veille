@@ -41,11 +41,12 @@ static func purse(page: Control, row: HBoxContainer, fight) -> void:
 
 static func search(page: Control, row: Control, fight) -> void:
 	if not fight.show_fouille(): return
-	var label := "Fouiller · 1 énergie"
+	var cost: int = fight.dig_cost()
+	var label := "Fouiller · %d énergie" % cost
 	var hint := "Crée 1 cadavre si la réserve est vide. Une fois par tour, même contre un boss."
 	if fight.rogue.get("searched",false): hint += "\nDéjà utilisé ce tour."
 	elif fight.rogue.get("corpses",0) > 0: hint += "\nIl reste des cadavres."
-	elif fight.energy < 1: hint += "\nÉnergie insuffisante."
+	elif fight.energy < cost: hint += "\nÉnergie insuffisante."
 	var action := _button(row,"Fouille",label,page.fouille,hint)
 	action.disabled = not fight.can_fouille()
 

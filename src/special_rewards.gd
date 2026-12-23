@@ -33,15 +33,15 @@ static func tier(weights: Array, roll: int) -> int:
 	return -1
 
 # Une réserve vide change le rang servi sans modifier le jet d’origine.
-static func choose_relic(prefix: String, rank: int, owned: Array) -> String:
+static func choose_relic(prefix: String, rank: int, owned: Array, content := {}) -> String:
 	if rank < 0 or rank >= ORDER.size(): return ""
 	for available in ORDER[rank]:
-		var pool := Catalog.ids(available).filter(func(id): return id not in owned)
+		var pool := Catalog.ids(available,content).filter(func(id): return id not in owned)
 		if not pool.is_empty():
 			return pool[draw(prefix,"item",0,pool.size()-1)]
 	return ""
 
-static func boss_offers(prefix: String, luck: int, owned: Array) -> Array:
+static func boss_offers(prefix: String, luck: int, owned: Array, content := {}) -> Array:
 	var weights := boss_weights(luck)
 	var excluded := owned.duplicate()
 	var remaining := Stats.duplicate()
@@ -50,7 +50,7 @@ static func boss_offers(prefix: String, luck: int, owned: Array) -> Array:
 		var key := prefix+"boss/%d/" % i
 		var kind := tier(weights,draw(key,"quality",0,9999))
 		if kind >= 2:
-			var id := choose_relic(key,kind-2,excluded)
+			var id := choose_relic(key,kind-2,excluded,content)
 			if not id.is_empty():
 				offers.append({"relic":id})
 				excluded.append(id)
@@ -67,11 +67,12 @@ static func valid_choice(offer: Variant) -> bool:
 		return offer.size() == 1 and offer.relic is String and Catalog.models.has(offer.relic)
 	return offer.size() == 2 and offer.get("stat") in Stats and offer.get("amount") is int and offer.amount in [2,3]
 
-static func valid_offers(offers: Variant, owned: Array) -> bool:
+static func valid_offers(offers: Variant, owned: Array, content := {}) -> bool:
 	if not offers is Array or offers.size() != 3: return false
 	var excluded := owned.duplicate()
 	for offer in offers:
 		if not valid_choice(offer): return false
+		if offer.has("relic") and not Catalog.Unlocks.allows_relic(offer.relic,content): return false
 		var key: String = offer.get("relic",offer.get("stat"))
 		if key in excluded: return false
 		excluded.append(key)

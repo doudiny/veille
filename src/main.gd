@@ -700,7 +700,8 @@ func browse_cards(key := "deck") -> void:
 	var displayed := hero.duplicate(true)
 	if journey != null and fight == null and journey.state.get("special",false):
 		displayed.stats = journey.effective_stats()
-	browser.open(self,DeckView.Index.new(deck,displayed,fight,gold),key)
+	var content: Dictionary = journey.state.get("content",{}) if journey else {}
+	browser.open(self,DeckView.Index.new(deck,displayed,fight,gold,content),key)
 	var screen := page.get_child(0)
 	if screen is AbbeyView and screen.focused_offer != null:
 		browser.previous_focus = screen.focused_offer
@@ -796,7 +797,8 @@ func show_casts(top: Control) -> void:
 	var row := centered_row(top)
 	var spells := combat.casting
 	row.add_theme_constant_override("separation", 12)
-	label_at(row, "Incantations  %d / %d" % [spells.entries.size(), spells.CAPACITY], 14, GOLD)
+	label_at(row, "Incantations  %d / %d" % [spells.entries.size(), spells.capacity], 14, GOLD).name = "CastCapacity"
+	var compact := spells.entries.size() >= 3
 	if not combat.effects.pacts.is_empty():
 		var active_pacts := PackedStringArray()
 		for source in combat.effects.pacts:
@@ -822,14 +824,21 @@ func show_casts(top: Control) -> void:
 		var text := "%s n°%d · %d t · %s · %s" % [plan.name, spell.instance_id, spell.remaining, target, value]
 		if plan.id == "mage.c10":
 			text = "%s · %d t · %s · D20 automatique · %s" % [plan.name, spell.remaining, target, value]
-		var badge := label_at(row, text, 12 if spells.full() else 14, PALE)
-		if spells.full() or plan.id == "mage.c10":
+		var caption := text
+		if spells.entries.size() == 4:
+			caption = "%s · %d t · %s" % [plan.name, spell.remaining, value]
+		var badge := label_at(row, caption, 12 if compact else 14, PALE)
+		if compact or plan.id in ["mage.c10","mage.l07"]:
 			badge.mouse_filter = Control.MOUSE_FILTER_STOP
 			badge.tooltip_text = text
-			if plan.id == "mage.c10":
+			if plan.id in ["mage.c10","mage.l07"]:
 				badge.tooltip_text += "\n" + CardButton.Summary.description(plan)
-		if spells.full():
-			badge.custom_minimum_size.x = 310
+		if compact:
+			badge.custom_minimum_size.x = 228 if spells.entries.size() == 4 else 310
+			if spells.entries.size() == 4:
+				var font := badge.get_theme_font("font")
+				if font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x > 228:
+					badge.text = "%d t · %s · %s" % [spell.remaining, value, plan.name]
 			badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	if spells.entries.is_empty():
 		label_at(row, "Aucun sort en attente", 14, MUTED)

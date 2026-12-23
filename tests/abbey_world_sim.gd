@@ -3,7 +3,7 @@ extends SceneTree
 const T = preload("res://tests/map_checks.gd")
 const J = T.J
 const C = T.C
-const CLASSES = ["Pilleur","Mage","Guerrier"]
+const CLASSES = ["Pilleur","Reliquaire","Guerrier"]
 const TURN_LIMIT = 50
 const ACTION_LIMIT = 600
 const ROUTES = {

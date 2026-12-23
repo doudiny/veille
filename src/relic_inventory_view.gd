@@ -65,7 +65,10 @@ func tile(grid: GridContainer, id: String, amount: int) -> void:
 	if id == "dead_kings_treasure": line += "   ·   +%d DEX et CHC" % floori(amount/100.0)
 	caption(item,line.to_upper(),Rect2(98,10,270,18),12,tint)
 	caption(item,title,Rect2(98,30,272,27),18,Color("fff3d7"),true)
-	caption(item,detail,Rect2(98,58,266,70),15,Color("ccdcdd"))
+	var body := caption(item,detail,Rect2(98,58,266,70),15,Color("ccdcdd"))
+	# Une longue condition de déclenchement peut occuper quatre lignes.
+	body.add_theme_constant_override("line_spacing",0)
+	item.custom_minimum_size.y = maxf(137,66+body.get_line_count()*body.get_line_height())
 	item.tooltip_text = title+"\n"+detail
 
 func open(host: Control, owned: Array, gold: int) -> void:

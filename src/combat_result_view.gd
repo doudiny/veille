@@ -127,7 +127,7 @@ func show_reward() -> void:
 	if j.visit.offers.is_empty(): note = "Aucune carte disponible. Passe pour continuer."
 	if j.visit.has("relic"): note = headline
 	text_at(note,160,195,800,14,MUTED)
-	var catalog := J.C.Catalog.revision(ui.book.active.deck.catalog_version)
+	var catalog := J.Unlocks.apply_to(J.C.Catalog.revision(ui.book.active.deck.catalog_version),j.state.get("content",{}))
 	for i in j.visit.offers.size():
 		var key: String = j.visit.offers[i]
 		var model: Dictionary = catalog.models[key]

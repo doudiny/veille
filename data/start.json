@@ -7,7 +7,7 @@
       "card":"Coup précis", "damage":{"base":2,"factor":3,"divisor":10}
     },
     {
-      "id":"mage", "name":"Mage", "stat":"intelligence",
+      "id":"mage", "name":"Reliquaire", "stat":"intelligence",
       "base":{"strength":6,"dexterity":9,"vitality":8,"intelligence":15,"luck":11,"charisma":11},
       "style":"Prépare des sorts à retardement.",
       "card":"Éclat de verre", "damage":{"base":4,"factor":1,"divisor":3}

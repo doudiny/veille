@@ -85,7 +85,9 @@ static func pay(f, effect: Dictionary) -> void:
 	if effect.get("gold_cost", 0) > 0:
 		f.gold -= effect.gold_cost
 		f.rogue.bonus_dex += f.effects.total("purse")
-	f.rogue.corpses -= effect.get("corpses", 0)
+	if effect.get("corpses", 0) > 0:
+		f.rogue.corpses -= effect.corpses
+		f.relic_state.consume_corpses(f)
 	if effect.has("die"): f.rogue.last_die = effect.die
 
 static func step(f, card: int, op: Dictionary, selected: int, plan: Dictionary) -> void:

@@ -158,7 +158,7 @@ func reward(hero: int) -> void:
 	assert(scene.journey.state.gold == wallet and scene.book.active.deck.instances.size() == 11)
 	assert(scene.book.active.deck.instances.back().card_id == frozen.offers[1])
 
-# Mage elfe, coût réduit de 2 à 1. La Surcharge doit donc coûter 3 PV sans énergie.
+# Reliquaire elfe, coût réduit de 2 à 1. La Surcharge doit donc coûter 3 PV sans énergie.
 func overload() -> void:
 	var base := folder
 	folder = base.path_join("surcharge")

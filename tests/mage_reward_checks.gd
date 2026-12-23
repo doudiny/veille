@@ -38,7 +38,7 @@ static func check(path: String) -> bool:
 			assert(legacy(path,version,take))
 		for hero in 3:
 			assert(stone(path,version,hero))
-	print("OK / Mage, 29 récompenses, 27 tirages ordonnés, offres historiques, stèle et reprise des trois classes")
+	print("OK / Reliquaire, 29 récompenses, 27 tirages ordonnés, offres historiques, stèle et reprise des trois classes")
 	return true
 
 static func legacy(path: String, version: int, take: bool) -> bool:

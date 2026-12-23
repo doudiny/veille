@@ -2,6 +2,12 @@ extends RefCounted
 
 const Instance = preload("res://src/card_instance.gd")
 const CAPACITY = 3
+const RelicState = preload("res://src/combat_relics.gd")
+
+var capacity := CAPACITY
+
+static func slots(owned: Array) -> int:
+	return CAPACITY + int(RelicState.SEAL in owned)
 
 # L'ordre du tableau est l'ordre de lancement, indépendamment des délais.
 var entries := []
@@ -10,7 +16,7 @@ var draw_due := 0
 var extra_draw := false
 
 func full() -> bool:
-	return entries.size() >= CAPACITY
+	return entries.size() >= capacity
 
 func find(id: int) -> Dictionary:
 	for spell in entries:
@@ -59,6 +65,7 @@ func save_into(state: Dictionary) -> void:
 		if extra_draw: state.casting.extra_draw = true
 
 func restore(state: Dictionary) -> void:
+	capacity = slots(state.get("relics", []))
 	var saved: Dictionary = state.get("casting", {})
 	entries = saved.get("entries", []).duplicate(true)
 	choice = saved.get("choice", {}).duplicate()
@@ -71,21 +78,29 @@ static func valid(state: Dictionary, deck: Dictionary, catalog: Dictionary) -> b
 	if not state.has("casting"):
 		return true
 	var saved = state.casting
-	if not saved is Dictionary or not saved.get("entries") is Array or saved.entries.size() > CAPACITY:
+	var owned = state.get("relics", [])
+	if not owned is Array or (RelicState.SEAL in owned and catalog.deck_id != Instance.Catalog.MAGE_DECK):
+		return false
+	if not saved is Dictionary or not saved.get("entries") is Array or saved.entries.size() > slots(owned):
 		return false
 	if not saved.get("choice") is Dictionary or not saved.get("draw_due") is int or saved.draw_due < 0 or saved.draw_due > 10:
 		return false
 	if not saved.get("extra_draw", false) is bool or (saved.get("extra_draw", false) and saved.draw_due == 0):
 		return false
 	var first_ready := -1
+	var seen := []
 	var bronze := false
 	for spell in saved.entries:
 		if not spell is Dictionary or not spell.get("instance_id") is int or not spell.get("remaining") is int:
 			return false
+		if spell.instance_id in seen: return false
+		seen.append(spell.instance_id)
 		var item := Instance.find(deck, spell.instance_id)
 		if item.is_empty() or not spell.get("target") is String or spell.target.is_empty():
 			return false
 		var model: Dictionary = catalog.models[item.card_id]
+		if model.id == Instance.Catalog.MASTERY.mage and spell.target != Instance.Catalog.Statuses.PLAYER:
+			return false
 		if spell.has("bronze"):
 			if bronze or spell.bronze != true or model.type != "attack": return false
 			if state.get("bronze_attacks") != 3: return false
