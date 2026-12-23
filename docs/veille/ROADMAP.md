@@ -131,6 +131,8 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 
 ## Ordre de réalisation
 
+**Ordre validé le 23 décembre 2026 pour les lots 3a.5c.1 à 3d.** Le joueur valide le lancement de [l’XP des classes](Veille-3a5c1.md). La deuxième passe d’équilibrage du premier monde attendra les changements de contenu et de soins. La [v8 à catalogue complet](RESULTATS-3a5b2b.md) sert de référence. Les tests de régression restent prévus à chaque livraison.
+
 | Lot | Livrable jouable | Critère de passage |
 | --- | --- | --- |
 | 0 · Inclus | Choix du profil et de l’objet, aperçu de carte, récapitulatif | Les neuf combinaisons fonctionnent. La même graine reproduit le tirage. |
@@ -170,13 +172,17 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.5b.2a · [Courbe des rencontres](EXPLORATION.md#courbe-des-rencontres-3a5b2a) · [validé sur main](COURBE-3a5b2a.md) | Répartir les duos et les groupes difficiles, reporter deux rencontres du rang 11 et éviter les répétitions. | Comparer à la v6 à graines égales. Aucun autre changement de difficulté. |
 | 3a.5b.2b · [Finales, élites et pilote](Veille-3a5b2b.md) · intégré sur `main` | [Réglage de l’Abbé](BESTIAIRE.md#registre-de-labbé--réglage-validé) en v8. [Veuve](VEUVE-DECISIONS.md#cinq-décisions-validées) et [Grand Sonneur](SONNEUR-DECISIONS.md#six-décisions-validées) conservés. | Examiner [les effets séparés et cumulés](RESULTATS-3a5b2b.md). Pour la Veuve, diversifier le ciblage et vérifier la compréhension de la Rage et du Dernier deuil. Pour le Sonneur, permettre la transition et éviter les attentes mortelles. Préserver les erreurs et prises de risque des profils. |
 | 3a.5b.2b · Élites et combats longs · validé | [Compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée) comparé seul à la v7. [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau) et [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservés. [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) avec Sentence à 14 et survol. [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone) avec Rafale à 24 et découverte en combat sans explication au survol. | Comparer les décisions du pilote, dont les priorités à 50/35/15 pour la Matrone. [Détection de deux attaques](PILLEUR-COMBATS.md#cinq-décisions-validées) à 25/60/90 %. Analyser les écarts du Guerrier puis du Mage avec la QA avant tout ajustement. |
-| 3a.5c.1 · [XP de classe](#xp-de-classe-entre-les-traversées) · placement proposé | Profil, bilan de partie et accès au Mage puis au Pilleur de tombes. | Tester les seuils, le versement unique, les anciens profils et la reprise. |
-| 3a.5c.2 · [Contenus par niveau](#xp-de-classe-entre-les-traversées) · placement proposé | Définir le catalogue initial, les modèles à débloquer et la condition d’accès aux voies. | Mesurer séparément les profils débutants et complets. Intégrer le choix des voies au lot 4. |
-| 3a.6a à 3a.6c · [Lecture du combat](#améliorations-de-labbaye) · proposés | Artefacts et incantations, gestes de cartes puis animation du D20. | Conserver les tirages, les informations visibles et la reprise. |
-| 3a.7a et 3a.7b · [Carte de l’abbaye](#améliorations-de-labbaye) · proposés | Carte verticale et brume, puis génération de chemins plus organiques. | Tester séparément la lisibilité et l’effet sur les itinéraires. |
-| 3a.8a à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) · proposés | Arènes, événements indépendants illustrés et examen du bestiaire. | Refaire les mesures après tout changement du contenu jouable. |
+| 3a.5c.1 · [XP de classe](Veille-3a5c1.md) · conception validée | Profil, bilan de partie et accès au Mage puis au Pilleur de tombes. | Tester les seuils, le versement unique, les anciens profils et la reprise. |
+| 3a.5c.2 · [Contenus par niveau](#xp-de-classe-entre-les-traversées) | Définir le catalogue initial, les modèles à débloquer et la condition d’accès aux voies. | Vérifier les offres sur profils débutants et complets. Intégrer le choix des voies au lot 4. |
+| 3a.6a · [Artefacts](#améliorations-de-labbaye) | Fusionner reliques et artefacts de départ. Afficher les possessions et signaler les activations. | Retrouver chaque effet et son origine à la reprise, sans doublon. |
+| 3a.6b · [Incantations et cartes](#améliorations-de-labbaye) | Sigle et survol des incantations, défausse à confirmer, animations de pioche et de défausse. | Permettre une correction avant validation et préserver les tirages. |
+| 3a.6c · [D20](#améliorations-de-labbaye) | Animer les jets. | Montrer le résultat du moteur une seule fois, même après reprise. |
+| 3a.7a et 3a.7b · [Carte de l’abbaye](#améliorations-de-labbaye) | Carte verticale et brume, puis génération de chemins plus organiques. | Tester séparément la lisibilité et l’effet sur les itinéraires. |
+| 3a.8a à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) | Arènes, événements indépendants illustrés et examen du bestiaire. | Vérifier les conséquences des événements et la variété des rencontres. |
+| 3a.9 · [Haltes et soins](#haltes-et-soins) | Définir la récupération de PV et le coût des soins dans l’abbaye. | Vérifier les pertes, les soins utiles et la réserve de vie à l’arrivée au boss. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
+| 3d · [Deuxième passe d’équilibrage](#deuxième-passe-déquilibrage) | Réévaluer le premier monde après les changements de contenu, de soins et de services. | Comparer les classes, les peuples et les niveaux d’accès. Confronter aux parties humaines avant arbitrage. |
 | 4 · Spécialisation | Trois voies par classe, accessibles par événement ou contre la récompense de fin de monde. Appliquer les règles de chaque classe, dont les trois offres facultatives du Mage. | Le choix modifie le combat suivant et ne peut être acquis deux fois. Prévoir une salle de test après le boss. |
 | 5 · Traversée | Monde fixe A puis deux choix successifs parmi B, C et D. Une règle de terrain et un boss par destination. | Tester les six parcours ordonnés admissibles sur plusieurs graines. Aucun monde répété, aucune quatrième étape. |
 | 6 · Récits | Tester la rencontre du Flambeur, deux événements courts et une chaîne en trois temps. Tests de caractéristiques et conséquences persistantes. | Une promesse peut être tenue ou rompue quel que soit l’itinéraire. Recharger ne rejoue aucun gain. |
@@ -188,35 +194,35 @@ Livrer un lot à la fois. Après le lot 2, vérifier le plaisir du combat avant 
 
 ## XP de classe entre les traversées
 
-**Demandé le 23 décembre 2026, à développer ultérieurement.** La progression appartient au profil permanent. Chaque classe cumule sa propre XP au fil des incarnations. Une défaite fait aussi progresser la classe jouée. Le premier monde d’une traversée de trois mondes ne constitue pas une fin de partie.
+**Conception validée le 23 décembre 2026.** La progression appartient au profil permanent. Chaque classe cumule sa propre XP au fil des incarnations. Une défaite ou un abandon confirmé conserve toute l’XP de la classe jouée. Le premier monde d’une traversée de trois mondes ne constitue pas une fin de partie.
 
 | Condition | Accès permanent |
 | --- | --- |
 | Nouveau profil | Guerrier seul |
 | Guerrier niveau 2 | Mage |
 | Mage niveau 2 | Pilleur de tombes |
-| Niveaux à définir | Certaines cartes, certains artefacts et certaines spécialisations, y compris du contenu à créer |
+| Paliers de la fiche 3a.5c.1 | Certaines cartes, certains artefacts et certaines spécialisations, y compris du contenu à créer |
 
-**Placement proposé.** Après une première passe sur les boss et les élites, conserver les mesures à catalogue complet comme référence. Introduire ensuite l’XP avant les nouveaux événements de 3a.8, le marchand de 3c et les spécialisations du lot 4. Les nouvelles sources de contenu pourront ainsi consulter la même liste d’éléments accessibles.
+**Placement validé.** Introduire l’XP avant les nouveaux événements de 3a.8, le marchand de 3c et les spécialisations du lot 4. Les nouvelles sources de contenu pourront ainsi consulter la même liste d’éléments accessibles. La [fiche 3a.5c.1](Veille-3a5c1.md) fixe le rythme et les paliers des récompenses.
 
 - **3a.5c.1.** Afficher les classes verrouillées et leurs conditions. Préserver le choix entre trois corps en proposant au début trois Guerriers de peuples différents. Attribuer une seule fois l’XP à la clôture. Distinguer la fin de test du monde 1, l’abandon, la reprise et une véritable fin de traversée. Préserver les accès existants lors de la migration et garder les essais isolés hors de la progression personnelle.
 - **3a.5c.2.** Conserver les decks de départ fixes et des choix viables dès le premier niveau. Filtrer les offres futures à partir des accès acquis au départ, sans modifier une offre sauvegardée. Conserver assez de modèles pour toutes les raretés et les récompenses sans doublon. Tester les profils initiaux, partiellement débloqués et complets.
 - **Lot 4.** Le niveau rend une voie disponible pour les prochaines incarnations. Le joueur choisit toujours sa spécialisation pendant la traversée selon les règles du monde ou de l’événement. La nouvelle classe obtenue après une victoire avec chacune des trois classes de base et l’éditeur après une première victoire finale restent des objectifs du lot 7.
 
-**À trancher** lors de la conception du lot, le barème et le rythme de montée en niveau, l’abandon, la migration, les corps proposés avec deux classes accessibles, les modèles par palier et la portée des déblocages d’artefacts communs à plusieurs classes. Aucun bonus permanent de caractéristique n’est prévu à ce stade.
+**Pour 3a.5c.2**, préciser les modèles par palier et la portée des déblocages d’artefacts communs à plusieurs classes. Aucun bonus permanent de caractéristique n’est prévu à ce stade.
 
 ## Améliorations de l’abbaye
 
-Demandes du joueur du 23 décembre 2026. Le découpage et l’ordre sont proposés par l’orchestrateur. Les treize points restent hors de 3a.5b.1. Signaler les conséquences sur la difficulté avant d’engager les changements de parcours ou de contenu.
+Le joueur valide cet ordre le 23 décembre 2026. Signaler les conséquences sur la difficulté avant d’engager les changements de parcours ou de contenu.
 
-### 3a.6a · Artefacts et incantations
+### 3a.6a · Artefacts
 
-1. Employer **artefact** et **artefacts** partout où la catégorie est appelée « relique » dans le jeu et les documents actifs. Distinguer l’artefact de départ par son origine. Préserver les noms propres, les identifiants des sauvegardes et les archives.
+1. Réunir les reliques et les objets de départ dans une seule famille d’**artefacts**. Distinguer l’origine de chaque objet. Préserver les noms propres, les identifiants des sauvegardes et les archives. La composition de l’offre de départ et les objets accessibles ensuite restent à définir.
 2. Afficher tous les artefacts acquis en haut de l’écran, sur une rangée horizontale. Signaler brièvement chaque activation sur son icône. Prévoir le débordement sans plafonner les possessions.
+
+### 3a.6b · Incantations et manipulation des cartes
+
 3. Afficher un sigle au-dessus du personnage tant qu’une incantation est en cours. Au survol, indiquer les sorts en attente, leurs effets, leurs cibles et les délais restants.
-
-### 3a.6b · Manipulation des cartes
-
 4. Pour une défausse choisie, déplacer la carte cliquée vers un socle au centre de l’écran. Permettre de corriger la sélection puis de confirmer avant de la défausser. Distinguer cette étape des défausses automatiques.
 5. Animer la pioche vers la main et la défausse vers sa pile. Respecter la réduction des effets et éviter tout double déplacement à la reprise.
 
@@ -247,6 +253,14 @@ Le hasard du parcours peut imposer une élite. Aucune obligation de proposer une
 ### 3a.8c · Diversité des adversaires à évaluer
 
 13. Mesurer les répétitions d’ennemis et de compositions par zone. Décider ensuite avec le joueur s’il faut ajouter de nouveaux adversaires, varier les groupes existants ou conserver la distribution. Aucun effectif supplémentaire n’est fixé.
+
+### Haltes et soins
+
+Au lot **3a.9**, décider ensemble du soin de la halte et de la place des autres sources de récupération. En v8, la halte rend 26 PV, ou 38 avec la ration de pain. Le sanctuaire propose 15 PV et le baume du marchand rend 32 PV pour 6 PO. Ces [valeurs provisoires](EXPLORATION.md) sont plafonnées par les PV maximum. Examiner les arbitrages de trajet et les soins perdus à pleine vie avant de fixer les montants.
+
+### Deuxième passe d’équilibrage
+
+Au lot **3d**, après les fragments, la forge et le marchand, reprendre les mesures du premier monde. Distinguer un profil neuf, un profil en cours de progression et un catalogue complet. Comparer les passages au rang 8, les arrivées au boss, les PV disponibles et les victoires sur tous les départs. Le repère d’environ 40 % concerne un joueur ayant une dizaine de parties. Le confronter aux observations humaines. Aucun ajustement de classe ou du pilote n’est décidé par ce calendrier.
 
 ## Règles de progression · Version 9
 

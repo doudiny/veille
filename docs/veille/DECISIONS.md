@@ -4,6 +4,25 @@
 
 ## Décisions à conserver
 
+### Progression rapide des classes · 23 décembre 2026
+
+Le joueur valide [le lot 3a.5c.1](Veille-3a5c1.md) et demande son développement. Dix niveaux par classe de 0 à 1 600 XP. À 100 XP, le Guerrier ouvre le Mage et le Mage ouvre le Pilleur de tombes. Les gains de 5 XP par rang atteint et de 25 XP par boss de monde vaincu permettent d’ouvrir la classe suivante avec une victoire dans l’abbaye ou deux parcours jusqu’au rang 10.
+
+**Abandon sans pénalité.** Un joueur bloqué garde toute l’XP acquise. Attribuer une seule fois le montant gagné à la confirmation, sans ajouter une mort. Une annulation, une pause ou une reprise ne clôture rien. Les essais libres et les graines personnalisées n’alimentent pas la progression permanente.
+
+Conserver les classes déjà accessibles aux anciens profils ayant commencé une incarnation. Les autres récompenses de niveau seront intégrées aux lots 3a.5c.2 et 4. Ne pas modifier les offres ni l’équilibrage pendant ce lot.
+
+### Feuille de route après 3a.5b.2b · 23 décembre 2026
+
+Le joueur valide [l’ordre de réalisation jusqu’à 3d](ROADMAP.md#ordre-de-réalisation). Les essais de réglage des classes sont suspendus. Les nouveaux événements, la fusion des reliques et des artefacts de départ et les soins modifieront la difficulté. Conserver les [mesures v8](RESULTATS-3a5b2b.md) comme référence et le repère d’environ 40 % pour un joueur ayant une dizaine de parties.
+
+- **3a.5c.1 puis 3a.5c.2.** Progression permanente et ouverture des classes, puis accès aux contenus par niveau.
+- **3a.6a à 3a.6c.** Réunir les artefacts et montrer leurs activations, puis traiter les incantations et la manipulation des cartes, puis animer le D20.
+- **3a.7 et 3a.8.** Carte verticale, brume et chemins, puis arènes, événements indépendants illustrés et diversité des adversaires.
+- **3a.9, 3b, 3c et 3d.** Définir les haltes et les soins, intégrer les fragments, la forge et le marchand, puis reprendre l’équilibrage du premier monde.
+
+La [fiche 3a.5c.1](Veille-3a5c1.md) détaille les arbitrages intervenus après la validation de ce calendrier.
+
 ### Réception de 3a.5b.2b · 23 décembre 2026
 
 Le joueur valide [le lot jouable](Veille-3a5b2b.md) et son intégration sur `main`. Les [mesures du simulateur](RESULTATS-3a5b2b.md) dépassent le repère de 40 % chez le Guerrier et le Mage. Examiner ces deux classes dans cet ordre avec la QA avant tout nouvel arbitrage. Conserver les règles et les fréquences d’essai pendant le diagnostic.
@@ -78,7 +97,7 @@ Le joueur valide la [distribution v7](COURBE-3a5b2a.md) et demande son intégrat
 
 Le joueur demande une **progression persistante par classe**. Seul le Guerrier est jouable sur un nouveau profil. À la fin de chaque traversée, la classe jouée gagne sa propre expérience. Le niveau 2 du Guerrier ouvre le Mage. Le niveau 2 du Mage ouvre le Pilleur de tombes. Certains modèles actuels et futurs de cartes et d’artefacts, ainsi que certaines spécialisations, auront une condition de niveau. La liste et les autres seuils restent à définir.
 
-Cette demande remplace l’absence générale d’XP de la v9 pour le profil permanent. L’incarnation garde ses règles actuelles, sans montée de niveau pendant la partie. Les déblocages narratifs de [l’univers](UNIVERS.md#parcours-et-progression) restent distincts. L’[ordre de réalisation proposé](ROADMAP.md#xp-de-classe-entre-les-traversées), les montants, le traitement des abandons et la migration ne sont pas encore arbitrés. Aucun déblocage par niveau n’est actif dans la v7.
+Cette demande remplace l’absence générale d’XP de la v9 pour le profil permanent. L’incarnation garde ses règles actuelles, sans montée de niveau pendant la partie. Les déblocages narratifs de [l’univers](UNIVERS.md#parcours-et-progression) restent distincts. Le [placement des lots](ROADMAP.md#xp-de-classe-entre-les-traversées) a depuis été validé. Les montants, le traitement des abandons et la migration restent à arbitrer. Aucun déblocage par niveau n’est actif dans la v7.
 
 ### Difficulté progressive 3a.5b.2a · 23 décembre 2026
 

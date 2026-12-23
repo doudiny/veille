@@ -2,6 +2,16 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Validation et lancement de 3a.5c.1
+
+Sur la base `c9bbdd2`, le joueur valide les [dix niveaux et le déblocage rapide](Veille-3a5c1.md), avec conservation de toute l’XP à l’abandon. Il demande un commit documentaire et le développement avec les trois agents. Seuls le profil, le choix des corps, les déblocages de classes et le bilan sont concernés. Aucun changement des catalogues ni des règles de combat.
+
+## 23 décembre 2026 · Calendrier validé jusqu’à 3d
+
+Sur `main` à `c9bbdd2`, le diagnostic avec la QA est terminé. Les essais de réglage sont en pause. Le joueur valide [la suite de la feuille de route](ROADMAP.md#ordre-de-réalisation), notamment les haltes et soins en 3a.9 puis la deuxième passe d’équilibrage en 3d après la forge et le marchand.
+
+La [fiche de conception de 3a.5c.1](Veille-3a5c1.md) présente le plafond de niveau, le calcul de l’XP, les paliers et les récompenses proposés. La décision sur ces propositions figure dans l’entrée suivante par ordre chronologique.
+
 ## 23 décembre 2026 · 3a.5b.2b validé et intégré sur `main`
 
 Base documentaire `29a2be1`. Après validation du joueur, les 48 fichiers de `../Veille-worktrees/3a5b2b-finales/integration` ont été transférés et comparés avant actualisation du suivi. Le journal local conserve les trois missions et les preuves de recette.

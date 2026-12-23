@@ -104,6 +104,8 @@ Les étapes 1–5 utilisent le début, 6–10 le milieu, 11–14 la fin. La fina
 
 Le Guetteur vaut 4, les deux Sonneurs et la Sœur 3 chacun, le Porte-cercueil 5. La dernière procession ajoute 3 de synergie. Ces valeurs, les haltes à 26 PV, le baume de 32 PV pour 6 PO, les gains et la géographie sont provisoires. Le type forge est réservé, sans destination inactive. Le marchand ne vend que ce baume.
 
+Le [lot 3a.9](ROADMAP.md#haltes-et-soins) fixera la récupération aux haltes et la place du pain, des sanctuaires et du baume avant la deuxième passe d’équilibrage du premier monde en 3d.
+
 ## La corde des absents
 
 Le puits est facultatif au rang 2. Répondre inscrit `appel_repondu`. Le beffroi 8A affiche alors une trace de corde dans l’horizon. Son combat devient `office_noye`, réservé à la quête en milieu de monde, avec un glas à deux impacts de 5. Couper inscrit `corde_coupee`. La corde nouée ouvre 5S depuis 4B en versions 2 et 3 ou depuis les deux voies du rang 4 en version 1 et permet de lire le nom au beffroi ordinaire. La sacristie remplace le rang 5 et rejoint le rang 6. Écouter ou éviter le puits laisse le combat ordinaire. La victoire au beffroi apporte une révélation au journal. Si le dernier accès disparaît, seul l’état interne de la piste passe à `abandoned`. La confirmation standard reste identique sur tous les chemins. Le journal et le rappel sur la carte montrent uniquement les faits découverts par le personnage. Une annonce d’échec nécessiterait une découverte dans le récit. À la reprise des premières sauvegardes 2c.1, les anciennes indications de destination et d’échec sont retirées sans changer les choix. Aucune Malédiction automatique.
