@@ -2,7 +2,9 @@
 
 ## Reprendre une session
 
-**Validé et intégré sur `main`** · [Contenus par niveau, lot 3a.5c.2](Veille-3a5c2.md). Le [Reliquaire](MAGE.md) est le nouveau nom du Mage. Le joueur a validé le lancement du [lot 3a.6a](Veille-3a6a.md) avec les trois agents. Pour les contrôles et les limites de la livraison, consulter [le suivi](PROGRESS.md).
+**Validé et intégré sur `main`** · [Artefacts et illustrations, lot 3a.6a](Veille-3a6a.md). La carte du monde conserve le raccourci de l’inventaire sans afficher la rangée. Voir [les contrôles du transfert](PROGRESS.md) et [le prochain sujet de conception](ROADMAP.md#3a6b--incantations-et-manipulation-des-cartes).
+
+**Validé et intégré sur `main`** · [Contenus par niveau, lot 3a.5c.2](Veille-3a5c2.md). Le [Reliquaire](MAGE.md) est le nouveau nom du Mage.
 
 **Validé et intégré sur `main`** · [Expérience de classe, lot 3a.5c.1](Veille-3a5c1.md). Le joueur a validé [l’ordre des lots jusqu’à 3d](ROADMAP.md#ordre-de-réalisation). Le barème et les déblocages rapides sont validés. Un abandon conserve l’XP gagnée.
 

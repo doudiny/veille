@@ -13,6 +13,19 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir un des trois corps, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Artefacts · 3a.6a
+
+Sur `main`, **F5 → Choisir → Emporter → Entrer dans l’abbaye**. Les nouvelles aventures proposent trois objets selon la classe et les accès du profil. Revenir au choix conserve la même offre. Le premier gain est enregistré avant le départ du mouvement. Sur la carte, ouvrir **Artefacts** pour consulter l’inventaire. En combat, pendant un événement ou sur une récompense, survoler la rangée en haut puis cliquer sur une icône pour ouvrir les détails.
+
+Les 25 artefacts ont leur propre gravure. Pour revoir la planche des six nouveaux dessins et la rangée complète, utiliser `godot --fixed-fps 60 --disable-vsync --script veille_visuals/relics/artifact_plate.gd -- --test-profile`.
+
+Après import, exécuter les [contrôles ciblés](docs/veille/Veille-3a6a.md) sur profils isolés avec les assertions actives. Chercher une ligne `OK / Artefacts 3a.6a` pour le moteur et une par format en fenêtre.
+
+```sh
+godot --headless --quit --script tests/artifact_checks.gd
+godot --fixed-fps 60 --disable-vsync --script tests/artifact_visuals.gd -- --test-profile
+```
+
 ## Contenus par niveau · 3a.5c.2
 
 Dans un **profil de test** de l’abbaye, consulter **Dernier bilan** après avoir franchi un palier. À 200 XP dans une classe, une commune et une rare entrent dans les offres possibles de la prochaine aventure. Le deck de départ reste identique. Les [paliers et effets détaillés](docs/veille/Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2) précisent la répartition complète.
@@ -53,7 +66,7 @@ godot --headless --script tests/behavior_sim.gd -- 10 1 intermediate all summary
 
 ## Essayer le lot 3a.5a
 
-Sur `main`, **F5 → nouvelle aventure → élite** ouvre le butin après la victoire. Choisir ou passer une carte, prendre ou laisser la relique puis confirmer. Consulter **Reliques** sur la carte ou en combat. Une aventure créée avant ce lot conserve ses règles jusqu’à sa fin.
+**F5 → nouvelle aventure → élite** ouvre le butin après la victoire. Choisir ou passer une carte, prendre ou laisser l’artefact puis confirmer. Consulter l’inventaire sur la carte ou en combat. Une aventure créée avant ce lot conserve ses règles jusqu’à sa fin.
 
 Au sommet, choisir un seul des trois dons après la victoire. **Essayer le gain** ouvre un combat libre contre le Guetteur. Une revanche y conserve le gain sans modifier la partie terminée. La Spécialisation est prévue au lot 4.
 
@@ -75,7 +88,7 @@ En **nouvelle aventure**, repérer le portrait, le nom et l’indice du boss dè
 
 Avec F5 sur le profil de test, ouvrir **Bestiaire → Événements**, choisir un adversaire puis **Choisir mon personnage**. En combat, **Effets réduits** désactive les secousses et allège les éclats pour la session. À la fin, le champ de bataille reste derrière le dialogue. Les duels sont indépendants de l’aventure.
 
-Pour les reliques, lancer une aventure v8 ou reprendre une v5, v6 ou v7. Avec la graine 2, répondre par trois coups au puits 2a, rejoindre le beffroi 8a et vaincre le Sonneur noyé. L’offre de cartes et la relique sont déjà sauvées pendant la chute. Consulter le Journal ou survoler **Reliques** au combat suivant pour relire les effets. [Règles, commandes et contrôles](docs/veille/Veille-3a3b.md).
+Pour les artefacts de rencontre, lancer une aventure v8 ou reprendre une v5, v6 ou v7. Avec la graine 2, répondre par trois coups au puits 2a, rejoindre le beffroi 8a et vaincre le Sonneur noyé. L’offre de cartes et l’artefact sont déjà sauvegardés pendant la chute. Consulter le Journal ou survoler l’icône au combat suivant pour relire les effets. [Règles, commandes et contrôles](docs/veille/Veille-3a3b.md).
 
 Le [parcours du Reliquaire](docs/veille/Veille-3a3b.md#vérifier-le-choix-du-mage) permet de tester les deux grandes cartes de Dualité dès la graine 3 et le D20 automatique à la graine 5.
 

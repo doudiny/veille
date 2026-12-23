@@ -1,5 +1,11 @@
 # Veille · Architecture et contrôles
 
+### Artefacts et historique · 3a.6a
+
+[Le sanctuaire](../../src/artifact_rules.gd) dispose d’un tirage local déterministe par version, graine et classe. Les niveaux figés déterminent les communs éligibles. [Le départ](../../src/departure.gd) vérifie que le choix appartient à l’offre et [l’aventure](../../src/journey.gd) conserve ses trois identifiants dans `artifact_offers`. La révision `artifact_version = 1` associe la même liste ordonnée `relics` au départ et aux acquisitions ultérieures. Conserver `artifact_id` comme origine et les identifiants techniques des catalogues. Les anciennes parties sans cette révision gardent leur vivier et leur objet de départ à part.
+
+À la reprise, relire la collection dans l’ordre du chemin pour contrôler chaque offre et chaque jet de dialogue. Reconstruire les bonus depuis les possessions sans rejouer le soin. Le champ facultatif `entry_heals` du combat mémorise uniquement les soins réellement reçus à l’ouverture. Il distingue l’usage du Pain et du Calice d’une simple possession et n’applique jamais de soin. Les signaux de [combat](../../src/combat_relics.gd) sont éphémères et vidés à la restauration. [La présentation](../../src/artifact_display.gd) lit les compteurs, traite les signaux après résolution et maintient l’écran d’origine pendant le trajet après écriture du profil. La carte n’instancie aucune barre.
+
 ### Déblocages au départ · 3a.5c.2
 
 [ClassUnlocks](../../src/class_unlocks.gd) partage les seuils avec [ClassProgression](../../src/class_progression.gd). `Journey.start` copie dans `content` la version des accès, la classe et les deux niveaux utiles au tirage. Le niveau du Guerrier ouvre les deux artefacts universels. La sauvegarde conserve cet état dans la traversée et l’historique. Le lecteur le compare au cumul des clôtures **antérieures** pour éviter qu’un gain de fin de partie modifie la partie d’origine.

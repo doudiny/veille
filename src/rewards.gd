@@ -61,7 +61,7 @@ static func draw(prefix: String, purpose: String, low: int, high: int) -> int:
 	return Special.draw(prefix,purpose,low,high)
 
 func generate(seed_value: int, world: int, room: String, category: String, luck: int, initial: Array,
-		owned: Array = [], special := false, content := {}) -> Dictionary:
+		owned: Array = [], special := false, content := {}, unified := false) -> Dictionary:
 	var prefix := key(seed_value,world,room)
 	var bounds: Array = rules.gold[category][world-1]
 	var result := {"version":rules.version,"catalog":version,"category":category,
@@ -71,13 +71,13 @@ func generate(seed_value: int, world: int, room: String, category: String, luck:
 		result.relic_version = Special.Catalog.VERSION
 		result.luck = luck
 		if category == "boss":
-			result.boss_offers = Special.boss_offers(prefix,luck,owned,content)
+			result.boss_offers = Special.boss_offers(prefix,luck,owned,content,unified)
 			result.fragment = true
 			if not initial.is_empty(): result.source = initial[0]
 			return result
 		var rank := rank_for(Special.elite_weights(luck),draw(prefix,"relic/rank",0,SCALE-1))
 		result.relic_roll = rank
-		result.relic = Special.choose_relic(prefix+"relic/",rank,owned,content)
+		result.relic = Special.choose_relic(prefix+"relic/",rank,owned,content,unified)
 		if result.relic.is_empty(): result.gold += Special.RESERVE_GOLD
 	if category != "ordinary" and not elite: return result
 	result.luck = luck
@@ -122,6 +122,7 @@ static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, 
 	var content: Dictionary = entry.get("content",{})
 	var category := "ordinary" if kind == "combat" else kind
 	var enhanced: bool = entry.get("special",false) and category in ["elite","boss"]
+	var unified := entry.has("artifact_version")
 	if not v.loot is Dictionary or (not enhanced and category not in ["ordinary","elite","mini"]): return false
 	var receipt: Dictionary = v.loot
 	if receipt.get("version") not in [1,rules.version] or receipt.get("catalog") != catalog.version: return false
@@ -133,16 +134,14 @@ static func valid(v: Dictionary, entry: Dictionary, room: String, kind: String, 
 	if enhanced:
 		if receipt.get("relic_version") != Special.Catalog.VERSION or not receipt.get("luck") is int or receipt.luck < 0: return false
 		if category == "elite":
-			if not receipt.get("relic") is String or receipt.relic in owned or receipt.get("relic_roll") not in [0,1,2]: return false
-			if receipt.relic == "":
-				if not Special.Catalog.models.keys().all(func(key): return key in owned or not Unlocks.allows_relic(key,content)): return false
-				gold -= Special.RESERVE_GOLD
-			elif not Special.Catalog.models.has(receipt.relic) or not Unlocks.allows_relic(receipt.relic,content): return false
+			if receipt.has("boss_offers") or not Special.valid_relic(receipt,owned,content,unified): return false
+			if receipt.relic == "": gold -= Special.RESERVE_GOLD
+		elif receipt.has("relic") or receipt.has("relic_roll"): return false
 		elif mode != "reward" or v.has("reward") or v.get("offers") != []: return false
 	elif receipt.has("relic_version") or receipt.has("relic") or receipt.has("boss_offers"): return false
 	if gold < bounds[0] or gold > bounds[1]: return false
 	if category == "boss":
-		return receipt.get("fragment") == true and receipt.get("source") == v.encounter and Special.valid_offers(receipt.get("boss_offers"),owned,content)
+		return receipt.get("fragment") == true and receipt.get("source") == v.encounter and Special.valid_offers(receipt.get("boss_offers"),owned,content,unified)
 	if category != "ordinary" and not enhanced:
 		return mode == "map" and not v.has("offers") and not v.has("reward") and not receipt.has("fragment")
 	if not receipt.get("luck") is int or receipt.luck < 0 or not receipt.get("fragment") is bool: return false

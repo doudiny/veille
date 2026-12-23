@@ -1,6 +1,7 @@
 extends Control
 ## Gravures originales de l’abbaye. Le repère interne va de 0 à 100.
 ## L’illustration ne dépend que d’une clé, jamais de la partie en cours.
+const StarterArt = preload("res://veille_visuals/relics/starter_art.gd")
 const UnlockArt = preload("res://veille_visuals/relics/unlock_art.gd")
 const BLACK := Color("120f1a")
 const IVORY := Color("ffecc6")
@@ -43,7 +44,8 @@ func _draw():
 		"dead_kings_treasure": king()
 		"belfry_pendulum": pendulum()
 		_:
-			if not UnlockArt.paint(self,relic_id): jewel(50,50,18,SILVER,SLATE)
+			if not StarterArt.paint(self,relic_id) and not UnlockArt.paint(self,relic_id):
+				jewel(50,50,18,SILVER,SLATE)
 	draw_set_transform(Vector2.ZERO)
 
 # Aplats, tailles et rehauts de burin.

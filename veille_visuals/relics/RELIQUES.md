@@ -31,3 +31,24 @@ godot --fixed-fps 60 --disable-vsync --script veille_visuals/relics/unlock_plate
 Le bilan reprend les mêmes gravures que la main, le deck, les offres, les dons et l’inventaire. L’épée sur les remparts distingue la maîtrise du Guerrier, la cloche sous la lune celle du Reliquaire et la bourse aux deux dagues celle du Pilleur. Les paires gardent leurs illustrations habituelles.
 
 Le [bilan](../../src/unlock_view.gd) présente le premier déblocage enregistré à la place du portrait. Si le reçu en contient plusieurs, parcourir les pages avec les flèches. La rareté, le coût des cartes, la portée des artefacts et les effets sont lisibles même avec les effets réduits. La relecture revient à la première page. Le bouton Continuer reste disponible pendant l’animation de la jauge.
+
+## Artefacts de départ et de rencontre · 3a.6a
+
+**Le 23 décembre 2026, le joueur valide les six gravures, la barre et le lot jouable 3a.6a.** Les [six gravures](starter_art.gd) sont dessinées pour Veille en GDScript sur le même repère que les dix-neuf précédentes. La cire coule sur un cœur allumé. La fissure coupe la lèvre de la cloche. Le fil d’argent se déroule autour de sa bobine. Un morceau de bronze porte les vagues du puits, une chevalière conserve un visage vide et une épée rompue garde son ruban. Le [support commun](relic_art.gd) affiche désormais les 25 gravures par défaut, dans le jeu comme sur la planche. Les dix-neuf gravures précédentes restent inchangées. Sources complètes dans les scripts et leurs fichiers `.uid`. Aucun apport d’image externe. La planche utilise [Lora sous OFL](../OFL.txt) et la police intégrée à Godot.
+
+### Aperçus sur profil isolé
+
+Avec Godot 4.8 standard, après import, lancer la [planche autonome](artifact_plate.gd). Elle affiche les six objets et la rangée des 25 gravures à 44 px. Le chemin de la capture sous `user://tests/` figure dans la console.
+
+~~~sh
+godot --fixed-fps 60 --disable-vsync --script veille_visuals/relics/artifact_plate.gd -- --test-profile
+~~~
+
+Ajouter `--details` après `--test-profile` pour observer le vol, la pulsation, l’usage consommé, le compteur et le détail au focus. Ajouter à la place `--inventory` pour voir neuf tuiles à 1 280 × 720. Ces deux maquettes utilisent des états et des provenances d’exemple, sans partie ni tirage.
+
+### Raccord
+
+- La [barre](../../src/artifact_bar_view.gd) reçoit les identifiants déjà ordonnés, les provenances, les états et le rappel sans argument d’ouverture de l’inventaire. `setup` et `update_states` affichent un état immobile. Dans chaque état, `spent` assombrit l’icône et une valeur de `count` inférieure à zéro masque le compteur. Tout l’espace à droite des objets laisse passer les clics.
+- Prévoir 44 px de haut. La largeur disponible réduit d’abord les intervalles de 6 à 0 px puis les icônes. Pour 25 objets, 600 px donnent 24 px par icône et 800 px en donnent 32. Les graduations du Balancier dépassent son dessin de référence, ce qui justifie son cadrage plus petit dans la barre et dans l’inventaire.
+- Appeler `arrive(id, global_source)` après le gain, sur une barre déjà en scène et sans parent qui découpe ses enfants. La [copie volante](../../src/artifact_flight_view.gd) rejoint sa case en 0,45 seconde depuis le centre de l’objet en coordonnées globales du canevas. L’écran hôte attend la fin du vol avant de passer à la carte. Une activation réelle appelle `pulse(id)`. Les effets réduits gardent uniquement un éclairage bref. La reprise se limite à afficher l’état fourni.
+- Le survol et le focus ouvrent la même [infobulle](../../src/artifact_tip_view.gd). En combat uniquement, régler `bar.combat_layout = true` pour la centrer sous les jauges et les intentions. Sur les autres écrans, elle suit l’icône. L’[inventaire](../../src/relic_inventory_view.gd) accepte les provenances comme quatrième argument facultatif. Le raccourci reste disponible sur la carte même quand la barre est absente.

@@ -33,8 +33,10 @@ func open(host) -> void:
 			item.position.x += panel.position.x-148.0
 	else:
 		summary()
-	modulate.a = 0
-	create_tween().tween_property(self,"modulate:a",1.0,.19)
+	# Le gain de rencontre a son propre mouvement dès la première image.
+	if ui.artifacts.pending_event.is_empty():
+		modulate.a = 0
+		create_tween().tween_property(self,"modulate:a",1.0,.19)
 
 func cause() -> String:
 	var fight = ui.combat
@@ -116,7 +118,12 @@ func show_reward() -> void:
 	if j.visit.has("flame_heal"): headline += "    ·    +%d PV" % j.visit.flame_heal
 	if j.visit.has("relic"):
 		var id: String = j.visit.relic
-		text_at("Relique   ·   "+J.Relics.name_of(id),160,140,800,18,GOLD,true)
+		var icon := preload("res://veille_visuals/relics/relic_art.gd").new(id)
+		icon.name = "SourceArtifact_"+id
+		icon.size = Vector2(54,54)
+		icon.position = Vector2(189,133)
+		add_child(icon)
+		text_at("Artefact   ·   "+J.Relics.name_of(id),160,140,800,18,GOLD,true)
 		text_at(J.Relics.effect(id),160,165,800,15,PALE)
 	else:
 		text_at(headline,160,150,800,19,PALE,true)

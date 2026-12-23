@@ -4,6 +4,7 @@ extends "res://src/abbey_view.gd"
 const Art = preload("res://veille_visuals/relics/relic_art.gd")
 const Unlocks = preload("res://src/class_unlocks.gd")
 const Rules = preload("res://src/departure.gd")
+const ARTIFACT_RANKS := ["COMMUN", "RARE", "LÉGENDAIRE"]
 const RANK_TINT := [Color("c4d2d0"),Color("90c7ff"),Color("ffd284")]
 const PANEL := Rect2(298,-9,864,648)
 const META := &"pending_reward_ui"
@@ -97,12 +98,12 @@ func build_title():
 func build_elite():
 	if relic_id.is_empty():
 		chosen_relic = 0
-		caption(self,"Toutes les reliques sont déjà réunies.",FIRST,128,WIDTH,32,20,GOLD,true)
+		caption(self,"Tous les artefacts sont déjà réunis.",FIRST,128,WIDTH,32,20,GOLD,true)
 		caption(self,"La compensation est incluse dans l’or acquis.",FIRST,161,WIDTH,32,16,PALE)
 	else:
 		var rank := J.Rewards.RANKS.find(J.Relics.rarity(relic_id))
 		add_art(self,relic_id,Vector2(X+107,160),110)
-		caption(self,"RELIQUE   ·   " + J.Rewards.LABELS[rank].to_upper(),X+186,104,443,20,13,RANK_TINT[rank])
+		caption(self,"ARTEFACT   ·   " + ARTIFACT_RANKS[rank],X+186,104,443,20,13,RANK_TINT[rank])
 		caption(self,J.Relics.name_of(relic_id),X+186,123,443,32,22,PAPER,true)
 		caption(self,J.Relics.effect(relic_id),X+186,155,443,63,15,PALE)
 		command("TakeRelic","Prendre",X+655,114,152,select_relic.bind(1))
@@ -146,6 +147,7 @@ func build_cards():
 
 func add_art(parent: Control, id: String, center: Vector2, side: float):
 	var art := Art.new(id)
+	art.name = "SourceArtifact_"+id
 	art.size = Vector2(side,side)
 	art.position = center-art.size*.5
 	parent.add_child(art)
@@ -169,7 +171,7 @@ func build_boss():
 			var id: String = offer.relic
 			var rank := J.Rewards.RANKS.find(J.Relics.rarity(id))
 			accent = RANK_TINT[rank]
-			subtitle = "RELIQUE   ·   "+J.Rewards.LABELS[rank].to_upper()
+			subtitle = "ARTEFACT   ·   "+ARTIFACT_RANKS[rank]
 			title = J.Relics.name_of(id)
 			detail = J.Relics.effect(id)
 			if id == J.Relics.TREASURE:
@@ -224,7 +226,7 @@ func update_selection():
 			$LeaveRelic.set_pressed_no_signal(chosen_relic == 0)
 		var parts := PackedStringArray()
 		if not relic_id.is_empty():
-			parts.append(["Relique laissée","Relique prise"][chosen_relic] if chosen_relic >= 0 else "Décide pour la relique")
+			parts.append(["Artefact laissé","Artefact pris"][chosen_relic] if chosen_relic >= 0 else "Décide pour l’artefact")
 		var action_text := "Choisis une carte ou passe"
 		if chosen_card >= 0: action_text = "Carte choisie"
 		if chosen_card == -2: action_text = "Aucune carte"

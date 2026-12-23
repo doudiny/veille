@@ -30,25 +30,45 @@ var fang_spent := false
 var played := 0
 var spent := {}
 var needle_dex := 0
+# Seuls les soins réellement reçus assombrissent les objets d’entrée.
+var entry_heals := []
 
-static func entry_hp(owned: Array, hp: int, maximum: int, kind: String, observer = null) -> int:
+# Notifications éphémères. Aucune consommation, sauvegarde ou décision
+# ne dépend de la présence d’une vue. Une salve peut frapper plusieurs cibles.
+var activations := []
+
+func mark(id: String) -> void:
+	if id not in activations: activations.append(id)
+	if id in [BREAD,CHALICE] and id not in entry_heals: entry_heals.append(id)
+
+func take_activations() -> Array:
+	var pending := activations
+	activations = []
+	return pending
+
+static func entry_hp(owned: Array, hp: int, maximum: int, kind: String, observer = null, feedback = null) -> int:
 	var heal := 3 if BREAD in owned and hp * 2 <= maximum else 0
+	if feedback != null and heal > 0 and hp < maximum: feedback.mark(BREAD)
 	if observer != null and heal > 0: observer.heal(BREAD,heal,maximum-hp)
 	if CHALICE in owned and kind in ["elite", "boss"]:
+		if feedback != null and hp + heal < maximum: feedback.mark(CHALICE)
 		if observer != null: observer.heal(CHALICE,5,maximum-hp-heal)
 		heal += 5
 	return mini(maximum, hp + heal)
 
-static func energy_bonus(owned: Array, turn: int, previous: int, observer = null) -> int:
+static func energy_bonus(owned: Array, turn: int, previous: int, observer = null, feedback = null) -> int:
 	var bonus := 1 if PENDULUM in owned and turn % 2 == 0 else 0
+	if feedback != null and bonus > 0: feedback.mark(PENDULUM)
 	if observer != null and bonus > 0: observer.energy(PENDULUM)
 	if HOURGLASS in owned and turn > 1 and previous > 0:
+		if feedback != null: feedback.mark(HOURGLASS)
 		if observer != null: observer.energy(HOURGLASS)
 		bonus += 1
 	return bonus
 
 func begin_turn(owned: Array, turn: int) -> int:
 	var draw := 1 if MISSAL in owned and turn > 1 and played <= 2 else 0
+	if draw > 0: mark(MISSAL)
 	if meter != null and draw > 0: meter.schedule(MISSAL)
 	played = 0
 	fang_spent = false
@@ -59,6 +79,7 @@ func reshuffle(owned: Array) -> int:
 	if marker_spent or MARKER not in owned:
 		return 0
 	marker_spent = true
+	mark(MARKER)
 	if meter != null: meter.schedule(MARKER)
 	return 1
 
@@ -67,6 +88,7 @@ func defense(owned: Array, gain: int, consume := false) -> int:
 		return gain
 	if consume:
 		buckle_spent = true
+		mark(BUCKLE)
 		if meter != null: meter.block(BUCKLE,3)
 	return gain + 3
 
@@ -88,6 +110,7 @@ func played_block(fight, plan: Dictionary, consume := false) -> int:
 		amount += 4
 		if consume:
 			spent[id] = true
+			mark(id)
 			if meter != null: meter.block(id, 4)
 	return amount
 
@@ -97,6 +120,7 @@ func respond(effects, owned: Array, total: int, absorbed: int, loss: int, status
 	var hits: Array = effects.respond(total, absorbed, loss, statuses)
 	if total > 0 and total == absorbed and available(owned, SPUR):
 		spent[SPUR] = true
+		mark(SPUR)
 		var amount := Statuses.damage(10, Statuses.RELIC, {}, statuses)
 		hits.push_front({"card":-1,"amount":amount,"kind":Statuses.RELIC})
 		if meter != null: meter.grant(SPUR, amount)
@@ -113,10 +137,12 @@ func consume_corpses(fight) -> void:
 	var dex := corpse_dex(fight.relics)
 	if coins > 0:
 		spent[TOOTH] = true
+		mark(TOOTH)
 		fight.gold += coins
 		if meter != null: meter.grant(TOOTH, coins)
 	if dex > 0:
 		spent[NEEDLE] = true
+		mark(NEEDLE)
 		needle_dex += dex
 		if meter != null: meter.grant(NEEDLE, dex)
 
@@ -176,9 +202,11 @@ func impact(fight, first: bool) -> int:
 	if _nail(fight, fight.focus):
 		nailed.append(fight.focus.id if fight.group else fight.Data.WATCHER.id)
 		extra += 2
+		mark(NAIL)
 		if meter != null: meter.grant(NAIL,2)
 	if first and eligible_fang(fight, fight.focus):
 		fang_spent = true
+		mark(FANG)
 		extra += 4
 		if meter != null: meter.grant(FANG,4)
 	return extra
@@ -189,6 +217,7 @@ static func tracks(owned: Array) -> bool:
 	return NAIL in owned or BUCKLE in owned or MARKER in owned or FANG in owned or MISSAL in owned
 
 func save_into(state: Dictionary, owned: Array) -> void:
+	if not entry_heals.is_empty(): state.entry_heals = entry_heals.duplicate()
 	if tracks(owned):
 		state.relic_state = {"nailed":nailed.duplicate(), "buckle":buckle_spent,
 			"marker":marker_spent, "fang":fang_spent, "played":played if MISSAL in owned else 0}
@@ -197,6 +226,8 @@ func save_into(state: Dictionary, owned: Array) -> void:
 		if NEEDLE in owned: state.relic_state.needle_dex = needle_dex
 
 func restore(state: Dictionary) -> void:
+	activations.clear()
+	entry_heals = state.get("entry_heals",[]).duplicate()
 	var saved: Dictionary = state.get("relic_state", {})
 	nailed = saved.get("nailed", []).duplicate()
 	buckle_spent = saved.get("buckle", false)
@@ -209,6 +240,10 @@ func restore(state: Dictionary) -> void:
 	needle_dex = saved.get("needle_dex", 0)
 
 static func valid(state: Dictionary, owned: Array) -> bool:
+	if state.has("entry_heals"):
+		if state.entry_heals not in [[BREAD],[CHALICE],[BREAD,CHALICE]]: return false
+		for id in state.entry_heals:
+			if id not in owned: return false
 	if not tracks(owned): return not state.has("relic_state")
 	if not state.get("relic_state") is Dictionary: return false
 	var saved: Dictionary = state.relic_state

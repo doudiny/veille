@@ -20,8 +20,8 @@
     }
   ],
   "artifacts": [
-    {"id":"wax","name":"Cœur de cire","description":"Commence avec 8 PV de plus.","hp":8},
-    {"id":"bell","name":"Cloche fendue","description":"Pioche 1 carte de plus au premier tour.","draw":1},
+    {"id":"wax","name":"Cœur de cire","description":"Gagne 8 PV maximum et 8 PV actuels dès l’acquisition.","hp":8},
+    {"id":"bell","name":"Cloche fendue","description":"Pioche 1 carte de plus au premier tour de chaque combat.","draw":1},
     {"id":"thread","name":"Fil d’argent","description":"Ajoute 2 aux tests de dialogue.","dialogue":2}
   ]
 }

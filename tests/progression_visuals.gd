@@ -134,6 +134,7 @@ func first_run() -> bool:
 	await click("Choisir")
 	await click("Emporter")
 	await click("Entrer dans l’abbaye")
+	await create_timer(.6).timeout
 	await layout()
 	var original: Dictionary = scene.book.document().duplicate(true)
 	assert(scene.journey.state.progression and not scene.journey.state.custom_seed)
@@ -165,6 +166,7 @@ func first_run() -> bool:
 	await click("Choisir")
 	await click("Emporter")
 	await click("Entrer dans l’abbaye")
+	await create_timer(.6).timeout
 	await click("Retour aux profils")
 	await click("Abandonner")
 	await click("Confirmer l’abandon")

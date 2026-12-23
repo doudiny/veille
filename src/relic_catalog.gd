@@ -5,6 +5,22 @@ const Unlocks = preload("res://src/class_unlocks.gd")
 const VERSION := 1
 const RANKS := ["common", "rare", "legendary"]
 static var models := _load()
+static var starters := _load_starters()
+
+# Les trois objets gardent leurs clés de départ, y compris pour les duels.
+# Leur présence dans les récompenses dépend de la version de la traversée.
+static func _load_starters() -> Dictionary:
+	var items = Encounters.read("start").get("artifacts")
+	var fields := {"wax":"hp", "bell":"draw", "thread":"dialogue"}
+	if not items is Array or items.size() != fields.size(): return {}
+	var index := {}
+	for item in items:
+		if not item is Dictionary or not fields.has(item.get("id")): return {}
+		if index.has(item.id) or models.has(item.id) or not Encounters.positive(item.get(fields[item.id])): return {}
+		for key in ["name","description"]:
+			if not item.get(key) is String or item[key].strip_edges().is_empty(): return {}
+		index[item.id] = item
+	return index
 
 static func _load() -> Dictionary:
 	var data := Encounters.read("relics")
@@ -39,10 +55,15 @@ static func valid(data: Dictionary) -> bool:
 		tiers[model.rarity] = true
 	return tiers.size() == RANKS.size()
 
-static func ids(rank: int, content := {}) -> Array:
+static func allows(id: String, content: Dictionary, unified: bool) -> bool:
+	if unified and starters.has(id): return true
+	return models.has(id) and Unlocks.allows_relic(id,content)
+
+static func ids(rank: int, content := {}, unified := false) -> Array:
 	var result := []
 	if rank >= 0 and rank < RANKS.size():
 		for id in models:
 			if models[id].rarity == RANKS[rank] and Unlocks.allows_relic(id,content): result.append(id)
+		if unified and rank == 0: result.append_array(starters.keys())
 		result.sort()
 	return result

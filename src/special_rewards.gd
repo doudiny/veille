@@ -33,15 +33,26 @@ static func tier(weights: Array, roll: int) -> int:
 	return -1
 
 # Une réserve vide change le rang servi sans modifier le jet d’origine.
-static func choose_relic(prefix: String, rank: int, owned: Array, content := {}) -> String:
-	if rank < 0 or rank >= ORDER.size(): return ""
+static func relic_pool(rank: int, owned: Array, content: Dictionary, unified: bool) -> Array:
+	if rank < 0 or rank >= ORDER.size(): return []
 	for available in ORDER[rank]:
-		var pool := Catalog.ids(available,content).filter(func(id): return id not in owned)
-		if not pool.is_empty():
-			return pool[draw(prefix,"item",0,pool.size()-1)]
-	return ""
+		var pool := Catalog.ids(available,content,unified).filter(func(id): return id not in owned)
+		if not pool.is_empty(): return pool
+	return []
 
-static func boss_offers(prefix: String, luck: int, owned: Array, content := {}) -> Array:
+static func choose_relic(prefix: String, rank: int, owned: Array, content := {}, unified := false) -> String:
+	var pool := relic_pool(rank,owned,content,unified)
+	return "" if pool.is_empty() else pool[draw(prefix,"item",0,pool.size()-1)]
+
+# Les anciens reçus ne doivent pas dépendre des replis du nouveau vivier.
+static func valid_relic(receipt: Dictionary, owned: Array, content: Dictionary, unified: bool) -> bool:
+	if not receipt.get("relic") is String or receipt.relic in owned: return false
+	if receipt.get("relic_roll") not in [0,1,2]: return false
+	if not unified and receipt.relic != "": return Catalog.allows(receipt.relic,content,false)
+	var pool := relic_pool(receipt.relic_roll,owned,content,unified)
+	return pool.is_empty() if receipt.relic == "" else receipt.relic in pool
+
+static func boss_offers(prefix: String, luck: int, owned: Array, content := {}, unified := false) -> Array:
 	var weights := boss_weights(luck)
 	var excluded := owned.duplicate()
 	var remaining := Stats.duplicate()
@@ -50,7 +61,7 @@ static func boss_offers(prefix: String, luck: int, owned: Array, content := {}) 
 		var key := prefix+"boss/%d/" % i
 		var kind := tier(weights,draw(key,"quality",0,9999))
 		if kind >= 2:
-			var id := choose_relic(key,kind-2,excluded,content)
+			var id := choose_relic(key,kind-2,excluded,content,unified)
 			if not id.is_empty():
 				offers.append({"relic":id})
 				excluded.append(id)
@@ -61,17 +72,18 @@ static func boss_offers(prefix: String, luck: int, owned: Array, content := {}) 
 		offers.append({"stat":remaining.pop_at(index),"amount":2+kind})
 	return offers
 
-static func valid_choice(offer: Variant) -> bool:
+static func valid_choice(offer: Variant, unified := false) -> bool:
 	if not offer is Dictionary: return false
 	if offer.has("relic"):
-		return offer.size() == 1 and offer.relic is String and Catalog.models.has(offer.relic)
+		return offer.size() == 1 and offer.relic is String and (
+			Catalog.models.has(offer.relic) or (unified and Catalog.starters.has(offer.relic)))
 	return offer.size() == 2 and offer.get("stat") in Stats and offer.get("amount") is int and offer.amount in [2,3]
 
-static func valid_offers(offers: Variant, owned: Array, content := {}) -> bool:
+static func valid_offers(offers: Variant, owned: Array, content := {}, unified := false) -> bool:
 	if not offers is Array or offers.size() != 3: return false
 	var excluded := owned.duplicate()
 	for offer in offers:
-		if not valid_choice(offer): return false
+		if not valid_choice(offer,unified): return false
 		if offer.has("relic") and not Catalog.Unlocks.allows_relic(offer.relic,content): return false
 		var key: String = offer.get("relic",offer.get("stat"))
 		if key in excluded: return false

@@ -184,7 +184,12 @@ func _read(file: String) -> Dictionary:
 		for entry in data.history:
 			if not entry is Dictionary:
 				return {}
-			if entry.get("class_id") not in classes or entry.get("artifact_id") not in artifacts:
+			if entry.has("artifact_version") and entry.artifact_version != Rules.Artifacts.VERSION:
+				return _unavailable("version des artefacts")
+			var known: bool = entry.get("artifact_id") in artifacts
+			if entry.has("artifact_version"):
+				known = known or Rules.Artifacts.Catalog.models.has(entry.get("artifact_id"))
+			if entry.get("class_id") not in classes or not known:
 				return _unavailable("classe ou artefact")
 			if entry.has("passive_id") and not Passives.catalog().has(entry.passive_id):
 				return _unavailable(str(entry.passive_id))

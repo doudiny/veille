@@ -79,7 +79,11 @@ func resume(scenario := {}) -> Dictionary:
 	var seed_value: int = entry.seed.to_int()
 	var choices := Rules.generate_base(seed_value)
 	var hero: Dictionary = choices.classes.filter(func(h): return h.id == entry.class_id).front()
-	var artifact: Dictionary = choices.artifacts.filter(func(a): return a.id == entry.artifact_id).front()
+	var artifact: Dictionary
+	if entry.has("artifact_version"):
+		artifact = Rules.Artifacts.model(entry.artifact_id)
+	else:
+		artifact = choices.artifacts.filter(func(a): return a.id == entry.artifact_id).front()
 	# Les deux instantanés font foi, même si le catalogue a changé depuis.
 	hero.stats = entry.stats.duplicate()
 	hero.generated_stats = entry.get("generated_stats", entry.stats).duplicate()
@@ -89,6 +93,8 @@ func resume(scenario := {}) -> Dictionary:
 		if delta != 0:
 			hero.race_modifiers[key] = delta
 	var run := Rules.start(seed_value, hero, artifact)
+	if entry.has("artifact_version"):
+		Rules.apply_artifacts(run,entry.relics)
 	# L’absence d’identifiant dans une ancienne incarnation vaut absence de passif.
 	run.passive_id = entry.get("passive_id", "")
 	if entry.has("content"): run.content = entry.content.duplicate(true)

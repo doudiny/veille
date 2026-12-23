@@ -23,9 +23,13 @@ var visit: Dictionary:
 func _init(chronicle) -> void:
 	book = chronicle
 
-func start(departure: Dictionary, version := Map.VERSION, special := false, progression := false, custom_seed := false) -> bool:
-	if progression and not Rules.valid_departure(departure, book.profile):
-		return false
+func start(departure: Dictionary, version := Map.VERSION, special := false, progression := false,
+		custom_seed := false, unified := false) -> bool:
+	if unified and (not progression or not special): return false
+	var offered := []
+	if progression:
+		offered = Rules.validated_offers(departure,book.profile,unified)
+		if offered.is_empty(): return false
 	if special and (version not in [6,7,8] or Relics.Catalog.models.is_empty()): return false
 	var world := Map.generate(departure.seed,version)
 	if world.has("error"):
@@ -59,6 +63,13 @@ func start(departure: Dictionary, version := Map.VERSION, special := false, prog
 	if version >= 5:
 		state.fragments = {}
 		state.relics = []
+	if unified:
+		var entry: Dictionary = book.history.back()
+		state.artifact_version = Rules.Artifacts.VERSION
+		entry.artifact_version = state.artifact_version
+		entry.artifact_offers = offered.map(func(item): return item.id)
+		state.relics.append(entry.artifact_id)
+		entry.relics = state.relics.duplicate()
 	book.active.erase("combat")
 	book.history.back().adventure = true
 	if version >= 6: book.history.back().adventure_version = version
@@ -194,6 +205,9 @@ func begin_encounter(key: String) -> bool:
 	state.mode = "combat"
 	return book.record(fight)
 
+static func _dialogue_score(stats: Dictionary, dialogue: int, roll: int) -> int:
+	return stats.charisma + dialogue + roll
+
 func choose(index: int) -> bool:
 	if not _active() or state.mode != "scene" or index < 0 or index >= visit.options.size():
 		return false
@@ -218,7 +232,7 @@ func choose(index: int) -> bool:
 	if room.get("scene") == "well" and choice.fact != "appel_ignore":
 		state.quest = "open"
 	if choice.has("test"):
-		var score: int = run.hero.stats.charisma+run.dialogue_bonus+visit.roll
+		var score := _dialogue_score(run.hero.stats,run.dialogue_bonus,visit.roll)
 		visit.success = score >= choice.test
 		note += " Jet %d, total %d. " % [visit.roll,score]
 		if visit.success:
@@ -270,7 +284,8 @@ func record() -> bool:
 	var category: String = "ordinary" if room.kind in ["combat","event"] else room.kind
 	var rewards := Rewards.new(fight.catalog,run.hero.id)
 	var loot := rewards.generate(run.seed,state.world.world,state.path.back(),category,
-		fight.stats().luck,fight.formation.initial,state.get("relics",[]),enhanced,state.get("content",{}))
+		fight.stats().luck,fight.formation.initial,state.get("relics",[]),enhanced,state.get("content",{}),
+		state.has("artifact_version"))
 	# Un seul enregistrement atomique après victoire, avant tout choix de carte.
 	visit.loot = loot
 	loot.run_id = book.active.id
@@ -309,8 +324,9 @@ func reward_gold(card_id: String, take: bool) -> int:
 func claim_elite(card_id: String, take: bool) -> bool:
 	if state.mode != "reward" or not state.get("special",false) or room.kind != "elite": return false
 	var relic: String = visit.loot.relic
-	if take and (relic in state.relics or not Relics.Catalog.models.has(relic)): return false
-	if take and not Unlocks.allows_relic(relic, state.get("content", {})): return false
+	if take and relic.is_empty(): return false
+	if take and not Special.valid_relic(visit.loot,state.relics,state.get("content",{}),state.has("artifact_version")):
+		return false
 	return _claim_card(card_id,take)
 
 func reward(card: String) -> bool:
@@ -343,7 +359,8 @@ func _claim_card(card: String, take: bool) -> bool:
 func boss_preview(index: int) -> Dictionary:
 	if state.mode != "reward" or not state.get("special",false) or room.kind != "boss": return {}
 	var offers: Array = visit.loot.boss_offers
-	if index < 0 or index >= offers.size() or not Special.valid_offers(offers,state.relics,state.get("content",{})): return {}
+	if index < 0 or index >= offers.size(): return {}
+	if not Special.valid_offers(offers,state.relics,state.get("content",{}),state.has("artifact_version")): return {}
 	var offer: Dictionary = offers[index]
 	var preview := run.duplicate(true)
 	preview.deck = book.active.deck.duplicate(true)
@@ -352,6 +369,7 @@ func boss_preview(index: int) -> Dictionary:
 	preview.room_kind = "combat"
 	if offer.has("relic"):
 		preview.relics.append(offer.relic)
+		if state.has("artifact_version"): Rules.apply_artifacts(preview,preview.relics)
 	else:
 		preview.hero.stats[offer.stat] += offer.amount
 		if offer.stat == "vitality": preview.max_hp += 2 * offer.amount
@@ -417,11 +435,16 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	var enhanced: bool = s.get("special") == true
 	if s.has("special") and (not s.special is bool or not s.special or s.world.version not in [6,7,8]): return false
 	if enhanced != entry.get("special",false): return false
+	var unified := entry.has("artifact_version")
+	if unified != s.has("artifact_version"): return false
+	if unified and (s.artifact_version != Rules.Artifacts.VERSION or not Rules.Artifacts.valid_start(entry)): return false
 	var awards := {}
 	var rolls := {}
 	var cursed := false
 	var grants := {}
-	var relics := []
+	# Reconstituer la collection dans l'ordre du chemin. Un gain ultérieur
+	# ne modifie ni un jet de dialogue passé ni une offre déjà tranchée.
+	var relics := [entry.artifact_id] if unified else []
 	var purified := false
 	var spent := false
 	for i in range(1,s.path.size()):
@@ -435,6 +458,8 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 		if v.has("take_relic") and (not enhanced or r.kind != "elite" or mode != "map"): return false
 		if v.has("obol") and (not enhanced or not v.has("loot") or not v.has("reward")): return false
 		if v.has("boss_index"): return false
+		if unified and v.has("loot") and Events.FACTS.has(v.get("encounter")) and not v.has("relic"):
+			return false
 		if v.has("relic"):
 			if not r.has("base") and not special: return false
 			if s.world.version < 5 or not v.has("loot") or not v.get("encounter") is String: return false
@@ -505,12 +530,19 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 				if v.has("choice") and choices[v.choice].has("curse"):
 					if cursed: return false
 					cursed = true
-				if event.choices.any(func(o): return o.has("test")) and v.get("roll") != Map.local_seed(entry.seed.to_int(),"event",id)%6+1:
-					return false
+				if event.choices.any(func(o): return o.has("test")):
+					if v.get("roll") != Map.local_seed(entry.seed.to_int(),"event",id)%6+1: return false
+					if unified:
+						if mode == "map" and choices[v.choice].has("test"):
+							var dialogue: int = Rules.Artifacts.bonuses(relics).get("dialogue",0)
+							var score := _dialogue_score(entry.stats,dialogue,v.roll)
+							if v.get("success") != (score >= choices[v.choice].test): return false
+						elif v.has("success"): return false
 	if enhanced and (entry.get("relic_awards") != awards or entry.get("fragment_rolls",{}) != rolls): return false
 	if cursed != ("souvenir_noye" in s.facts): return false
 	if not s.get("relics", []) is Array or not entry.get("relics", []) is Array: return false
 	if relics != s.get("relics", []) or relics != entry.get("relics", []): return false
+	if unified and s.max_hp != Rules.max_hp({"stats":entry.stats},Rules.Artifacts.bonuses(relics)): return false
 	if s.world.version >= 6 and entry.get("adventure_version") != s.world.version: return false
 	if s.world.version >= 5:
 		if grants != s.get("fragments") or grants != entry.get("fragments",{}): return false

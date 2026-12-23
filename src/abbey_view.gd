@@ -52,6 +52,7 @@ func build(owner_ui, journal := false, story := false) -> void:
 	if not journal and not story and s.mode == "map":
 		show_routes()
 		return
+	if not journal: ui.artifacts.present(ui)
 	if not ui.book.active.is_empty():
 		ui.deck_button(self).position = Vector2(979,-13)
 	var depth: int = s.path.size()-1
@@ -60,7 +61,7 @@ func build(owner_ui, journal := false, story := false) -> void:
 	text_at("Étape %d / 15    ·    %s" % [depth,j.run.hero.name],0,76,400,17,MUTED)
 	text_at("%d / %d PV    ·    %d PO" % [s.hp,s.max_hp,s.gold],410,39,275,19,GREEN)
 	var count: int = ui.book.active.deck.instances.size() if not ui.book.active.is_empty() else j.fight.deck.instances.size()
-	text_at("%s    ·    %d cartes" % [j.run.artifact.name,count],400,75,300,15,MUTED)
+	text_at("%d cartes" % count,400,75,300,15,MUTED)
 	text_at("BOSS DE L’ABBAYE" if s.world.version >= 3 else "RENCONTRE FINALE",780,35,340,14,GOLD)
 	text_at(M.E.group(s.world.boss).name,780,64,340,21,PALE,true)
 	if journal:
@@ -113,9 +114,10 @@ func show_routes() -> void:
 	hover_label = text_at(route_note,515,588,520,15,GOLD)
 	ui.deck_button(self).position = Vector2(1058,581)
 	var instruction_width := 660
-	if not s.get("relics",[]).is_empty():
+	var owned: Array = ui.artifacts.owned(ui)
+	if not owned.is_empty():
 		instruction_width = 510
-		ui.Inventory.shortcut(ui,self,s.relics).position = Vector2(458,624)
+		ui.Inventory.shortcut(ui,self,owned).position = Vector2(458,624)
 	if s.world.version >= 5 and M.BELL in j.exits() and "appel_repondu" in s.facts:
 		var promise := text_at("Beffroi  ·  " + Ritual.promise("drowned_bell"),-64,618,instruction_width,14,GOLD)
 		promise.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -1,5 +1,11 @@
 # Veille · Direction artistique et narration
 
+### Artefacts · 3a.6a
+
+Le [support des icônes](../../veille_visuals/relics/RELIQUES.md) conserve les dix-neuf gravures déjà acceptées. Le 23 décembre 2026, le joueur valide la rangée et les six gravures du sanctuaire et des rencontres. Les dessins du Cœur de cire, de la Cloche fendue, du Fil d’argent, de l’Éclat de bronze, du Sceau des oubliés et du Serment brisé s’affichent par défaut, de l’offre à l’inventaire. La planche reste disponible dans l’atelier.
+
+Dans le combat, la rangée d’icônes se loge sous les indications de tour et d’incantation. L’infobulle se place sous les intentions et les jauges. Les autres écrans l’ancrent à l’objet. Une arrivée dure 0,45 s. Les effets réduits suppriment le vol et les changements d’échelle. L’origine reste lisible en texte, y compris lors de l’essai après la victoire.
+
 ### Gravures de maîtrise · 3a.5c.2
 
 Les [dix gravures originales](../../veille_visuals/relics/RELIQUES.md) sont validées en l’état le 23 décembre 2026 pour la copie de test. Les trois emblèmes distinguent les légendaires de niveau 10. Le bilan reprend les illustrations du jeu et donne le texte de l’effet sur chaque page. Le niveau, le coût ou la portée et la rareté restent lisibles sans survol. Les sept artefacts emploient les mêmes dessins dans le bilan et l’inventaire.

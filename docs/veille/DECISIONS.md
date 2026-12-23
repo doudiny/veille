@@ -6,6 +6,8 @@
 
 ### Artefacts · 3a.6a · 23 décembre 2026
 
+Le joueur valide la version jouable, la barre et les [six gravures](ART_DIRECTION.md#artefacts--3a6a) après présentation de la planche et de la recette. Les dessins remplacent les symboles provisoires par défaut pour que chaque objet soit identifiable dans la rangée et l’inventaire. La carte du monde garde le raccourci d’inventaire.
+
 Les [six recommandations](Veille-3a6a.md) sont validées. Varier le départ en proposant un des trois objets historiques et deux autres communs admissibles. Les trois objets historiques rejoignent les récompenses communes. Réunir les possessions sans doublon. Conserver leurs effets, les raretés et les exclusivités d’événements. Reporter la mesure des taux de victoire après les événements et les soins.
 
 La dernière précision du joueur remplace la demande de permanence sur tous les écrans. **Pas de barre sur la carte du monde.** Sur les écrans de combat, d’événement et de récompense, garder la rangée entière dans l’ordre d’acquisition et distinguer le trajet de l’objet reçu de la pulsation de son activation. L’inventaire reste consultable sur la carte.

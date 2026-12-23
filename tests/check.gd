@@ -72,6 +72,7 @@ func check() -> void:
 	assert(preload("res://tests/balance_checks.gd").check(directory.path_join("balance")))
 	assert(preload("res://tests/progression_checks.gd").check(directory.path_join("class_xp")))
 	assert(preload("res://tests/unlock_checks.gd").check(directory.path_join("unlocks")))
+	assert(preload("res://tests/artifact_checks.gd").check(directory.path_join("artefacts")))
 	assert(preload("res://tests/deck_checks.gd").check())
 	assert(preload("res://tests/folio_checks.gd").check())
 	assert(preload("res://tests/general_checks.gd").check(directory.path_join("general")))

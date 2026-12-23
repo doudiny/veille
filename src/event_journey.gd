@@ -206,7 +206,10 @@ static func valid_visit(scene: String, id: String, v: Dictionary, entry: Diction
 	if v.has("curse_id") and (not v.curse_id is int or v.curse_id < 0): return false
 	var seed_value: int = entry.seed.to_int()
 	if v.get("roll") != Map.local_seed(seed_value,"event",id)%6+1: return false
-	var dialogue := 2 if entry.artifact_id == "thread" else 0
+	# Le Fil peut avoir été acquis après cette visite. Seuls les objets déjà
+	# présents sur le chemin à cet instant modifient le test sauvegardé.
+	var collection: Array = owned if entry.has("artifact_version") else [entry.artifact_id]
+	var dialogue: int = Rules.Artifacts.bonuses(collection).get("dialogue",0)
 	var stats := preload("res://src/event_relics.gd").with_treasure(entry.stats,owned,v.wallet)
 	var failed := false
 	if scene == "votive":

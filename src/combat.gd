@@ -103,6 +103,7 @@ func can_fouille() -> bool:
 func fouille() -> bool:
 	if not can_fouille(): return false
 	var cost := dig_cost()
+	if cost == 0: relic_state.mark(RelicState.SHOVEL)
 	energy -= cost
 	if relic_state.meter != null:
 		if cost == 0: relic_state.meter.grant(RelicState.SHOVEL, 1)
@@ -218,7 +219,7 @@ func restart(initial := false, observer = null) -> void:
 	visual_hits.clear()
 	modifiers.finish()
 	if observer != null: observer.begin_fight()
-	hp = RelicState.entry_hp(relics, _start.get("hp",max_hp()), max_hp(), _start.get("room_kind",""),observer)
+	hp = RelicState.entry_hp(relics, _start.get("hp",max_hp()), max_hp(), _start.get("room_kind",""),observer,relic_state)
 	focus = {"hp":Data.WATCHER.max_hp,"block":0,"statuses":{}}
 	if group:
 		formation.reset(formation.initial,_seed)
@@ -284,12 +285,15 @@ func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 	if relic_state.meter != null: relic_state.meter.begin_turn(retained)
 	block = retained
 	gain_block(bonus.block - retained)
-	energy = 3 + energy_credit - int(formation.bound) + RelicState.energy_bonus(relics, turn, energy, relic_state.meter)
+	energy = 3 + energy_credit - int(formation.bound) + RelicState.energy_bonus(relics, turn, energy, relic_state.meter, relic_state)
 	formation.bound = false
 	energy_credit = 0
 	effects.discounted = null
 	var count: int = _start.first_hand + effects.opening_draw() if turn == 1 else 5
-	if turn == 2 and Relics.SEAL in relics: count += Relics.SEAL_DRAW
+	if turn == 1 and "bell" in relics: relic_state.mark("bell")
+	if turn == 2 and Relics.SEAL in relics:
+		relic_state.mark(Relics.SEAL)
+		count += Relics.SEAL_DRAW
 	casting.draw_due = count + bonus.draw + relic_state.begin_turn(relics, turn)
 	casting.tick()
 	_resolve_ready()
@@ -670,6 +674,7 @@ func _impact(card: int, step: Dictionary, effect: Dictionary, target_id: String,
 			if op.op == "damage":
 				first = false
 				break
+		if first and effect.get("bronze",false): relic_state.mark(Relics.BRONZE)
 		value += relic_state.impact(self,first) - step.get("relic_bonus",0)
 	var payout: int = effect.get("payout", 0) if not is_summoned() else 0
 	_hit(Statuses.ENEMY,value,Statuses.CARD,Statuses.PLAYER,card,false,wave,critical)
@@ -847,7 +852,9 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 			reserve = modifiers.absorb(amount - absorbed)
 			if oath_ready():
 				saved = Relics.prevented(amount, absorbed + reserve)
-				if saved > 0: oath_spent = true
+				if saved > 0:
+					oath_spent = true
+					relic_state.mark(Relics.OATH)
 	var loss := mini(amount - absorbed - reserve - saved, hp if self_hit else enemy_hp)
 	last_damage = {"kind": kind, "source": source, "target": target, "instance_id": card,
 		"amount": amount, "absorbed": absorbed, "hp_lost": loss}
@@ -982,6 +989,7 @@ func end_turn() -> bool:
 		last_damage.cause = "curse.guilt"
 		if outcome != Outcome.ACTIVE: return true
 	if RelicState.GARGOYLE in relics and effects.attacks == 0:
+		relic_state.mark(RelicState.GARGOYLE)
 		if relic_state.meter != null: relic_state.meter.block(RelicState.GARGOYLE,5)
 		gain_block(5)
 	discard.append_array(hand)

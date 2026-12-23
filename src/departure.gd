@@ -2,6 +2,7 @@ extends RefCounted
 
 const Races = preload("res://src/races.gd")
 const Progression = preload("res://src/class_progression.gd")
+const Artifacts = preload("res://src/artifact_rules.gd")
 const BODY_STREAM = 0x434c415353
 
 const STAT_KEYS = ["strength", "dexterity", "vitality", "intelligence", "luck", "charisma"]
@@ -111,13 +112,19 @@ static func generate_progression(run_seed: int, profile: Dictionary) -> Dictiona
 	Races.assign_races(content.classes, Races.available(content.races, []), run_seed, true)
 	return content
 
-static func valid_departure(run: Dictionary, profile: Dictionary) -> bool:
-	if not run.get("seed") is int:
-		return false
+static func valid_departure(run: Dictionary, profile: Dictionary, unified := false) -> bool:
+	return not validated_offers(run,profile,unified).is_empty()
+
+# L'aventure conserve précisément les trois choix qui ont servi à valider le départ.
+static func validated_offers(run: Dictionary, profile: Dictionary, unified: bool) -> Array:
+	if not run.get("seed") is int: return []
 	var choices := generate_progression(run.seed, profile)
-	if run.get("hero") not in choices.classes or run.get("artifact") not in choices.artifacts:
-		return false
-	return run == start(run.seed, run.hero, run.artifact)
+	if run.get("hero") not in choices.classes: return []
+	var offered: Array = choices.artifacts
+	if unified:
+		offered = Artifacts.offers(run.seed,Progression.Unlocks.snapshot(profile,run.hero.id))
+	if run.get("artifact") not in offered or run != start(run.seed,run.hero,run.artifact): return []
+	return offered
 
 static func _roll_stats(hero: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var stats: Dictionary = hero.base.duplicate()
@@ -154,9 +161,15 @@ static func max_hp(hero: Dictionary, artifact: Dictionary = {}) -> int:
 	return int(30 + 2 * hero.stats.vitality + artifact.get("hp", 0))
 
 static func start(run_seed: int, hero: Dictionary, artifact: Dictionary) -> Dictionary:
-	return {
-		"seed": run_seed, "hero": hero, "artifact": artifact, "world": 1,
-		"max_hp": max_hp(hero, artifact),
-		"first_hand": int(5 + artifact.get("draw", 0)),
-		"dialogue_bonus": int(artifact.get("dialogue", 0))
-	}
+	var run := {"seed":run_seed, "hero":hero, "artifact":artifact, "world":1}
+	_apply_bonuses(run,artifact)
+	return run
+
+# Recalculer les valeurs permanentes sans jamais soigner à la reprise.
+static func apply_artifacts(run: Dictionary, owned: Array) -> void:
+	_apply_bonuses(run,Artifacts.bonuses(owned))
+
+static func _apply_bonuses(run: Dictionary, bonuses: Dictionary) -> void:
+	run.max_hp = max_hp(run.hero,bonuses)
+	run.first_hand = int(5 + bonuses.get("draw",0))
+	run.dialogue_bonus = int(bonuses.get("dialogue",0))

@@ -33,6 +33,9 @@ const BestiaryView = preload("res://src/bestiary_view.gd")
 const BossView = preload("res://src/boss_view.gd")
 const RegisterView = preload("res://src/boss_register_view.gd")
 const Inventory = preload("res://src/relic_inventory_view.gd")
+const ArtifactRules = preload("res://src/artifact_rules.gd")
+var artifacts := preload("res://src/artifact_display.gd").new()
+var sanctuary := {}
 const SpecialReward = preload("res://src/special_reward_view.gd")
 const RelicTrial = preload("res://src/relic_trial.gd")
 const RewardPreview = preload("res://src/boss_reward_preview.gd")
@@ -173,6 +176,7 @@ func button_at(parent: Control, caption: String, action: Callable) -> void:
 	parent.add_child(item)
 
 func clear_page() -> void:
+	artifacts.clear()
 	page.add_theme_constant_override("separation", 10)
 	aim.reset()
 	fan = null
@@ -264,6 +268,8 @@ func show_experience(entry: Dictionary, back: Callable) -> void:
 	ProgressionView.new().open(self, entry, back)
 
 func show_classes() -> void:
+	artifacts.reset()
+	sanctuary.clear()
 	if map_mode and progression_mode and journey != null:
 		# Reprendre une sauvegarde ne remplace pas la graine de la prochaine partie.
 		run_seed = map_seed
@@ -412,11 +418,27 @@ func new_seed() -> void:
 
 func show_artifacts(candidate: Dictionary) -> void:
 	hero = candidate
-	var row := header("Quel objet emporteras-tu ?", hero.name + " · " + options.races[hero.race_id].name + "   /   Un seul artefact pour cette traversée.")
-	for artifact in options.artifacts:
+	var row := header("Quel artefact emporteras-tu ?", hero.name + " · " + options.races[hero.race_id].name + "   /   Un seul artefact pour cette traversée.")
+	var items: Array = options.artifacts
+	if map_mode and progression_mode:
+		if not sanctuary.has(hero.id):
+			sanctuary[hero.id] = ArtifactRules.offers(run_seed, Journey.Unlocks.snapshot(book.profile,hero.id))
+		items = sanctuary[hero.id]
+	for i in items.size():
+		var artifact: Dictionary = items[i]
 		var box := panel(row, artifact.name)
-		label_at(box, artifact.description, 15, PALE)
+		box.get_child(0).add_theme_font_size_override("font_size",22)
+		box.get_parent().name = "Starter_%d" % i
+		box.get_parent().set_meta("artifact_id",artifact.id)
+		artifacts.icon(box,artifact.id,"StarterIcon",114)
+		var detail := label_at(box, artifact.description, 17, PALE)
+		detail.custom_minimum_size = Vector2(302,98)
+		detail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		detail.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		button_at(box, "Emporter", confirm.bind(artifact))
+		box.get_child(-1).name = "TakeStarter_%d" % i
+		box.get_child(-1).set_meta("artifact_id",artifact.id)
 	button_at(page, "Retour aux profils", show_classes)
 
 func confirm(artifact: Dictionary) -> void:
@@ -435,11 +457,14 @@ func confirm(artifact: Dictionary) -> void:
 		hint = Encounters.group(encounter).name
 	var row := header("Au seuil du premier monde", hint)
 	var box := panel(row, hero.name)
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", 4)
 	label_at(box, options.races[hero.race_id].name, 18, MUTED)
 	passive_at(box, Passives.for_hero(hero))
 	box.add_child(HSeparator.new())
-	label_at(box, artifact.name, 20, GOLD)
+	var chosen := centered_row(box)
+	chosen.add_theme_constant_override("separation",10)
+	artifacts.icon(chosen,artifact.id,"ConfirmedArtifact",48)
+	label_at(chosen, artifact.name, 18, GOLD)
 	label_at(box, "%d PV maximum" % run.max_hp, 20, PALE)
 	label_at(box, "%d cartes au premier tour" % (run.first_hand + Combat.Effects.new(Passives.for_hero(hero)).opening_draw()), 18, PALE)
 	label_at(box, "Dialogue   +%d" % run.dialogue_bonus, 18, PALE)
@@ -483,11 +508,14 @@ func show_result() -> void:
 	if journey != null and journey.state.get("special",false):
 		if journey.state.mode == "complete":
 			RelicTrial.new().open(self)
+			artifacts.present(self)
 			return
 		if journey.state.mode == "reward" and journey.room.kind in ["elite","boss"]:
 			SpecialReward.new().open(self)
+			artifacts.present(self)
 			return
 	CombatResult.new().open(self)
+	if journey != null and journey.state.mode == "reward": artifacts.present(self)
 
 func boss_preview(offer: Dictionary, compact := false) -> String:
 	return RewardPreview.describe(journey,offer,compact)
@@ -497,6 +525,7 @@ func start_relic_trial() -> void:
 	var sample := journey.trial_run()
 	if sample.is_empty(): return
 	# L’incarnation est clôturée. Cet essai en mémoire ne reçoit aucune sauvegarde.
+	artifacts.trial_origins = artifacts.origins(self)
 	trial_active = true
 	journey = null
 	run = sample
@@ -506,11 +535,9 @@ func start_relic_trial() -> void:
 	show_combat()
 
 func browse_relics() -> void:
-	if has_node("RelicInventory") or has_node("DeckView"): return
-	if journey != null and journey.state.mode != "combat":
-		Inventory.new().open(self,journey.state.relics,journey.state.gold)
-	elif combat != null and not combat.formation.phase:
-		Inventory.new().open(self,combat.relics,combat.gold)
+	if has_node("RelicInventory") or has_node("DeckView") or finishing or artifacts.delivering: return
+	var gold: int = journey.state.gold if journey != null and journey.state.mode != "combat" else combat.gold
+	Inventory.new().open(self,artifacts.owned(self),gold,artifacts.origins(self))
 
 func map_journal() -> void:
 	AbbeyView.new().build(self,true)
@@ -523,6 +550,9 @@ func _input(event: InputEvent) -> void:
 		if event.double_click: get_viewport().set_input_as_handled()
 
 func map_action(kind: String, arg: Variant) -> void:
+	if artifacts.delivering: return
+	var previous: int = journey.state.get("relics",[]).size()
+	var gold: int = journey.state.gold
 	var changed := false
 	match kind:
 		"travel":
@@ -537,14 +567,17 @@ func map_action(kind: String, arg: Variant) -> void:
 		"boss_reward": changed = journey.claim_boss(arg)
 	if changed:
 		var story: bool = intro_pending.is_empty() and kind in ["choice","travel"] and journey.visit.has("result_text")
-		save_progress(story)
+		var arrival := artifacts.acquired(journey,previous)
+		save_progress(story,arrival,artifacts.triggered(journey,kind,gold))
 
 func enter_combat() -> void:
+	if artifacts.delivering: return
 	if map_mode:
 		map_seed = run_seed
 		journey = Journey.new(book)
-		if journey.start(run, Journey.Map.VERSION, true, progression_mode, custom_seed):
-			save_progress()
+		if journey.start(run, Journey.Map.VERSION, true, progression_mode, custom_seed, progression_mode):
+			run = journey.run
+			save_progress(false,artifacts.acquired(journey,0))
 		else:
 			header("Aventure indisponible","Vérifier le catalogue de rencontres.")
 		return
@@ -563,11 +596,14 @@ func resume_combat() -> void:
 	combat = session.combat
 	show_combat()
 
-func save_progress(story := false) -> void:
+func save_progress(story := false, arrival := "", triggered := []) -> void:
 	if store != null and not store.save(book):
 		header("Sauvegarde interrompue", store.notice)
 		button_at(page, "Réessayer", save_progress.bind(story))
-	elif story and journey != null:
+		return
+	if not arrival.is_empty() or not triggered.is_empty():
+		await artifacts.deliver(self,arrival,triggered)
+	if story and journey != null:
 		AbbeyView.new().build(self,false,true)
 	elif journey != null:
 		show_journey()
@@ -942,6 +978,7 @@ func show_combat() -> void:
 	var frame := Control.new()
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(frame)
+	artifacts.in_combat(self,combat)
 	var top := duel_band(frame, 0, 48, Color("0b1420fa"))
 	top.position.x = 20 - page.position.x
 	top.size.x = 1240
@@ -955,6 +992,7 @@ func show_combat() -> void:
 	var definition: Dictionary = Passives.catalog().get(combat.passive_id, {})
 	if not definition.is_empty():
 		hint = "%s    ·    %s    ·    %s" % [run.artifact.name, definition.name, Passives.status(definition)]
+	if artifacts.bar != null: hint = hint.trim_prefix(run.artifact.name).strip_edges().trim_prefix("·").strip_edges()
 	if not active:
 		title = "Victoire" if combat.outcome == Combat.Outcome.VICTORY else "Défaite"
 		hint = "Duel terminé au tour %d." % combat.turn
@@ -1020,7 +1058,7 @@ func show_combat() -> void:
 			action = "Phase ennemie"
 		elif active and combat.guilt_loss() > 0:
 			action = "Fin de tour · −%d PV hors armure" % combat.guilt_hp_loss()
-		var occupied: bool = combat.formation.phase or not choice.is_empty() or (hero.id == "rogue" and combat.show_fouille())
+		var occupied: bool = (artifacts.bar != null and artifacts.bar.size.x > 460) or combat.formation.phase or not choice.is_empty() or (hero.id == "rogue" and combat.show_fouille())
 		if choice not in ["duality","oblivion"]:
 			var notice := centered_row(duel_band(frame, 91 if occupied else 56, 35, Color.TRANSPARENT))
 			label_at(notice,action,16,GOLD)
@@ -1045,6 +1083,7 @@ func show_combat() -> void:
 		label_at(phase_row, "Résolution de gauche à droite", 20, GOLD)
 		deck_button(phase_row)
 		CombatHud.counters(phase_row)
+		artifacts.reserve(controls,page.position.x)
 		if not memory.is_empty():
 			fan = HandFan.new()
 			bottom.add_child(fan)
@@ -1068,10 +1107,6 @@ func show_combat() -> void:
 		reduce.button_pressed = stage.impacts.reduced
 		reduce.toggled.connect(stage.reduce_effects)
 		frame.add_child(reduce)
-		if not combat.relics.is_empty():
-			var badge := Inventory.shortcut(self,frame,combat.relics)
-			badge.position = Vector2(24,53)-page.position
-			badge.add_theme_stylebox_override("normal",plate)
 		if hero.id == "rogue":
 			show_purse(top, true)
 		elif hero.id == "mage" or not combat.casting.entries.is_empty():
@@ -1103,6 +1138,7 @@ func show_combat() -> void:
 			if sandbox and scenario.get("deck_id") == "test.modifiers":
 				lab_controls(status)
 		CombatHud.counters(status)
+		artifacts.reserve(controls,page.position.x)
 		var compact := combat.hand.size() > 6
 		for card in combat.hand:
 			var plan := combat.preview(card)
@@ -1147,7 +1183,12 @@ func show_combat() -> void:
 
 func after_action(animate := false) -> void:
 	if finishing: return
+	var previous: int = journey.state.get("relics",[]).size() if journey else 0
 	var recorded := false if trial_active else (journey.record() if journey != null else book.record(combat))
+	if recorded and journey != null:
+		artifacts.pending_event = artifacts.acquired(journey,previous)
+		if journey.state.mode == "reward":
+			artifacts.reward_pulses = artifacts.triggered(journey,"victory",combat.gold)
 	if animate and combat.outcome != Combat.Outcome.ACTIVE and stage.visible:
 		# Le dénouement est irréversible avant même la première image du geste.
 		if recorded and store != null and not store.save(book):
@@ -1156,6 +1197,7 @@ func after_action(animate := false) -> void:
 			return
 		clear_page()
 		finishing = true
+		artifacts.in_combat(self,combat)
 		pause_after_fall = .30
 	elif recorded:
 		save_progress()
@@ -1178,6 +1220,7 @@ func end_turn() -> void:
 			stage.present(combat, before, not combat.group)
 
 func _process(delta: float) -> void:
+	if has_node("RelicInventory") or artifacts.delivering: return
 	if finishing:
 		if not stage.finished(): return
 		pause_after_fall -= delta
@@ -1269,7 +1312,7 @@ func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 		var xp: Dictionary = entry.experience
 		label_at(list, "+%d XP    ·    Niveau %d    ·    %d XP au total" % [xp.gained, Progression.level(xp.after), xp.after], 16, GOLD)
 	var race := Rules.Races.display_name(options.races, entry.get("race_id", ""))
-	label_at(list, "%s    ·    Graine %s    ·    %s" % [race, entry.seed, names[entry.artifact_id]], 16, PALE)
+	label_at(list, "%s    ·    Graine %s    ·    %s" % [race, entry.seed, Journey.Relics.name_of(entry.artifact_id)], 16, PALE)
 	if entry.has("passive_id"):
 		var definition: Dictionary = Passives.catalog()[entry.passive_id]
 		label_at(list, "%s    ·    %s" % [definition.name, Passives.status(definition)], 16, GOLD)

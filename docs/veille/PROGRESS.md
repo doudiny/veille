@@ -2,6 +2,30 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Intégration de 3a.6a sur `main`
+
+À la demande du joueur, les 58 fichiers du [lot des artefacts](Veille-3a6a.md) ont été transférés sur `main` depuis la base commune `e3ba7c2`. L’empreinte de la livraison correspond à celle de la régression de clôture. Seuls le README, l’index, l’inventaire, la feuille de route et ce suivi ont été actualisés après copie. La copie de recette est conservée.
+
+**Vérification sur `main`.** Godot 4.8 standard, profils isolés. Les commandes `godot --headless --quit` et `godot --headless --script tests/check.gd` donnent 49 lignes OK avant transfert, puis 50 après `godot --headless --import`, dont le contrôle des 25 artefacts. Tous les codes de sortie sont nuls. Le parcours `godot --fixed-fps 60 --disable-vsync --quit-after 4500 --script tests/artifact_visuals.gd -- --test-profile` sur les graines 2 et 13 réussit aux trois résolutions. Les 63 captures et les 18 sauvegardes sont identiques à celles de la version validée.
+
+**Suite.** Discuter de [3a.6b](ROADMAP.md#3a6b--incantations-et-manipulation-des-cartes) avec le joueur. Le développement de ce lot reste à lancer.
+
+## 23 décembre 2026 · Réception des artefacts 3a.6a
+
+Le commit documentaire `e3ba7c2` sur `main` ouvre le lot `3a6a-artefacts`. Les trois agents ont remis leurs changements dans leurs copies isolées. Le joueur valide la livraison dans `integration`, y compris la barre et les six illustrations. Aucune modification d’équilibrage ni publication du développement.
+
+**Fonctionnement.** [Le sanctuaire](Veille-3a6a.md) propose trois objets et conserve le choix initial dans l’historique. La collection unifiée couvre 25 modèles. Les anciennes traversées gardent leurs offres, leur bonus de départ et leur format. Le gain est enregistré avant le mouvement vers la barre. La carte conserve seulement le raccourci d’inventaire. Les six [gravures validées](ART_DIRECTION.md#artefacts--3a6a) remplacent par défaut les symboles provisoires. La planche autonome reste disponible.
+
+**Régression et profils isolés.** Avant intervention, Godot 4.8 standard, `--headless --quit` et `--headless --script tests/check.gd` sur `c86bcc7`, codes 0 et 49 lignes OK. Sur la livraison, `--headless --quit --script tests/artifact_checks.gd` a réussi, code 0. Les [scénarios](Veille-3a6a.md#repères-de-recette-du-23-décembre) comparent les graines 1 à 64 sur 34 profils, les onze départs possibles, les gains, les refus, les dialogues et les reprises. Le journal de `node tools/veille.mjs test` conserve séparément l’import, le démarrage et la régression sur l’empreinte finale. L’empreinte a été vérifiée à la clôture puis avant le transfert.
+
+**Contrôles en fenêtre.** Les quatre scripts `tests/artifact_visuals.gd`, `tests/progression_visuals.gd`, `tests/special_reward_visuals.gd` et `tests/unlock_visuals.gd` ont réussi sous `--fixed-fps 60 --disable-vsync --quit-after 8800 --script <script> -- --test-profile`, codes 0, 15 lignes OK et aucune erreur. Contrôles à 1 280 × 720, 1 600 × 900 et 1 920 × 1 080. Le parcours des artefacts produit 21 captures par format. Sur la graine 13, prendre le Cœur de cire en 6f donne 51/60 PV contre 43/52 au refus. Dans les deux cas, 64 PO. Les effets réduits conservent la même sauvegarde.
+
+**Corrections vérifiées.** L’écran de confirmation tient dans la fenêtre. L’infobulle en combat laisse visibles les jauges. Les soins d’entrée sont signalés uniquement si des PV ont été rendus. La provenance des objets reste disponible pendant l’essai du don et à la revanche. Les tests de charge avec 25 icônes et quatre incantations ne représentent pas une composition accessible à une classe.
+
+**Contrôle après validation.** Le 23 décembre 2026, après activation des six gravures par défaut, nouvelle exécution de `tests/artifact_visuals.gd` sur profil isolé, sans option d’aperçu. Code 0, trois formats réussis. Les 63 captures PNG et les 18 fichiers de profil sont identiques octet pour octet à ceux de l’aperçu validé. Les journaux `reception-6a-visuels.log` et `atelier-propositions03.log` indiquent les dossiers de preuve.
+
+Le journal du lot a été clôturé sur l’empreinte testée. La copie d’intégration et les preuves de recette sont conservées.
+
 ## 23 décembre 2026 · Lancement de 3a.6a
 
 À partir de `c86bcc7`, le joueur valide les [six décisions sur les artefacts](Veille-3a6a.md) et demande le développement avec les trois agents. La barre doit disparaître sur la carte du monde. Préserver la consultation de l’inventaire. La réception de la version jouable reste distincte du commit documentaire.
