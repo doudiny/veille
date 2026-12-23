@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Rules = preload("res://src/departure.gd")
+const Progression = preload("res://src/class_progression.gd")
 const Combat = preload("res://src/combat.gd")
 const RESULTS = {"death": "deaths", "duel_win": "duel_wins", "final_win": "victories", "abandoned": "abandons"}
 const COUNTERS = ["damage_dealt", "damage_taken", "largest_hit", "kills", "cards_played", "blocked"]
@@ -15,6 +16,7 @@ static func empty_profile() -> Dictionary:
 	var values := {"started": 0, "unlocks": [], "events": {}}
 	for field in RESULTS.values() + COUNTERS:
 		values[field] = 0
+	Progression.initialize(values)
 	return values
 
 func _init(data: Dictionary = {}) -> void:
@@ -25,11 +27,30 @@ func _init(data: Dictionary = {}) -> void:
 func document() -> Dictionary:
 	return {"profile": profile, "history": history, "active": active}
 
+# Ventiler l’affichage depuis l’historique sans modifier les totaux de la sauvegarde v2.
+func statistics(custom_seed: bool) -> Dictionary:
+	var totals := {"started": 0}
+	for field in RESULTS.values() + COUNTERS:
+		totals[field] = 0
+	for entry in history:
+		if entry.get("custom_seed", false) != custom_seed:
+			continue
+		totals.started += 1
+		if RESULTS.has(entry.result):
+			totals[RESULTS[entry.result]] += 1
+		for field in COUNTERS:
+			if field == "largest_hit":
+				totals[field] = maxi(totals[field], entry.metrics[field])
+			else:
+				totals[field] += entry.metrics[field]
+	return totals
+
 func begin(run: Dictionary, fight: Combat) -> bool:
 	if not active.is_empty() or fight.outcome != Combat.Outcome.ACTIVE:
 		return false
 	test_mode = false
 	_fight = fight
+	Progression.initialize(profile)
 	profile.started += 1
 	history.append({
 		"id": profile.started, "seed": str(run.seed), "class_id": run.hero.id,
@@ -128,11 +149,18 @@ func abandon() -> bool:
 	return _finish("abandoned")
 
 func _finish(result: String, cause := "") -> bool:
-	if active.is_empty():
+	if test_mode or active.is_empty():
 		return false
 	var entry: Dictionary = history.back()
+	if entry.id != active.id or entry.result != "active" or entry.has("experience"):
+		return false
 	entry.result = result
 	entry.death_cause = cause
+	# Le reçu, le cumul et la fermeture appartiennent au même document.
+	var receipt := Progression.report(profile, entry)
+	if not receipt.is_empty():
+		entry.experience = receipt
+		profile.class_xp[entry.class_id] = receipt.after
 	if result != "world_test":
 		profile[RESULTS[result]] += 1
 	if not active.has("journey") and result == "death" and profile.deaths == 5 and not profile.events.has("gravedigger"):

@@ -19,7 +19,11 @@ func load_profile() -> Chronicle:
 	var found := false
 	var legacy := Chronicle.new().document()
 	legacy.version = 1
-	var empty_v1 := JSON.stringify(legacy)
+	var empty_current := JSON.stringify(legacy)
+	legacy.profile.erase("class_xp")
+	legacy.profile.erase("legacy_classes")
+	var empty_original := JSON.stringify(legacy)
+	var empty_v1 := ""
 	var only_empty_v1 := true
 	for file in [path, path + ".bak", path + ".tmp"]:
 		if not FileAccess.file_exists(file):
@@ -31,8 +35,11 @@ func load_profile() -> Chronicle:
 		if data.is_empty():
 			# L'ancien profil vierge est le seul document sans somme récupérable.
 			# Toute autre copie illisible empêche de le substituer à une progression.
-			if FileAccess.get_file_as_string(file) != empty_v1:
+			var text := FileAccess.get_file_as_string(file)
+			if text not in [empty_original, empty_current]:
 				only_empty_v1 = false
+			elif empty_v1.is_empty():
+				empty_v1 = text
 			continue
 		var book := Chronicle.new(data)
 		if file == path + ".tmp" and data.version == VERSION:
@@ -254,6 +261,8 @@ static func _valid(data: Dictionary) -> bool:
 			expected[Chronicle.RESULTS[entry.result]] += 1
 		else:
 			return false
+	if not Chronicle.Progression.valid_history(profile, data.history):
+		return false
 	for field in expected:
 		if expected[field] is int and profile.get(field) != expected[field]:
 			return false

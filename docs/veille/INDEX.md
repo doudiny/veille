@@ -2,7 +2,7 @@
 
 ## Reprendre une session
 
-**Développement demandé** · [Expérience de classe, lot 3a.5c.1](Veille-3a5c1.md). Le joueur a validé [l’ordre des lots jusqu’à 3d](ROADMAP.md#ordre-de-réalisation). Le barème et les déblocages rapides sont validés. Un abandon conserve l’XP gagnée.
+**Validé et intégré sur `main`** · [Expérience de classe, lot 3a.5c.1](Veille-3a5c1.md). Le joueur a validé [l’ordre des lots jusqu’à 3d](ROADMAP.md#ordre-de-réalisation). Le barème et les déblocages rapides sont validés. Un abandon conserve l’XP gagnée.
 
 Le [lot 3a.5b.2b](Veille-3a5b2b.md) est intégré sur `main` en v8. Il rassemble les réglages des finales, des élites et les décisions du pilote. Le [diagnostic des combats longs](PILLEUR-COMBATS.md#cinq-décisions-validées) précise les cinq arbitrages sur le Pilleur.
 
@@ -15,7 +15,7 @@ Le [lot 3a.5b.2b](Veille-3a5b2b.md) est intégré sur `main` en v8. Il rassemble
 
 Le [compteur du Dévoreur](BESTIAIRE.md#dévoreur-de-noms--restitution-validée) a fait l’objet d’un essai isolé. Les décisions du [Bourreau](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-bourreau) et du [Prieur](ELITES-DECISIONS.md#cinq-décisions-validées-pour-le-prieur) conservent les combats actuels. Les [Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) et la [Matrone](ELITES-DECISIONS.md#décisions-validées-pour-la-matrone) sont intégrés. La [visibilité à quatre étapes](ELITES-DECISIONS.md#trois-ou-quatre-étapes-visibles) reste à venir. Le [diagnostic du Pilleur en combat long](PILLEUR-COMBATS.md) distingue l’ordre de ciblage, les ressources et les occasions de conclure.
 
-[XP de classe entre les traversées](ROADMAP.md#xp-de-classe-entre-les-traversées) distingue les responsabilités des lots 3a.5c.1, 3a.5c.2 et 4.
+[XP de classe entre les traversées](ROADMAP.md#xp-de-classe-entre-les-traversées) distingue les responsabilités des lots 3a.5c.1, 3a.5c.2 et 4. Les [déblocages des trois classes](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2) sont validés pour le développement de 3a.5c.2.
 
 [Courbe des rencontres · 3a.5b.2a validée sur main](EXPLORATION.md#courbe-des-rencontres-3a5b2a) détaille les sept choix de distribution validés. Voir les [mesures comparées des cartes v6 et v7](COURBE-3a5b2a.md).
 

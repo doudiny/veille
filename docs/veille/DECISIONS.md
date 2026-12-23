@@ -4,6 +4,16 @@
 
 ## Décisions à conserver
 
+### Réception de 3a.5c.1 et lancement de 3a.5c.2 · 23 décembre 2026
+
+Le joueur valide la progression de classe et [la répartition des trois classes](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2). Dix-huit cartes existantes réparties en paires, trois légendaires inédites de maîtrise et sept artefacts passifs élargissent les choix à partir du départ suivant. Conserver les douze artefacts initiaux, les decks de départ, la rareté des offres et les parcours déjà lancés. Le bilan affiche les contenus effectivement débloqués. L’ordre des voies est validé pour le lot 4. Réexaminer cette répartition lors des extensions futures.
+
+### Déblocages de classe · 3a.5c.2 · 23 décembre 2026
+
+Le joueur valide les [paliers de cartes du Guerrier](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2) et choisit **Sortie de siège** (2 énergies, gagne 12 d’armure puis, au début du prochain tour avant la perte de l’armure, inflige à chaque ennemi le double de l’armure restante. Épuisement). Cette légendaire de niveau 10 récompense l’anticipation des attaques. Les niveaux 3, 5 et 7 approfondissent l’enchaînement, le Commandement et le sacrifice.
+
+Le joueur confie à l’orchestrateur une première répartition pour les trois classes. Conserver des choix faciles à réviser avec les futures cartes et les futurs artefacts. La validation commune des trois classes est consignée ci-dessus.
+
 ### Progression rapide des classes · 23 décembre 2026
 
 Le joueur valide [le lot 3a.5c.1](Veille-3a5c1.md) et demande son développement. Dix niveaux par classe de 0 à 1 600 XP. À 100 XP, le Guerrier ouvre le Mage et le Mage ouvre le Pilleur de tombes. Les gains de 5 XP par rang atteint et de 25 XP par boss de monde vaincu permettent d’ouvrir la classe suivante avec une victoire dans l’abbaye ou deux parcours jusqu’au rang 10.
@@ -97,7 +107,7 @@ Le joueur valide la [distribution v7](COURBE-3a5b2a.md) et demande son intégrat
 
 Le joueur demande une **progression persistante par classe**. Seul le Guerrier est jouable sur un nouveau profil. À la fin de chaque traversée, la classe jouée gagne sa propre expérience. Le niveau 2 du Guerrier ouvre le Mage. Le niveau 2 du Mage ouvre le Pilleur de tombes. Certains modèles actuels et futurs de cartes et d’artefacts, ainsi que certaines spécialisations, auront une condition de niveau. La liste et les autres seuils restent à définir.
 
-Cette demande remplace l’absence générale d’XP de la v9 pour le profil permanent. L’incarnation garde ses règles actuelles, sans montée de niveau pendant la partie. Les déblocages narratifs de [l’univers](UNIVERS.md#parcours-et-progression) restent distincts. Le [placement des lots](ROADMAP.md#xp-de-classe-entre-les-traversées) a depuis été validé. Les montants, le traitement des abandons et la migration restent à arbitrer. Aucun déblocage par niveau n’est actif dans la v7.
+Cette demande remplace l’absence générale d’XP de la v9 pour le profil permanent. L’incarnation garde ses règles actuelles, sans montée de niveau pendant la partie. Les déblocages narratifs de [l’univers](UNIVERS.md#parcours-et-progression) restent distincts. Le [placement des lots](ROADMAP.md#xp-de-classe-entre-les-traversées) a depuis été validé. Les montants, les abandons et la migration ont ensuite été tranchés en [3a.5c.1](Veille-3a5c1.md). Aucun déblocage par niveau n’était actif dans la v7.
 
 ### Difficulté progressive 3a.5b.2a · 23 décembre 2026
 

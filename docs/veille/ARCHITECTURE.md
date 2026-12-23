@@ -1,5 +1,13 @@
 # Veille · Architecture et contrôles
 
+### Expérience du profil · 3a.5c.1
+
+[ClassProgression](../../src/class_progression.gd) expose les seuils, les accès, le calcul du gain et la vérification du cumul à partir des clôtures enregistrées. [Departure](../../src/departure.gd) conserve la génération historique des duels. Pour l’abbaye de test, `generate_progression` remplit les trois places avec les classes accessibles et attribue les peuples sans remise. Le [sélecteur](../../src/profile_selector.gd) sépare chaque essai du profil habituel.
+
+[Journey](../../src/journey.gd) fige `progression` et `custom_seed` au départ. Une ancienne aventure en cours garde son offre et se termine sans gain rétroactif. [Chronicle](../../src/chronicle.gd) attribue les gains à la clôture et enregistre ensemble le résultat, le bilan `experience` et les cumuls `class_xp`. Le [lecteur v2](../../src/profile_store.gd) contrôle les bilans, les rangs et les cumuls. Un ancien profil ayant commencé au moins une incarnation garde l’accès aux trois classes. Le profil reçoit les nouvelles clés au prochain départ.
+
+[ProgressionView](../../src/progression_view.gd) lit les gains enregistrés. Le bouton de relecture et les animations ne déclenchent ni tirage ni versement. Le rang maximal masque la jauge. Le mode effets réduits présente directement le résultat.
+
 ### Récompenses spéciales · 3a.5a
 
 Le démarrage d’une nouvelle aventure de test active `special` dans le parcours et l’historique. Les nouvelles cartes sont en v8 avec le catalogue 7. La distribution des salles reste identique à la v7. Une reprise v7 conserve le catalogue 6. Les combats v8 portent `encounter_version` dans la formation pour retrouver le même réglage après sauvegarde ou revanche. Les combats historiques conservent leur représentation. Une reprise v6 conserve le catalogue 5. Les parcours dépourvus de ce champ gardent leurs distributions et leur fin de partie. [Journey](../../src/journey.gd) conserve l’offre dans la visite, valide les actions et enregistre un seul choix définitif. Les sélections avant confirmation restent locales à l’écran. [SpecialRewards](../../src/special_rewards.gd) sépare les tirages par lieu, emplacement et usage, sans état de combat partagé.

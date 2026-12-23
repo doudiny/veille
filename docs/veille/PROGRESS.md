@@ -2,6 +2,24 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · Réception de 3a.5c.1 sur main
+
+Après validation explicite du joueur, les 28 fichiers contrôlés sur la base `e3858ff` ont été transférés et comparés avant mise à jour du suivi. Le joueur valide aussi [les déblocages des trois classes](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2) et demande de lancer 3a.5c.2 avec les trois agents. Aucun essai manuel du joueur n’est présumé.
+
+## 23 décembre 2026 · Conception des déblocages de 3a.5c.2
+
+Sur la base documentaire `e3858ff`, le joueur valide les cartes du Guerrier et délègue la [première répartition des trois classes](Veille-3a5c1.md#déblocages-des-trois-classes--3a5c2). La fiche rapproche les coûts et effets des catalogues actuels des paliers envisagés. Seule la documentation change. La validation et la demande de développement sont intervenues ensuite.
+
+## 23 décembre 2026 · Recette de 3a.5c.1
+
+Commit documentaire `e3858ff`. Copie de test dans `../Veille-worktrees/3a5c1-progression/integration`. [Fiche du lot et parcours](Veille-3a5c1.md#version-de-recette-du-23-décembre-2026). La réception est consignée ci-dessus.
+
+- Moteur et profil dans `class_progression.gd`, `departure.gd`, `races.gd`, `chronicle.gd`, `journey.gd` et `profile_store.gd`. Les statistiques en graine personnalisée ont leur propre affichage. Les compteurs historiques du format v2 restent compatibles.
+- Interface dans `main.gd`, `profile_selector.gd` et `progression_view.gd`. Ruban de classes, bilan animé avec effets réduits, relecture, création d’essais séparés et abandon depuis la pause. Aucun changement des illustrations, catalogues ou règles de combat.
+- Avant développement sur `c9bbdd2`, démarrage Godot 4.8 puis `godot --headless --script tests/check.gd` réussis, 47 marqueurs. Le contrôle de progression a été ajouté à la suite principale. Sur la copie intégrée, `node tools/veille.mjs test` a validé l’import, le démarrage et les 48 marqueurs de régression, codes 0. Le journal local conserve la version vérifiée à chaque nouvelle passe.
+- [Commandes de recette](../../README.md#essayer-la-progression-de-classe--3a5c1) exécutées sur profils isolés. Vérifications ciblées réussies sur les graines 1 à 100 pour les corps et la graine 2 pour les parcours. Contrôle des interactions et des captures en 1280 × 720, 1600 × 900 et 1920 × 1080. La graine 2 imposée n’ajoute aucune XP ni découverte du Sonneur, tandis que la partie ordinaire au même rang 8 donne 40 XP. Après contrôle indépendant, l’en-tête de l’historique ne rappelle plus la graine de lancement. Aucun réglage du pilote ni simulation d’équilibrage.
+- Parcours de vérification — essayer **F5 → Profils de test → Nouvel essai**, vérifier les conditions d’accès, puis le bilan d’abandon après un rang. La conception de 3a.5c.2 se poursuit séparément.
+
 ## 23 décembre 2026 · Validation et lancement de 3a.5c.1
 
 Sur la base `c9bbdd2`, le joueur valide les [dix niveaux et le déblocage rapide](Veille-3a5c1.md), avec conservation de toute l’XP à l’abandon. Il demande un commit documentaire et le développement avec les trois agents. Seuls le profil, le choix des corps, les déblocages de classes et le bilan sont concernés. Aucun changement des catalogues ni des règles de combat.

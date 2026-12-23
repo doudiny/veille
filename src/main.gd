@@ -14,6 +14,13 @@ const RogueView = preload("res://src/rogue_view.gd")
 const MageView = preload("res://src/mage_view.gd")
 const Chronicle = preload("res://src/chronicle.gd")
 const Store = preload("res://src/profile_store.gd")
+const Progression = preload("res://src/class_progression.gd")
+const ProgressionView = preload("res://src/progression_view.gd")
+const ProfileSelector = preload("res://src/profile_selector.gd")
+var progression_mode := false
+var custom_seed := false
+var profile_base := ""
+var profile_slot := 0
 const Passives = preload("res://src/passives.gd")
 var store: Store
 var book: Chronicle
@@ -64,7 +71,8 @@ func _ready() -> void:
 		var args := OS.get_cmdline_user_args()
 		# F5 ouvre l’abbaye sur un profil isolé. Les exports et scénarios explicites gardent leur lancement.
 		if OS.has_feature("editor") and args.is_empty():
-			args = PackedStringArray(["--test-profile", "--map", "--seed=2"])
+			args = PackedStringArray(["--test-profile", "--map"])
+			run_seed = 2
 		sandbox = "--test-profile" in args
 		var directory := "user://sandbox" if sandbox else "user://"
 		if sandbox and ("--map" in args or "--bestiary" in args):
@@ -73,10 +81,13 @@ func _ready() -> void:
 				get_window().title = "Veille · Bestiaire de l’abbaye · Profil de test"
 			map_mode = true
 			directory = "user://sandbox/map"
+			profile_base = directory
+			progression_mode = true
 			for option in args:
 				var value := option.trim_prefix("--seed=")
 				if option.begins_with("--seed=") and value.is_valid_int() and value.to_int() > 0:
 					run_seed = value.to_int()
+					custom_seed = true
 		elif sandbox and "--encounters" in args:
 			encounter = "derniere_procession"
 			for option in args:
@@ -162,6 +173,7 @@ func button_at(parent: Control, caption: String, action: Callable) -> void:
 	parent.add_child(item)
 
 func clear_page() -> void:
+	page.add_theme_constant_override("separation", 10)
 	aim.reset()
 	fan = null
 	if halo: halo.clear()
@@ -169,24 +181,28 @@ func clear_page() -> void:
 		page.remove_child(child)
 		child.queue_free()
 
-func banner_text() -> String:
-	var banner := "V E I L L E     /     GRAINE   %06d" % run_seed
+func banner_text(show_seed := true) -> String:
+	var banner := "V E I L L E"
+	if show_seed: banner += "     /     GRAINE   %06d" % run_seed
 	if scenario.get("deck_id") == "test.modifiers":
 		banner += "     /     MODIFICATEURS"
 	elif scenario.get("deck_id", "").begins_with("test."):
 		banner += "     /     POUVOIRS" if scenario.deck_id == "test.powers" else "     /     STATUTS"
 	if map_mode:
 		banner += " · ABBAYE"
+		if progression_mode and journey == null:
+			if profile_slot > 0: banner += " · ESSAI %d" % profile_slot
+			if show_seed and custom_seed: banner += " · GRAINE PERSONNALISÉE SANS XP"
 	elif not encounter.is_empty():
 		banner += " · " + Encounters.group(encounter).name
 	elif group_size > 0:
 		banner += " · GROUPE %d" % group_size
 	return banner + ("     /     PROFIL DE TEST" if sandbox else "")
 
-func header(title: String, hint: String) -> HBoxContainer:
+func header(title: String, hint: String, show_seed := true) -> HBoxContainer:
 	stage.suspend()
 	clear_page()
-	label_at(page, banner_text(), 16, GOLD)
+	label_at(page, banner_text(show_seed), 16, GOLD)
 	label_at(page, title, 22 if title.length() > 42 else 36, PALE)
 	if not hint.is_empty():
 		label_at(page, hint, 18, MUTED)
@@ -228,7 +244,29 @@ func passive_at(box: Control, definition: Dictionary) -> void:
 	text.custom_minimum_size = Vector2(326, 46)
 	text.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
+func select_test_profile(slot: int) -> void:
+	var directory := ProfileSelector.directory(profile_base, slot)
+	if directory.is_empty() or not sandbox or not map_mode or not progression_mode:
+		return
+	profile_slot = slot
+	store = Store.new(directory)
+	map_store = store
+	book = store.load_profile()
+	show_classes()
+
+func last_experience() -> Dictionary:
+	for index in range(book.history.size() - 1, -1, -1):
+		if book.history[index].has("experience"):
+			return book.history[index]
+	return {}
+
+func show_experience(entry: Dictionary, back: Callable) -> void:
+	ProgressionView.new().open(self, entry, back)
+
 func show_classes() -> void:
+	if map_mode and progression_mode and journey != null:
+		# Reprendre une sauvegarde ne remplace pas la graine de la prochaine partie.
+		run_seed = map_seed
 	trial_active = false
 	intro_pending = ""
 	finishing = false
@@ -236,13 +274,31 @@ func show_classes() -> void:
 	combat = null
 	run = {}
 	hero = {}
-	options = Rules.generate(run_seed, book.profile.unlocks)
+	var with_xp := map_mode and progression_mode
+	options = Rules.generate_progression(run_seed, book.profile) if with_xp else Rules.generate(run_seed, book.profile.unlocks)
 	var title := "Qui portera la lumière ?"
 	if store and not store.notice.is_empty():
 		title = store.notice
 	elif not book.active.is_empty():
 		title = "Une aventure est en pause" if map_mode else "Un duel est en pause"
-	var row := header(title, "")
+		if with_xp:
+			var active_state: Dictionary = book.active.get("journey", {})
+			if not active_state.get("progression", false):
+				title = "Ancienne aventure en pause · sans XP"
+			elif active_state.get("custom_seed", false):
+				title = "Aventure personnalisée en pause · sans XP"
+	var row: HBoxContainer
+	if with_xp:
+		stage.suspend()
+		clear_page()
+		page.add_theme_constant_override("separation", 5)
+		var heading := centered_row()
+		label_at(heading, banner_text(book.active.is_empty()), 14, GOLD)
+		label_at(heading, title, 20 if title.length() <= 34 else 15, PALE)
+		page.add_child(ProgressionView.strip(self))
+		row = centered_row()
+	else:
+		row = header(title, "")
 	for candidate in options.classes:
 		var box := panel(row, candidate.name)
 		var race: Dictionary = options.races[candidate.race_id]
@@ -296,14 +352,26 @@ func show_classes() -> void:
 	button_at(actions, "Nouvelle graine", new_seed)
 	if sandbox and map_store != null:
 		button_at(actions, "Bestiaire", show_bestiary)
-	if store and store.locked:
-		return
-	button_at(actions, "Statistiques", show_statistics)
-	if not book.active.is_empty():
-		if map_mode:
-			button_at(actions, "Reprendre l’aventure", resume_map)
-		else:
-			button_at(actions, "Reprendre le duel", resume_combat)
+	if with_xp and ProfileSelector.allowed(profile_base):
+		button_at(actions, "Profils de test", ProfileSelector.open.bind(self))
+	if not (store and store.locked):
+		button_at(actions, "Statistiques", show_statistics)
+		if with_xp:
+			var entry := last_experience()
+			if not entry.is_empty():
+				button_at(actions, "Dernier bilan", show_experience.bind(entry, show_classes))
+				actions.get_child(-1).name = "LastXP"
+		if not book.active.is_empty():
+			if map_mode:
+				button_at(actions, "Reprendre l’aventure", resume_map)
+				if with_xp:
+					button_at(actions, "Abandonner", confirm_abandon)
+			else:
+				button_at(actions, "Reprendre le duel", resume_combat)
+	if with_xp:
+		actions.add_theme_constant_override("separation", 10)
+		for button in actions.get_children():
+			button.custom_minimum_size = Vector2(142 if actions.get_child_count() > 6 else 168, 40)
 
 # Un duel d’essai par composition. L’aventure et sa graine restent en pause.
 func show_bestiary() -> void:
@@ -339,6 +407,7 @@ func choose_trial(key: String) -> void:
 
 func new_seed() -> void:
 	run_seed += 1
+	if map_mode: map_seed = run_seed
 	show_classes()
 
 func show_artifacts(candidate: Dictionary) -> void:
@@ -387,6 +456,7 @@ func confirm(artifact: Dictionary) -> void:
 	button_at(actions, "Nouvelle partie", new_seed)
 
 func resume_map() -> void:
+	map_seed = run_seed
 	journey = Journey.new(book)
 	journey.resume()
 	run = journey.run
@@ -404,6 +474,12 @@ func show_journey() -> void:
 		AbbeyView.new().build(self)
 
 func show_outcome() -> void:
+	if journey != null and journey.state.mode in ["death", "complete"] and book.history.back().has("experience"):
+		show_experience(book.history.back(), show_result)
+		return
+	show_result()
+
+func show_result() -> void:
 	if journey != null and journey.state.get("special",false):
 		if journey.state.mode == "complete":
 			RelicTrial.new().open(self)
@@ -465,8 +541,9 @@ func map_action(kind: String, arg: Variant) -> void:
 
 func enter_combat() -> void:
 	if map_mode:
+		map_seed = run_seed
 		journey = Journey.new(book)
-		if journey.start(run,Journey.Map.VERSION,true):
+		if journey.start(run, Journey.Map.VERSION, true, progression_mode, custom_seed):
 			save_progress()
 		else:
 			header("Aventure indisponible","Vérifier le catalogue de rencontres.")
@@ -495,17 +572,37 @@ func save_progress(story := false) -> void:
 	elif journey != null:
 		show_journey()
 	elif combat == null:
-		show_classes()
+		var entry: Dictionary = book.history.back()
+		if entry.result == "abandoned" and entry.has("experience"):
+			show_experience(entry, show_classes)
+		else:
+			show_classes()
 	else:
 		show_combat()
 
 func confirm_abandon() -> void:
-	header("Abandonner cette aventure ?" if map_mode else "Abandonner ce duel ?", "Cette incarnation sera comptée comme un abandon.")
-	button_at(page, "Continuer l’aventure" if map_mode else "Continuer le duel", show_journey if map_mode else show_combat)
+	var hint := "Cette incarnation sera comptée comme un abandon."
+	var state: Dictionary = book.active.get("journey", {})
+	if state.get("progression", false):
+		if state.get("custom_seed", false):
+			hint = "Graine personnalisée sans XP. L’abandon ne compte pas comme une mort."
+		else:
+			var preview: Dictionary = book.history.back().duplicate()
+			preview.result = "abandoned"
+			var gain := Progression.report(book.profile, preview)
+			hint = "Tu conserves toute l’XP acquise (+%d XP). L’abandon ne compte pas comme une mort." % gain.gained
+	elif map_mode and progression_mode:
+		hint = "Cette aventure a commencé avant la progression de classe. Aucun gain d’XP n’est prévu."
+	header("Abandonner cette aventure ?" if map_mode else "Abandonner ce duel ?", hint, not (map_mode and progression_mode))
+	if map_mode and journey == null:
+		button_at(page, "Garder en pause", show_classes)
+	else:
+		button_at(page, "Continuer l’aventure" if map_mode else "Continuer le duel", show_journey if map_mode else show_combat)
 	button_at(page, "Confirmer l’abandon", abandon)
 
 func abandon() -> void:
 	if book.abandon():
+		if journey != null and progression_mode: run_seed = map_seed
 		journey = null
 		combat = null
 		save_progress()
@@ -1099,10 +1196,16 @@ func replay() -> void:
 	stage.sync(combat, hero.race_id, hero.id)
 	show_combat()
 
-func show_statistics() -> void:
-	var p := book.profile
-	var row := header("Statistiques", "Les revanches de test sont exclues des statistiques et de l’historique.")
-	var summary := panel(row, "Essais de carte" if map_mode else "Bilan permanent")
+func show_statistics(seeded := false) -> void:
+	var split := map_mode and progression_mode
+	var p := book.statistics(seeded) if split else book.profile
+	var title := "Essais de carte" if map_mode else "Bilan permanent"
+	var note := "Les revanches de test sont exclues des statistiques et de l’historique."
+	if split:
+		title = "Graines personnalisées" if seeded else "Parties ordinaires"
+		note = "Les graines personnalisées sont suivies séparément et ne donnent pas d’XP."
+	var row := header("Statistiques", note, not split)
+	var summary := panel(row, title)
 	for pair in [
 		["Parties commencées", p.started], ["Morts définitives", p.deaths],
 		["Duels gagnés", p.duel_wins], ["Victoires complètes", p.victories],
@@ -1114,7 +1217,7 @@ func show_statistics() -> void:
 	summary.add_theme_constant_override("separation", 6)
 	var records := panel(row, "Incarnations")
 	records.get_parent().custom_minimum_size.x = 700
-	if book.history.is_empty():
+	if p.started == 0:
 		label_at(records, "Aucune incarnation pour le moment.", 18, MUTED)
 	else:
 		var scroll := ScrollContainer.new()
@@ -1128,8 +1231,14 @@ func show_statistics() -> void:
 		for item in options.classes + options.artifacts:
 			names[item.id] = item.name
 		for i in range(book.history.size() - 1, -1, -1):
-			show_entry(list, book.history[i], names)
-	button_at(page, "Retour aux profils", show_classes)
+			if not split or book.history[i].get("custom_seed", false) == seeded:
+				show_entry(list, book.history[i], names)
+	if split:
+		var actions := centered_row()
+		button_at(actions, "Parties ordinaires" if seeded else "Graines personnalisées", show_statistics.bind(not seeded))
+		button_at(actions, "Retour aux profils", show_classes)
+	else:
+		button_at(page, "Retour aux profils", show_classes)
 
 func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 	var results := {"world_test":"Abbaye traversée", "active": "En pause", "death": "Mort définitive", "abandoned": "Abandon",
@@ -1147,6 +1256,9 @@ func show_entry(list: Control, entry: Dictionary, names: Dictionary) -> void:
 		result += " · Sacrifice"
 	list.add_child(HSeparator.new())
 	label_at(list, "N° %d    ·    %s    ·    %s" % [entry.id, names[entry.class_id], result], 19, GOLD)
+	if entry.has("experience"):
+		var xp: Dictionary = entry.experience
+		label_at(list, "+%d XP    ·    Niveau %d    ·    %d XP au total" % [xp.gained, Progression.level(xp.after), xp.after], 16, GOLD)
 	var race := Rules.Races.display_name(options.races, entry.get("race_id", ""))
 	label_at(list, "%s    ·    Graine %s    ·    %s" % [race, entry.seed, names[entry.artifact_id]], 16, PALE)
 	if entry.has("passive_id"):

@@ -22,7 +22,9 @@ var visit: Dictionary:
 func _init(chronicle) -> void:
 	book = chronicle
 
-func start(departure: Dictionary, version := Map.VERSION, special := false) -> bool:
+func start(departure: Dictionary, version := Map.VERSION, special := false, progression := false, custom_seed := false) -> bool:
+	if progression and not Rules.valid_departure(departure, book.profile):
+		return false
 	if special and (version not in [6,7,8] or Relics.Catalog.models.is_empty()): return false
 	var world := Map.generate(departure.seed,version)
 	if world.has("error"):
@@ -36,6 +38,12 @@ func start(departure: Dictionary, version := Map.VERSION, special := false) -> b
 		"gold":initial.gold,"bounty":0,"facts":[],"journal":[],"quest":"","visits":{}}
 	_trial = {}
 	book.active.journey = state
+	# L’éligibilité dépend du départ, jamais des options de relance.
+	if progression or custom_seed:
+		state.progression = progression
+		state.custom_seed = custom_seed
+		book.history.back().progression = progression
+		book.history.back().custom_seed = custom_seed
 	if special:
 		state.special = true
 		book.history.back().special = true
@@ -108,8 +116,12 @@ static func _encounter_on_path(s: Dictionary, index: int) -> String:
 				break
 	return Map.encounter(destination,s.facts,previous)
 
+# Ignorer les actions tardives d’une incarnation déjà clôturée ou remplacée.
+func _active() -> bool:
+	return not book.test_mode and is_same(book.active.get("journey"), state)
+
 func travel(id: String) -> bool:
-	if state.mode != "map" or id not in exits():
+	if not _active() or state.mode != "map" or id not in exits():
 		return false
 	var destination: Dictionary = state.world.rooms[id]
 	if destination.has("scene") and not Map.allows_event(destination.scene,destination.depth,state.facts):
@@ -176,7 +188,7 @@ func begin_encounter(key: String) -> bool:
 	return book.record(fight)
 
 func choose(index: int) -> bool:
-	if state.mode != "scene" or index < 0 or index >= visit.options.size():
+	if not _active() or state.mode != "scene" or index < 0 or index >= visit.options.size():
 		return false
 	if room.get("scene") in Events.SCENES:
 		return Events.choose(self,index)
@@ -215,12 +227,12 @@ func choose(index: int) -> bool:
 	return true
 
 func record() -> bool:
-	if state.mode != "combat" or fight == null:
+	if not _active() or state.mode != "combat" or fight == null:
 		return false
 	state.hp = fight.hp
 	state.gold = fight.gold
 	state.bounty = fight.bounty_gold
-	if visit.encounter == "drowned_bell" and fight.heard_knocks():
+	if visit.encounter == "drowned_bell" and not state.get("custom_seed", false) and fight.heard_knocks():
 		book.profile.events.knocks = true
 	sync_wallet()
 	if not book.record(fight):
@@ -298,7 +310,7 @@ func reward(card: String) -> bool:
 	return _claim_card(card,false)
 
 func _claim_card(card: String, take: bool) -> bool:
-	if visit.has("reward") or (card != "" and card not in visit.offers): return false
+	if not _active() or visit.has("reward") or (card != "" and card not in visit.offers): return false
 	if state.get("special",false):
 		visit.obol = reward_gold(card,take)
 		if room.kind == "elite":
@@ -341,8 +353,9 @@ func trial_run() -> Dictionary:
 	return _trial.duplicate(true)
 
 func claim_boss(index: int) -> bool:
+	if not _active(): return false
 	var preview := boss_preview(index)
-	if preview.is_empty() or book.active.is_empty(): return false
+	if preview.is_empty(): return false
 	var offer: Dictionary = visit.loot.boss_offers[index]
 	visit.boss_index = index
 	var entry: Dictionary = book.history.back()
@@ -377,6 +390,13 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 		return false
 	if s.path.size() == 1 and s.mode != "map":
 		return false
+	if (entry.has("depth") or entry.has("progression")) and entry.get("depth") != s.path.size() - 1:
+		return false
+	for flag in ["progression", "custom_seed"]:
+		if entry.has(flag) != s.has(flag) or entry.get(flag) != s.get(flag):
+			return false
+		if s.has(flag) and not s[flag] is bool:
+			return false
 	var catalog := C.Catalog.revision(active.deck.catalog_version)
 	if (s.mode == "combat") != active.has("combat") or s.visits.size() != s.path.size()-1:
 		return false

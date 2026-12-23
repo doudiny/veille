@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Races = preload("res://src/races.gd")
+const Progression = preload("res://src/class_progression.gd")
+const BODY_STREAM = 0x434c415353
 
 const STAT_KEYS = ["strength", "dexterity", "vitality", "intelligence", "luck", "charisma"]
 const STAT_LABELS = {
@@ -87,6 +89,45 @@ static func generate(run_seed: int, unlocks: Array = []) -> Dictionary:
 	Races.assign_races(content.classes, Races.available(content.races, unlocks), run_seed)
 	return content
 
+static func generate_progression(run_seed: int, profile: Dictionary) -> Dictionary:
+	var content := generate_base(run_seed)
+	content.races = Races.catalog(STAT_KEYS)
+	var available: Array = content.classes.filter(func(hero): return Progression.unlocked(profile, hero.id))
+	content.classes = available.duplicate()
+	if available.is_empty():
+		return content
+	# Garder les profils de base. Les corps supplémentaires ont leurs propres
+	# jets, sans toucher au tirage des peuples ni à celui des autres classes.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = run_seed ^ BODY_STREAM
+	while content.classes.size() < 3:
+		var hero: Dictionary = available[rng.randi_range(0, available.size() - 1)].duplicate(true)
+		for attempt in MAX_ATTEMPTS:
+			hero.generated_stats = _roll_stats(hero, rng)
+			if not content.classes.any(func(other): return other.id == hero.id and other.generated_stats == hero.generated_stats):
+				break
+		content.classes.append(hero)
+	# Seuls les cinq peuples initiaux ont un deck et un passif jouables.
+	Races.assign_races(content.classes, Races.available(content.races, []), run_seed, true)
+	return content
+
+static func valid_departure(run: Dictionary, profile: Dictionary) -> bool:
+	if not run.get("seed") is int:
+		return false
+	var choices := generate_progression(run.seed, profile)
+	if run.get("hero") not in choices.classes or run.get("artifact") not in choices.artifacts:
+		return false
+	return run == start(run.seed, run.hero, run.artifact)
+
+static func _roll_stats(hero: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var stats: Dictionary = hero.base.duplicate()
+	_vary_budget(hero, stats, rng)
+	# Les transferts diversifient aussi les profils dont le total reste à 60.
+	for move in TRANSFERS:
+		if not _move_point(hero, stats, rng):
+			break
+	return stats
+
 static func generate_base(run_seed: int) -> Dictionary:
 	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/start.json"))
 	var rng := RandomNumberGenerator.new()
@@ -99,14 +140,8 @@ static func generate_base(run_seed: int) -> Dictionary:
 		# JSON décode les nombres en flottants. Garder des points entiers.
 		for key in STAT_KEYS:
 			hero.base[key] = int(hero.base[key])
-		var stats: Dictionary = hero.base.duplicate()
-		_vary_budget(hero, stats, rng)
-		# Les transferts diversifient aussi les profils dont le total reste à 60.
-		for move in TRANSFERS:
-			if not _move_point(hero, stats, rng):
-				break
-		hero.generated_stats = stats
-		hero.stats = stats.duplicate()
+		hero.generated_stats = _roll_stats(hero, rng)
+		hero.stats = hero.generated_stats.duplicate()
 		hero.race_id = ""
 		hero.race_modifiers = {}
 	return content

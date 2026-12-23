@@ -33,15 +33,19 @@ static func available(catalogue: Dictionary, unlocks: Array) -> Array:
 			pool.append(race)
 	return pool
 
-static func assign_races(classes: Array, pool: Array, run_seed: int) -> void:
-	if pool.is_empty():
-		push_error("Aucune race disponible.")
+static func assign_races(classes: Array, pool: Array, run_seed: int, distinct := false) -> void:
+	if pool.is_empty() or (distinct and pool.size() < classes.size()):
+		push_error("Pas assez de peuples disponibles pour les corps proposés.")
 		classes.clear()
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = run_seed ^ STREAM
+	var remaining := pool.duplicate() if distinct else pool
 	for hero in classes:
-		var race: Dictionary = pool[rng.randi_range(0, pool.size() - 1)]
+		var index := rng.randi_range(0, remaining.size() - 1)
+		var race: Dictionary = remaining[index]
+		if distinct:
+			remaining.remove_at(index)
 		hero.race_id = race.id
 		hero.race_modifiers = race.modifiers.duplicate()
 		hero.stats = final_stats(hero.generated_stats, hero.race_modifiers)
