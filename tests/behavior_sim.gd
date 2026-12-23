@@ -1,11 +1,12 @@
 extends SceneTree
 
-# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4|5|6]
+# -- [nombre] [première graine] [profil|all] [classe|all] [summary|runs|trace] [3|4|5|6] [legacy|special]
 # Un départ par graine et par cellule, toujours en mémoire. Les profils
 # partagent des graines. Ne pas les compter comme des échantillons indépendants.
 const Pilot = preload("res://src/behavior_pilot.gd")
 const Witness = preload("res://tests/abbey_world_sim.gd")
 const T = Witness.T
+const Meter = preload("res://src/behavior_artifacts.gd")
 const HEROES = ["rogue", "mage", "warrior"]
 const COUNTERS = ["fights", "elites", "offers", "skips", "searches", "purchases", "risks", "decisions"]
 
@@ -15,12 +16,13 @@ func _initialize() -> void:
 	if not OS.is_debug_build() or options.is_empty():
 		printerr("Godot avec assertions requis. Arguments attendus : ",
 			"[nombre > 0] [première graine > 0] [all|beginner|intermediate|experienced] ",
-			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4|5|6]")
+			"[all|rogue|mage|warrior] [summary|runs|trace] [3|4|5|6] [legacy|special]")
 		quit(1)
 		return
 	print("Abbaye v",options.version," · Cloche fendue · graines ",options.first," à ",options.first+options.count-1,
 		" · IC Wilson 95 % indicatifs par profil et classe · limites par combat ",
 		Witness.TURN_LIMIT," tours et ",Witness.ACTION_LIMIT," actions.")
+	if options.special: print("Récompenses 3a.5a · premier don confirmé hors mesure")
 	var departures := 0
 	var interrupted := 0
 	for profile in Pilot.PROFILES:
@@ -29,7 +31,7 @@ func _initialize() -> void:
 			if options.hero != "all" and HEROES[hero] != options.hero: continue
 			var stats := cohort(profile,HEROES[hero])
 			for n in range(options.first,options.first+options.count):
-				var row := run_one(n,hero,profile,options.output == "trace",Witness.ACTION_LIMIT,options.version)
+				var row := run_one(n,hero,profile,options.output == "trace",Witness.ACTION_LIMIT,options.version,options.special)
 				if options.output != "summary": print("RUN ",JSON.stringify(row))
 				if row.result in ["limit","invalid"]:
 					printerr("Parcours interrompu ",JSON.stringify(row))
@@ -47,11 +49,12 @@ func _initialize() -> void:
 		printerr(interrupted," arrêt(s) technique(s) sur ",departures," départs. Campagne incomplète.")
 		quit(1)
 		return
-	print("OK / Abbaye ",{3:"3a.1b",4:"3a.2",5:"3a.3",6:"3a.4"}[options.version]," · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
+	var series: String = "3a.5a" if options.special else {3:"3a.1b",4:"3a.2",5:"3a.3",6:"3a.4"}[options.version]
+	print("OK / Abbaye ",series," · ",departures," parcours · graines ",options.first," à ",options.first+options.count-1)
 	quit(0)
 
 static func parse(args: PackedStringArray) -> Dictionary:
-	var defaults := ["100","1","all","all","summary","4"]
+	var defaults := ["100","1","all","all","summary","4","legacy"]
 	if args.size() > defaults.size(): return {}
 	for i in args.size(): defaults[i] = args[i]
 	for i in 2:
@@ -63,8 +66,9 @@ static func parse(args: PackedStringArray) -> Dictionary:
 	if defaults[3] != "all" and defaults[3] not in HEROES: return {}
 	if defaults[4] not in ["summary","runs","trace"]: return {}
 	if defaults[5] not in ["3","4","5","6"]: return {}
+	if defaults[6] not in ["legacy","special"] or (defaults[6] == "special" and defaults[5] != "6"): return {}
 	return {"count":count,"first":first,"profile":defaults[2],"hero":defaults[3],"output":defaults[4],
-		"version":int(defaults[5])}
+		"version":int(defaults[5]),"special":defaults[6] == "special"}
 
 static func cohort(profile: String, hero: String) -> Dictionary:
 	var totals := {"profile":profile,"hero":hero,"starts":0,"half":0,"arrivals":0,
@@ -105,14 +109,38 @@ static func stop(row: Dictionary, reason: String, limit := false) -> Dictionary:
 	return row
 
 static func run_one(n: int, hero: int, profile: String, trace := false,
-		action_limit := Witness.ACTION_LIMIT, version := 4) -> Dictionary:
-	var j := T.start(n,hero,version)
-	var pilot := Pilot.new(profile,n)
+		action_limit := Witness.ACTION_LIMIT, version := 4, special := false) -> Dictionary:
+	return simulate(n,hero,profile,trace,action_limit,version,special,Meter.new() if special else null)
+
+# Les contrôles peuvent rejouer la variante à l’identique sans observateur.
+static func simulate(n: int, hero: int, profile: String, trace: bool, action_limit: int,
+		version: int, special: bool, meter: Meter) -> Dictionary:
 	var row := {"seed":n,"hero":HEROES[hero],"profile":profile,"depth":0,"path":[],
-		"hp":j.state.hp,"boss":j.state.world.boss,"boss_hp":0,"boss_deck":0,"won":false,"result":"invalid"}
+		"hp":0,"boss":"","boss_hp":0,"boss_deck":0,"won":false,"result":"invalid",
+		"special":special,"rooms":[],"artifacts":[],"boss_choice":{},"effects":{}}
 	for field in COUNTERS: row[field] = 0
+	var options := T.Rules.generate(n)
+	var j := T.J.new(T.Store.Chronicle.new())
+	if not j.start(T.Rules.start(n,options.classes[hero],options.artifacts[1]),version,special):
+		return stop(row,"Départ refusé")
 	if j.run.hero.id != HEROES[hero] or j.run.artifact.id != "bell":
 		return stop(row,"Départ inattendu")
+	if meter: meter.attach(j)
+	row.hp = j.state.hp
+	row.boss = j.state.world.boss
+	var result := play_route(j,Pilot.new(profile,n),row,trace,action_limit)
+	# La fin du combat est la borne de mesure. Le don et l'essai libre
+	# n'apportent rien au parcours qui les a débloqués.
+	result.artifacts = j.state.get("relics",[]).duplicate()
+	if meter: result.effects = meter.result()
+	if special and result.won:
+		if not j.claim_boss(0) or j.state.mode != "complete" or not j.book.active.is_empty():
+			return stop(result,"Clôture du boss refusée")
+		result.boss_choice = j.book.history.back().boss_choice.duplicate()
+	return result
+
+static func play_route(j: T.J, pilot: Pilot, row: Dictionary, trace: bool, action_limit: int) -> Dictionary:
+	var version: int = j.state.world.version
 	for depth in range(1,16):
 		var id := pilot.destination(j)
 		if not j.travel(id): return stop(row,"Déplacement refusé vers "+id)
@@ -132,6 +160,12 @@ static func run_one(n: int, hero: int, profile: String, trace := false,
 		if j.state.mode == "map": continue
 		if j.state.mode != "combat": return stop(row,"Événement non résolu")
 		var f := j.fight
+		# Le Sonneur noyé, comme les deux autres rencontres événementielles,
+		# compte comme événement même quand il occupe une salle ordinaire.
+		var kind: String = "event" if T.J.Events.FACTS.has(j.visit.encounter) else j.room.kind
+		var room := {"depth":depth,"kind":kind,"encounter":j.visit.encounter,
+			"hp_in":f.hp,"hp_out":f.hp,"won":false}
+		row.rooms.append(room)
 		row.fights += 1
 		row.elites += int(j.room.kind == "elite")
 		if depth == 15:
@@ -146,6 +180,8 @@ static func run_one(n: int, hero: int, profile: String, trace := false,
 				return stop(row,"Action refusée au tour %d, action %d" % [turn,action+1])
 			row.hp = j.state.hp
 			observe(row,pilot,trace,turn)
+		room.hp_out = f.hp
+		room.won = f.outcome == T.C.Outcome.VICTORY
 		match j.state.mode:
 			"combat":
 				return stop(row,"Limite de tours ou d’actions atteinte au tour %d" % f.turn,true)
@@ -156,8 +192,16 @@ static func run_one(n: int, hero: int, profile: String, trace := false,
 				row.encounter = j.visit.encounter
 				return row
 			"reward":
+				if kind == "boss":
+					if not row.special or depth != 15 or not room.won: return stop(row,"Victoire incohérente")
+					row.result = "complete"
+					row.won = true
+					row.hp = room.hp_out
+					row.encounter = room.encounter
+					return row
 				var card := pilot.reward(j)
-				if not j.reward(card): return stop(row,"Récompense refusée")
+				var claimed := j.claim_elite(card,true) if kind == "elite" else j.reward(card)
+				if not claimed: return stop(row,"Récompense refusée")
 				row.offers += 1
 				row.skips += int(card.is_empty())
 				observe(row,pilot,trace)

@@ -2,6 +2,20 @@
 
 État local au 23 décembre 2026 · Godot 4.8 stable
 
+## 23 décembre 2026 · 3a.5b.1 validé et intégré sur `main`
+
+Le joueur a validé le diagnostic, l’option B et les [sept décisions de 3a.5b.2a](DECISIONS.md#difficulté-progressive-3a5b2a--23-décembre-2026). Les 17 fichiers du diagnostic ont été transférés à partir d’une copie testée et du même HEAD. Sur `main`, Godot 4.8 standard sur profil isolé, démarrage sans fenêtre et `tests/check.gd` avant puis après transfert. 44 puis 45 marqueurs, codes 0. Prochaine étape, développer et mesurer la [courbe des rencontres](EXPLORATION.md#courbe-des-rencontres-3a5b2a) dans une nouvelle copie. La distribution de `main` reste celle de la v6.
+
+## 23 décembre 2026 · Recette initiale de 3a.5b.1
+
+Le [diagnostic](DIAGNOSTIC-3a5b1.md) est disponible dans la copie d’intégration `3a5b1-diagnostic` issue du commit documentaire `4cc9711`. Le harnais conserve le témoin et active sur demande les récompenses de 3a.5a. L’observateur suit les contributions des douze artefacts. Aucun changement des valeurs, de la politique du pilote, de l’interface ou du format de sauvegarde.
+
+- Contrôles Godot 4.8 sur profil isolé. Sur la base, démarrage et `tests/check.gd` réussis avec 44 marqueurs. Sur la copie du lot, `godot --headless --script tests/behavior_checks.gd` puis `node tools/veille.mjs test` réussis. Import, démarrage et régressions de `tests/check.gd` avec codes 0, 45 marqueurs dont le diagnostic et les 1 000 graines. Aucun avertissement ni erreur de script.
+- [Campagnes v6](SIMULATION.md#campagnes-appariées-3a5b1) avec Cloche fendue, graines 1 à 300, trois classes et trois profils. 2 700 paires complètes sans arrêt technique. Relecture des témoins historiques, comparaison avec les parcours sans compteurs et vérification indépendante par QA. Le comparateur rejette aussi les séries courtes ou du même régime.
+- Profil intermédiaire, victoires sur 300 départs chacune. Pilleur 104 → 110, Mage 151 → 163, Guerrier 178 → 180. Le rang 11 concentre 51 des 87 défaites avant le sommet. La [revue des informations visibles](DIAGNOSTIC-3a5b1.md#comment-vérifier-les-mesures) distingue les limites du pilote des décisions humaines. Aucune vue modifiée, aucun essai graphique requis pour ce lot.
+
+La recette du diagnostic précède les sept décisions de distribution. Le [recueil humain](SIMULATION.md#grille-anonyme-pour-les-parties-humaines) reste ouvert.
+
 ## 23 décembre 2026 · Diagnostic 3a.5b.1 validé pour développement
 
 La base jouable `c0574a6` contient les douze artefacts et les choix d’élite et de boss. La régression après transfert comporte 44 marqueurs de réussite et les contrôles du Balancier passent aux trois résolutions. Le simulateur historique lancé en v6 ne demande pas les nouvelles récompenses. Le [protocole validé](Veille-3a5.md#6-3a5b--mesurer-avant-de-régler) prévoit un témoin et une série avec les nouveaux gains, sans réglage. Les évolutions de l’[interface et de l’abbaye](ROADMAP.md#améliorations-de-labbaye) restent planifiées à part.

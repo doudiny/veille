@@ -76,6 +76,8 @@ godot --headless --script tests/behavior_sim.gd -- 1 64 intermediate rogue trace
 godot --headless --script tests/behavior_sim.gd -- 100 1 all all summary
 ~~~
 
+Pour reproduire le [diagnostic 3a.5b.1](docs/veille/DIAGNOSTIC-3a5b1.md), utiliser la carte v6 avec les arguments `6 legacy` puis `6 special`. Les [commandes complètes](docs/veille/SIMULATION.md#campagnes-appariées-3a5b1) comparent les deux séries en mémoire, sans écrire dans la partie du joueur.
+
 Voir [le protocole et la grille anonyme](docs/veille/SIMULATION.md) et [les résultats](docs/veille/PROGRESS.md). La cible de 40 % concerne les victoires par départ après environ dix parties. Le pilote n’utilise pas ce taux pour décider.
 
 ## Essayer l’abbaye

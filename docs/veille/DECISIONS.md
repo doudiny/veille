@@ -4,6 +4,18 @@
 
 ## Décisions à conserver
 
+### Difficulté progressive 3a.5b.2a · 23 décembre 2026
+
+Le joueur valide le [diagnostic 3a.5b.1](DIAGNOSTIC-3a5b1.md), son intégration sur `main`, l’option B et les sept recommandations de [distribution des groupes](EXPLORATION.md#courbe-des-rencontres-3a5b2a). Le pilote intermédiaire perd environ 6,3 PV par combat ordinaire au rang 10, puis 15,1 au rang 11. Pour adoucir cette marche, le joueur autorise cette première passe sur les compositions.
+
+1. Conserver les trois premiers rangs pour apprendre la classe.
+2. Porter la fréquence des duos à 70 % au rang 4 et 90 % au rang 5.
+3. Préserver la respiration du rang 6 et les élites facultatives.
+4. Aux rangs 7 à 10, tirer 40 %, 55 %, 70 % puis 85 % de groupes difficiles parmi les rencontres ordinaires non réservées.
+5. Reporter La curée et Les voix captives aux rangs 12 à 14. Ces deux groupes ont causé 27 des 49 morts ordinaires au rang 11 sur les 900 départs intermédiaires du diagnostic.
+6. Éviter les répétitions de compositions entre combats ordinaires successifs. Pour respecter la première décision, vérifier le dernier combat ordinaire dès le rang 4.
+7. Conserver tous les autres paramètres, dont les récompenses, les soins, les élites et les boss. La simulation et les [retours humains](SIMULATION.md#grille-anonyme-pour-les-parties-humaines) éclaireront les décisions ultérieures. Aucun autre ajustement autorisé.
+
 ### Diagnostic 3a.5b.1 et suite de l’abbaye · 23 décembre 2026
 
 Le joueur valide [cinq recommandations](Veille-3a5.md#6-3a5b--mesurer-avant-de-régler) et demande un commit documentaire avant le développement avec les trois agents. Aucun changement d’équilibrage.

@@ -108,7 +108,9 @@ Le pilote prend l’artefact gratuit d’élite et conserve sa politique habitue
 
 Compter les départs, l’entrée au rang 8, l’arrivée au sommet, la victoire par départ et parmi les arrivées, les pertes par rang et type de combat. Séparer les arrêts techniques des défaites. Mesurer les acquisitions et les contributions des artefacts, dont les soins, les dégâts et l’énergie. Distinguer un bonus brut d’une ressource réellement utilisée et un gain après victoire d’un gain utile en route. Comparer les écarts appariés. Les deux campagnes mesurent l’ensemble des nouvelles récompenses. L’association entre un artefact donné et une victoire ne suffit pas à lui attribuer la victoire.
 
-**3a.5b.2 · Réglages ultérieurs.** Attendre les [observations humaines](SIMULATION.md#grille-anonyme-pour-les-parties-humaines) et la validation de chaque changement. Les résultats du pilote seuls restent exploratoires. Ne pas changer ses critères pour atteindre la cible.
+[Résultats de 3a.5b.1 validés sur main](DIAGNOSTIC-3a5b1.md) · [Commandes de reproduction](SIMULATION.md#campagnes-appariées-3a5b1)
+
+**3a.5b.2a · Distribution validée.** Appliquer uniquement la [courbe des rencontres](EXPLORATION.md#courbe-des-rencontres-3a5b2a). Conserver les [observations humaines](SIMULATION.md#grille-anonyme-pour-les-parties-humaines) pour les décisions suivantes. Les résultats du pilote seuls restent exploratoires. Ne pas changer ses critères pour atteindre la cible.
 
 | Repère du profil intermédiaire, après environ dix parties | Référence 3a.4 | Cible indicative |
 | --- | ---: | ---: |

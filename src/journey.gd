@@ -8,6 +8,8 @@ const Relics = preload("res://src/event_relics.gd")
 const Rules = preload("res://src/departure.gd")
 const Special = preload("res://src/special_rewards.gd")
 var _trial := {}
+# Hors de la sauvegarde. Seul le simulateur fournit un observateur.
+var artifact_meter
 var book
 var run: Dictionary
 var state: Dictionary
@@ -81,6 +83,8 @@ func sync_wallet() -> void:
 	entry.gold = state.gold
 	entry.bounty_gold = state.bounty
 	entry.depth = state.path.size()-1
+	if artifact_meter != null and Relics.TREASURE in state.relics and room.kind != "boss":
+		artifact_meter.treasure(state.gold)
 
 func exits() -> Array:
 	return Map.exits(state.world,state.path.back(),state.facts)
@@ -138,7 +142,7 @@ func begin_encounter(key: String) -> bool:
 		departure.hp = state.hp
 		departure.gold = state.gold
 		departure.room_kind = room.kind
-	fight = C.new(departure,visit.seed,book.active.deck)
+	fight = C.new(departure,visit.seed,book.active.deck,{},artifact_meter)
 	if state.get("special",false):
 		state.hp = fight.hp
 	else:
@@ -285,6 +289,7 @@ func _claim_card(card: String, take: bool) -> bool:
 			if take: Relics.acquire(self,visit.loot.relic)
 		if visit.obol:
 			state.gold += visit.obol
+			if artifact_meter != null: artifact_meter.grant(Relics.OBOL,visit.obol)
 			state.journal.append("Obole du quêteur · +%d PO." % visit.obol)
 	visit.reward = card
 	if card != "":

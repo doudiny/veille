@@ -60,7 +60,12 @@ var last_enemy_hit := {}
 var energy: int
 var rogue := Rogue.fresh()
 var choice := {}
-var gold := 0
+var gold: int = 0:
+	set(value):
+		gold = value
+		# Inclut les variations intermédiaires d'un même geste du Pilleur.
+		if relic_state.meter != null and Relics.TREASURE in relics and outcome == Outcome.ACTIVE:
+			relic_state.meter.treasure(value)
 var bounty_gold := 0
 var energy_credit := 0
 var turn: int
@@ -90,6 +95,7 @@ func can_fouille() -> bool:
 func fouille() -> bool:
 	if not can_fouille(): return false
 	energy -= 1
+	if relic_state.meter != null: relic_state.meter.paid(energy)
 	rogue.searched = true
 	rogue.corpses += 1
 	resolved_hits.clear()
@@ -144,7 +150,7 @@ func sacrifice(amount: int) -> void:
 	if outcome == Outcome.ACTIVE and amount > 0:
 		_hit(Statuses.PLAYER, amount, Statuses.SACRIFICE, Statuses.PLAYER)
 
-func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario := {}) -> void:
+func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario := {}, observer = null) -> void:
 	catalog = scenario
 	if catalog.is_empty():
 		catalog = Catalog.starting(departure.hero.id) if saved_deck.is_empty() else Catalog.revision(saved_deck.catalog_version)
@@ -167,10 +173,11 @@ func _init(departure: Dictionary, combat_seed: int, saved_deck := {}, scenario :
 	formation.encounter = departure.get("encounter","")
 	formation.initial = departure.get("formation", []).duplicate()
 	_seed = combat_seed
-	restart(true)
+	restart(true,observer)
 
-func restart(initial := false) -> void:
+func restart(initial := false, observer = null) -> void:
 	relic_state = RelicState.new()
+	relic_state.meter = observer
 	relics = _start.get("relics", []).duplicate()
 	bronze_attacks = 0
 	oath_spent = false
@@ -193,7 +200,8 @@ func restart(initial := false) -> void:
 	resolved_hits.clear()
 	visual_hits.clear()
 	modifiers.finish()
-	hp = RelicState.entry_hp(relics, _start.get("hp",max_hp()), max_hp(), _start.get("room_kind",""))
+	if observer != null: observer.begin_fight()
+	hp = RelicState.entry_hp(relics, _start.get("hp",max_hp()), max_hp(), _start.get("room_kind",""),observer)
 	focus = {"hp":Data.WATCHER.max_hp,"block":0,"statuses":{}}
 	if group:
 		formation.reset(formation.initial,_seed)
@@ -248,9 +256,10 @@ func _begin_turn(remaining_block := 0, unhurt := false) -> void:
 			modifiers.grow(pact.instance_id, pact.amount)
 	var bonus := effects.on_turn_start(remaining_block, unhurt)
 	var retained := mini(remaining_block, effects.amount) if effects.effect == "retain_block" else 0
+	if relic_state.meter != null: relic_state.meter.begin_turn(retained)
 	block = retained
 	gain_block(bonus.block - retained)
-	energy = 3 + energy_credit - int(formation.bound) + RelicState.energy_bonus(relics, turn, energy)
+	energy = 3 + energy_credit - int(formation.bound) + RelicState.energy_bonus(relics, turn, energy, relic_state.meter)
 	formation.bound = false
 	energy_credit = 0
 	effects.discounted = null
@@ -282,6 +291,7 @@ func _draw_one() -> bool:
 		casting.draw_due += relic_state.reshuffle(relics)
 	var card: int = draw_pile.pop_back()
 	hand.append(card)
+	if relic_state.meter != null: relic_state.meter.drawn(casting.draw_due)
 	var model := model_for(card)
 	if model.get("curse", false):
 		RogueEffects.curse_drawn(self, card, model)
@@ -292,6 +302,7 @@ func _draw(count: int) -> void:
 	if count <= 0: return
 	# Une accélération à la pioche peut demander une nouvelle cible.
 	# La fin de la pioche est alors sauvegardée sans réactiver le passif gobelin.
+	if relic_state.meter != null: relic_state.meter.reset_draw()
 	casting.draw_due = count
 	casting.extra_draw = true
 	_resolve_ready()
@@ -503,6 +514,7 @@ func _commit(card: int, effect: Dictionary, target := "", selected := -1) -> voi
 	mage.memory.erase(card)
 	modifiers.consume(model)
 	energy -= effect.cost
+	if relic_state.meter != null: relic_state.meter.paid(energy)
 	if deck.deck_id == Catalog.ROGUE_DECK:
 		RogueActions.pay(self, effect)
 	hand.erase(card)
@@ -825,6 +837,7 @@ func _hit(target: String, amount: int, kind: String, source: String, card := -1,
 			effects.sacrificed += loss
 		hp -= loss
 		if loss > 0: rogue.insurance = 0
+		if relic_state.meter != null and absorbed > 0: relic_state.meter.absorbed(block-absorbed)
 		metrics.blocked += absorbed
 		metrics.damage_taken += loss
 		if hp == 0:
@@ -922,6 +935,7 @@ func end_turn() -> bool:
 		last_damage.cause = "curse.guilt"
 		if outcome != Outcome.ACTIVE: return true
 	if RelicState.GARGOYLE in relics and effects.attacks == 0:
+		if relic_state.meter != null: relic_state.meter.block(RelicState.GARGOYLE,5)
 		gain_block(5)
 	discard.append_array(hand)
 	hand.clear()

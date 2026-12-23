@@ -10,6 +10,8 @@ Le [lot 3a.2b](Veille-3a2b.md) issu de `ddb872f` est validé et intégré sur `m
 
 | Domaine | Disponible | Écart à traiter |
 |---|---|---|
+| [Diagnostic 3a.5b.1](DIAGNOSTIC-3a5b1.md) | Validé sur main, deux séries appariées et contributions des douze artefacts. | Comparer les choix avec les parties humaines. |
+| [Courbe 3a.5b.2a](EXPLORATION.md#courbe-des-rencontres-3a5b2a) | Développement validé pour les groupes ordinaires de l’abbaye. | Mesurer les pertes et la variété. Conserver les autres paramètres. |
 | [Simulation 3a.1b](SIMULATION.md) | Trois profils de décision, dont un intermédiaire après dix parties. [Objectifs](Veille-3a1b.md). | Vérifier les comportements sur des parties humaines avant d’interpréter l’écart à 40 %. |
 | [Départ](#départ-et-peuples) | 3 classes, 5 peuples, 15 couples, 14 passifs actifs | Négociateur attend le marchand. Cinq peuples supplémentaires ont des données de profil. |
 | [Combat](#combat-et-effets) et [groupes](#ennemis-et-groupes) | Les trois départs, le duel, les groupes de 1 à 5 et la reprise | Distinguer les effets distribués des scénarios isolés. [Quatorze combats isolés](../../README.md#essayer-le-bestiaire) permettent d’essayer les treize adversaires jouables du monde 1 et la meute. |

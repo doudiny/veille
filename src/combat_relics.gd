@@ -13,26 +13,32 @@ const CHALICE := "hospice_chalice"
 const HOURGLASS := "vespers_hourglass"
 const PENDULUM := "belfry_pendulum"
 
+var meter
 var nailed := []
 var buckle_spent := false
 var marker_spent := false
 var fang_spent := false
 var played := 0
 
-static func entry_hp(owned: Array, hp: int, maximum: int, kind: String) -> int:
+static func entry_hp(owned: Array, hp: int, maximum: int, kind: String, observer = null) -> int:
 	var heal := 3 if BREAD in owned and hp * 2 <= maximum else 0
+	if observer != null and heal > 0: observer.heal(BREAD,heal,maximum-hp)
 	if CHALICE in owned and kind in ["elite", "boss"]:
+		if observer != null: observer.heal(CHALICE,5,maximum-hp-heal)
 		heal += 5
 	return mini(maximum, hp + heal)
 
-static func energy_bonus(owned: Array, turn: int, previous: int) -> int:
+static func energy_bonus(owned: Array, turn: int, previous: int, observer = null) -> int:
 	var bonus := 1 if PENDULUM in owned and turn % 2 == 0 else 0
+	if observer != null and bonus > 0: observer.energy(PENDULUM)
 	if HOURGLASS in owned and turn > 1 and previous > 0:
+		if observer != null: observer.energy(HOURGLASS)
 		bonus += 1
 	return bonus
 
 func begin_turn(owned: Array, turn: int) -> int:
 	var draw := 1 if MISSAL in owned and turn > 1 and played <= 2 else 0
+	if meter != null and draw > 0: meter.schedule(MISSAL)
 	played = 0
 	fang_spent = false
 	return draw
@@ -41,12 +47,15 @@ func reshuffle(owned: Array) -> int:
 	if marker_spent or MARKER not in owned:
 		return 0
 	marker_spent = true
+	if meter != null: meter.schedule(MARKER)
 	return 1
 
 func defense(owned: Array, gain: int, consume := false) -> int:
 	if gain <= 0 or buckle_spent or BUCKLE not in owned:
 		return gain
-	if consume: buckle_spent = true
+	if consume:
+		buckle_spent = true
+		if meter != null: meter.block(BUCKLE,3)
 	return gain + 3
 
 func end_block(fight) -> int:
@@ -104,9 +113,11 @@ func impact(fight, first: bool) -> int:
 	if _nail(fight, fight.focus):
 		nailed.append(fight.focus.id if fight.group else fight.Data.WATCHER.id)
 		extra += 2
+		if meter != null: meter.grant(NAIL,2)
 	if first and eligible_fang(fight, fight.focus):
 		fang_spent = true
 		extra += 4
+		if meter != null: meter.grant(FANG,4)
 	return extra
 
 static func tracks(owned: Array) -> bool:

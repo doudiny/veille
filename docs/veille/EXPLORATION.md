@@ -8,6 +8,32 @@ Sur une nouvelle aventure de test, suivre le [lancement de l’abbaye](../../REA
 
 Le [rapport bis](archives/rapport-2c1-bis.md) détaille les parcours en fenêtre et les mesures historiques. Pour apprécier les choix en jeu, relever aussi le moment où les voies convergent et ce qui reste lisible sous la brume.
 
+## Courbe des rencontres 3a.5b.2a
+
+**Option B validée le 23 décembre 2026.** Les trois premiers rangs restent accueillants. Le joueur doit ensuite arbitrer progressivement entre ses PV, les gains d’un combat et les détours vers les élites. Le joueur autorise cette première modification de la distribution. Les valeurs individuelles des ennemis restent en place.
+
+| Rang | Tirage des combats ordinaires | Perte moyenne indicative en PV |
+| --- | --- | --- |
+| 1 à 3 | Tirages historiques à l’identique | Inchangée |
+| 4 | 30 % de solos, 70 % de duos | 4 |
+| 5 | 10 % de solos, 90 % de duos | 5 |
+| 6 | Conserver les événements, le marchand et la possibilité d’une élite | Sans objet |
+| 7 | 60 % de groupes standards, 40 % de difficiles | 7 |
+| 8 | 45 % de standards, 55 % de difficiles, hors beffroi réservé | 7,5 |
+| 9 | 30 % de standards, 70 % de difficiles | 8 |
+| 10 | 15 % de standards, 85 % de difficiles | 9 |
+| 11 | Retirer La curée et Les voix captives de ce rang | À observer |
+| 12 à 14 | Conserver les groupes de fin de monde, dont les deux groupes reportés | À observer |
+
+- Les six solos et les six duos viennent du cimetière. Au cloître, les quatre formations difficiles sont **Les archives scellées**, **Les enfants de chœur**, **Le chenil du cloître** et **La garde funèbre**. Les huit autres formations du tirage ordinaire sont standards. Cette distinction reste interne. Le beffroi 8a et sa variante de quête gardent leurs règles.
+- Les pourcentages concernent les emplacements ordinaires éligibles à la génération. Conserver les poids relatifs dans chaque ensemble. Un trajet choisi peut donner d’autres proportions. Les pertes de PV sont des hypothèses pour le profil intermédiaire. Elles ne déterminent jamais un tirage.
+- Dès le rang 4 et jusqu’au rang 14, éviter de retrouver la même composition que lors du dernier combat ordinaire joué, y compris avec des salles intermédiaires. Garder la catégorie tirée et figer les possibilités à la génération. Les rangs 1 à 3 restent strictement identiques, y compris si une répétition y existait déjà. Préserver les cartes en cours et les reprises.
+- Conserver le graphe des chemins, les lieux spéciaux, les événements, les élites, les boss, les fiches ennemies, les classes, les soins, les artefacts, les règles de récompense et le comportement du pilote. Aucune adaptation dynamique à la santé ou au profil du joueur.
+
+### Vérifier la progression
+
+Comparer les nouvelles cartes au témoin v6 avec les récompenses de 3a.5a. Contrôler la distribution par emplacement, la variété, les compositions le long des chemins, les sauvegardes et les anciennes versions sur des cas reproductibles. Rejouer les graines 1 à 300 avec la Cloche fendue, trois classes et trois profils. Mesurer séparément perte nette par combat ordinaire, morts par rang, arrivées au boss et victoires sur les mêmes départs. Confronter les résultats aux [parties humaines](SIMULATION.md#grille-anonyme-pour-les-parties-humaines) avant de décider d’autres ajustements.
+
 ## Monde et visibilité
 
 [Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la carte v6 et le catalogue de rencontres 5. Une sauvegarde v5 garde le catalogue 4. Une sauvegarde v4 garde le catalogue 3. Une sauvegarde v3 garde le catalogue 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.

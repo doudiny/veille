@@ -5,6 +5,8 @@ const Pilot = Sim.Pilot
 const T = Sim.T
 const World = preload("res://tests/abbey_world_checks.gd")
 const Bestiary = World.Bestiary
+const Cases = preload("res://tests/special_reward_checks.gd")
+const RelicCases = preload("res://tests/relic_combat_checks.gd")
 
 func _initialize() -> void:
 	var directory := "user://tests/behavior_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
@@ -23,9 +25,99 @@ static func check(directory: String) -> bool:
 	assert(Sim.parse(PackedStringArray(["1","1","all","all","runs","2"])).is_empty())
 	assert(visible_information() and opening() and accounting(3) and accounting(4))
 	assert(accounting(5) and accounting(6))
+	assert(diagnostic(directory.path_join("diagnostic")))
 	for hero in Sim.HEROES.size():
 		assert(replay(hero,directory.path_join(Sim.HEROES[hero])))
 	print("OK / 3a.1b · trois profils, choix visibles, reprise des trois classes et décompte des arrêts")
+	return true
+
+static func diagnostic(path: String) -> bool:
+	var args := ["1","2","all","all","runs","6"]
+	var defaults := Sim.parse(PackedStringArray(args))
+	assert(not defaults.special and defaults == Sim.parse(PackedStringArray(args+["legacy"])))
+	assert(Sim.parse(PackedStringArray(args+["special"])).special)
+	assert(Sim.parse(PackedStringArray(args+["other"])).is_empty())
+	for version in ["3","4","5"]:
+		args[5] = version
+		assert(Sim.parse(PackedStringArray(args+["special"])).is_empty())
+	assert(Sim.run_one(2,0,"intermediate",false,0,5,true).result == "invalid")
+	assert(Sim.run_one(2,0,"intermediate",false,0,6,true).result == "limit")
+	for hero in Sim.HEROES.size():
+		var limit := Sim.Witness.ACTION_LIMIT
+		var witness := Sim.run_one(2,hero,"intermediate",false,limit,6)
+		var row := Sim.run_one(2,hero,"intermediate",false,limit,6,true)
+		assert(not witness.special and witness.effects.is_empty() and witness.boss_choice.is_empty())
+		assert(row.special and row.boss == witness.boss and row.result in ["death","complete"])
+		assert(row == Sim.run_one(2,hero,"intermediate",false,limit,6,true))
+		assert(row.rooms.size() == row.fights and row.fights > 0)
+		var offers := 0
+		var elites := 0
+		for room in row.rooms:
+			assert(room.kind in ["combat","elite","event","boss"] and room.depth in range(1,row.depth+1))
+			assert(room.hp_in > 0 and not room.encounter.is_empty())
+			if room.kind == "elite": elites += 1
+			if room.won and room.kind != "boss": offers += 1
+			if T.J.Events.FACTS.has(room.encounter): assert(room.kind == "event")
+		assert(row.offers == offers and row.elites == elites and row.skips <= offers)
+		var last: Dictionary = row.rooms.back()
+		assert(last.won == row.won and last.depth == row.depth and last.encounter == row.encounter)
+		if row.won:
+			assert(last.kind == "boss" and row.result == "complete" and row.hp == last.hp_out)
+			assert(T.J.Special.valid_choice(row.boss_choice) and row.boss_choice.get("relic") not in row.artifacts)
+		else:
+			assert(row.result == "death" and row.boss_choice.is_empty())
+		# Mêmes décisions et même parcours sans l’instrumentation.
+		row.effects = {}
+		assert(row == Sim.simulate(2,hero,"intermediate",false,limit,6,true,null))
+	assert(measured_rewards(path) and measured_combat())
+	print("OK / Diagnostic 3a.5b.1 · variantes v6, observateur neutre, offres, reprise et contributions")
+	return true
+
+static func measured_rewards(path: String) -> bool:
+	# Une même offre figée, avec et sans observation après reprise.
+	var j := Cases.first_elite()
+	assert(World.clear_fight(j) and j.visit.loot.relic == "beggar_coin")
+	var copy := T.reload_run(j,path)
+	var meter := Sim.Meter.new()
+	meter.attach(copy)
+	assert(copy.reward_gold("",true) == 4 and meter.result().is_empty())
+	assert(j.claim_elite("",true) and copy.claim_elite("",true))
+	assert(not copy.claim_elite("",true) and copy.book.document() == j.book.document())
+	var obol: Dictionary = meter.result().beggar_coin
+	assert(obol.triggers == 1 and obol.amount == 4)
+	return true
+
+static func measured_combat() -> bool:
+	var meter := Sim.Meter.new()
+	var original := RelicCases.battle(["coffin_nail","hound_fang"],"combat",60,["watcher","watcher"])
+	var f := T.C.new(original._start,16,{},{},meter)
+	for combat in [f,original]:
+		RelicCases.given(combat,["c07","c04"])
+		for unit in combat.formation.units: unit.hp = 19
+		assert(not combat.formation.spawn("helper","foe_1").is_empty())
+	for target in f.living_targets(): f.preview(10,target)
+	assert(meter.result().is_empty() and f.play(10) and original.play(10))
+	assert(f.snapshot() == original.snapshot() and random_states(f) == random_states(original))
+	var hits := meter.result()
+	assert(hits.coffin_nail.triggers == 2 and hits.coffin_nail.amount == 4)
+	assert(hits.hound_fang.triggers == 1 and hits.hound_fang.amount == 4)
+	# Deux PV réellement obtenus sur les cinq proposés.
+	meter = Sim.Meter.new()
+	original = RelicCases.battle(["hospice_chalice"],"elite",58)
+	f = T.C.new(original._start,16,{},{},meter)
+	var heal: Dictionary = meter.result().hospice_chalice
+	assert(f.hp == 60 and heal.gross == 5 and heal.amount == 2)
+	# La quatrième énergie est accordée au tour pair, dépensée au quatrième geste.
+	meter = Sim.Meter.new()
+	original = RelicCases.battle(["belfry_pendulum"])
+	f = T.C.new(original._start,16,{},{},meter)
+	assert(Bestiary.step(f) and f.energy == 4)
+	RelicCases.given(f,["c03","c03","c03","c03"])
+	f.energy = 4
+	for id in [10,11,12]: assert(f.play(id))
+	var bonus: Dictionary = meter.result().belfry_pendulum
+	assert(bonus.amount == 1 and bonus.get("used",0) == 0)
+	assert(f.play(13) and f.energy == 0 and meter.result().belfry_pendulum.used == 1)
 	return true
 
 # Contrefactuels de test seulement. Le moteur complet est utilisé sans intervention

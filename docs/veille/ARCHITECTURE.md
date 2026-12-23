@@ -25,7 +25,7 @@ Les scripts sans chemin se trouvent dans `src/`. La version de référence est G
 | Combat et effets | `src/combat.gd`, `card_resolver.gd`, `combat_effects.gd`, `statuses.gd`, `incantations.gd`, `data/statuses.json` |
 | Rencontres | `data/enemies.json` et `data/bestiary_v1.json` pour les modèles. `data/encounters.json` pour les groupes historiques, `data/abbey_encounters.json` pour la carte v3. Résoudre les identifiants via `Encounters.group()` |
 | Monde | `abbey.gd` pour le contenu, `abbey_routes.gd` pour les itinéraires, `journey.gd` pour la progression |
-| [Simulation de comportement](SIMULATION.md) | `behavior_pilot.gd` est réservé aux tests. Seuls les scripts de simulation le chargent. Le jeu reste indépendant des profils de décision et des mesures de victoire. |
+| [Simulation de comportement](SIMULATION.md) | `behavior_pilot.gd` est réservé aux tests. Seuls les scripts de simulation le chargent. Le jeu reste indépendant des profils de décision et des mesures de victoire. En [3a.5b.1](DIAGNOSTIC-3a5b1.md), seul le harnais instancie `behavior_artifacts.gd`. L’observateur facultatif suit les gains à leur résolution, hors état sauvegardé et hors flux aléatoires. |
 | Visibilité | `abbey_projection.gd` filtre les données avant `abbey_view.gd`. `route_map.gd` assure le rendu de secours. |
 | Profil | `profile_store.gd` pour les versions et la reprise, `chronicle.gd` pour l’historique |
 | Dessin | `veille_visuals/` et scènes de présentation. Voir le [contrat graphique](ART_DIRECTION.md). |

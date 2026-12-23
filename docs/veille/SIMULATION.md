@@ -8,7 +8,7 @@ Comment un joueur qui a effectué environ dix parties choisit-il son chemin, ses
 
 ## Reproduction
 
-Depuis la copie de 3a.2 avec Godot 4.8 standard et assertions actives, effectuer l’import initial sur une copie neuve. Le harnais travaille en mémoire. La première ligne rejoue une seule aventure avec les décisions. Les deux suivantes mesurent les trois profils et les trois classes sur les mêmes graines avec la distribution de 3a.1b puis celle de 3a.2. La dernière conserve le pilote historique de 3a.1 comme témoin.
+Depuis la racine du projet avec Godot 4.8 standard et assertions actives, effectuer l’import initial sur une copie neuve. Le harnais travaille en mémoire. La première ligne rejoue une seule aventure avec les décisions. Les deux suivantes mesurent les trois profils et les trois classes sur les mêmes graines avec la distribution de 3a.1b puis celle de 3a.2. La dernière conserve le pilote historique de 3a.1 comme témoin.
 
 ~~~sh
 godot --headless --script tests/behavior_sim.gd -- 1 64 intermediate rogue trace 3
@@ -23,9 +23,28 @@ Le nouveau harnais lit les paramètres dans cet ordre après `--`.
 2. Profil parmi `beginner`, `intermediate`, `experienced` ou `all`.
 3. Classe parmi `rogue` (Pilleur), `mage`, `warrior` (Guerrier) ou `all`.
 4. Niveau de sortie. `summary` donne les totaux. `runs` ajoute une ligne JSON par aventure. `trace` détaille aussi les décisions. Les identifiants techniques permettent de retrouver les modèles indépendamment des libellés.
-5. Version de carte. `3` rejoue le témoin de 3a.1b, `4` utilise la distribution actuelle par défaut. Voir la [comparaison](Veille-3a2.md).
+5. Version de carte. `3` rejoue le témoin de 3a.1b, `4` reste la valeur par défaut de [3a.2](Veille-3a2.md), `5` ajoute les rencontres de 3a.3 et `6` les trois boss de 3a.4.
+6. Récompenses. `legacy` par défaut préserve les séries historiques. `special` exige la v6 et active les offres de 3a.5a.
 
 La priorité des deux itinéraires du témoin historique est imposée. Comparer séparément les décisions du nouveau pilote, qui peut bifurquer. Ne pas agréger les deux itinéraires du témoin avec la nouvelle campagne.
+
+## Campagnes appariées 3a.5b.1
+
+Depuis une copie importée, sous PowerShell 7, utiliser deux noms de fichiers libres hors du dépôt. Les journaux contiennent les lignes `RUN` nécessaires à la comparaison. Prévoir plusieurs minutes par commande Godot.
+
+~~~powershell
+$dir = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $dir | Out-Null
+foreach ($mode in 'legacy', 'special') {
+    godot --headless --script tests/behavior_sim.gd -- 300 1 all all runs 6 $mode *> "$dir/$mode.log"
+    if ($LASTEXITCODE) { throw "Campagne interrompue ($mode)" }
+}
+node docs/veille/compare_campaigns.mjs "$dir/legacy.log" "$dir/special.log"
+~~~
+
+Le [comparateur](compare_campaigns.mjs) vérifie les 2 700 paires, les étapes jusqu’à la première victoire d’élite, les dons de boss et les compteurs avant de produire un bilan JSON. En troisième argument facultatif, un journal v6 d’avant instrumentation permet de vérifier chaque champ historique. Les trois profils partagent les graines. Ne pas additionner leurs résultats pour estimer le taux d’un joueur intermédiaire.
+
+Pour rejouer une décision, remplacer `300 1 all all runs` par `1 2 intermediate rogue trace` dans les appels à Godot. Adapter la graine et la classe au parcours étudié. Les [mesures et conventions](DIAGNOSTIC-3a5b1.md) distinguent le combat du boss, la clôture et les ressources réellement utilisées.
 
 ## Comment lire les choix
 
