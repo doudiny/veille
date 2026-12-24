@@ -2,7 +2,9 @@
 
 ## Reprendre une session
 
-**Validé et intégré sur `main`** · [Carte verticale et brume, lot 3a.7a](Veille-3a7a.md). Voir les [commandes de navigation](../../README.md#carte-verticale--3a7a) et les [contrôles du transfert](PROGRESS.md). Prochaine discussion sur les [chemins de 3a.7b](ROADMAP.md#3a7b--chemins).
+**Lancement validé** · [Chemins de l’abbaye, lot 3a.7b](Veille-3a7b.md). La v9 doit modifier les seules liaisons et préserver les anciennes aventures.
+
+**Validé et intégré sur `main`** · [Carte verticale et brume, lot 3a.7a](Veille-3a7a.md). Voir les [commandes de navigation](../../README.md#carte-verticale--3a7a) et les [contrôles du transfert](PROGRESS.md).
 
 **Validé et intégré sur `main`** · [Jets de D20 visibles, lot 3a.6c](Veille-3a6c.md). [Deux duels accessibles depuis les profils de test](../../README.md#jets-de-d20--3a6c) permettent d’essayer les choix du Pilleur et les jets successifs du Reliquaire. [Contrôles du transfert](PROGRESS.md).
 

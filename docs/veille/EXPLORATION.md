@@ -134,6 +134,8 @@ Les parcours en fenêtre utilisent de vrais clics pour les déplacements, le jou
 
 ## Tracés de référence en v8
 
+Le [lot 3a.7b](Veille-3a7b.md) validé le 24 décembre 2026 prévoit une v9 à contenu identique et des branchements plus variés. Ces mesures v8 servent de référence pour la comparaison.
+
 Le 24 décembre 2026, mesure sur les graines 1 à 1 000 avec [le générateur v8](../../src/abbey.gd) de 3a.7a. On considère les sorties ordinaires, sacristie fermée. Les quatre axes relient chacun les rangs 1 à 14 sans interruption, soit 52 liens verticaux par carte.
 
 Sur 52 000 liens d’axe, 51 346 sont l’unique sortie de leur origine ou l’unique entrée de leur destination. Les 654 autres partent des rangs 9 ou 13. Sur 706 cartes, aucun lien d’axe ne passe ce premier filtre. Sur 261 cartes, deux le passent et sur 33 cartes, quatre. Ce décompte ne garantit ni la continuité des quêtes ni la qualité des bifurcations après une éventuelle coupure.

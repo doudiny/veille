@@ -178,7 +178,7 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.6b · [Incantations et cartes](Veille-3a6b.md) · intégré sur `main` | Cercles d’incantation, survol et choix par clic ou flèche, défausse à confirmer, animations de pioche et de défausse. | Permettre une correction avant validation et préserver les tirages. |
 | 3a.6c · [D20](Veille-3a6c.md) · intégré sur `main` | Animer les jets de combat et rendre les paires cliquables. | Montrer le résultat du moteur une seule fois, même après reprise. |
 | 3a.7a · [Carte verticale](Veille-3a7a.md) · intégré sur `main` | Défilement, vue complète, recentrage, quatre étapes et brume. | Séparer clic et glissement. Vérifier la visibilité et les reprises dans les deux rendus. |
-| 3a.7b · [Chemins](#3a7b--chemins) | Réduire les longues lignes droites parallèles. | Tester séparément l’effet sur les itinéraires. |
+| 3a.7b · [Chemins](Veille-3a7b.md) · lancement validé | Réduire les longues lignes droites parallèles. | Comparer les versions 8 et 9 sur 1 000 graines à contenu identique. |
 | 3a.8a à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) | Arènes, événements indépendants illustrés et examen du bestiaire. | Vérifier les conséquences des événements et la variété des rencontres. |
 | 3a.9 · [Haltes et soins](#haltes-et-soins) | Définir la récupération de PV et le coût des soins dans l’abbaye. | Vérifier les pertes, les soins utiles et la réserve de vie à l’arrivée au boss. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
@@ -247,7 +247,7 @@ Le 24 décembre 2026, le joueur valide les [six recommandations de navigation et
 
 ### 3a.7b · Chemins
 
-9. Réduire les longues lignes droites parallèles en retirant certains liens redondants. Vérifier par graine que chaque destination proposée reste accessible, que le sommet est atteignable et que des bifurcations intéressantes subsistent. Préserver les anciennes cartes en cours.
+9. Le 24 décembre 2026, le joueur valide les [six décisions de tracé](Veille-3a7b.md). Rediriger des liens entre colonnes voisines. Vérifier par graine que chaque destination proposée reste accessible, que le sommet est atteignable et que des bifurcations intéressantes subsistent. Préserver les anciennes cartes en cours.
 
 Le hasard du parcours peut imposer une élite. Aucune obligation de proposer une autre branche ni d’ajouter un avertissement spécial. Le chemin vers le sommet doit toujours exister.
 

@@ -2,6 +2,10 @@
 
 État local au 24 décembre 2026 · Godot 4.8 stable
 
+## 24 décembre 2026 · Lancement de 3a.7b
+
+Sur la base `ef7cbfa`, le joueur valide les [six décisions pour les chemins](Veille-3a7b.md) et demande le commit documentaire puis le développement avec les trois agents. Le générateur intégré sur `main` est la v8. Le lot vise uniquement les liaisons des nouvelles cartes en v9. Comparer les deux versions sur les graines 1 à 1 000 avant réception de la copie jouable.
+
 ## 24 décembre 2026 · Intégration de 3a.7a sur `main`
 
 Le joueur a validé la [carte verticale](Veille-3a7a.md) et demandé un commit local. Le journal de `3a7a-carte` a confirmé la recette sur `b9fef09` avant clôture. Les 35 fichiers transférés ont été vérifiés par empreinte. Seuls les documents ont ensuite été actualisés. Les copies de travail sont conservées.
