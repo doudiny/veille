@@ -12,7 +12,7 @@ const OBJECTS = ["rusty_clapper","wax_face","last_flame"]
 const LINES = [J.Events.BELL,J.Events.ABBOT,J.Events.WIDOW]
 
 static func check(path: String) -> bool:
-	assert(M.VERSION == 8 and M.BOSSES == KEYS and World.graphs(6))
+	assert(M.VERSION == 9 and M.BOSSES == KEYS and World.graphs(6))
 	assert(not M.supports({"version":6,"catalog":4}) and not M.supports({"version":5,"catalog":5}))
 	# Un passage supplémentaire et une reprise ne doivent pas changer l’offre.
 	for hero in 3: assert(World.payment(hero,path.path_join("or"+str(hero)),6))

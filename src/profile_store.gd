@@ -339,7 +339,7 @@ static func _valid_final_fragment(entry: Dictionary) -> bool:
 	if not fragments is Dictionary: return false
 	if not entry.has("adventure_version"):
 		return not fragments.has(abbey.END)
-	if entry.adventure_version not in [6,7,8] or entry.get("adventure") != true: return false
+	if entry.adventure_version not in abbey.SPECIAL_VERSIONS or entry.get("adventure") != true: return false
 	if entry.get("special") == true:
 		# Le fragment est versé avant le choix. Sauvegarder ou abandonner sur
 		# l’écran du boss ne le transforme pas en victoire supplémentaire.

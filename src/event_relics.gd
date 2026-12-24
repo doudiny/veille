@@ -117,7 +117,7 @@ static func valid_history(entry: Dictionary) -> bool:
 	elif entry.has("artifact_offers"): return false
 	var special: bool = entry.get("special") == true
 	if special:
-		if entry.get("adventure_version") not in [6,7,8] or not entry.get("relic_awards") is Dictionary: return false
+		if entry.get("adventure_version") not in Abbey.SPECIAL_VERSIONS or not entry.get("relic_awards") is Dictionary: return false
 		if (entry.get("result") == "world_test") != entry.has("boss_choice"): return false
 		if entry.has("boss_choice") and not preload("res://src/special_rewards.gd").valid_choice(entry.boss_choice,unified): return false
 	elif entry.has("special") or entry.has("relic_awards") or entry.has("boss_choice"):

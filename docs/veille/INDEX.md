@@ -2,7 +2,9 @@
 
 ## Reprendre une session
 
-**Lancement validé** · [Chemins de l’abbaye, lot 3a.7b](Veille-3a7b.md). La v9 doit modifier les seules liaisons et préserver les anciennes aventures.
+**En discussion** · [Arènes de combat, lot 3a.8a](ROADMAP.md#3a8a--arènes). Le découpage des [rencontres](BESTIAIRE.md#ennemis-ordinaires) et les [lieux des finales](BESTIAIRE.md#boss-du-monde-1) servent de référence. Les compositions visuelles restent à valider.
+
+**Validé et intégré sur `main`** · [Chemins de l’abbaye, lot 3a.7b](Veille-3a7b.md). La v9 modifie les liaisons des nouvelles aventures. Voir [les commandes d’essai](../../README.md#chemins-de-labbaye--3a7b) et le [suivi](PROGRESS.md).
 
 **Validé et intégré sur `main`** · [Carte verticale et brume, lot 3a.7a](Veille-3a7a.md). Voir les [commandes de navigation](../../README.md#carte-verticale--3a7a) et les [contrôles du transfert](PROGRESS.md).
 

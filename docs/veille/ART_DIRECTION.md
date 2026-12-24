@@ -1,5 +1,9 @@
 # Veille · Direction artistique et narration
 
+### Liaisons de l’abbaye · 3a.7b
+
+Dans les deux rendus, les chemins se croisent sans pont, sans point de jonction et sans nouvelle icône. Une intersection de traits reste traversable uniquement dans le sens du trait suivi. Les sorties dorées et les sceaux gardent leur rôle. Vérifier en vue complète la séparation des diagonales à proximité des lieux et la lecture des liens sous la brume.
+
 ### Carte verticale · 3a.7a
 
 Le [registre de l’abbaye](../../veille_visuals/cartography/CARTE.md) conserve la gravure, les sceaux et la palette existants. Deux nappes de brume laissent lire les embranchements lointains. Les sorties disponibles ont un double cerclage doré et un tracé continu. Le panneau de droite reste fixe pendant le défilement.

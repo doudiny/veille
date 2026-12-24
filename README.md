@@ -13,9 +13,26 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir un des trois corps, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Chemins de l’abbaye · 3a.7b
+
+Sur `main`, **F5** sans argument ouvre le profil de test. Pour conserver une partie en pause, choisir **Profils de test → Nouvel essai**. Avec la graine 2, choisir un corps, emporter un artefact et entrer dans l’abbaye.
+
+1. Ouvrir « Vue complète » pour suivre les nouvelles routes jusqu’au sommet.
+2. Choisir « Recentrer sur moi » et repérer une diagonale. Deux traits peuvent se croiser sans créer de destination. Suivre le trait doré jusqu’au sceau.
+3. Un clic engage le trajet. Revenir aux profils puis reprendre la même aventure pour retrouver les mêmes sorties.
+
+La [carte v9](docs/veille/Veille-3a7b.md) conserve les salles, le catalogue 7 et les règles de combat v8. Une ancienne aventure conserve ses propres liaisons. Exécuter séparément la comparaison de 1 000 graines et les deux parcours en fenêtre. Attendre `OK / Chemins 3a.7b` pour chaque commande, une fois par résolution en fenêtre.
+
+```sh
+godot --headless --script tests/path_checks.gd
+godot --headless --script tests/path_stats.gd
+godot --fixed-fps 60 --disable-vsync --script tests/path_visuals.gd -- --test-profile
+godot --fixed-fps 60 --disable-vsync --script tests/path_visuals.gd -- --test-profile --fallback-map
+```
+
 ## Carte verticale · 3a.7a
 
-Sur `main`, lancer **F5** sans arguments pour utiliser le profil de test. Si une partie est en pause, « Profils de test » puis « Nouvel essai » permettent de la conserver. Sur la graine 2, choisir un corps, emporter un artefact et entrer dans l’abbaye.
+Lancer **F5** sans arguments pour utiliser le profil de test. Si une partie est en pause, « Profils de test » puis « Nouvel essai » permettent de la conserver. Sur la graine 2, choisir un corps, emporter un artefact et entrer dans l’abbaye.
 
 - Faire tourner la molette vers le haut ou tirer la carte vers le bas pour voir le clocher. Page précédente et Page suivante déplacent la vue de quatre rangs.
 - Essayer « Vue complète », « Agrandir » et « Recentrer sur moi ». La carte se recadre après chaque salle. Ouvrir le Journal puis le fermer conserve le point de vue.
@@ -101,7 +118,7 @@ godot --fixed-fps 60 --disable-vsync --script tests/progression_visuals.gd -- --
 
 ## Essayer le lot 3a.5b.2b
 
-Lancer **F5 → Bestiaire → Chœur → Jumeaux du dernier office → Choisir mon personnage**. Choisir un personnage et un artefact, puis survoler chaque frère avant de viser. Pour l’Abbé, consulter les trois emplacements après sa première Rature. Les nouvelles aventures et les essais du bestiaire utilisent la v8. Une reprise ou une revanche conserve les règles de sa version.
+Lancer **F5 → Bestiaire → Chœur → Jumeaux du dernier office → Choisir mon personnage**. Choisir un personnage et un artefact, puis survoler chaque frère avant de viser. Pour l’Abbé, consulter les trois emplacements après sa première Rature. Les nouvelles aventures et les essais du bestiaire utilisent les règles de combat v8. Une reprise ou une revanche conserve les règles de sa version.
 
 Les [résultats de simulation](docs/veille/RESULTATS-3a5b2b.md) distinguent le comportement du pilote et les réglages des ennemis. Contrôles depuis la racine après import avec Godot 4.8 standard sur profil isolé.
 
@@ -135,7 +152,7 @@ En **nouvelle aventure**, repérer le portrait, le nom et l’indice du boss dè
 
 Avec F5 sur le profil de test, ouvrir **Bestiaire → Événements**, choisir un adversaire puis **Choisir mon personnage**. En combat, **Effets réduits** désactive les secousses et allège les éclats pour la session. À la fin, le champ de bataille reste derrière le dialogue. Les duels sont indépendants de l’aventure.
 
-Pour les artefacts de rencontre, lancer une aventure v8 ou reprendre une v5, v6 ou v7. Avec la graine 2, répondre par trois coups au puits 2a, rejoindre le beffroi 8a et vaincre le Sonneur noyé. L’offre de cartes et l’artefact sont déjà sauvegardés pendant la chute. Consulter le Journal ou survoler l’icône au combat suivant pour relire les effets. [Règles, commandes et contrôles](docs/veille/Veille-3a3b.md).
+Pour les artefacts de rencontre, lancer une aventure v9 ou reprendre une v5 à v8. Avec la graine 2, répondre par trois coups au puits 2a, rejoindre le beffroi 8a et vaincre le Sonneur noyé. L’offre de cartes et l’artefact sont déjà sauvegardés pendant la chute. Consulter le Journal ou survoler l’icône au combat suivant pour relire les effets. [Règles, commandes et contrôles](docs/veille/Veille-3a3b.md).
 
 Le [parcours du Reliquaire](docs/veille/Veille-3a3b.md#vérifier-le-choix-du-mage) permet de tester les deux grandes cartes de Dualité dès la graine 3 et le D20 automatique à la graine 5.
 
@@ -143,7 +160,7 @@ Le [parcours du Reliquaire](docs/veille/Veille-3a3b.md#vérifier-le-choix-du-mag
 
 **F5 → Bestiaire → Événements** donne accès aux trois nouveaux duels sur profil de test. Choisir un adversaire, puis **Voir le geste** pour les animations ou **Choisir mon personnage** pour le combat. Le Sonneur noyé de l’onglet Aventure conserve ses 28 PV pour les essais historiques. Celui d’Événements a 58 PV.
 
-Pour les choix narratifs, commencer une aventure v8 ou reprendre une v5, v6 ou v7. Les sauvegardes v1 à v4 continuent sur leur carte initiale. Le [guide de la recette](docs/veille/Veille-3a3.md) donne les graines et les parcours de test.
+Pour les choix narratifs, commencer une aventure v9 ou reprendre une v5 à v8. Les sauvegardes v1 à v4 continuent sur leur carte initiale. Le [guide de la recette](docs/veille/Veille-3a3.md) donne les graines et les parcours de test.
 
 ## Essayer l’interface de combat 3a.2b
 
@@ -188,9 +205,9 @@ godot -- --test-profile --map --seed=2
 
 F5 sans arguments utilisateur suffit dans Godot. Pour obtenir de l’XP en ligne de commande, utiliser `--test-profile --map`. Toute graine imposée par `--seed=N`, même `--seed=2`, exclut les nouvelles parties de cette session du gain d’XP. La reprise garde la règle enregistrée au départ. Ouvrir **Statistiques → Graines personnalisées** pour consulter ces essais séparément. Vérifier « ABBAYE » et « PROFIL DE TEST ». Choisir une classe, la Cloche fendue puis « Entrer dans l’abbaye ». Le jeu exporté garde son duel. Pour retrouver le Guetteur dans l’éditeur sur profil isolé, utiliser `--test-profile` seul. Une seule aventure est active dans `user://sandbox/map/`. Reprendre avec le même mode, même si la graine de lancement a changé.
 
-La [distribution v7](docs/veille/EXPLORATION.md#courbe-des-rencontres-3a5b2a) reste en vigueur en v8. Dès le rang 4, si la composition tirée répète le dernier combat ordinaire, une autre formation de la même catégorie prend sa place. Les sauvegardes v6 gardent leurs rencontres. [Commandes du comparatif](docs/veille/SIMULATION.md#progression-des-rencontres-3a5b2a).
+La [distribution v7](docs/veille/EXPLORATION.md#courbe-des-rencontres-3a5b2a) reste en vigueur en v8 et v9. Dès le rang 4, si la composition tirée répète le dernier combat ordinaire, une autre formation de la même catégorie prend sa place. Les sauvegardes v6 gardent leurs rencontres. [Commandes du comparatif](docs/veille/SIMULATION.md#progression-des-rencontres-3a5b2a).
 
-Une nouvelle aventure v8 propose quatre départs et annonce le boss tiré pour le monde dès le sanctuaire. La carte conserve les quinze étapes. Trois des cinq élites apparaissent à des étapes non consécutives. Selon le chemin, une rencontre peut être imposée. Une sauvegarde v3 conserve le Bourreau et le Prieur. Leur sceau indique « Élite » sans dévoiler leur identité. Il n’y a plus de mini-boss. Une sauvegarde v1 ou v2 conserve son tracé, ses anciennes catégories et sa finale. Les icônes révèlent les catégories des quatre prochains déplacements accessibles. Au quatrième, le survol indique uniquement la catégorie. « Vue complète » montre les quinze étapes. « Recentrer sur moi » rouvre la vue rapprochée sur le personnage. Ajouter `--fallback-map` pour tester le rendu de secours. Cliquer sur une destination éclairée pour avancer définitivement. Le journal garde la trace des découvertes du personnage. Après un combat ordinaire, prendre une carte ou passer. En nouvelle aventure, les élites rapportent 20 à 30 PO et proposent séparément une carte et une relique. Après le boss, choisir un don termine cette aventure de test. Une partie éligible verse alors l’XP de classe, sans déblocage narratif. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
+Une nouvelle aventure v9 propose quatre départs et annonce le boss tiré pour le monde dès le sanctuaire. La carte conserve les quinze étapes. Trois des cinq élites apparaissent à des étapes non consécutives. Selon le chemin, une rencontre peut être imposée. Une sauvegarde v3 conserve le Bourreau et le Prieur. Leur sceau indique « Élite » sans dévoiler leur identité. Il n’y a plus de mini-boss. Une sauvegarde v1 ou v2 conserve son tracé, ses anciennes catégories et sa finale. Les icônes révèlent les catégories des quatre prochains déplacements accessibles. Au quatrième, le survol indique uniquement la catégorie. « Vue complète » montre les quinze étapes. « Recentrer sur moi » rouvre la vue rapprochée sur le personnage. Ajouter `--fallback-map` pour tester le rendu de secours. Cliquer sur une destination éclairée pour avancer définitivement. Le journal garde la trace des découvertes du personnage. Après un combat ordinaire, prendre une carte ou passer. En nouvelle aventure, les élites rapportent 20 à 30 PO et proposent séparément une carte et une relique. Après le boss, choisir un don termine cette aventure de test. Une partie éligible verse alors l’XP de classe, sans déblocage narratif. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
 
 **Parcours court sur une nouvelle partie.** Graine 2, prendre le troisième départ depuis la gauche (1e) pour rencontrer le Croque-mort. Le deuxième départ (1c) garde le Sonneur sans langue. Pour les deux variantes du beffroi, partir à gauche, passer par le puits en 2a et rejoindre 8a. Le choix au puits décide entre le Sonneur noyé et le duo du Sonneur sans langue avec l’Enfant de cire.
 

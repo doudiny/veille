@@ -8,6 +8,10 @@
 
 Le joueur valide les [six décisions de tracé et de compatibilité](Veille-3a7b.md). Dans 706 cartes v8 sur 1 000, couper un seul lien d’axe suffirait à isoler un lieu ou créer une impasse. Des redirections locales doivent rompre le parallélisme. Les quatre départs restent distincts, avec au moins trois itinéraires indépendants. Limiter les lignes droites à trois déplacements, exceptionnellement quatre, et conserver la limite de deux déplacements imposés avant la finale. Favoriser des choix engageants sur trois ou quatre étapes. La v9 conserve le contenu et l’équilibrage de la v8 pour isoler les effets des chemins.
 
+**Précision du 24 décembre.** Le joueur autorise les [croisements sans bifurcation](Veille-3a7b.md#croisements-sans-bifurcation) pour interrompre les longues lignes jusqu’en bordure. Après un premier essai, il demande de retirer le dessin des ponts et de conserver les croisements. On change de voie uniquement à une salle.
+
+Le 24 décembre, le joueur valide les [chemins jouables](Veille-3a7b.md) avec les croisements sans pont et demande leur intégration sur `main` avec un commit local. Les [mesures sur les élites](EXPLORATION.md#chemins-de-la-v9) restent disponibles pour le prochain bilan d’équilibrage.
+
 ### Carte verticale et brume · 3a.7a · 24 décembre 2026
 
 Le joueur valide les [six décisions](Veille-3a7a.md#six-décisions). L’échelle verticale triple pour espacer les icônes. Le cadrage initial privilégie le personnage et les quatre prochaines étapes afin de préparer les soins et les achats. La vue complète reste accessible sur demande. La molette, le glisser et le recentrage permettent d’explorer sans voyager. Au-delà de 8 pixels de mouvement, le geste perd sa fonction de clic. La brume laisse deviner les chemins. Les commandes et le boss restent fixes. Au quatrième rang, seule la catégorie est révélée pour conserver la surprise du lieu. Les chemins seront discutés à part en 3a.7b.

@@ -16,8 +16,8 @@ func _initialize() -> void:
 	quit(0 if OS.is_debug_build() and check(path) else 1)
 
 static func check(path: String) -> bool:
-	assert(M.VERSION == 8 and not M.supports({"version":7,"catalog":5}))
-	assert(not M.supports({"version":6,"catalog":6}) and M.generate(1,9).has("error"))
+	assert(M.VERSION == 9 and not M.supports({"version":7,"catalog":5}))
+	assert(not M.supports({"version":6,"catalog":6}) and M.generate(1,M.VERSION + 1).has("error"))
 	assert(not M.supports({"version":8,"catalog":6}) and not M.supports({"version":7,"catalog":7}))
 	var counts := {}
 	var groups := {}
@@ -26,7 +26,7 @@ static func check(path: String) -> bool:
 	for n in range(1,1001):
 		var old := M.generate(n,6)
 		var w := M.generate(n,7)
-		var current := M.generate(n)
+		var current := M.generate(n,8)
 		assert(current.version == 8 and current.catalog == 7 and M.supports(current))
 		# Pour une même graine, la v8 modifie les combats mais aucun tirage de carte.
 		var expected := w.duplicate()
@@ -149,7 +149,7 @@ static func route(w: Dictionary) -> Array:
 
 static func replay(path: String) -> bool:
 	for n in range(1,101):
-		var steps := route(M.generate(n))
+		var steps := route(M.generate(n,8))
 		if steps.is_empty(): continue
 		var options := T.Rules.generate(n)
 		var j := J.new(T.Store.Chronicle.new())

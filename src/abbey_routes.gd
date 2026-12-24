@@ -66,7 +66,9 @@ static func build(seed_value: int, fallback := false) -> Dictionary:
 	graph[SECRET] = {"depth":5,"lane":1,"edges":["6b"]}
 	return graph
 
-static func valid(graph: Dictionary) -> bool:
+# Les anciennes cartes ont des arêtes ordonnées. En v9, deux liaisons
+# locales peuvent se croiser sans ajouter de choix à leur intersection.
+static func valid(graph: Dictionary, bridges := false) -> bool:
 	var reached := {"0a":true}
 	var forced := {"0a":0}
 	var triples := [0,0,0]
@@ -93,10 +95,14 @@ static func valid(graph: Dictionary) -> bool:
 				if not graph.has(dest) or graph[dest].depth != rank+1: return false
 				first = mini(first,graph[dest].lane)
 				right = maxi(right,graph[dest].lane)
-				reached[dest] = true
+				if bridges and rank > 0 and rank < 14 and absi(graph[id].lane-graph[dest].lane) > 2:
+					return false
+				# Le passage caché ne doit jamais être le seul accès à un lieu.
+				if not bridges or id != SECRET: reached[dest] = true
 				forced[dest] = maxi(forced.get(dest,0),longest)
 				for child in graph[dest].edges:
 					if child != SECRET: next[child] = true
-			if first < last or (rank < 13 and exits.size() > 1 and next.size() == 1): return false
+			if first < last and not bridges: return false
+			if rank < 13 and exits.size() > 1 and next.size() == 1: return false
 			last = right
 	return reached.size() == graph.size() and 0 not in triples

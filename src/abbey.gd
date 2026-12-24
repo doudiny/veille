@@ -1,7 +1,10 @@
 extends RefCounted
 
 const E = preload("res://src/encounters.gd")
-const VERSION = 8
+const VERSION = 9
+const SPECIAL_VERSIONS = [6,7,8,9]
+const ENCOUNTER_VERSION = 8
+const Paths = preload("res://src/abbey_paths.gd")
 const BOSSES = ["great_ringer","faceless_abbot","candle_widow"]
 const Roster = preload("res://src/abbey_roster.gd")
 const Routes = preload("res://src/abbey_routes.gd")
@@ -50,10 +53,10 @@ static func supports(world: Dictionary) -> bool:
 		5: return world.get("catalog") == 4 and E.valid_abbey(E.abbey) and Roster.valid(E) and E.valid_events(E.events)
 		6: return world.get("catalog") == 5 and supports({"version":5,"catalog":4}) and E.valid_finals(E.finals)
 		7: return world.get("catalog") == 6 and supports({"version":6,"catalog":5})
-		8: return world.get("catalog") == 7 and supports({"version":7,"catalog":6}) and E.valid_balance()
+		8,9: return world.get("catalog") == 7 and supports({"version":7,"catalog":6}) and E.valid_balance()
 	return false
 
-# Les quatre axes continus restent sans élite. Les passages du puits à la
+# Le placement des élites est commun aux cartes v8 et v9. Les passages du puits à la
 # sacristie et au beffroi conservent aussi leur accès. Un seul lieu par élite.
 static func _legacy_ranks(n: int) -> Dictionary:
 	var executioner := 4 + local_seed(n,"elite_rank","executioner") % 6
@@ -83,6 +86,15 @@ static func final_boss(n: int) -> String:
 static func generate(n: int, version := VERSION) -> Dictionary:
 	if version == 1:
 		return legacy(n)
+	if version == 9:
+		# Partir de la v8 complète préserve les lieux et leurs tirages, y compris
+		# pour une ancienne partie dont la génération est vérifiée à la reprise.
+		var world := generate(n,8)
+		if world.has("error"): return world
+		if not Paths.rewire(world.rooms,local_seed(n,"routes_v9")) or not Routes.valid(world.rooms,true):
+			return {"error":"Liaisons de la carte v9 invalides."}
+		world.version = 9
+		return world
 	if version not in [2,3,4,5,6,7,8]:
 		return {"error":"Version de l’abbaye indisponible."}
 	var current := version >= 3

@@ -2,6 +2,28 @@
 
 État local au 24 décembre 2026 · Godot 4.8 stable
 
+## 24 décembre 2026 · Intégration de 3a.7b sur `main`
+
+Le joueur a validé les [chemins de l’abbaye](Veille-3a7b.md) avec croisements sans pont et demandé leur intégration avec un commit local. Le journal de `3a7b-chemins` a confirmé les empreintes testées avant clôture. Les 39 fichiers de la livraison ont été comparés par SHA-256 lors du transfert depuis la copie d’intégration sur la base `eab802e`. Seuls les documents ont ensuite été actualisés. Les copies de travail sont conservées.
+
+**Contrôles sur `main` avec Godot 4.8 et profils isolés.** Avant transfert, `godot --headless --quit` et `godot --headless --script tests/check.gd` ont réussi avec 53 marqueurs OK. Après `godot --headless --import`, les mêmes commandes ont réussi avec 54 marqueurs OK, dont les reprises v1 à v9 et les 1 000 graines sur neuf combinaisons.
+
+Les [commandes de comparaison et de navigation](../../README.md#chemins-de-labbaye--3a7b) ont reproduit à l’identique le rapport de `tests/path_stats.gd` sur les graines 1 à 1 000 et les 78 captures de `tests/path_visuals.gd` sur la graine 2. Les essais couvrent la gravure et le rendu de secours à 1280 × 720, 1600 × 900 et 1920 × 1080, dont le croisement sans jonction entre les étapes 6 et 7. Tous les codes de sortie valent 0. Aucune erreur ni avertissement Godot.
+
+**Prochaine discussion.** [3a.8a · Arènes](ROADMAP.md#3a8a--arènes). Définir les décors des zones, les variantes des rencontres particulières et les compositions à faire valider. Développement non lancé.
+
+## 24 décembre 2026 · Recette de 3a.7b avant transfert
+
+Sur la base documentaire `eab802e`, la copie `3a7b-chemins/integration` rassemble les chemins v9. Le joueur a précisé en cours de lot que les croisements restent visibles sans dessin de pont. Le premier essai graphique a été retiré. Le registre, les positions, la visibilité et les commandes de 3a.7a sont conservés.
+
+- **Livraison.** [Générateur](../../src/abbey_paths.gd) et [formes locales](../../src/abbey_path_patterns.gd), raccords du monde et des sauvegardes, [tests de reprise](../../tests/path_checks.gd), de comparaison et de navigation. Aucune modification du contenu des salles, du catalogue 7, des règles de combat v8 ou du pilote.
+- **Point de départ.** Sur `ef7cbfa`, `godot --headless --quit` et `godot --headless --script tests/check.gd` ont réussi avec 53 marqueurs OK.
+- **Godot 4.8 en intégration.** Import, démarrage et [commandes de recette](../../README.md#chemins-de-labbaye--3a7b) sur profils isolés. Douze graines ciblées, reprises des versions 1 à 9, quêtes, récompenses et revanche. La première comparaison a détecté un accès manquant sur la graine 306. Après correction, les parties 306 et 323 atteignent les Trois cierges après sauvegarde et reprise chez le colporteur.
+- **Mesures.** [Comparaison v8 et v9 sur les graines 1 à 1 000](EXPLORATION.md#chemins-de-la-v9) réussie. La sonde indépendante du développeur a construit 10 000 cartes supplémentaires, graines 1 001 à 11 000, sans échec observé. La recherche est bornée et cet échantillon ne couvre pas toutes les graines possibles.
+- **Fenêtres.** Six résultats OK, 78 captures avec gravure et secours en 1280 × 720, 1600 × 900 et 1920 × 1080. Vérification du croisement sans voyage, du départ à la finale et du retour à la carte. Un parcours complémentaire passe aux trois tailles depuis la création d’un profil isolé jusqu’au puits après reprise, graine 2. Les contrôles ciblés finaux ont renvoyé le code 0 sans erreur ni avertissement.
+
+**Régression en intégration.** Après correction des tests de rejet des versions futures, `node tools/veille.mjs test` a confirmé le démarrage et la régression avec 54 marqueurs OK. La QA a vérifié 31 sauvegardes et relu le journal final. En vue complète à 1280 × 720, les pointillés des diagonales peuvent se superposer. La commande « Agrandir » permet de suivre chaque branche.
+
 ## 24 décembre 2026 · Lancement de 3a.7b
 
 Sur la base `ef7cbfa`, le joueur valide les [six décisions pour les chemins](Veille-3a7b.md) et demande le commit documentaire puis le développement avec les trois agents. Le générateur intégré sur `main` est la v8. Le lot vise uniquement les liaisons des nouvelles cartes en v9. Comparer les deux versions sur les graines 1 à 1 000 avant réception de la copie jouable.

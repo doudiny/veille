@@ -4,7 +4,7 @@
 
 ## Rejouer les conséquences
 
-Sur une nouvelle aventure de test, suivre le [lancement de l’abbaye](../../README.md#essayer-labbaye) avec la graine 2, le Reliquaire et la Cloche fendue. Prendre le sanctuaire de gauche, puis le puits. Couper la corde, rester à gauche à l’étape 3, prendre la deuxième destination depuis la gauche à l’étape 4 puis la sacristie. Comparer avec une autre aventure où le personnage répond par trois coups et rejoint le beffroi. Une reprise conserve son graphe d’origine.
+Sur une nouvelle aventure de test, suivre le [lancement de l’abbaye](../../README.md#essayer-labbaye) avec la graine 2, le Reliquaire et la Cloche fendue. Prendre le sanctuaire de gauche, puis le puits. En v9, couper la corde et suivre le trajet 2a → 3c → 4b → 5s jusqu’à la sacristie. Une partie v8 conserve le trajet par 3a. Comparer avec une autre aventure où le personnage répond par trois coups et rejoint le beffroi. Une reprise conserve son graphe d’origine.
 
 Le [rapport bis](archives/rapport-2c1-bis.md) détaille les parcours en fenêtre et les mesures historiques. Pour apprécier les choix en jeu, relever aussi le moment où les voies convergent et ce qui reste lisible sous la brume.
 
@@ -40,9 +40,9 @@ Comparer les nouvelles cartes au témoin v6 avec les récompenses de 3a.5a. Cont
 
 La [carte verticale 3a.7a](Veille-3a7a.md) s’ouvre en vue rapprochée sur le personnage. On peut faire défiler la carte verticalement ou afficher les quinze étapes. Les géographies existantes sont conservées.
 
-[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la carte v8 et le catalogue de rencontres 7. Le tracé et les rencontres restent ceux de la v7 à graine et trajet identiques. La v8 change [quatre combats](Veille-3a5b2b.md). Une sauvegarde v7 garde le catalogue 6. Une sauvegarde v6 garde le catalogue 5. Une sauvegarde v5 garde le catalogue 4. Une sauvegarde v4 garde le catalogue 3. Une sauvegarde v3 garde le catalogue 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
+[Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la carte v9 et le catalogue de rencontres 7. Les salles et leurs contenus proviennent de la v8, avec des liaisons différentes. Une reprise v8 garde le tracé de la v7 et le catalogue 7. La v8 change [quatre combats](Veille-3a5b2b.md). Une sauvegarde v7 garde le catalogue 6. Une sauvegarde v6 garde le catalogue 5. Une sauvegarde v5 garde le catalogue 4. Une sauvegarde v4 garde le catalogue 3. Une sauvegarde v3 garde le catalogue 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
 
-[AbbeyRoutes](../../src/abbey_routes.gd) maintient quatre voies continues sur les colonnes 0, 2, 4 et 6 des rangs 1 à 14. Des passages latéraux ajoutent des carrefours et des convergences locales. Le rang 15 est la seule salle commune obligatoire. Les rangs pairs sont généralement les plus larges. La construction vérifie les accès, la progression, l’ordre des liens, les carrefours dans chaque segment et les séquences sans choix. Un échec déclenche une seule construction de secours à topologie fixe, également validée. Une erreur de catalogue reste explicite.
+En v2 à v8, [AbbeyRoutes](../../src/abbey_routes.gd) maintient quatre voies continues sur les colonnes 0, 2, 4 et 6 des rangs 1 à 14. Des passages latéraux ajoutent des carrefours et des convergences locales. Le rang 15 est la seule salle commune obligatoire. Les rangs pairs sont généralement les plus larges. La construction vérifie les accès, la progression, l’ordre des liens, les carrefours dans chaque segment et les séquences sans choix. Un échec déclenche une seule construction de secours à topologie fixe, également validée. Une erreur de catalogue reste explicite.
 
 [AbbeyProjection](../../src/abbey_projection.gd) construit un instantané en lecture seule. Les lieux ordinaires lointains et fermés ont une icône neutre et un nom vide. Le nom du boss est public dès le départ. En v6, il est accompagné de son portrait et d’un indice. La légende de la carte illustrée et du rendu de secours exclut les mini-boss en v3 et ne mentionne la sacristie que lorsqu’elle est visible. L’identité d’une élite est révélée à l’entrée en combat. Les catégories accessibles sont visibles à quatre déplacements. Seul le premier est sélectionnable. Un secret non découvert est entièrement absent, liens compris. Le décalage horizontal est calculé par lieu indépendamment du contenu. La scène [Design](../../veille_visuals/cartography/abbey_map.tscn) et le [rendu de secours](../../src/route_map.gd) reçoivent le même modèle via `present_map`. Les signaux `node_hovered` et `node_requested` remontent au raccord. Le survol renseigne. Un seul clic sur une sortie autorisée engage le déplacement et le second appui d’un double clic est absorbé. Les écrans de journal, de scène et de récompense restent distincts.
 
@@ -132,9 +132,33 @@ Un nouveau combat utilise la vie, la bourse, les primes et les métriques cumul�
 
 Les parcours en fenêtre utilisent de vrais clics pour les déplacements, le journal et les choix. Les actions de combat passent par le moteur avec une stratégie de test. Les résultats mesurent la continuité de la boucle, sans valider l’équilibrage ni le confort de lecture.
 
+## Chemins de la v9
+
+Les [liaisons](../../src/abbey_paths.gd) changent une fois le contenu de la v8 déterminé. Les sorties sont enregistrées avec le monde. À l’intersection de deux traits, continuer sur le même trait jusqu’à la prochaine salle. Les contraintes portent sur les sept colonnes logiques et les quatre départs, quelle que soit la vue.
+
+Sur les graines 1 à 1 000, les [contrôles comparés](../../tests/path_stats.gd) donnent les résultats suivants, avec une pondération uniforme des sorties à chaque étape. Consulter les [mesures v8](#tracés-de-référence-en-v8) pour la méthode et la [fiche 3a.7b](Veille-3a7b.md) pour les cibles.
+
+| Mesure | v8 | v9 |
+|---|---:|---:|
+| Plus longue ligne droite sur les rangs 1 à 14 | 13 | 3 |
+| Plus longue suite imposée hors entrée du boss | 2 | 2 |
+| Cartes à quatre itinéraires disjoints | 1 000 | 988 |
+| Cartes à trois itinéraires disjoints | 0 | 12 |
+| Cartes avec au moins une bifurcation séparant deux branches pendant 3 ou 4 étapes | 852 | 942 |
+| Décisions par trajet | 10,60 | 10,26 |
+| Dont décisions entre catégories différentes | 6,72 | 6,84 |
+| Carrefours à trois sorties par trajet | 2,30 | 2,29 |
+| Événements par trajet | 4,32 | 4,29 |
+
+La séparation se mesure jusqu’au premier lieu commun possible entre deux sorties des rangs 1 à 12. Aucune bifurcation n’impose de rejoindre immédiatement un lieu unique sur ces rangs. Les 1 000 cartes v9 ont des liaisons distinctes. Elles totalisent 9 484 croisements, passage secret inclus. Les doubles diagonales ne créent aucune sortie.
+
+**Effet sur les élites.** Un calcul complémentaire sur les mêmes graines répartit à chaque pas la probabilité entre les sorties. On comptabilise le premier passage où toutes les sorties immédiates conduisent à une élite. La part des trajets concernés passe de 5,83 % à 14,65 %. Le nombre moyen d’élites rencontrées passe de 0,47 à 0,62. Ces mesures ignorent la survie et les préférences du joueur. Un autre trajet en amont peut toujours avoir été disponible. Le comportement du pilote et les règles de combat restent inchangés.
+
+**Colporteur de cierges.** Sur les 509 cartes où le colporteur apparaît au rang 9, sept v8 ne permettent de rejoindre les Trois cierges depuis aucun de ses emplacements. Les graines concernées sont 323, 418, 559, 614, 642, 695 et 817. La reprise conserve ces anciens tracés. En v9, chaque carte examinée propose au moins un accès. La réussite dépend du trajet choisi.
+
 ## Tracés de référence en v8
 
-Le [lot 3a.7b](Veille-3a7b.md) validé le 24 décembre 2026 prévoit une v9 à contenu identique et des branchements plus variés. Ces mesures v8 servent de référence pour la comparaison.
+Le [lot 3a.7b](Veille-3a7b.md) modifie les branchements en conservant le contenu des salles. Ces mesures v8 servent de référence pour la comparaison.
 
 Le 24 décembre 2026, mesure sur les graines 1 à 1 000 avec [le générateur v8](../../src/abbey.gd) de 3a.7a. On considère les sorties ordinaires, sacristie fermée. Les quatre axes relient chacun les rangs 1 à 14 sans interruption, soit 52 liens verticaux par carte.
 

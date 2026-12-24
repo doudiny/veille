@@ -1,5 +1,11 @@
 # Veille · Architecture et contrôles
 
+### Chemins · 3a.7b
+
+[Abbey.generate](../../src/abbey.gd) construit la carte v8 pour obtenir les lieux, leurs identifiants et leur contenu. Pour une nouvelle partie v9, [AbbeyPaths](../../src/abbey_paths.gd) recalcule uniquement les listes de sorties. Sa graine locale `routes_v9` est indépendante des tirages de contenu. Les sept colonnes et les positions de la projection sont conservées. [AbbeyRoutes](../../src/abbey_routes.gd) autorise les croisements pour la v9. Un croisement est dépourvu d’identité de salle et de cible.
+
+La version de l’aventure appartient au monde et à l’historique. Le format du profil, le catalogue de rencontres et la version de combat restent indépendants. Les [essais de reprise](../../tests/path_replays.gd) vérifient les cartes antérieures et le refus d’un changement de tracé à la lecture.
+
 ### Carte verticale · 3a.7a
 
 [AbbeyProjection](../../src/abbey_projection.gd) filtre les lieux, libellés et indices avant affichage. Le quatrième déplacement donne la catégorie seule. Le boss est public. Un secret non découvert ne produit ni nœud, ni arête, ni entrée de légende. La portée de quatre est propre à la projection. La génération de l’abbaye et les tirages restent inchangés.
@@ -46,7 +52,7 @@ Les anciennes traversées sans `content` conservent leurs catalogues entiers d�
 
 ### Récompenses spéciales · 3a.5a
 
-Le démarrage d’une nouvelle aventure de test active `special` dans le parcours et l’historique. Les nouvelles cartes sont en v8 avec le catalogue 7. La distribution des salles reste identique à la v7. Une reprise v7 conserve le catalogue 6. Les combats v8 portent `encounter_version` dans la formation pour retrouver le même réglage après sauvegarde ou revanche. Les combats historiques conservent leur représentation. Une reprise v6 conserve le catalogue 5. Les parcours dépourvus de ce champ gardent leurs distributions et leur fin de partie. [Journey](../../src/journey.gd) conserve l’offre dans la visite, valide les actions et enregistre un seul choix définitif. Les sélections avant confirmation restent locales à l’écran. [SpecialRewards](../../src/special_rewards.gd) sépare les tirages par lieu, emplacement et usage, sans état de combat partagé.
+Le démarrage d’une nouvelle aventure de test active `special` dans le parcours et l’historique. Les nouvelles cartes sont en v9 avec le catalogue 7 et les règles de combat v8. La distribution des salles reste identique à la v7. Une reprise v7 conserve le catalogue 6. Les combats v8 portent `encounter_version` dans la formation pour retrouver le même réglage après sauvegarde ou revanche. Les combats historiques conservent leur représentation. Une reprise v6 conserve le catalogue 5. Les parcours dépourvus de ce champ gardent leurs distributions et leur fin de partie. [Journey](../../src/journey.gd) conserve l’offre dans la visite, valide les actions et enregistre un seul choix définitif. Les sélections avant confirmation restent locales à l’écran. [SpecialRewards](../../src/special_rewards.gd) sépare les tirages par lieu, emplacement et usage, sans état de combat partagé.
 
 [CombatRelics](../../src/combat_relics.gd) sépare prévision et consommation. La reprise vérifie les cibles déjà touchées, les usages uniques et le nombre de cartes jouées pour le Missel. Le Trésor dépend de l’or courant. [Les tests de reprise](../../tests/special_reward_checks.gd) couvrent aussi l’historique de fin de partie et l’essai sans progression.
 

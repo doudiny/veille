@@ -17,10 +17,10 @@ func check() -> void:
 	quit(0)
 
 func scenario() -> bool:
-	var board := await read_map(Tests.start(2,2,Map.VERSION),false,"depart")
+	var board := await read_map(Tests.start(2,2,8),false,"depart")
 	assert(await scroll(board))
 	assert(await first_step(board,false))
-	board = await read_map(Tests.start(2,2,Map.VERSION),true,"reduit")
+	board = await read_map(Tests.start(2,2,8),true,"reduit")
 	assert(await first_step(board,true))
 	assert(await inspect_bell())
 	var summit := Summit.summit(2,6)

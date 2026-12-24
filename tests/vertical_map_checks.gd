@@ -13,7 +13,7 @@ func _initialize() -> void:
 static func check(path: String) -> bool:
 	assert(path.begins_with("user://tests/"))
 	assert(framing() and horizon() and journey(path))
-	print("OK / Carte verticale 3a.7a · cadrage, v1–v8, quatre étapes, secrets, libellés et reprise")
+	print("OK / Carte verticale 3a.7a · cadrage, v1–v9, quatre étapes, secrets, libellés et reprise")
 	return true
 
 static func framing() -> bool:
@@ -88,10 +88,10 @@ static func horizon() -> bool:
 			assert(Public.snapshot(altered) == model)
 	return true
 
-# Axe de gauche de la graine 2 jusqu’au rang 4, en répondant au puits.
+# Axe de gauche historique v8 de la graine 2 jusqu’au rang 4, en répondant au puits.
 # Utilisé aussi pour relire une sauvegarde en fenêtre.
 static func bell_path() -> T.J:
-	var j := T.start(2,2,M.VERSION)
+	var j := T.start(2,2,8)
 	assert(Events.advance(j,"1a") and j.travel(M.WELL) and j.choose(0))
 	assert(Events.advance(j,"3a") and Events.advance(j,"4a") and "appel_repondu" in j.state.facts)
 	return j
@@ -110,7 +110,7 @@ static func journey(path: String) -> bool:
 		var closer: Dictionary = nodes(Public.snapshot(game.state))[M.BELL]
 		assert(closer.label == "Combat · Beffroi" and closer.has("hint") and closer.x == bell.x)
 	assert(j.book.document() == loaded.book.document())
-	var secret := T.start(2,2,M.VERSION)
+	var secret := T.start(2,2,8)
 	assert(Events.advance(secret,"1a") and secret.travel(M.WELL) and secret.choose(1))
 	secret = T.reload_run(secret,path.path_join("corde"))
 	var revealed := Public.snapshot(secret.state)

@@ -30,7 +30,7 @@ func start(departure: Dictionary, version := Map.VERSION, special := false, prog
 	if progression:
 		offered = Rules.validated_offers(departure,book.profile,unified)
 		if offered.is_empty(): return false
-	if special and (version not in [6,7,8] or Relics.Catalog.models.is_empty()): return false
+	if special and (version not in Map.SPECIAL_VERSIONS or Relics.Catalog.models.is_empty()): return false
 	var world := Map.generate(departure.seed,version)
 	if world.has("error"):
 		push_error(world.error)
@@ -433,7 +433,7 @@ static func valid(s: Variant, entry: Dictionary, active: Dictionary) -> bool:
 	if (s.mode == "combat") != active.has("combat") or s.visits.size() != s.path.size()-1:
 		return false
 	var enhanced: bool = s.get("special") == true
-	if s.has("special") and (not s.special is bool or not s.special or s.world.version not in [6,7,8]): return false
+	if s.has("special") and (not s.special is bool or not s.special or s.world.version not in Map.SPECIAL_VERSIONS): return false
 	if enhanced != entry.get("special",false): return false
 	var unified := entry.has("artifact_version")
 	if unified != s.has("artifact_version"): return false
