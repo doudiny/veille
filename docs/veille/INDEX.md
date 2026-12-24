@@ -2,7 +2,9 @@
 
 ## Reprendre une session
 
-**Validé et intégré sur `main`** · [Jets de D20 visibles, lot 3a.6c](Veille-3a6c.md). [Deux duels accessibles depuis les profils de test](../../README.md#jets-de-d20--3a6c) permettent d’essayer les choix du Pilleur et les jets successifs du Reliquaire. [Contrôles du transfert](PROGRESS.md) · [Prochaine discussion sur la carte verticale](ROADMAP.md#3a7a--carte-verticale).
+**Lancement validé** · [Carte verticale et brume, lot 3a.7a](Veille-3a7a.md). Le cadrage rapproché, les commandes de voyage et le quatrième rang de visibilité sont à développer. Le tracé des chemins reste réservé à 3a.7b.
+
+**Validé et intégré sur `main`** · [Jets de D20 visibles, lot 3a.6c](Veille-3a6c.md). [Deux duels accessibles depuis les profils de test](../../README.md#jets-de-d20--3a6c) permettent d’essayer les choix du Pilleur et les jets successifs du Reliquaire. [Contrôles du transfert](PROGRESS.md).
 
 **Validé et intégré sur `main`** · [Incantations et manipulation des cartes, lot 3a.6b](Veille-3a6b.md). Chaque cercle indique le délai du sort et permet de le cibler. Voir le [parcours de deux tours](../../README.md#incantations-et-cartes--3a6b) et les [résultats des contrôles](PROGRESS.md).
 

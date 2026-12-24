@@ -38,6 +38,8 @@ Comparer les nouvelles cartes au témoin v6 avec les récompenses de 3a.5a. Cont
 
 ## Monde et visibilité
 
+Le [lot 3a.7a validé le 24 décembre 2026](Veille-3a7a.md) prévoit l’ouverture en vue rapprochée sur le personnage, le défilement vertical et les catégories à quatre déplacements. Les géographies existantes sont conservées.
+
 [Abbey](../../src/abbey.gd) construit le graphe complet une seule fois à l’entrée. Le sanctuaire initial est à 0. La version 1 reste disponible pour valider et reprendre toutes les anciennes cartes à deux voies. Le profil ne change pas de format. Une nouvelle aventure utilise la carte v8 et le catalogue de rencontres 7. Le tracé et les rencontres restent ceux de la v7 à graine et trajet identiques. La v8 change [quatre combats](Veille-3a5b2b.md). Une sauvegarde v7 garde le catalogue 6. Une sauvegarde v6 garde le catalogue 5. Une sauvegarde v5 garde le catalogue 4. Une sauvegarde v4 garde le catalogue 3. Une sauvegarde v3 garde le catalogue 2. Un chargement v1 ou v2 garde le catalogue de rencontres 1, la finale originale et les anciennes salles spéciales. Le graphe sauvegardé reste la référence à la reprise.
 
 [AbbeyRoutes](../../src/abbey_routes.gd) maintient quatre voies continues sur les colonnes 0, 2, 4 et 6 des rangs 1 à 14. Des passages latéraux ajoutent des carrefours et des convergences locales. Le rang 15 est la seule salle commune obligatoire. Les rangs pairs sont généralement les plus larges. La construction vérifie les accès, la progression, l’ordre des liens, les carrefours dans chaque segment et les séquences sans choix. Un échec déclenche une seule construction de secours à topologie fixe, également validée. Une erreur de catalogue reste explicite.

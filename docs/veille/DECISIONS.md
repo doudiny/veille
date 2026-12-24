@@ -1,8 +1,12 @@
 # Veille · Journal des arbitrages
 
-État actualisé au 23 décembre 2026. Les versions portent sur des domaines différents. Un numéro de version plus élevé ne suffit pas à départager deux fiches. Consulter [l’inventaire](INVENTAIRE.md) pour distinguer les règles jouables, les essais isolés et le travail restant.
+État actualisé au 24 décembre 2026. Les versions portent sur des domaines différents. Un numéro de version plus élevé ne suffit pas à départager deux fiches. Consulter [l’inventaire](INVENTAIRE.md) pour distinguer les règles jouables, les essais isolés et le travail restant.
 
 ## Décisions à conserver
+
+### Carte verticale et brume · 3a.7a · 24 décembre 2026
+
+Le joueur valide les [six décisions](Veille-3a7a.md#six-décisions). L’échelle verticale triple pour espacer les icônes. Le cadrage initial privilégie le personnage et les quatre prochaines étapes afin de préparer les soins et les achats. La vue complète reste accessible sur demande. La molette, le glisser et le recentrage permettent d’explorer sans voyager. Au-delà de 8 pixels de mouvement, le geste perd sa fonction de clic. La brume laisse deviner les chemins. Les commandes et le boss restent fixes. Au quatrième rang, seule la catégorie est révélée pour conserver la surprise du lieu. Les chemins seront discutés à part en 3a.7b.
 
 ### Jets de D20 visibles · 3a.6c · 23 décembre 2026
 

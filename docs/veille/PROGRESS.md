@@ -1,6 +1,10 @@
 # Veille · Suivi des lots
 
-État local au 23 décembre 2026 · Godot 4.8 stable
+État local au 24 décembre 2026 · Godot 4.8 stable
+
+## 24 décembre 2026 · Lancement de 3a.7a
+
+Sur la base `50a5781`, le joueur valide [six décisions pour la carte verticale](Veille-3a7a.md) et demande un commit documentaire puis le lancement avec les trois agents. La carte en place affiche trois étapes de catégories et s’ouvre en vue complète. Le lot doit préserver les voyages en un clic et les anciennes sauvegardes. Recette en copie isolée, réception du lot jouable à venir.
 
 ## 23 décembre 2026 · Intégration de 3a.6c sur `main`
 
