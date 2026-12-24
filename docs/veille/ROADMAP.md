@@ -180,8 +180,8 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.7a · [Carte verticale](Veille-3a7a.md) · intégré sur `main` | Défilement, vue complète, recentrage, quatre étapes et brume. | Séparer clic et glissement. Vérifier la visibilité et les reprises dans les deux rendus. |
 | 3a.7b · [Chemins](Veille-3a7b.md) · intégré sur `main` | Réduire les longues lignes droites parallèles. | Comparer les versions 8 et 9 sur 1 000 graines à contenu identique. |
 | 3a.8a · [Arènes](Veille-3a8a.md) · intégré sur `main` | Trois zones, trois finales, trois variantes événementielles et ambiance des élites. | Contrôler les groupes de un à cinq adversaires et la place de la Veuve derrière les cierges. |
-| 3a.8b.1 · [Mon incarnation](Veille-3a8b1.md) · lancement demandé | Personnage, valeurs expliquées et effets en attente. | Revenir au même choix sans modifier les tirages. |
-| 3a.8b.2 · [Sanctuaire](UNIVERS.md#les-trois-corps-du-sanctuaire) | Comparer les trois corps en pied et les réveiller progressivement. | Préserver les offres et la reprise. |
+| 3a.8b.1 · [Mon incarnation](Veille-3a8b1.md) · intégré sur `main` | Personnage, valeurs expliquées et effets en attente. | Revenir au même choix sans modifier les tirages. |
+| 3a.8b.2 · [Sanctuaire](UNIVERS.md#les-trois-corps-du-sanctuaire) · lancement demandé | Comparer les trois corps en pied et les réveiller progressivement. | Préserver les offres et la reprise. |
 | 3a.8b.3 · [Événements indépendants](Veille-3a8b.md) | Neuf nouvelles rencontres et leurs effets dans la fiche. | Mesurer les fréquences et vérifier les conséquences, les quêtes et la reprise. |
 | 3a.8b.4 · Présentation narrative | Dix-huit scènes illustrées. | Faire valider les compositions puis contrôler cadrage et lecture. |
 | 3a.8c · [Diversité des adversaires](#3a8c--diversité-des-adversaires-à-évaluer) | Examiner la diversité du bestiaire. | Vérifier la variété des rencontres avant de proposer de nouveaux ennemis. |

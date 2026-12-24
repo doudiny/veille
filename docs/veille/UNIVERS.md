@@ -25,7 +25,7 @@ Dans l’abbaye, le Fossoyeur présente trois corps de peuples différents. La [
 
 ## Présentation du personnage
 
-**Souhaits du joueur du 24 décembre 2026.** Voir le personnage à la sélection et pouvoir consulter les six caractéristiques pendant l’incarnation. Aujourd’hui, le [choix des corps](../../src/main.gd) présente les profils chiffrés. En combat, l’affichage des modificateurs dépend de la classe et des effets actifs.
+**Souhaits du joueur du 24 décembre 2026.** Voir le personnage à la sélection et pouvoir consulter les six caractéristiques pendant l’incarnation. Le [choix des corps](../../src/main.gd) présente encore les profils chiffrés. Depuis 3a.8b.1, la fiche complète les indications de combat pour les trois classes.
 
 **Décisions du 24 décembre 2026.** Le joueur valide les six recommandations et [l’ordre de réalisation](ROADMAP.md#sélection-des-corps-et-fiche-de-personnage). [Mon incarnation](Veille-3a8b1.md) précède la sélection des corps.
 

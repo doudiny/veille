@@ -72,6 +72,7 @@ var hero: Dictionary
 var run: Dictionary
 var stage := preload("res://src/duel_stage.gd").new()
 var page := VBoxContainer.new()
+var incarnation := preload("res://src/incarnation_access.gd").new()
 
 func _ready() -> void:
 	# Les tests injectent un répertoire privé avant l’entrée dans l’arbre.
@@ -138,6 +139,7 @@ func _ready() -> void:
 	stage.add_child(halo)
 	add_child(page)
 	add_child(aim)
+	add_child(incarnation)
 	aim.play_requested.connect(play_card)
 	aim.redirect_requested.connect(choose_target)
 	aim.spell_requested.connect(_choose_spell)
@@ -549,7 +551,8 @@ func start_relic_trial() -> void:
 
 func browse_relics() -> void:
 	if has_node("RelicInventory") or has_node("DeckView") or finishing or artifacts.delivering: return
-	var gold: int = journey.state.gold if journey != null and journey.state.mode != "combat" else combat.gold
+	var gold: int = combat.gold if journey == null else journey.state.gold
+	if journey != null and journey.state.mode == "combat": gold = journey.fight.gold
 	Inventory.new().open(self,artifacts.owned(self),gold,artifacts.origins(self))
 
 func map_journal() -> void:
@@ -743,7 +746,9 @@ func deck_button(parent: Control) -> Button:
 func browse_cards(key := "deck") -> void:
 	if has_node("DeckView"): return
 	var deck: Dictionary = book.active.deck if not trial_active and book.active.has("deck") else combat.deck
-	var fight := combat if (stage.visible and journey == null) or (journey != null and journey.state.mode == "combat") else null
+	var fight := combat if stage.visible else null
+	if journey != null:
+		fight = journey.fight if journey.state.mode == "combat" else null
 	var browser := DeckView.new()
 	var gold: int = journey.state.gold if journey != null else 0
 	var displayed := hero.duplicate(true)
@@ -752,7 +757,7 @@ func browse_cards(key := "deck") -> void:
 	var content: Dictionary = journey.state.get("content",{}) if journey else {}
 	browser.open(self,DeckView.Index.new(deck,displayed,fight,gold,content),key)
 	var screen := page.get_child(0)
-	if screen is AbbeyView and screen.focused_offer != null:
+	if incarnation.panel == null and screen is AbbeyView and screen.focused_offer != null:
 		browser.previous_focus = screen.focused_offer
 
 func show_exhausted() -> void:
@@ -1071,6 +1076,8 @@ func show_combat() -> void:
 	if active and choice == "duality":
 		spells.suspend_hand(memory)
 		CombatHud.duality(frame,self)
+		if journey != null:
+			incarnation.button(frame.get_node("DualityChoice")).position = Vector2(1076,60)
 		return
 	if combat.formation.phase:
 		var phase_row := centered_row(controls)
@@ -1175,12 +1182,20 @@ func show_combat() -> void:
 	elif choice in ["accelerate","memory","oblivion","copy","heritage","corpses","debt"]:
 		button_at(actions, "Annuler le choix", cancel_choice)
 	if map_mode and not trial_active:
+		if journey != null:
+			var inspect := incarnation.button(actions)
+			# Comme le deck, la fiche se consulte sans annuler la cible.
+			inspect.add_to_group("deck_shortcuts")
 		button_at(actions, "Journal", map_journal)
 	else:
 		button_at(actions, "Rejouer · même graine", replay)
 	button_at(actions, "Retour aux profils", show_classes)
 	if active and not book.test_mode and not trial_active:
 		button_at(actions, "Abandonner", confirm_abandon)
+	if journey != null:
+		for action in actions.get_children():
+			if action is Button:
+				action.custom_minimum_size.x = minf(action.custom_minimum_size.x,188)
 	CombatHud.actions(actions)
 	_show_dice(frame)
 

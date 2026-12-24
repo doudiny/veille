@@ -2,7 +2,7 @@
 
 ## Reprendre une session
 
-**Développement demandé** · [Mon incarnation, lot 3a.8b.1](Veille-3a8b1.md). [Ordre validé](ROADMAP.md#sélection-des-corps-et-fiche-de-personnage) puis [sanctuaire](UNIVERS.md#les-trois-corps-du-sanctuaire), [neuf événements indépendants](Veille-3a8b.md) et dix-huit illustrations. Voir aussi [la clé et le coffre](ROADMAP.md#la-clé-et-le-coffre).
+**Validé et intégré sur `main`** · [Mon incarnation, lot 3a.8b.1](Veille-3a8b1.md). [Parcours de test](../../README.md#mon-incarnation--3a8b1) et [contrôles](PROGRESS.md). [Étapes suivantes](ROADMAP.md#sélection-des-corps-et-fiche-de-personnage) avec le [sanctuaire](UNIVERS.md#les-trois-corps-du-sanctuaire), [neuf événements indépendants](Veille-3a8b.md) et dix-huit illustrations. Voir aussi [la clé et le coffre](ROADMAP.md#la-clé-et-le-coffre).
 
 **Validé et intégré sur `main`** · [Arènes de combat, lot 3a.8a](Veille-3a8a.md). Neuf lieux illustrés et placement fixe de la Veuve derrière les cierges. Voir le [parcours dans le bestiaire](../../README.md#arènes-de-combat--3a8a) et les [contrôles](PROGRESS.md).
 

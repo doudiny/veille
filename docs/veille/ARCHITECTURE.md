@@ -1,5 +1,11 @@
 # Veille · Architecture et contrôles
 
+### Mon incarnation · 3a.8b.1
+
+[La commande de consultation](../../src/incarnation_access.gd) suit la durée de vie de sa page. Elle vérifie qu’une aventure est active et qu’aucune résolution n’est en cours. Elle suspend les commandes de la scène et garde le focus. [La vue](../../src/incarnation_view.gd) reçoit un [instantané de lecture](../../src/incarnation_sheet.gd) à chaque ouverture. Les navigateurs du deck et de l’inventaire se referment sur la même fiche.
+
+Utiliser le combat de l’aventure uniquement pendant le mode combat. À la récompense, lire l’état d’exploration, y compris après reprise et avant toute confirmation. La fiche ne reconstruit aucune offre. Aucun champ supplémentaire à enregistrer. Voir les [tests de consultation](../../tests/incarnation_checks.gd) et [parcours en fenêtre](../../tests/incarnation_visuals.gd).
+
 ### Arènes · 3a.8a
 
 [CombatArena](../../src/combat_arena.gd) prend la salle et le groupe rencontré, sans dépendre des survivants. Les finales et les rencontres événementielles priment sur la zone. Les autres combats suivent le rang, y compris les élites. Dans le bestiaire sans salle, le groupe indique son lieu d’origine. Un duel sans lieu conserve le quai.

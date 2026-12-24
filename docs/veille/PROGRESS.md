@@ -2,6 +2,16 @@
 
 État local au 24 décembre 2026 · Godot 4.8 stable
 
+## 24 décembre 2026 · Mon incarnation · 3a.8b.1 sur main
+
+Base documentaire `78031c9` sur `main`. Le joueur valide la fiche et demande son intégration sur `main`. La consigne de sélection, l’origine du total et le rôle des effets en attente sont explicités à sa demande. [Parcours F5 et commandes](../../README.md#mon-incarnation--3a8b1). La sélection des corps et les nouveaux événements restent pour les lots suivants.
+
+- **Livraison des trois agents.** Calcul des [valeurs et effets en attente](../../src/incarnation_sheet.gd), [fiche](../../src/incarnation_view.gd) avec silhouette de combat, contrôles des sources et des interactions. Le [raccord](../../src/incarnation_access.gd) suspend la scène au lieu de la quitter. Un appui pendant une résolution reste sans effet jusqu’au retour des commandes.
+- **Référence et logique.** Sur profils isolés, `godot --headless --quit` puis `godot --headless --script tests/check.gd` réussis sur la base, 55 marqueurs. Après intégration, import et démarrage réussis après typage explicite du raccourci. `godot --headless --script tests/incarnation_checks.gd` réussi. Valeurs, dialogue, seuils d’or, vols, inversions, effets consommés, historiques, reprises et générateurs contrôlés.
+- **Fenêtre.** `godot --fixed-fps 60 --disable-vsync --script tests/incarnation_visuals.gd -- --test-profile` réussi à 1280 × 720, 1600 × 900 et 1920 × 1080. Graines 2 pour les trois classes, 7 pour le Pilleur humain, 3 pour l’événement, 1 pour la visée et 13 pour l’offre d’élite. Le premier examen des captures a révélé une fin de passif masquée. Régler le retour à la ligne avant de renseigner le texte a corrigé le défaut. La seconde passe contrôle l’emprise et les lignes visibles. 33 nouvelles captures. Aucune écriture de profil à la consultation, aucune perte du défilement ni du choix en cours.
+- **Contrôle complémentaire hors dépôt.** Les quinze couples peuple et classe tiennent dans la colonne de gauche à 1280 × 720 sur les graines 1, 2, 3, 4, 6, 7, 11 et 16. Essai de défilement sur des listes longues préparées en mémoire. Retour aux offres ordinaires et finales aux trois formats, graines 2 et 19. Le cumul de Dextérité des paiements et des contrats du Pilleur reste présenté ensemble car le combat conserve une seule valeur.
+- **Régression finale.** Le journal `node tools/veille.mjs status` associe le résultat de `node tools/veille.mjs test` à l’empreinte de la copie relue. La première livraison compte 56 marqueurs OK. Le joueur a demandé ensuite le lancement de 3a.8b.2.
+
 ## 24 décembre 2026 · Conception de 3a.8b
 
 Sur la base `cc14796`, le joueur valide les [six orientations](Veille-3a8b.md#six-décisions-validées) et les [trois événements du Cimetière des oubliés](Veille-3a8b.md#cimetière-des-oubliés--rangs-1-à-5). Il ajoute à la Fosse un combat facultatif immédiat sans quête. Le manteau, le sacrifice du graveur et les deux autres issues de la Fosse conservent leurs valeurs. Le joueur a aussi demandé une [présentation des corps et des caractéristiques](UNIVERS.md#présentation-du-personnage) et proposé une [chaîne entre les mondes](ROADMAP.md#la-clé-et-le-coffre). Le calendrier de ces travaux reste à confirmer. Le code, les données et les sauvegardes restent inchangés.

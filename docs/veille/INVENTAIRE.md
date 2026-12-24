@@ -10,6 +10,7 @@ Le [lot 3a.2b](Veille-3a2b.md) issu de `ddb872f` est validé et intégré sur `m
 
 | Domaine | Disponible | Écart à traiter |
 |---|---|---|
+| [Mon incarnation](Veille-3a8b1.md) | 3a.8b.1 intégré sur `main`. [Contrôles](PROGRESS.md) sur la carte, en événement, combat et récompense. | Le sanctuaire et les nouveaux effets sont réservés aux étapes suivantes. |
 | [Diagnostic 3a.5b.1](DIAGNOSTIC-3a5b1.md) | Validé sur main, deux séries appariées et contributions des douze artefacts. | Comparer les choix avec les parties humaines. |
 | [Finales, élites et pilote](Veille-3a5b2b.md) | Intégré sur `main` en v8. [Comparaisons avec la v7](RESULTATS-3a5b2b.md). | Diagnostic du Guerrier puis du Reliquaire avec la QA avant tout ajustement. |
 | [Courbe 3a.5b.2a](EXPLORATION.md#courbe-des-rencontres-3a5b2a) | Distribution v7 validée sur `main`. [Comparatif des pertes et de la variété](COURBE-3a5b2a.md). | Confronter aux retours humains avant les ajustements suivants. |

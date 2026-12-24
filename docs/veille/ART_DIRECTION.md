@@ -1,5 +1,9 @@
 # Veille · Direction artistique et narration
 
+### Mon incarnation · 3a.8b.1
+
+Le [portrait](../../veille_visuals/incarnation_portrait.gd) reprend le personnage en pied et les appuis du combat devant une niche de pierre, une rosace et trois bougies. Conserver les poses, les mains et les accessoires de l’acteur. La pose reste fixe en effets réduits. La [fiche](../../src/incarnation_view.gd) réserve la colonne de gauche au personnage et au passif, la droite aux six valeurs et aux explications. Le contour doré marque la sélection, le liseré clair indique le focus clavier. Contrôler la fin des passifs longs et le défilement des explications.
+
 ### Arènes de combat · 3a.8a
 
 Les [neuf compositions validées](Veille-3a8a.md#compositions-validées) déclinent la progression du cimetière à la nef, les lieux des trois boss et les variantes événementielles. Faire lire l’architecture entre les acteurs et sur les bords. Préserver le sol, la place des cinq intentions et la lisibilité des cartes. Dans la chapelle, distinguer les lueurs lointaines des trois cierges ciblables. Vérifier chaque ambiance immobile et animée.

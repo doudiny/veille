@@ -13,6 +13,19 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir un des trois corps, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Mon incarnation · 3a.8b.1
+
+Dans l’éditeur, **F5 sans arguments → Reprendre l’aventure** ou **Choisir → artefact → Entrer dans l’abbaye**. Ouvrir **Personnage** ou appuyer sur **P** une fois sur la carte. Sélectionner une caractéristique pour en comprendre le total. Essayer **Deck** et **Artefacts**, puis **Échap** pour revenir à la fiche. **P**, **Échap** ou la croix referment la fiche.
+
+Refaire l’essai pendant un événement, une décision de combat ou une récompense. Attendre la fin d’une résolution avant d’ouvrir la fiche. Vérifier le retour au choix en cours et la position de la carte. La [fiche](docs/veille/Veille-3a8b1.md) ne s’ouvre que dans une aventure active de l’abbaye.
+
+Sur une copie importée, attendre `OK / Mon incarnation 3a.8b.1` pour le contrôle de logique puis pour chaque résolution en fenêtre.
+
+```sh
+godot --headless --script tests/incarnation_checks.gd
+godot --fixed-fps 60 --disable-vsync --script tests/incarnation_visuals.gd -- --test-profile
+```
+
 ## Arènes de combat · 3a.8a
 
 Sur `main`, lancer **F5 → Bestiaire → Boss → Veuve aux cent cierges → Choisir mon personnage**. Choisir un corps et un artefact, puis **Entrer en combat**. Terminer le premier tour. La Veuve reste au fond de la chapelle et les trois cierges apparaissent entre elle et le joueur. Vérifier la visée et essayer **Effets réduits**. Un duel déjà commencé peut aussi être repris.

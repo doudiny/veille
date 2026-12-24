@@ -63,6 +63,7 @@ func check() -> void:
 	assert(preload("res://tests/vertical_map_checks.gd").check(directory.path_join("vertical_map")))
 	assert(preload("res://tests/path_checks.gd").check(directory.path_join("paths")))
 	assert(preload("res://tests/arena_checks.gd").check(directory.path_join("arenas")))
+	assert(preload("res://tests/incarnation_checks.gd").check(directory.path_join("incarnation")))
 	assert(preload("res://tests/abbey_world_checks.gd").check(directory.path_join("abbey")))
 	assert(preload("res://tests/choir_checks.gd").check(directory.path_join("choir")))
 	assert(preload("res://tests/abbey_v4_checks.gd").check(directory.path_join("abbey_v4")))

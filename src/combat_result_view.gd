@@ -24,9 +24,10 @@ func open(host) -> void:
 		text_at("V I C T O I R E      /      É T A P E    %d" % (j.state.path.size()-1),160,29,800,14,GOLD)
 		text_at("Butin de la rencontre",160,52,800,30,PALE,true)
 		show_reward()
-		action("Journal",204,554,158,ui.map_journal)
-		ui.deck_button(self).position = Vector2(472,555)
-		action("Retour aux profils",679,554,236,ui.show_classes)
+		action("Journal",187,554,138,ui.map_journal)
+		ui.deck_button(self).position = Vector2(353,558)
+		ui.incarnation.button(self).position = Vector2(499,556)
+		action("Retour aux profils",691,554,221,ui.show_classes)
 		# Les commandes de l’offre restent accessibles par leur identifiant
 		# et se décalent ensemble pour laisser le héros dans le cadre.
 		for item in get_children():

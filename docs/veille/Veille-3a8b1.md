@@ -10,6 +10,14 @@ Pendant l’aventure, le joueur consulte son corps et comprend ce qui change ses
 - À droite, rendre visibles ensemble Force, Dextérité, Vitalité, Intelligence, Chance et Charisme. Un clic ou une sélection au clavier révèle le détail de la valeur effective. Distinguer le tirage du corps, le peuple, les changements de l’incarnation, les artefacts et les effets de combat avec leurs durées. Expliquer les vols et inversions. Un bonus de dialogue modifie le total de dialogue uniquement.
 - Dans les effets en attente, indiquer la source et l’échéance des conséquences déjà acquises. Signaler l’absence d’effet. Ne révéler aucune salle, aucun tirage ou choix futur. Retirer les effets consommés. Les exemples de la Rosace et de l’Organiste dans la fiche d’univers concernent **3a.8b.3**.
 
+## Consultation en jeu
+
+[Essai en jeu](../../README.md#mon-incarnation--3a8b1) · [Contrôles et graines](PROGRESS.md#24-décembre-2026--mon-incarnation--3a8b1-sur-main)
+
+Sélectionner une des six valeurs affiche son calcul et son total actuel. Le bonus de dialogue apparaît séparément. Les flèches permettent de changer la caractéristique examinée. Si le contenu dépasse le cadre, utiliser la molette ou les touches Page haut et Page bas. Tab permet de passer aux autres commandes. Échap ferme d’abord le deck ou l’inventaire si celui-ci est au premier plan.
+
+Les effets en attente indiquent notamment une ration conservée, une protection de quête encore disponible, la pioche prévue au deuxième tour ou des engagements pris en combat. Les règles permanentes des artefacts sont consultables dans leur inventaire. Les prochains événements et la spécialisation ne sont pas anticipés.
+
 ## Limites et contrôles
 
 Lire les valeurs du moteur et des offres figées. Garder les calculs hors de la vue. Aucune écriture de profil, aucun tirage, aucune modification de l’équilibrage ou du format de sauvegarde. Les anciennes sauvegardes doivent rester consultables sans inventer des sources manquantes. Garder la sélection des corps actuelle, les rencontres et leurs récompenses inchangées.

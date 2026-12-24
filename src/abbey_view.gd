@@ -54,6 +54,7 @@ func build(owner_ui, journal := false, story := false) -> void:
 	if not journal: ui.artifacts.present(ui)
 	if not ui.book.active.is_empty():
 		ui.deck_button(self).position = Vector2(979,-13)
+		ui.incarnation.button(self).position = Vector2(195,577)
 	var depth: int = s.path.size()-1
 	text_at("V E I L L E    /    MONDE  I     •     GRAINE  %s     •     PROFIL DE TEST" % s.world.seed,0,0,1120,14,GOLD)
 	text_at("L’abbaye des absents",0,29,400,30,PALE,true)
@@ -98,11 +99,12 @@ func show_routes() -> void:
 		route_note = Ritual.lantern(s)
 	hover_label = text_at(route_note,515,588,520,15,GOLD)
 	ui.deck_button(self).position = Vector2(1058,581)
-	var instruction_width := 660
+	var instruction_width := 590
 	var owned: Array = ui.artifacts.owned(ui)
 	if not owned.is_empty():
-		instruction_width = 510
-		ui.Inventory.shortcut(ui,self,owned).position = Vector2(458,624)
+		instruction_width = 438
+		ui.Inventory.shortcut(ui,self,owned).position = Vector2(390,624)
+	ui.incarnation.button(self).position = Vector2(536,622)
 	if s.world.version >= 5 and M.BELL in j.exits() and "appel_repondu" in s.facts:
 		var promise := text_at("Beffroi  ·  " + Ritual.promise("drowned_bell"),-64,618,instruction_width,14,GOLD)
 		promise.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -110,9 +112,9 @@ func show_routes() -> void:
 		promise.size.y = 44
 	else:
 		text_at("Explore à la molette ou en glissant. Chaque trajet est définitif.",-64,630,instruction_width,14,PALE)
-	action("Journal",612,620,145,ui.map_journal)
-	action("Retour aux profils",769,620,205,ui.show_classes)
-	action("Abandonner",986,620,190,ui.confirm_abandon)
+	action("Journal",706,620,110,ui.map_journal)
+	action("Retour aux profils",828,620,184,ui.show_classes)
+	action("Abandonner",1024,620,152,ui.confirm_abandon)
 
 func inspect(id: String) -> void:
 	if not is_instance_valid(hover_label): return

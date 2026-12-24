@@ -15,7 +15,9 @@ Le joueur valide les [six recommandations](UNIVERS.md#présentation-du-personnag
 5. Expliquer chaque valeur par ses sources et leurs durées pour distinguer un changement durable d’un effet de combat ou d’un bonus de dialogue.
 6. Montrer les conséquences en attente et leur échéance pour anticiper le prochain combat sans révéler de rencontre.
 
-Développer d’abord [la fiche](Veille-3a8b1.md), réutiliser ses repères au sanctuaire, puis raccorder les neuf événements et enfin illustrer les dix-huit scènes. Seule la production de 3a.8b.1 est demandée.
+Développer d’abord [la fiche](Veille-3a8b1.md), réutiliser ses repères au sanctuaire, puis raccorder les neuf événements et enfin illustrer les dix-huit scènes.
+
+**Réception de 3a.8b.1.** Le joueur valide le lot et demande de rendre le calcul compréhensible sans explication extérieure. Indiquer comment sélectionner une caractéristique, relier le détail à son total actuel et expliquer les effets différés. Il demande l’intégration de cette fiche sur `main` et le lancement séparé du sanctuaire 3a.8b.2.
 
 ### Événements indépendants · 3a.8b · 24 décembre 2026
 

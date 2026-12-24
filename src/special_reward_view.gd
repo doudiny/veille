@@ -57,11 +57,15 @@ func open(host) -> void:
 	wallet = caption(self,"",FIRST+margin,524,572-margin,24,16,GOLD)
 	wallet.name = "ProjectedGold"
 	confirm = command("ConfirmReward","Confirmer",X+625,500,207,approve,true)
-	var journal := command("RewardJournal","Journal",X+100,574,166,ui.map_journal)
+	var journal := command("RewardJournal","Journal",X+40,574,146,ui.map_journal)
 	var deck: Button = ui.deck_button(self)
-	deck.position = Vector2(X+357,journal.position.y)
+	deck.position = Vector2(X+222,journal.position.y)
 	deck.size = Vector2(144,40)
-	command("BackProfiles","Retour aux profils",X+554,journal.position.y,214,ui.show_classes)
+	var inspect: Button = ui.incarnation.button(self)
+	inspect.position = Vector2(X+402,journal.position.y)
+	inspect.size = Vector2(172,40)
+	apply_ink(inspect,false)
+	command("BackProfiles","Retour aux profils",X+610,journal.position.y,214,ui.show_classes)
 	update_selection()
 	if not ui.stage.impacts.reduced:
 		modulate.a = 0
