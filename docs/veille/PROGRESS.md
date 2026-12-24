@@ -2,6 +2,18 @@
 
 État local au 24 décembre 2026 · Godot 4.8 stable
 
+## 24 décembre 2026 · Conception de 3a.8b
+
+Sur la base `cc14796`, le joueur valide les [six orientations](Veille-3a8b.md#six-décisions-validées) et les [trois événements du Cimetière des oubliés](Veille-3a8b.md#cimetière-des-oubliés--rangs-1-à-5). Il ajoute à la Fosse un combat facultatif immédiat sans quête. Le manteau, le sacrifice du graveur et les deux autres issues de la Fosse conservent leurs valeurs. Le joueur a aussi demandé une [présentation des corps et des caractéristiques](UNIVERS.md#présentation-du-personnage) et proposé une [chaîne entre les mondes](ROADMAP.md#la-clé-et-le-coffre). Le calendrier de ces travaux reste à confirmer. Le code, les données et les sauvegardes restent inchangés.
+
+**Contrôle documentaire.** Sous Godot 4.8 sur profils isolés, `godot --headless --quit` puis `godot --headless --script tests/check.gd` ont réussi avant et après la mise à jour, avec 55 marqueurs OK à chaque passage. Les tests portent sur le jeu existant. Les événements proposés et les interfaces à venir restent à développer et à tester.
+
+**Arbitrages suivants du 24 décembre.** Le joueur valide le duo Croque-mort et Pénitent, le Poumon d’argile et les [trois événements du Cloître des silencieux](Veille-3a8b.md#cloître-des-silencieux--rangs-6-à-10). Le Miroir tire deux caractéristiques distinctes parmi les six. Six des neuf nouveaux événements ont désormais des règles validées.
+
+**Fin de conception des neuf événements.** Le joueur valide les [trois événements de la Nef des dernières vêpres](Veille-3a8b.md#nef-des-dernières-vêpres--rangs-11-à-14) avec la variante B de la Rosace. Si le jet de Force échoue, perdre 1 énergie au tour 1 du prochain combat. La Force reste inchangée. Les neuf scènes et les dix-huit illustrations restent à réaliser.
+
+**Validation du 24 décembre.** Le joueur valide [la fiche et la sélection des corps](UNIVERS.md#présentation-du-personnage) et l’ordre des quatre étapes. Il demande le commit de conception et le lancement de [3a.8b.1](Veille-3a8b1.md) avec les trois agents. Le sanctuaire, les rencontres et leurs illustrations attendent leurs lancements respectifs.
+
 ## 24 décembre 2026 · Intégration de 3a.8a sur `main`
 
 Le joueur a validé les [arènes de l’abbaye](Veille-3a8a.md) et demandé le transfert avec un commit local. Le journal de `3a8a-arenes` a confirmé la version testée avant clôture. Les 45 fichiers ont été vérifiés par empreinte SHA-256 au transfert sur la base `3fd0cd4`. La copie d’essai est conservée.

@@ -4,13 +4,48 @@
 
 ## Décisions à conserver
 
+### Mon incarnation et le sanctuaire · 24 décembre 2026
+
+Le joueur valide les [six recommandations](UNIVERS.md#présentation-du-personnage) et [l’ordre de réalisation](ROADMAP.md#sélection-des-corps-et-fiche-de-personnage).
+
+1. Présenter les trois corps en pied dans les niches du sanctuaire pour reconnaître le personnage qu’on incarnera.
+2. Aligner les six caractéristiques des trois offres et signaler les meilleures valeurs, égalités comprises. Examiner le passif et le deck avant de confirmer.
+3. Faire passer le corps du repos au réveil par le survol, la sélection puis la confirmation. Garder les mêmes repères en mode réduit.
+4. Ouvrir « Mon incarnation » par le bouton Personnage ou P et retrouver le choix en cours à la fermeture.
+5. Expliquer chaque valeur par ses sources et leurs durées pour distinguer un changement durable d’un effet de combat ou d’un bonus de dialogue.
+6. Montrer les conséquences en attente et leur échéance pour anticiper le prochain combat sans révéler de rencontre.
+
+Développer d’abord [la fiche](Veille-3a8b1.md), réutiliser ses repères au sanctuaire, puis raccorder les neuf événements et enfin illustrer les dix-huit scènes. Seule la production de 3a.8b.1 est demandée.
+
+### Événements indépendants · 3a.8b · 24 décembre 2026
+
+Le joueur valide les [six orientations](Veille-3a8b.md#six-décisions-validées). Pour diversifier les parcours à densité constante, ajouter trois scènes courtes par zone et varier le tirage par salle, sans répétition vécue ni rupture des quêtes. Viser 35 % de rencontres favorables, 45 % de dilemmes et 20 % de situations défavorables. Les jets utilisent les caractéristiques et le D6. Préserver la découverte sur la carte et expliquer le risque à l’entrée. Les conséquences directes laissent au moins 1 PV, un combat peut tuer. Conserver les choix et jets à la reprise. Illustrer chacune des dix-huit scènes avec validation artistique préalable.
+
+**Cimetière des oubliés.** Le joueur valide [les trois rencontres et leurs choix](Veille-3a8b.md#cimetière-des-oubliés--rangs-1-à-5). Le manteau donne 8 armure au premier tour du prochain combat ou 9 PO. Le graveur propose de sacrifier un exemplaire visible imposé par le jeu contre +1 pour l’incarnation dans une caractéristique parmi trois. On peut refuser. La fosse laisse tenter Vitalité + D6 ≥ 14 pour éviter une perte de 5 PV ou accepter −1 Dextérité au prochain combat.
+
+**Cinq arbitrages validés pour la Fosse et le Cloître.** Le joueur retient les deux décisions de combat et les trois événements suivants.
+
+1. **La fosse qui respire.** Soulever la dalle déclenche immédiatement le combat contre un Croque-mort et un Pénitent dans la même salle, sans quête. Ce duo laisse un tour au joueur pour se préparer.
+2. **Poumon d’argile.** Pour récompenser ce risque, annoncer cet artefact exclusif avant l’engagement. La victoire le garantit en plus du butin ordinaire. Il donne 6 points d’armure au début du troisième tour de chaque combat suivant, jusqu’à la fin de l’incarnation.
+3. **Le pupitre des absents.** Pour le prochain combat, choisir un exemplaire de son deck qui prendra une place normale dans la main initiale ou piocher une carte supplémentaire au premier tour.
+4. **Le miroir du novice.** Tirer deux caractéristiques distinctes parmi les six et conserver la paire à la reprise. Renforcer l’une de 1 en réduisant l’autre de 1 pour l’incarnation, ou refuser. La paire varie pour éviter une réponse systématique par classe.
+5. **Le péage des morts.** Payer 8 PO, perdre 3 PV ou négocier avec Charisme + bonus de dialogue + D6 ≥ 13. Le succès permet de passer gratuitement. L’échec coûte 5 PV. Le plancher de 1 PV s’applique.
+
+**Nef des dernières vêpres.** Le joueur valide les [trois rencontres](Veille-3a8b.md#nef-des-dernières-vêpres--rangs-11-à-14) le 24 décembre 2026. Les neuf nouveaux événements sont définis. Aucun développement lancé.
+
+1. **L’organiste sans souffle.** +1 énergie au tour 1 du prochain combat ou +1 au tour 2 et, si Intelligence + D6 ≥ 13, +1 aussi au tour 3. Le choix différé garantit son gain du tour 2 même si le jet échoue.
+2. **La quête des statues.** Prendre 8 PO ou tenter Chance + D6 ≥ 15 pour 24 PO au total. Un échec coûte 3 PV et ne rapporte rien. Le choix récompense la Chance détenue avant le pari.
+3. **La rosace fendue, variante B.** Bondir avec Dextérité + D6 ≥ 14 ou perdre 5 PV en cas d’échec. Soulever le banc avec Force + D6 ≥ 13 ou perdre 1 énergie au premier tour du prochain combat en cas d’échec. Se couvrir coûte 2 PV sans jet. Le plancher de 1 PV reste en vigueur. Le coût en énergie rend le risque du banc pertinent pour toutes les classes, même celles qui utilisent peu la Force.
+
+**Demandes complémentaires.** Le joueur veut [voir les corps et consulter les caractéristiques en aventure](UNIVERS.md#présentation-du-personnage). Il envisage aussi [une clé et un coffre](ROADMAP.md#la-clé-et-le-coffre) dans deux rencontres séparées. Le coffre aurait une ouverture par la Force avec un artefact abîmé. Le calendrier et les modalités restent en discussion.
+
 ### Arènes de l’abbaye · 3a.8a · 24 décembre 2026
 
 Le joueur valide les [six recommandations](Veille-3a8a.md#six-décisions-validées). Les trois zones marquent la progression vers l’intérieur de l’abbaye. Les trois finales et les trois rencontres événementielles ont chacune un lieu reconnaissable. La lumière des élites renforce la menace en conservant la géographie de la salle. Les mouvements ambiants suivent le réglage des effets réduits. Valider les compositions avec le joueur avant intégration pour protéger la lecture des cibles et des intentions.
 
 Le 24 décembre, le joueur valide les [neuf illustrations](Veille-3a8a.md#compositions-validées), puis le lot jouable après essai. Il demande l’intégration sur `main` et un commit local. La gravure du quai demeure disponible pour les duels sans contexte.
 
-**Veuve aux cent cierges.** Le joueur signale qu’elle saute vers le héros à l’invocation. Réserver dès l’entrée les trois places devant elle pour le Père, la Mère et l’Enfant. Elle garde sa place au fond après leur disparition. L’ordre des actions, les identifiants de ciblage et l’équilibrage restent identiques. Les [événements indépendants de 3a.8b](ROADMAP.md#3a8b--événements-indépendants) restent à discuter.
+**Veuve aux cent cierges.** Le joueur signale qu’elle saute vers le héros à l’invocation. Réserver dès l’entrée les trois places devant elle pour le Père, la Mère et l’Enfant. Elle garde sa place au fond après leur disparition. L’ordre des actions, les identifiants de ciblage et l’équilibrage restent identiques.
 
 ### Chemins de l’abbaye · 3a.7b · 24 décembre 2026
 

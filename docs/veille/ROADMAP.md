@@ -180,7 +180,11 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.7a · [Carte verticale](Veille-3a7a.md) · intégré sur `main` | Défilement, vue complète, recentrage, quatre étapes et brume. | Séparer clic et glissement. Vérifier la visibilité et les reprises dans les deux rendus. |
 | 3a.7b · [Chemins](Veille-3a7b.md) · intégré sur `main` | Réduire les longues lignes droites parallèles. | Comparer les versions 8 et 9 sur 1 000 graines à contenu identique. |
 | 3a.8a · [Arènes](Veille-3a8a.md) · intégré sur `main` | Trois zones, trois finales, trois variantes événementielles et ambiance des élites. | Contrôler les groupes de un à cinq adversaires et la place de la Veuve derrière les cierges. |
-| 3a.8b à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) | Événements indépendants illustrés et examen du bestiaire. | Vérifier les conséquences des événements et la variété des rencontres. |
+| 3a.8b.1 · [Mon incarnation](Veille-3a8b1.md) · lancement demandé | Personnage, valeurs expliquées et effets en attente. | Revenir au même choix sans modifier les tirages. |
+| 3a.8b.2 · [Sanctuaire](UNIVERS.md#les-trois-corps-du-sanctuaire) | Comparer les trois corps en pied et les réveiller progressivement. | Préserver les offres et la reprise. |
+| 3a.8b.3 · [Événements indépendants](Veille-3a8b.md) | Neuf nouvelles rencontres et leurs effets dans la fiche. | Mesurer les fréquences et vérifier les conséquences, les quêtes et la reprise. |
+| 3a.8b.4 · Présentation narrative | Dix-huit scènes illustrées. | Faire valider les compositions puis contrôler cadrage et lecture. |
+| 3a.8c · [Diversité des adversaires](#3a8c--diversité-des-adversaires-à-évaluer) | Examiner la diversité du bestiaire. | Vérifier la variété des rencontres avant de proposer de nouveaux ennemis. |
 | 3a.9 · [Haltes et soins](#haltes-et-soins) | Définir la récupération de PV et le coût des soins dans l’abbaye. | Vérifier les pertes, les soins utiles et la réserve de vie à l’arrivée au boss. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
@@ -256,14 +260,28 @@ Le hasard du parcours peut imposer une élite. Aucune obligation de proposer une
 
 ### 3a.8a · Arènes
 
-Le 24 décembre 2026, le joueur valide les [six décisions artistiques et fonctionnelles](Veille-3a8a.md), les neuf compositions puis la [version jouable](../../README.md#arènes-de-combat--3a8a). Le lot est intégré sur `main` avec le placement fixe de la Veuve derrière ses invocations. Les fréquences et les conséquences des événements de 3a.8b restent à trancher.
+Le 24 décembre 2026, le joueur valide les [six décisions artistiques et fonctionnelles](Veille-3a8a.md), les neuf compositions puis la [version jouable](../../README.md#arènes-de-combat--3a8a). Le lot est intégré sur `main` avec le placement fixe de la Veuve derrière ses invocations.
 
 10. Faire évoluer le décor de combat selon la partie du niveau traversée. Définir les zones et valider les compositions avant production. Préserver la lisibilité des intentions, des cibles et de la main.
 
 ### 3a.8b · Événements indépendants
 
-11. Ajouter davantage d’événements aléatoires courts, indépendants des quêtes, y compris des situations défavorables. Trancher les fréquences, les conséquences et les possibilités de réaction. Vérifier la diversité entre graines et la stabilité à la reprise.
-12. Prévoir une illustration originale pour les événements aléatoires, y compris ceux déjà présents. Valider les visuels avec le joueur. Garder le lot 6 pour les récits plus longs et les chaînes d’événements.
+Le 24 décembre 2026, le joueur valide les [six orientations](Veille-3a8b.md#six-décisions-validées) et les neuf nouvelles rencontres du [Cimetière](Veille-3a8b.md#cimetière-des-oubliés--rangs-1-à-5), du [Cloître](Veille-3a8b.md#cloître-des-silencieux--rangs-6-à-10) et de la [Nef](Veille-3a8b.md#nef-des-dernières-vêpres--rangs-11-à-14). Le combat facultatif de la Fosse oppose le Croque-mort et le Pénitent. Il se déroule sur place et garantit le Poumon d’argile en cas de victoire. La variante B de la Rosace coûte 1 énergie au premier tour du prochain combat si le jet de Force échoue. Développement non lancé.
+
+11. Ajouter trois scènes indépendantes par zone, sans changer la fréquence des salles. Répartition indicative de 35 % favorables, 45 % de dilemmes et 20 % défavorables. Diversifier les branches, préserver les quêtes et empêcher les répétitions dans une incarnation. Afficher les coûts, les chances et les conséquences en entrant. Les pertes directes laissent au moins 1 PV, les combats restent mortels.
+12. Illustrer les dix-huit scènes. Valider les compositions avec le joueur avant intégration. Garder le lot 6 pour les récits plus longs et les chaînes d’événements.
+
+### Sélection des corps et fiche de personnage
+
+**Ordre validé le 24 décembre 2026.** Réaliser [Mon incarnation](Veille-3a8b1.md) en 3a.8b.1, puis reprendre ses repères et les silhouettes de combat pour [les trois corps du sanctuaire](UNIVERS.md#les-trois-corps-du-sanctuaire) en 3a.8b.2. Les neuf rencontres et leurs effets rejoindront la fiche en 3a.8b.3. La présentation narrative et les dix-huit illustrations suivront en 3a.8b.4. Chaque lancement reste distinct.
+
+### La clé et le coffre
+
+**Idée du joueur pour une chaîne entre les mondes.** Trouver d’abord une clé qui encombre le deck. Plus tard, utiliser la clé pour ouvrir un coffre ou le forcer avec un jet de Force et obtenir un artefact abîmé en cas de réussite. Le joueur envisage les mondes 2 et 3 pour le coffre.
+
+**Proposition pour le lot 6, après la traversée du lot 5.** Activer les deux rencontres ensemble. Au monde 1, accepter ou laisser une clé représentée par une carte injouable, sans coût ni effet, qui occupe une place lorsqu’elle est piochée et peut être défaussée. Si on l’emporte, prévoir au moins un chemin vers le coffre au monde 2 ou 3 sans bloquer l’accès au boss. L’ouverture consomme la clé et livre l’artefact intact. Sans clé, proposer Force + D6 ou le départ libre. Montrer les deux états du même artefact avant le choix. Le seuil, l’échec, la possibilité de forcer avec la clé et les effets abîmés restent à arbitrer. Cette histoire s’ajoute aux rencontres indépendantes de 3a.8b.
+
+**Exemple à discuter.** Un serrurier enterré avec son trousseau accepte de céder la seule clé qu’il n’a jamais essayée. Plus tard, le coffre porte deux traces de rouille à la place des yeux. Il contient le **Ressort du dernier verrou**, un artefact propre à cette rencontre. Intact, il donne +1 énergie et une pioche supplémentaire au premier tour de chaque combat. Un coup de force brise une dent du mécanisme. La version abîmée conserve seulement la pioche supplémentaire au premier tour. Cette paire permettrait de tester la valeur d’une place de pioche sacrifiée pendant le trajet sans devoir décliner tous les artefacts en deux états.
 
 ### 3a.8c · Diversité des adversaires à évaluer
 
