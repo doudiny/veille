@@ -22,7 +22,7 @@ static func center(view, id: String) -> Vector2:
 	for unit in view.lineup:
 		if unit.id == id:
 			var low: bool = unit.model in ["wax_child","pit_hound"]
-			return Vector2(view.center(unit.slot,view.lineup.size()),375 if low else 345)
+			return Vector2(view.unit_center(unit,view.lineup.size()),375 if low else 345)
 	return Vector2(953,335)
 
 func schedule(view, id: String, effect: String, delay: float) -> void:

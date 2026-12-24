@@ -13,9 +13,23 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir un des trois corps, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Arènes de combat · 3a.8a
+
+Sur `main`, lancer **F5 → Bestiaire → Boss → Veuve aux cent cierges → Choisir mon personnage**. Choisir un corps et un artefact, puis **Entrer en combat**. Terminer le premier tour. La Veuve reste au fond de la chapelle et les trois cierges apparaissent entre elle et le joueur. Vérifier la visée et essayer **Effets réduits**. Un duel déjà commencé peut aussi être repris.
+
+Le bestiaire permet de visiter les [neuf lieux](docs/veille/Veille-3a8a.md#compositions-validées) sans abandonner l’aventure. Le Guetteur ouvre le cimetière, la Sœur des cendres le cloître et le Chevalier du chœur la nef. L’onglet **Événements** rassemble les trois rencontres facultatives. Le Grand Sonneur est aussi accessible depuis **Cycles**. En aventure, une élite prend le décor de la zone traversée.
+
+Exécuter les contrôles séparément sur une copie importée. Attendre `OK / Arènes 3a.8a` une fois pour la sélection et les reprises, puis une fois par résolution pour les combats en fenêtre. Le dernier parcours vérifie aussi le placement de la Veuve pendant le deuil et en seconde phase avec un marqueur `OK / Finales 3a.4` par résolution.
+
+```sh
+godot --headless --script tests/arena_checks.gd
+godot --fixed-fps 60 --disable-vsync --script tests/arena_visuals.gd -- --test-profile
+godot --fixed-fps 60 --disable-vsync --script tests/finale_visuals.gd -- --test-profile
+```
+
 ## Chemins de l’abbaye · 3a.7b
 
-Sur `main`, **F5** sans argument ouvre le profil de test. Pour conserver une partie en pause, choisir **Profils de test → Nouvel essai**. Avec la graine 2, choisir un corps, emporter un artefact et entrer dans l’abbaye.
+**F5** sans argument ouvre le profil de test. Pour conserver une partie en pause, choisir **Profils de test → Nouvel essai**. Avec la graine 2, choisir un corps, emporter un artefact et entrer dans l’abbaye.
 
 1. Ouvrir « Vue complète » pour suivre les nouvelles routes jusqu’au sommet.
 2. Choisir « Recentrer sur moi » et repérer une diagonale. Deux traits peuvent se croiser sans créer de destination. Suivre le trait doré jusqu’au sceau.

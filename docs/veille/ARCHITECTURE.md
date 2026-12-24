@@ -1,5 +1,15 @@
 # Veille · Architecture et contrôles
 
+### Arènes · 3a.8a
+
+[CombatArena](../../src/combat_arena.gd) prend la salle et le groupe rencontré, sans dépendre des survivants. Les finales et les rencontres événementielles priment sur la zone. Les autres combats suivent le rang, y compris les élites. Dans le bestiaire sans salle, le groupe indique son lieu d’origine. Un duel sans lieu conserve le quai.
+
+[Main](../../src/main.gd) utilise la visite de la salle pour retrouver le groupe jusque dans le dialogue de récompense, qui peut revenir sans combat chargé. Pour les duels, la formation fournit l’identité du groupe. Aucune de ces informations visuelles n’est ajoutée au profil.
+
+[GroupView](../../src/group_view.gd) conserve ses zones de ciblage et ses ombres. [ArenaView](../../veille_visuals/arenas/arena_view.gd) cadre chaque arrière-plan par rapport aux dalles. Le temps local et la position de la souris n’agissent que sur l’affichage. Le réglage de réduction des effets fixe ces deux entrées. Si une illustration manque, la scène historique reste utilisable.
+
+Dans la chapelle, `GroupView.placement` réserve quatre colonnes dès l’entrée. Les acteurs, les ombres, la [visée](../../src/targeting.gd), les [intentions](../../src/intent_view.gd) et les [impacts](../../src/impact_bridge.gd) suivent ce même placement. Les numéros et l’ordre des actions dépendent toujours de `unit.slot`. Les places libres ne créent aucune unité dans la sauvegarde.
+
 ### Chemins · 3a.7b
 
 [Abbey.generate](../../src/abbey.gd) construit la carte v8 pour obtenir les lieux, leurs identifiants et leur contenu. Pour une nouvelle partie v9, [AbbeyPaths](../../src/abbey_paths.gd) recalcule uniquement les listes de sorties. Sa graine locale `routes_v9` est indépendante des tirages de contenu. Les sept colonnes et les positions de la projection sont conservées. [AbbeyRoutes](../../src/abbey_routes.gd) autorise les croisements pour la v9. Un croisement est dépourvu d’identité de salle et de cible.

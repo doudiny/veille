@@ -42,6 +42,29 @@ var living_candles := {}
 const CANDLES := ["candle_father","candle_mother","candle_child"]
 var captions := Node2D.new()
 
+const Arena = preload("res://src/combat_arena.gd")
+var arena := preload("res://veille_visuals/arenas/arena_view.gd").new()
+var arena_id: String:
+	get: return arena.id
+var arena_elite: bool:
+	get: return arena.elite
+
+func set_arena(room: Dictionary, encounter: String) -> void:
+	var place := Arena.resolve(room, encounter)
+	arena.select(place.id, place.elite)
+	queue_redraw()
+
+func stage() -> void:
+	if arena.texture == null:
+		super.stage()
+		return
+	# Le décor couvre la fenêtre. Les acteurs conservent le repère du duel.
+	draw_set_transform(Vector2(0, -FIELD_SHIFT))
+	arena.paint(self, time if motion else 0.0, Vector2(px, py) if motion else Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO)
+	oval(286, 431, 110, 5, "#070d17bd")
+	oval(965, 431, 150, 6, "#070d17bd")
+
 func _ready() -> void:
 	add_child(captions)
 	captions.z_index = 2
@@ -80,7 +103,8 @@ func _refresh_slots() -> void:
 			figures[unit.id] = figure
 			played[unit.id] = unit.action
 		var actor = figures[unit.id]
-		actor.place(unit.slot,lineup.size())
+		var place := placement(unit,lineup.size())
+		actor.place(place.x,place.y)
 		# Le décalage de respiration dépend de l’emplacement, y compris à la reprise.
 		if created: actor.sync_state(unit)
 		if unit.model in ["drowned_bell","faceless_brother"]:
@@ -88,7 +112,7 @@ func _refresh_slots() -> void:
 		if unit.model == "choir_knight":
 			actor.stance = "guard" if unit.block > 0 else ""
 		var factor: float = minf(actor.scale.y,HEIGHT_LIMITS.get(unit.model,1.0))
-		if lineup.size() >= 4 and WIDTHS.has(unit.model):
+		if place.y >= 4 and WIDTHS.has(unit.model):
 			factor = minf(HEIGHT_LIMITS.get(unit.model,.68),actor.targeting.size.x/WIDTHS[unit.model])
 		if not is_equal_approx(actor.scale.y,factor):
 			actor.scale = Vector2.ONE*factor
@@ -134,13 +158,13 @@ func resolved_lineup(units: Array) -> void:
 			var key: String = unit.ai.intent
 			var aim := Vector2(325,336)
 			if unit.model in ["candle_father","candle_mother"]:
-				aim = Vector2(center(0,lineup.size()),337)
+				aim = Vector2(unit_center(lineup[0],lineup.size()),337)
 			elif key in ["rescue","mend","purify"]:
 				var allies := lineup.filter(func(a): return a.id == unit.ai.target and a.hp > 0)
 				if allies.is_empty():
 					played[id] = unit.action
 					continue
-				aim = Vector2(center(allies[0].slot,lineup.size()),335)
+				aim = Vector2(unit_center(allies[0],lineup.size()),335)
 			# Les transformations terminent leur mouvement avant l'intention suivante.
 			var duration := 1.08 if actor_id == id else .96 if key in ["free","cracked","command","mourn","rip","imitate","extinguish","missing_page","last_grief","light"] else .72
 			if figure.play_action(key,aim,duration):
@@ -157,7 +181,7 @@ func resolved_lineup(units: Array) -> void:
 func _candles(widow: Dictionary) -> bool:
 	var mourning: bool = widow.ai.intent == "last_grief" and widow.action > played.get(widow.id,0)
 	var lost := false
-	var heart := Vector2(center(0,lineup.size()),337)
+	var heart := Vector2(unit_center(widow,lineup.size()),337)
 	for unit in lineup:
 		if unit.model not in CANDLES or not figures.has(unit.id): continue
 		if unit.hp > 0 and not living_candles.has(unit.id):
@@ -192,6 +216,24 @@ func _process(delta):
 				figure.modulate.a = 1.0-smoothstep(.55,.95,figure.u)
 	captions.queue_redraw()
 
+# (colonne, nombre de colonnes) à l'écran. La Veuve agit en premier
+# mais garde la dernière colonne, même avant d'allumer les trois cierges.
+static func placement(unit: Dictionary, count: int) -> Vector2i:
+	if unit.model == "candle_widow":
+		return Vector2i(CANDLES.size(),CANDLES.size()+1)
+	var candle := CANDLES.find(unit.model)
+	if candle >= 0:
+		return Vector2i(candle,CANDLES.size()+1)
+	return Vector2i(unit.slot,count)
+
+static func unit_center(unit: Dictionary, count: int) -> float:
+	var place := placement(unit,count)
+	return center(place.x,place.y)
+
+static func unit_zone(unit: Dictionary, count: int) -> Rect2:
+	var place := placement(unit,count)
+	return zone(place.x,place.y)
+
 static func center(slot: int, count: int) -> float:
 	return 928.0 if count == 1 else 436.0 + (slot + 0.5) * 828.0 / count
 
@@ -204,7 +246,7 @@ func oval(x,y,w,h,col):
 		for unit in lineup:
 			if unit.hp > 0:
 				var radius := 42 if unit.model == "wax_child" else mini(94,385/lineup.size())
-				super.oval(center(unit.slot,lineup.size()),431,radius,5,col)
+				super.oval(unit_center(unit,lineup.size()),431,radius,5,col)
 		return
 	super.oval(x,y,w,h,col)
 
@@ -231,7 +273,7 @@ func watcher():
 			phase = "won"
 			age = fall
 		time = now + unit.slot * 0.79
-		origin = Vector2(center(unit.slot,lineup.size()),432) - zoom * Vector2(966,434)
+		origin = Vector2(unit_center(unit,lineup.size()),432) - zoom * Vector2(966,434)
 		draw_set_transform(origin,0,Vector2.ONE*zoom)
 		drawing_enemy = true
 		super.watcher()
@@ -279,7 +321,7 @@ func _draw_impacts() -> void:
 				amount += impact.hp_lost
 			var crit := hits.any(func(h): return h.critical)
 			var caption := "−%d" % amount + (" !" if crit else "")
-			var x := center(unit.slot,lineup.size())
+			var x := unit_center(unit,lineup.size())
 			var y := 294-elapsed*64
 			_label(caption,x+2,y+2,29,ink)
 			_label(caption,x,y,29,"#ffcf52" if crit else white)

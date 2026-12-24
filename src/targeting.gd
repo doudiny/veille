@@ -54,7 +54,7 @@ func bind_combat(combat: Combat) -> void:
 	if fight.group:
 		for unit in fight.formation.units:
 			if unit.hp > 0:
-				zones[unit.id] = View.zone(unit.slot,fight.formation.units.size())
+				zones[unit.id] = View.unit_zone(unit,fight.formation.units.size())
 	else:
 		zones[Combat.Data.WATCHER.id] = View.DUEL_ZONE
 	queue_redraw()

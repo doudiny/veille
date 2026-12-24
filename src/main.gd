@@ -517,6 +517,7 @@ func show_outcome() -> void:
 	show_result()
 
 func show_result() -> void:
+	_show_arena()
 	if journey != null and journey.state.get("special",false):
 		if journey.state.mode == "complete":
 			RelicTrial.new().open(self)
@@ -944,7 +945,16 @@ func show_piles(frame: Control) -> void:
 	CombatHud.piles(left)
 	CombatHud.piles(right)
 
+# L'offre peut être restaurée sans objet Combat. La visite conserve alors
+# l'identité du groupe effectivement rencontré, y compris après un événement.
+func _show_arena() -> void:
+	if journey != null and journey.state.get("path", []).size() > 1:
+		stage.view.set_arena(journey.room, journey.visit.get("encounter", ""))
+	else:
+		stage.view.set_arena({}, combat.formation.encounter if combat != null else "")
+
 func show_combat() -> void:
+	_show_arena()
 	var memory := spells.memory(self)
 	if not stage.visible:
 		stage.sync(combat, hero.get("race_id", ""), hero.get("id", ""))

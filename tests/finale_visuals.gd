@@ -207,8 +207,10 @@ func register(n: int) -> bool:
 
 func candles(n: int) -> bool:
 	var f: C = scene.combat
+	var anchor: Transform2D = scene.stage.view.figures.foe_1.transform
 	assert("3 cierges à 14 PV" in guide())
 	assert(await pass_turn())
+	assert(scene.stage.view.figures.foe_1.transform == anchor)
 	assert(f.living_targets() == Widow.ACTORS and inspect_panels(f))
 	for id in Widow.ACTORS:
 		assert(scene.stage.view.figures[id].is_visible_in_tree() and scene.aim.zones.has(id))
@@ -225,12 +227,14 @@ func candles(n: int) -> bool:
 	scene.after_action()
 	await layout()
 	assert("2 cierges absorbés" in guide() and "+16 PV" in guide() and "+1 Rage" in guide())
+	assert(scene.stage.view.figures.foe_1.transform == anchor)
 	for id in ["foe_3","foe_4"]:
 		var panel := scene.page.find_child("Intent_"+id,true,false) as Control
 		assert(panel and "Absorption" in panel.tooltip_text and "Action résolue" not in panel.tooltip_text)
 	await capture("deuil")
 	assert(await pass_turn())
 	assert(f.living_targets() == ["foe_1"] and f.enemy_hp == 76 and f.enemy_statuses.rage.value == 1)
+	assert(scene.stage.view.figures.foe_1.transform == anchor and scene.aim.zones.keys() == ["foe_1"])
 	assert(inspect_panels(f))
 	await capture("phase-ii")
 	return true

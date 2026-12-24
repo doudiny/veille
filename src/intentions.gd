@@ -12,7 +12,7 @@ static func display(ui, frame: Control) -> void:
 		if unit.hp <= 0:
 			continue
 		var model: Dictionary = Combat.Formation.MODELS[unit.model]
-		var zone := View.zone(unit.slot,field.units.size())
+		var zone := View.unit_zone(unit,field.units.size())
 		var plan: Dictionary = plans.get(unit.id,{})
 		var intent := "Action résolue"
 		var detail := ""

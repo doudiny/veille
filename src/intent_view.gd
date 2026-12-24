@@ -1,6 +1,7 @@
 extends Control
 
 const Formation = preload("res://src/formation.gd")
+const Board = preload("res://src/group_view.gd")
 const Glyph = preload("res://src/intent_icons_view.gd")
 const LORA = preload("res://veille_visuals/Lora_700Bold.ttf")
 const INK := Color("241b1b")
@@ -59,7 +60,9 @@ static func _twin_hint(model: String, models: Dictionary) -> String:
 static func present(ui, frame: Control, id: String, zone: Rect2, title: String,
 		life: String, marks: String, intent: String, guide: String, tooltip: String,
 		plan: Dictionary, active := false) -> void:
-	var count: int = ui.combat.formation.units.size() if ui.combat.group else 1
+	var unit: Dictionary = ui.combat.formation.find(id) if ui.combat.group else {}
+	# Les colonnes réservées aux invocations existent dès le premier tour.
+	var count := Board.placement(unit,ui.combat.formation.units.size()).y if ui.combat.group else 1
 	var limit := 390.0 if count == 1 else minf(326, floorf(828.0 / count) - 10)
 	var twins: bool = ui.combat.group and ui.combat.formation.encounter == "twins"
 	var hint := ""
@@ -119,7 +122,7 @@ static func present(ui, frame: Control, id: String, zone: Rect2, title: String,
 	if heading > 0:
 		identity.draw.connect(_ribbon.bind(identity, heading - 2, active))
 		_label(identity, title, Rect2(12, 0, width - 24, 19), 16, HONEY if active else Color("fff0ce"), LORA)
-		_group_life(identity, ui.combat.formation.find(id), width, font)
+		_group_life(identity, unit, width, font)
 		if stacked:
 			_label(identity, marks, Rect2(8, 36, width - 16, 16), 13, Color("ffbeb2"), font)
 

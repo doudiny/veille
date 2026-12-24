@@ -347,7 +347,7 @@ Les treize recommandations sont validées le 22 décembre 2026. Les deux nouvell
 3. Sans cible valide, Rature inflige quand même 6 dégâts.
 4. Tant que le registre contient une carte, compter les PV réellement retirés. À chaque tranche de 25, restituer le plus ancien exemplaire en main. Conserver le surplus entre restitutions et remettre le compteur à zéro quand le registre est vide.
 5. **Oubli** · Malédiction temporaire à 0 énergie. Défausser une autre carte au choix puis épuiser cet exemplaire. Jeu impossible sans autre carte à défausser.
-6. Résoudre la Veuve puis le Père, la Mère et l’Enfant, dans cet ordre visible.
+6. Résoudre la Veuve puis le Père, la Mère et l’Enfant. L’intention active indique qui agit. Depuis [3a.8a](Veille-3a8a.md), la Veuve garde sa place au fond dès le premier tour. Du héros vers la Veuve, les invocations occupent les places du Père, de la Mère puis de l’Enfant.
 7. Le dernier deuil remplace l’intention et consomme l’action. Les cierges sont absorbés avant de pouvoir agir.
 8. Résoudre toute l’attaque de zone avant le décompte des cierges détruits, la Rage et la transformation.
 9. À la mort de la Veuve, éteindre les cierges sans soin, action ni gain supplémentaire.

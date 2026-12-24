@@ -11,7 +11,9 @@ Le 24 décembre 2026, le joueur valide les six recommandations et demande le com
 5. **Mouvement.** Animer discrètement la brume ou les nuages, la pluie, les poussières ou les cendres, les flammes et les reflets, les cordes ou les chaînes selon le lieu. Suggérer la profondeur entre les plans. Immobiliser les effets avec le réglage de réduction existant. Préserver les appuis, la composition du combat et les commandes.
 6. **Validation visuelle.** Présenter les trois zones, puis les trois finales et les trois variantes. Soumettre les compositions au joueur avant leur intégration dans le jeu. Contrôler ensuite le résultat avec un, trois et cinq ennemis. La réception de la version jouable reste distincte.
 
-## Compositions à présenter
+## Compositions validées
+
+Le 24 décembre 2026, le joueur a validé les [neuf illustrations](../../veille_visuals/arenas/ARENES.md), puis la [version jouable](../../README.md#arènes-de-combat--3a8a). Le lot est intégré sur `main`. Les [résultats](PROGRESS.md) distinguent son essai des contrôles du correctif de placement demandé à la réception.
 
 | Combat | Lieu | Repères |
 |---|---|---|
@@ -19,7 +21,7 @@ Le 24 décembre 2026, le joueur valide les six recommandations et demande le com
 | Rangs 6 à 10 | Cloître des silencieux | Galeries gothiques, arches rompues, jardin abandonné, pluie et lanternes suspendues. |
 | Rangs 11 à 14 | Nef des dernières vêpres | Colonnes monumentales, vitraux brisés, bancs renversés et lumière dans la poussière. |
 | Abbé sans visage | Salle des noms | Bibliothèque monumentale, registres, parchemins suspendus et encre noire. |
-| Veuve aux cent cierges | Chapelle des absents | Cire, silhouettes funéraires et multitude de petites flammes éloignées. Préserver la lecture des trois invocations ciblables. |
+| Veuve aux cent cierges | Chapelle des absents | Cire, silhouettes funéraires et multitude de petites flammes éloignées. La Veuve garde la place du fond dès l’entrée. Le Père, la Mère et l’Enfant apparaissent devant elle. |
 | Grand Sonneur | Sommet du beffroi | Charpente, grandes cloches de bronze, chaînes et ciel d’orage au-dessus de l’abbaye. |
 | Sonneur noyé | Beffroi englouti | Eau autour de la cloche et vestiges du décor actuel. |
 | Frère sans visage | Confessionnal | Galerie obscure du cloître et confessionnal de bois. |

@@ -8,6 +8,10 @@
 
 Le joueur valide les [six recommandations](Veille-3a8a.md#six-décisions-validées). Les trois zones marquent la progression vers l’intérieur de l’abbaye. Les trois finales et les trois rencontres événementielles ont chacune un lieu reconnaissable. La lumière des élites renforce la menace en conservant la géographie de la salle. Les mouvements ambiants suivent le réglage des effets réduits. Valider les compositions avec le joueur avant intégration pour protéger la lecture des cibles et des intentions.
 
+Le 24 décembre, le joueur valide les [neuf illustrations](Veille-3a8a.md#compositions-validées), puis le lot jouable après essai. Il demande l’intégration sur `main` et un commit local. La gravure du quai demeure disponible pour les duels sans contexte.
+
+**Veuve aux cent cierges.** Le joueur signale qu’elle saute vers le héros à l’invocation. Réserver dès l’entrée les trois places devant elle pour le Père, la Mère et l’Enfant. Elle garde sa place au fond après leur disparition. L’ordre des actions, les identifiants de ciblage et l’équilibrage restent identiques. Les [événements indépendants de 3a.8b](ROADMAP.md#3a8b--événements-indépendants) restent à discuter.
+
 ### Chemins de l’abbaye · 3a.7b · 24 décembre 2026
 
 Le joueur valide les [six décisions de tracé et de compatibilité](Veille-3a7b.md). Dans 706 cartes v8 sur 1 000, couper un seul lien d’axe suffirait à isoler un lieu ou créer une impasse. Des redirections locales doivent rompre le parallélisme. Les quatre départs restent distincts, avec au moins trois itinéraires indépendants. Limiter les lignes droites à trois déplacements, exceptionnellement quatre, et conserver la limite de deux déplacements imposés avant la finale. Favoriser des choix engageants sur trois ou quatre étapes. La v9 conserve le contenu et l’équilibrage de la v8 pour isoler les effets des chemins.

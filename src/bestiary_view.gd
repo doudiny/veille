@@ -634,7 +634,7 @@ static func intentions(ui, frame: Control) -> void:
 			action_name = "Poison mortel" if plan.has("fatal") else "Action annulée"
 			if fight.outcome != Fight.Outcome.ACTIVE:
 				action_name = "Combat terminé"
-		var area := Floor.zone(unit.slot, units.size())
+		var area := Floor.unit_zone(unit, units.size())
 		var life := "%d / %d PV" % [unit.hp, data.max_hp]
 		if unit.block > 0:
 			life += "  ·  %d armure" % unit.block
@@ -650,6 +650,9 @@ static func intentions(ui, frame: Control) -> void:
 		if not guide.is_empty():
 			tooltip += "\n" + guide
 		tooltip += "\n" + note
+		# Garder le nom complet au survol de la colonne de la Veuve.
+		if unit.model == "candle_widow" and plan.has("summon") and intent == plan.get("name"):
+			intent = "Allumer les cierges"
 		var field = fight.formation
 		var active: bool = field.phase and not field.pending.is_empty() and field.pending.front() == unit.id
 		IntentView.present(ui, frame, unit.id, area, title, life, " · ".join(marks),

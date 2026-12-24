@@ -2,7 +2,9 @@
 
 ### Arènes de combat · 3a.8a
 
-Les [neuf compositions à présenter](Veille-3a8a.md#compositions-à-présenter) déclinent la progression du cimetière à la nef, les lieux des trois boss et les variantes événementielles. Faire lire l’architecture entre les acteurs et sur les bords. Préserver le sol, la place des cinq intentions et la lisibilité des cartes. Dans la chapelle, distinguer les lueurs lointaines des trois cierges ciblables. Vérifier chaque ambiance immobile et animée.
+Les [neuf compositions validées](Veille-3a8a.md#compositions-validées) déclinent la progression du cimetière à la nef, les lieux des trois boss et les variantes événementielles. Faire lire l’architecture entre les acteurs et sur les bords. Préserver le sol, la place des cinq intentions et la lisibilité des cartes. Dans la chapelle, distinguer les lueurs lointaines des trois cierges ciblables. Vérifier chaque ambiance immobile et animée.
+
+Dans la chapelle, réserver dès l’entrée les trois places entre le héros et la Veuve. Son appui et son échelle restent fixes pendant l’allumage et le deuil. Faire partir les soins et les protections des cierges vers la Veuve au fond. Le nom complet de l’invocation reste accessible au survol de la bulle « Allumer les cierges ».
 
 ### Liaisons de l’abbaye · 3a.7b
 

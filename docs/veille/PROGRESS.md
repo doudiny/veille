@@ -2,6 +2,30 @@
 
 État local au 24 décembre 2026 · Godot 4.8 stable
 
+## 24 décembre 2026 · Intégration de 3a.8a sur `main`
+
+Le joueur a validé les [arènes de l’abbaye](Veille-3a8a.md) et demandé le transfert avec un commit local. Le journal de `3a8a-arenes` a confirmé la version testée avant clôture. Les 45 fichiers ont été vérifiés par empreinte SHA-256 au transfert sur la base `3fd0cd4`. La copie d’essai est conservée.
+
+**Correctif demandé à la réception.** Dans la chapelle, la première place passait du centre à l’avant à l’arrivée des cierges. La [vue du groupe](../../src/group_view.gd) réserve désormais trois places devant la Veuve dès le premier tour. Les acteurs, intentions, zones de visée, soins, protections, absorptions et impacts suivent les mêmes colonnes. Le nom de l’invocation reste complet au survol. Les règles, l’ordre des actions et les sauvegardes sont inchangés.
+
+**Contrôles en fenêtre sur profils isolés.** Les [commandes du README](../../README.md#arènes-de-combat--3a8a) ont réussi sous Godot 4.8. La sélection et les reprises couvrent les neuf lieux. Sur les graines 1, 2, 10 et 49, les [arènes](../../tests/arena_visuals.gd) produisent 54 captures. Les [finales](../../tests/finale_visuals.gd) en produisent 66. Trois marqueurs OK par parcours à 1280 × 720, 1600 × 900 et 1920 × 1080. Les contrôles portent notamment sur la position et l’échelle de la Veuve pendant l’invocation, la visée des quatre cibles, la reprise, la perte d’un cierge et le passage en phase II. Le premier contrôle visuel a révélé le nom tronqué de l’invocation. Après raccourcissement dans la bulle, seules les six captures d’ouverture du combat de la Veuve diffèrent entre les deux passages sur `main`.
+
+**Régressions sur `main`.** Sur profils isolés, `godot --headless --quit` et `godot --headless --script tests/check.gd` réussissent avant transfert avec 54 marqueurs OK. Après `godot --headless --import` et correction, les mêmes commandes réussissent avec 55 marqueurs OK, dont les arènes et les 1 000 graines sur neuf combinaisons. Tous les contrôles se terminent avec le code 0, sans erreur ni avertissement Godot.
+
+**Prochaine discussion.** [3a.8b · Événements indépendants](ROADMAP.md#3a8b--événements-indépendants). Définir le nombre de scènes, leur répartition, les conséquences défavorables, les réponses possibles et les illustrations. Aucune production lancée.
+
+## 24 décembre 2026 · 3a.8a en copie d’intégration
+
+Le joueur a validé les [neuf illustrations](../../veille_visuals/arenas/ARENES.md) et demandé leur intégration pour essai avec les trois agents. La copie `3a8a-arenes/integration` sur la base `3fd0cd4` contient les neuf PNG de 1 672 × 941, leurs imports et leur guide de provenance. Les 19 fichiers sont identiques par empreinte à ceux de l’atelier. La réception du lot jouable reste distincte.
+
+- **Raccord.** [Sélecteur](../../src/combat_arena.gd), [Main](../../src/main.gd) et [GroupView](../../src/group_view.gd) utilisent la visite enregistrée ou la formation du duel. [Cadrage](../../veille_visuals/arenas/arena_view.gd), [mouvement](../../veille_visuals/arenas/arena_motion.gd) et [lumière](../../veille_visuals/arenas/arena_light.gd) restent dans la vue. Le quai historique sert de secours. Aucun changement au profil, aux tirages, aux récompenses ou aux règles de combat.
+- **Avant intégration des PNG.** Sur profils isolés, base `2409925` à 54 marqueurs OK, puis 55 après ajout des [tests des arènes](../../tests/arena_checks.gd). Les bancs `mouv8.gd` et `secours8a.gd` du dossier de contrôle ont vérifié les effets et la reprise avec le fond historique.
+- **Avec les neuf illustrations.** Sous Godot 4.8, import puis [parcours en fenêtre](../../README.md#arènes-de-combat--3a8a) réussis, trois marqueurs OK et 54 captures, sans erreur ni avertissement. Graines 1, 2, 10 et 49, douze reprises par résolution, un, trois et cinq adversaires. Contrôles de la visée sur les trois invocations de la Veuve et sur le groupe de cinq, de la réouverture de l’offre du confessionnal, du bestiaire et du retour en aventure. Les illustrations validées, les dossiers de test et les captures restent séparés des profils du joueur.
+- **Revue visuelle.** Les 54 captures ont été relues par la direction artistique. Les intentions peuvent couvrir une partie de deux lanternes dans le cloître à trois adversaires. Aucun obstacle à la lecture des commandes ou au ciblage observé. La suite compare les pixels de brume du cimetière avec et sans réduction des effets. Le banc complémentaire `controles/controleFinalAmbiances8.gd` a vérifié l’arrêt et le mouvement des neuf lieux et des trois ambiances d’élite aux trois tailles.
+- **Régression de la copie assemblée.** Le journal de `node tools/veille.mjs test` associe le résultat de l’import, du démarrage et de `tests/check.gd` à l’empreinte des fichiers. Consulter le dernier contrôle avec `node tools/veille.mjs status` depuis la racine principale.
+
+**Prochaine action.** Essai du joueur via le [bestiaire](../../README.md#arènes-de-combat--3a8a) dans l’éditeur d’intégration. Vérifier notamment la fluidité et le confort de lecture en jeu avant réception.
+
 ## 24 décembre 2026 · Lancement de 3a.8a
 
 Sur la base `2409925`, le joueur valide les [six orientations des arènes](Veille-3a8a.md), demande le commit documentaire et lance le lot avec les trois agents. Le jeu utilise encore le même décor pour tous les combats. Première validation artistique attendue pour le cimetière, le cloître et la nef. Les règles de combat et les récompenses restent inchangées.
