@@ -179,7 +179,8 @@ Le joueur valide une main de cartes en arc de cercle, le décor visible derrièr
 | 3a.6c · [D20](Veille-3a6c.md) · intégré sur `main` | Animer les jets de combat et rendre les paires cliquables. | Montrer le résultat du moteur une seule fois, même après reprise. |
 | 3a.7a · [Carte verticale](Veille-3a7a.md) · intégré sur `main` | Défilement, vue complète, recentrage, quatre étapes et brume. | Séparer clic et glissement. Vérifier la visibilité et les reprises dans les deux rendus. |
 | 3a.7b · [Chemins](Veille-3a7b.md) · intégré sur `main` | Réduire les longues lignes droites parallèles. | Comparer les versions 8 et 9 sur 1 000 graines à contenu identique. |
-| 3a.8a à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) | Arènes, événements indépendants illustrés et examen du bestiaire. | Vérifier les conséquences des événements et la variété des rencontres. |
+| 3a.8a · [Arènes](Veille-3a8a.md) · lancement demandé | Trois zones, trois finales, trois variantes événementielles et ambiance des élites. | Soumettre les compositions et contrôler les combats à un, trois et cinq adversaires. |
+| 3a.8b à 3a.8c · [Variété de l’abbaye](#améliorations-de-labbaye) | Événements indépendants illustrés et examen du bestiaire. | Vérifier les conséquences des événements et la variété des rencontres. |
 | 3a.9 · [Haltes et soins](#haltes-et-soins) | Définir la récupération de PV et le coût des soins dans l’abbaye. | Vérifier les pertes, les soins utiles et la réserve de vie à l’arrivée au boss. |
 | 3b · Fragments | Inventaire et pouvoirs ennemis, fragment garanti de boss | Enchaîner trois fragments puis une carte. Tester aussi un inventaire plein. |
 | 3c · Forge et marchand | Placer la forge sur la carte et intégrer les deux sources de cartes neutres. | Contrôler la hausse par visite, la destruction unique, les doublons et la sauvegarde. |
@@ -254,6 +255,8 @@ Le joueur a validé les [chemins de la v9](../../README.md#chemins-de-labbaye--3
 Le hasard du parcours peut imposer une élite. Aucune obligation de proposer une autre branche ni d’ajouter un avertissement spécial. Le chemin vers le sommet doit toujours exister.
 
 ### 3a.8a · Arènes
+
+Le 24 décembre 2026, le joueur valide les [six décisions artistiques et fonctionnelles](Veille-3a8a.md) et demande le développement avec les trois agents. La validation des compositions précède leur intégration.
 
 10. Faire évoluer le décor de combat selon la partie du niveau traversée. Définir les zones et valider les compositions avant production. Préserver la lisibilité des intentions, des cibles et de la main.
 

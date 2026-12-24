@@ -2,6 +2,10 @@
 
 État local au 24 décembre 2026 · Godot 4.8 stable
 
+## 24 décembre 2026 · Lancement de 3a.8a
+
+Sur la base `2409925`, le joueur valide les [six orientations des arènes](Veille-3a8a.md), demande le commit documentaire et lance le lot avec les trois agents. Le jeu utilise encore le même décor pour tous les combats. Première validation artistique attendue pour le cimetière, le cloître et la nef. Les règles de combat et les récompenses restent inchangées.
+
 ## 24 décembre 2026 · Intégration de 3a.7b sur `main`
 
 Le joueur a validé les [chemins de l’abbaye](Veille-3a7b.md) avec croisements sans pont et demandé leur intégration avec un commit local. Le journal de `3a7b-chemins` a confirmé les empreintes testées avant clôture. Les 39 fichiers de la livraison ont été comparés par SHA-256 lors du transfert depuis la copie d’intégration sur la base `eab802e`. Seuls les documents ont ensuite été actualisés. Les copies de travail sont conservées.

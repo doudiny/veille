@@ -4,6 +4,10 @@
 
 ## Décisions à conserver
 
+### Arènes de l’abbaye · 3a.8a · 24 décembre 2026
+
+Le joueur valide les [six recommandations](Veille-3a8a.md#six-décisions-validées). Les trois zones marquent la progression vers l’intérieur de l’abbaye. Les trois finales et les trois rencontres événementielles ont chacune un lieu reconnaissable. La lumière des élites renforce la menace en conservant la géographie de la salle. Les mouvements ambiants suivent le réglage des effets réduits. Valider les compositions avec le joueur avant intégration pour protéger la lecture des cibles et des intentions.
+
 ### Chemins de l’abbaye · 3a.7b · 24 décembre 2026
 
 Le joueur valide les [six décisions de tracé et de compatibilité](Veille-3a7b.md). Dans 706 cartes v8 sur 1 000, couper un seul lien d’axe suffirait à isoler un lieu ou créer une impasse. Des redirections locales doivent rompre le parallélisme. Les quatre départs restent distincts, avec au moins trois itinéraires indépendants. Limiter les lignes droites à trois déplacements, exceptionnellement quatre, et conserver la limite de deux déplacements imposés avant la finale. Favoriser des choix engageants sur trois ou quatre étapes. La v9 conserve le contenu et l’équilibrage de la v8 pour isoler les effets des chemins.

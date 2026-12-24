@@ -1,5 +1,9 @@
 # Veille · Direction artistique et narration
 
+### Arènes de combat · 3a.8a
+
+Les [neuf compositions à présenter](Veille-3a8a.md#compositions-à-présenter) déclinent la progression du cimetière à la nef, les lieux des trois boss et les variantes événementielles. Faire lire l’architecture entre les acteurs et sur les bords. Préserver le sol, la place des cinq intentions et la lisibilité des cartes. Dans la chapelle, distinguer les lueurs lointaines des trois cierges ciblables. Vérifier chaque ambiance immobile et animée.
+
 ### Liaisons de l’abbaye · 3a.7b
 
 Dans les deux rendus, les chemins se croisent sans pont, sans point de jonction et sans nouvelle icône. Une intersection de traits reste traversable uniquement dans le sens du trait suivi. Les sorties dorées et les sceaux gardent leur rôle. Vérifier en vue complète la séparation des diagonales à proximité des lieux et la lecture des liens sous la brume.

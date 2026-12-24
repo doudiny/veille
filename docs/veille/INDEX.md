@@ -2,7 +2,7 @@
 
 ## Reprendre une session
 
-**En discussion** · [Arènes de combat, lot 3a.8a](ROADMAP.md#3a8a--arènes). Le découpage des [rencontres](BESTIAIRE.md#ennemis-ordinaires) et les [lieux des finales](BESTIAIRE.md#boss-du-monde-1) servent de référence. Les compositions visuelles restent à valider.
+**Développement demandé** · [Arènes de combat, lot 3a.8a](Veille-3a8a.md). Les six orientations sont validées. Présenter les trois zones puis les finales et les variantes au joueur avant intégration.
 
 **Validé et intégré sur `main`** · [Chemins de l’abbaye, lot 3a.7b](Veille-3a7b.md). La v9 modifie les liaisons des nouvelles aventures. Voir [les commandes d’essai](../../README.md#chemins-de-labbaye--3a7b) et le [suivi](PROGRESS.md).
 
