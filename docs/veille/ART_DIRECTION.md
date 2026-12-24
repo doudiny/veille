@@ -1,5 +1,11 @@
 # Veille · Direction artistique et narration
 
+### Carte verticale · 3a.7a
+
+Le [registre de l’abbaye](../../veille_visuals/cartography/CARTE.md) conserve la gravure, les sceaux et la palette existants. Deux nappes de brume laissent lire les embranchements lointains. Les sorties disponibles ont un double cerclage doré et un tracé continu. Le panneau de droite reste fixe pendant le défilement.
+
+La lisière de la brume recule en 0,60 s après une salle. Avec les effets réduits, les nappes restent immobiles et la découverte est immédiate.
+
 ### Jets de combat · 3a.6c
 
 [Composant et provenance](../../veille_visuals/D20.md) · [Six décisions](Veille-3a6c.md). Icosaèdre original en obsidienne, arêtes or, gravures ivoire. Le 6 et le 9 sont soulignés. L’aura suit la face naturelle, même si la Chance la modifie. La valeur corrigée et la conséquence restent écrites sous chaque dé. Le survol et le focus ajoutent un anneau et deux repères. Les intentions s’effacent pendant le jet. Les barres attendent la révélation du dernier résultat animé pour afficher les nouvelles valeurs.

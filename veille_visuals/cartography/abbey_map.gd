@@ -1,311 +1,207 @@
-extends Control
+extends "res://src/route_chart.gd"
 
-signal node_requested(id: String)
-signal node_hovered(id: String)
-
-const FONT = preload("res://veille_visuals/Lora_700Bold.ttf")
-const PAPER = preload("registre.png")
-const ICONS = {
-    "start": preload("icons/start.svg"),
-    "combat": preload("icons/combat.svg"),
-    "event": preload("icons/event.svg"),
-    "elite": preload("icons/elite.svg"),
-    "miniboss": preload("icons/miniboss.svg"),
-    "forge": preload("icons/forge.svg"),
-    "shop": preload("icons/shop.svg"),
-    "rest": preload("icons/rest.svg"),
-    "shrine": preload("icons/shrine.svg"),
-    "boss": preload("icons/boss.svg"),
-    "secret": preload("icons/secret.svg"),
-    "unknown": preload("icons/unknown.svg"),
+const PAPER := preload("registre.png")
+const ICONS := {
+	"start": preload("icons/start.svg"),
+	"combat": preload("icons/combat.svg"),
+	"event": preload("icons/event.svg"),
+	"elite": preload("icons/elite.svg"),
+	"miniboss": preload("icons/miniboss.svg"),
+	"forge": preload("icons/forge.svg"),
+	"shop": preload("icons/shop.svg"),
+	"rest": preload("icons/rest.svg"),
+	"shrine": preload("icons/shrine.svg"),
+	"boss": preload("icons/boss.svg"),
+	"secret": preload("icons/secret.svg"),
+	"unknown": preload("icons/unknown.svg"),
 }
-# Les maquettes autonomes antérieures ne fournissent pas de légende.
-const NAMES = {"start":"Départ","combat":"Combat","event":"Événement","elite":"Élite",
-    "miniboss":"Mini-boss","forge":"Forge","shop":"Marchand","rest":"Halte",
-    "shrine":"Sanctuaire","boss":"Boss","secret":"Sacristie","unknown":"Brume"}
-const INK = Color("101c24")
-const WAX = Color("ffca73")
-const BONE = Color("f0e5ca")
-const DIM = Color("9fb0b0")
-const SCARLET = Color("853338")
-var model := {}
-var places := {}
-var coords := {}
-var targets := {}
-var hot := ""
-var legend := true
-var zoom := false
-var panel := 240.0
-var field := 1040.0
-var gap := 42.0
-var fog_texture: ImageTexture
-var toggle: Button
-var loupe: Button
+const INK := Color("101c24")
+const WAX := Color("ffca73")
+const BONE := Color("f0e5ca")
+const SCARLET := Color("853338")
+const TRAIL := {
+	"available": WAX, "traveled": Color("cd9450"), "visible": Color("e1d4ae"),
+	"fog": Color("9aafacdc"), "closed": Color("7785828c")
+}
 
-func _ready():
-    mouse_filter = MOUSE_FILTER_IGNORE
-    toggle = _button()
-    loupe = _button()
-    toggle.pressed.connect(func(): legend = not legend; _layout())
-    loupe.pressed.connect(func(): zoom = not zoom; _layout())
-    resized.connect(_layout)
-    fog_texture = _mist()
-    _layout()
+# Le registre et les sceaux ont des vitesses de défilement différentes.
+# Le cadrage conserve la statue en bas et découvre le clocher en haut.
+func _draw_map() -> void:
+	if coords.is_empty(): return
+	var base_y := 0.0
+	var mist_y := -INF
+	for n in places.values():
+		var p: Vector2 = coords[n.id]
+		if n.rank == 0: base_y = p.y
+		if n.state == "fog" and n.icon != "boss":
+			mist_y = maxf(mist_y,p.y)
+	_register_paper(base_y)
+	for e in model.edges:
+		if e.state not in ["traveled","available"]: _register_path(e)
+	for n in places.values():
+		if n.state == "fog" and n.icon != "boss": _register_seal(n)
+	_register_mist(mist_y)
+	for e in model.edges:
+		if e.state in ["traveled","available"]: _register_path(e)
+	for n in places.values():
+		if n.state != "fog" or n.icon == "boss": _register_seal(n)
+	_register_frame()
 
-func _button() -> Button:
-    var b := Button.new()
-    b.flat = true
-    b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-    b.add_theme_font_override("font",FONT)
-    b.add_theme_font_size_override("font_size",15)
-    b.add_theme_color_override("font_color",WAX)
-    for key in ["normal","pressed","hover","focus","disabled","hover_pressed"]:
-        b.add_theme_stylebox_override(key,StyleBoxEmpty.new())
-    b.focus_entered.connect(queue_redraw)
-    b.focus_exited.connect(queue_redraw)
-    add_child(b)
-    return b
+func _draw_symbol(icon: String, p: Vector2, side: float, tint: Color) -> void:
+	var texture: Texture2D = ICONS.get(icon,ICONS.unknown)
+	draw_texture_rect(texture,Rect2(p-Vector2.ONE*side*.5,Vector2.ONE*side),false,tint)
 
-# Texture de présentation déterministe, sans accès au générateur du jeu.
-static func _mist() -> ImageTexture:
-    var noise := FastNoiseLite.new()
-    noise.seed = 93
-    noise.frequency = .028
-    noise.fractal_octaves = 4
-    var im := Image.create(320,180,false,Image.FORMAT_RGBA8)
-    for y in 180:
-        for x in 320:
-            var density := clampf(.40+noise.get_noise_2d(x,y*2.7),0,1)
-            im.set_pixel(x,y,Color(.66,.75,.75,.22*density*(1-smoothstep(.65,1,y/180.0))))
-    return ImageTexture.create_from_image(im)
+func _register_paper(base_y: float) -> void:
+	var source := Rect2(Vector2.ZERO,PAPER.get_size())
+	if zoom:
+		var extent := maxf(1.0,gap*float(model.total_steps)-size.y+88.0)
+		var ascent := clampf((base_y+44.0-size.y)/extent,0.0,1.0)
+		var margin := source.size.y*.17
+		source.position.y = margin*(1.0-ascent)
+		source.size.y -= margin
+	draw_texture_rect_region(PAPER,Rect2(0,0,field,size.y),source)
 
-func present_map(snapshot: Dictionary) -> void:
-    var refocus := targets.values().any(func(b): return b.has_focus())
-    if hot!="": _inspect("")
-    for b in targets.values():
-        remove_child(b)
-        b.queue_free()
-    targets.clear()
-    places.clear()
-    model = snapshot.duplicate(true)
-    if not model.has("legend"):
-        model.legend = NAMES.duplicate()
-        if not model.get("legacy_mini",false): model.legend.erase("miniboss")
-        if not model.get("nodes",[]).any(func(n): return n.icon=="secret"): model.legend.erase("secret")
-    for n in model.get("nodes",[]):
-        var id := str(n.id)
-        if n.state in ["fog","closed"] and n.icon!="boss":
-            n.icon = "unknown"
-            n.label = ""
-        places[id] = n
-        if n.state in ["fog","closed"] and n.icon!="boss": continue
-        var button := _button()
-        targets[id] = button
-        button.accessibility_name = _caption(n)
-        button.mouse_entered.connect(_inspect.bind(id))
-        button.mouse_exited.connect(_leave.bind(id))
-        if n.state=="available":
-            button.focus_entered.connect(_inspect.bind(id))
-            button.focus_exited.connect(_leave.bind(id))
-            button.pressed.connect(_request.bind(id))
-        else:
-            button.focus_mode = FOCUS_NONE
-            button.mouse_default_cursor_shape = CURSOR_ARROW
-    _layout()
-    if refocus:
-        for id in targets:
-            if places[id].state=="available" and targets[id].visible:
-                targets[id].grab_focus()
-                break
+func _register_frame() -> void:
+	var brass := Color("caa676a3")
+	draw_rect(Rect2(9,9,field-18,size.y-18),Color("bfaa806b"),false,1.0)
+	for sx in [-1,1]:
+		for sy in [-1,1]:
+			var c := Vector2(9 if sx==1 else field-9,9 if sy==1 else size.y-9)
+			var u := Vector2(sx,0)
+			var v := Vector2(0,sy)
+			draw_polyline(PackedVector2Array([c+u*31,c+u*16,c+v*16,c+v*31]),brass,1.4,true)
+			draw_circle(c+(u+v)*4,1.6,brass,true,-1,true)
 
-func _caption(n:Dictionary) -> String:
-    if n.icon=="boss": return model.get("boss_label",n.label)
-    return n.label if n.label!="" else model.legend.get(n.icon,"")
+# Un seul bruit de présentation, partagé par les ouvertures de la carte.
+# Les deux nappes glissent à contre-sens sur la même lisière irrégulière.
+static var _register_cloud: ImageTexture
 
-func _request(id:String):
-    if places.has(id) and places[id].state=="available":
-        node_requested.emit(id)
+static func _make_cloud() -> ImageTexture:
+	var noise := FastNoiseLite.new()
+	noise.seed = 93
+	noise.frequency = .021
+	noise.fractal_octaves = 4
+	var image := Image.create(384,256,false,Image.FORMAT_RGBA8)
+	for y in 256:
+		for x in 384:
+			var density := clampf(.47+noise.get_noise_2d(x,y*2.6),0.0,1.0)
+			var edge := smoothstep(0.0,1.0,(255.0-y)/23.0+(density-.65)*.8)
+			image.set_pixel(x,y,Color(.73,.83,.84,(.045+.24*density)*edge))
+	return ImageTexture.create_from_image(image)
 
-func _inspect(id:String):
-    if id==hot: return
-    hot=id
-    queue_redraw()
-    node_hovered.emit(id)
+func _register_mist(last_hidden: float) -> void:
+	var retreat := 0.0 if reduced else 1.0-smoothstep(0.0,1.0,reveal)
+	var lip := last_hidden+gap*(1.03+retreat)
+	# Lors de la dernière découverte le sommet est déjà public.
+	if retreat > 0.0 and last_hidden == -INF:
+		for n in places.values():
+			if n.state == "visible" and n.rank == model.step+4 and n.icon != "boss":
+				var p: Vector2 = coords[n.id]
+				lip = maxf(lip,p.y+gap*retreat)
+	if lip <= 0.0: return
+	if not _register_cloud: _register_cloud = _make_cloud()
+	var t := 0.0 if reduced else mist_time
+	var weight := retreat if last_hidden == -INF else 1.0
+	_cloud_strip(lip,sin(t*.18)*18.0,weight)
+	_cloud_strip(lip+sin(t*.43)*7.0+6.0,-sin(t*.26+.7)*28.0,.6*weight)
 
-func _leave(id:String):
-    if id==hot: _inspect("")
+func _cloud_strip(lip: float, drift: float, weight: float) -> void:
+	var bottom := minf(size.y,lip)
+	if bottom <= 0: return
+	var scale_y := 256.0/(size.y+110.0)
+	var src := Rect2(35.0+drift,256.0-minf(lip,size.y+110.0)*scale_y,314.0,bottom*scale_y)
+	draw_texture_rect_region(_register_cloud,Rect2(0,0,field,bottom),src,Color(1,1,1,weight))
 
-func _layout():
-    if not is_node_ready() or toggle==null: return
-    panel = clampf(size.x*.193,200,275)
-    field = size.x-panel
-    var h := size.y
-    var steps := maxi(1,int(model.get("total_steps",15)))
-    gap = (h-88)/steps
-    var center := 0.5
-    for n in places.values():
-        if n.state=="current": center=n.x
-    var base_y := h-32
-    if zoom:
-        gap *= 1.65
-        base_y += clampf(gap*model.get("step",0)-h*.23,0,gap*steps-h+88)
-    coords.clear()
-    var rows := {}
-    for id in places:
-        var n: Dictionary = places[id]
-        if not rows.has(n.rank): rows[n.rank]=[]
-        rows[n.rank].append(id)
-    for rank in rows:
-        var ids:Array=rows[rank]
-        ids.sort_custom(func(a,b): return places[a].x<places[b].x)
-        var last := -INF
-        for i in ids.size():
-            var id:String=ids[i]
-            var u := clampf(float(places[id].x),0,1)
-            if zoom: u=clampf(.5+(u-center)*.95,.0,1.0)*.42+u*.58
-            var x := field*lerpf(.135,.865,u)
-            var y := base_y-float(rank)*gap
-            if rank!=0 and rank!=steps:
-                y += sin(float(rank)*3.7+i*4.1)*minf(3,gap*.06)
-            x = clampf(x,last+47,field-32-(ids.size()-1-i)*47)
-            last = x
-            coords[id]=Vector2(x,y)
-            if targets.has(id):
-                var b:Button=targets[id]
-                var d:=minf(44,gap*.84)
-                if places[id].state=="available": d=minf(46,gap*1.06)
-                else: d=minf(d,gap*.68)
-                b.size=Vector2(46,d)
-                b.position=coords[id]-b.size*.5
-                b.visible=y>=10 and y<=h-10
-    toggle.text = "Légende    −" if legend else "Légende    +"
-    loupe.text = "Vue complète" if zoom else "Agrandir"
-    for b in [toggle,loupe]:
-        b.position=Vector2(field+18, h-52 if b==loupe else h*(.47 if model.has("boss_id") else .254))
-        b.size=Vector2(panel-36,35)
-    queue_redraw()
+# Le tracé conserve son irrégularité à l'encre en glissant avec la page.
+func _register_path(e: Dictionary) -> void:
+	var a: Vector2 = coords[e.from]
+	var b: Vector2 = coords[e.to]
+	if minf(a.y,b.y)>size.y+4 or maxf(a.y,b.y)<-4: return
+	var active: bool = e.state in ["available","traveled"]
+	var c: Color = TRAIL[e.state]
+	var direction := b-a
+	var normal := direction.normalized().orthogonal()
+	var phase := float((str(e.from)+"/"+str(e.to)).hash()%73)
+	var pieces := maxi(6,ceili(direction.length()/(5.0 if active else 6.0)))
+	var points := PackedVector2Array()
+	for j in pieces+1:
+		var u := float(j)/pieces
+		var v := lerpf(u,smoothstep(0,1,u),.62)
+		var wobble := sin(PI*u)*(sin(phase+u*TAU)*2.3+1.1*sin(phase*2+u*19))
+		points.append(Vector2(lerpf(a.x,b.x,v),lerpf(a.y,b.y,u))+normal*wobble)
+	if active:
+		var selected: bool = e.to == hot and e.state == "available"
+		draw_polyline(points,Color("11181cbd"),6.0 if zoom else 5.0,true)
+		draw_polyline(points,Color("fff2bc") if selected else c,4.0 if selected else 2.8,true)
+	else:
+		if points.size()%2 != 0: points.resize(points.size()-1)
+		draw_multiline(points,c,1.9 if e.state == "visible" else 1.5)
 
-func _text(s:String,x:float,y:float,w:float,px:int,c:Color,align:=HORIZONTAL_ALIGNMENT_LEFT):
-    draw_string(FONT,Vector2(x,y),s,align,w,px,c)
+func _register_seal(n: Dictionary) -> void:
+	var p: Vector2 = coords[n.id]
+	if p.y < -40 or p.y > size.y+40: return
+	var state: String = n.state
+	var boss: bool = n.icon == "boss"
+	if not boss and state in ["fog","closed"]:
+		var tint := Color("c7d7d4") if state == "fog" else Color("697a7e")
+		var radius := 11.0 if zoom else 6.5
+		draw_circle(p,radius,Color("13222bcf"),true,-1,true)
+		if zoom:
+			draw_circle(p,radius,Color(tint,.48),false,1,true)
+		_draw_symbol("unknown",p,radius*1.95,tint)
+		return
 
-func _edge(e:Dictionary):
-    if not coords.has(e.from) or not coords.has(e.to): return
-    var a:Vector2=coords[e.from]
-    var b:Vector2=coords[e.to]
-    var state:String=e.state
-    var c:Color={"available":WAX,"traveled":Color("cd9450"),"visible":Color("e1d4ae"),"fog":Color("8ea29fce"),"closed":Color("76817e73")}[state]
-    var active := state in ["available","traveled"]
-    var pts := PackedVector2Array()
-    var delta := b-a
-    var normal := delta.normalized().orthogonal()
-    var seed := float((str(e.from)+"/"+str(e.to)).hash()%73)
-    var pieces:=maxi(32,ceili(delta.length()/2.5))
-    for j in pieces+1:
-        var u:=float(j)/pieces
-        var v:=lerpf(u,smoothstep(0,1,u),.62)
-        var wobble:=sin(PI*u)*(sin(seed+u*6.28)*2.3+1.1*sin(seed*2+u*19))
-        pts.append(Vector2(lerpf(a.x,b.x,v),lerpf(a.y,b.y,u))+normal*wobble)
-    if active:
-        draw_polyline(pts,Color("11181cbb"),5,true)
-        draw_polyline(pts,c,2.8 if e.to!=hot else 4.0,true)
-    else:
-        var length := 0.0
-        draw_polyline(pts,Color(c,c.a*.25),1,true)
-        for j in pieces:
-            length+=pts[j].distance_to(pts[j+1])
-            if fmod(length,10)<6.3:
-                draw_line(pts[j],pts[j+1],c,1.85 if state=="visible" else 1.45,true)
+	var focus: bool = n.id == hot or (targets.has(n.id) and targets[n.id].has_focus())
+	var here := state == "current"
+	var pick := state == "available"
+	var r := 20.0 if zoom else 11.8
+	if pick or here: r = 22.0 if zoom else 12.0
+	if boss: r = 26.0 if zoom else 14.4
+	if state == "visited": r *= .77
 
-func _node(n:Dictionary):
-    var p:Vector2=coords[n.id]
-    var s:String=n.state
-    var boss:bool=n.icon=="boss"
-    var focus:bool=n.id==hot or (targets.has(n.id) and targets[n.id].has_focus())
-    var pick:=s=="available"
-    var here:=s=="current"
-    var r:=minf(gap*.34,16.0)
-    if boss: r=minf(gap*.43,20)
-    if s=="visited": r*=.77
-    if not boss and s in ["fog","closed"]:
-        var tint := Color("94a9a8") if s=="fog" else Color("677879")
-        draw_circle(p,7,INK)
-        draw_texture_rect(ICONS.unknown,Rect2(p-Vector2.ONE*7,Vector2.ONE*14),false,tint)
-        return
-    var c := BONE
-    if s=="visited": c=Color("b88b56")
-    if pick or boss: c=WAX
-    if focus: c=Color("fffae3")
-    if pick:
-        for k in 6:
-            draw_circle(p,r+5+k*2,Color(1,.62,.19,.055 if focus else .034))
-        draw_arc(p,r+3.6,0,TAU,48,c,2 if focus else 1.35,true)
-        for j in [0,PI]:
-            var offset := Vector2(r+6,0).rotated(j)
-            draw_circle(p+offset,2.2,c)
-    if here:
-        for j in 18:
-            draw_arc(p,r+3,j*TAU/18,(j+.55)*TAU/18,4,BONE,1.7,true)
-        var mark:=p+Vector2(-r-13,0)
-        draw_circle(mark,9,INK)
-        draw_circle(mark+Vector2(0,-4),3,WAX)
-        draw_colored_polygon(PackedVector2Array([mark+Vector2(0,-3),mark+Vector2(6,6),mark+Vector2(-6,6)]),WAX)
-    if boss:
-        for j in 12:
-            draw_circle(p+Vector2(r-2,0).rotated(j*TAU/12),5,SCARLET)
-    draw_circle(p,r,SCARLET if boss else (Color("593616") if pick else INK),true,-1,true)
-    draw_arc(p,r,0,TAU,48,c,1.6 if pick or here or focus else 1.05,true)
-    var side:=r*1.48
-    draw_texture_rect(ICONS.get(n.icon,ICONS.unknown),Rect2(p-Vector2.ONE*side/2,Vector2.ONE*side),false,c)
-    if s=="visited":
-        draw_line(p+Vector2(-r,r),p+Vector2(r,-r),c,2,true)
+	var c := WAX if boss or pick else BONE
+	if state == "visited": c = Color("be924f")
+	if state == "visible" and n.rank == model.step+4 and not reduced:
+		c = Color("a6bfc2").lerp(c,smoothstep(.0,.9,reveal))
+	if focus: c = Color("fffbea")
+	draw_circle(p+Vector2.DOWN*1.5,r+2.4,Color("050c1388"),true,-1,true)
+	if pick:
+		for k in 6:
+			draw_circle(p,r+5+k*(2.4 if zoom else 1.1),Color(1,.60,.15,.074 if focus else .042))
+		draw_circle(p,r+3.9,c,false,2.3 if focus else 1.4,true)
+		for sign_x in [-1,1]:
+			var side := Vector2(sign_x,0)
+			var point := p+side*(r+4.0)
+			var w := 4.3 if zoom else 2.6
+			draw_colored_polygon(PackedVector2Array([point-side*w,point+Vector2.UP*w,
+				point+side*w,point+Vector2.DOWN*w]),c)
+	if here:
+		for k in 16:
+			var start := TAU*k/16
+			draw_arc(p,r+4.2,start,start+TAU*.039,4,BONE,2,true)
+	if boss:
+		for k in 14:
+			var stamp := p+Vector2.from_angle(TAU*k/14)*(r-1.0)
+			draw_circle(stamp,5.4 if zoom else 3.4,SCARLET,true,-1,true)
+	var fill := SCARLET if boss else (Color("533414") if pick else INK)
+	draw_circle(p,r,fill,true,-1,true)
+	draw_circle(p,r,c,false,1.9 if pick or here or focus else 1.2,true)
+	if zoom and state != "visited":
+		draw_circle(p,r-3.0,Color(c,.4),false,.8,true)
+	_draw_symbol(n.icon,p,r*1.43,c)
+	if state == "visited":
+		var d := Vector2(r,-r)*.84
+		draw_line(p-d,p+d,INK,4,true)
+		draw_line(p-d,p+d,c,1.8,true)
+	if here:
+		_player_mark(p,r)
 
-func _draw():
-    if model.is_empty(): return
-    var h:=size.y
-    draw_texture_rect(PAPER,Rect2(0,0,field,h),false)
-    var border:=Color("b5a17585")
-    draw_rect(Rect2(10,10,field-20,h-20),border,false,1)
-    for e in model.edges:
-        if e.state not in ["traveled","available"]: _edge(e)
-    var mist_end:=0.0
-    for n in places.values():
-        if n.state=="fog" and n.icon!="boss":
-            mist_end=maxf(mist_end,coords[n.id].y+gap*1.65)
-            _node(n)
-    if mist_end>0:
-        draw_texture_rect(fog_texture,Rect2(0,0,field,mist_end),false)
-    for e in model.edges:
-        if e.state in ["traveled","available"]: _edge(e)
-    for n in places.values():
-        if n.state!="fog" or n.icon=="boss": _node(n)
-    var x:=field+panel*.5
-    draw_rect(Rect2(field,0,panel,h),Color("101920"))
-    draw_line(Vector2(field,0),Vector2(field,h),border,2)
-    _text("L’ABBAYE",field,h*.067,panel,23,WAX,HORIZONTAL_ALIGNMENT_CENTER)
-    _text("Étape %02d   /   %02d"%[model.step,model.total_steps],field,h*.118,panel,17,BONE,HORIZONTAL_ALIGNMENT_CENTER)
-    _text("Rencontre finale" if model.get("legacy_mini",false) else "Boss de l’abbaye",field,h*.171,panel,13,DIM,HORIZONTAL_ALIGNMENT_CENTER)
-    var name_px:=clampi(int((panel-22)*16/maxf(1,FONT.get_string_size(model.boss_label,0,-1,16).x)),11,17)
-    _text(model.boss_label,field,h*.217,panel,name_px,BONE,HORIZONTAL_ALIGNMENT_CENTER)
-    for b in [toggle,loupe]:
-        draw_rect(b.get_rect(),Color("243039"))
-        draw_rect(b.get_rect(),WAX if b.has_focus() or b.is_hovered() else border,false,1)
-    if legend:
-        var top:=toggle.position.y+45
-        var pitch:=(h-top-66)/maxi(1,model.legend.size())
-        var y:=top+pitch*.5
-        for key in model.legend:
-            var d:=minf(26,pitch*.87)
-            var tint:=WAX if key=="boss" else BONE
-            draw_texture_rect(ICONS[key],Rect2(x-70,y-d*.5,d,d),false,tint)
-            _text(model.legend[key],x-32,y+5,120,clampi(int(pitch*.7),12,16),tint)
-            y+=pitch
-    if hot!="" and places.has(hot) and targets[hot].visible:
-        var title:=_caption(places[hot])
-        var w:=minf(field-24,FONT.get_string_size(title,0,-1,16).x+32)
-        var p:Vector2=coords[hot]
-        var rect:=Rect2(clampf(p.x-w*.5,10,field-w-10),p.y-64 if p.y>72 else p.y+26,w,34)
-        draw_rect(rect,INK)
-        draw_rect(rect,WAX,false,1)
-        _text(title,rect.position.x,rect.position.y+23,w,16,BONE,HORIZONTAL_ALIGNMENT_CENTER)
-
-
+# Médaillon distinct du lieu, pour garder le symbole de la salle traversée.
+func _player_mark(p: Vector2, r: float) -> void:
+	var radius := 11.0 if zoom else 8.0
+	var mark := p-Vector2(r+radius-.7,0)
+	draw_circle(mark,radius+1.5,INK,true,-1,true)
+	draw_circle(mark,radius,WAX,true,-1,true)
+	draw_circle(mark+Vector2(0,-.35*radius),.28*radius,INK,true,-1,true)
+	draw_colored_polygon(PackedVector2Array([mark+Vector2(-.22,-.05)*radius,
+		mark+Vector2(.22,-.05)*radius,mark+Vector2(.58,.51)*radius,mark+Vector2(-.58,.51)*radius]),INK)

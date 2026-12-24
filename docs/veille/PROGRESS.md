@@ -2,6 +2,26 @@
 
 État local au 24 décembre 2026 · Godot 4.8 stable
 
+## 24 décembre 2026 · Intégration de 3a.7a sur `main`
+
+Le joueur a validé la [carte verticale](Veille-3a7a.md) et demandé un commit local. Le journal de `3a7a-carte` a confirmé la recette sur `b9fef09` avant clôture. Les 35 fichiers transférés ont été vérifiés par empreinte. Seuls les documents ont ensuite été actualisés. Les copies de travail sont conservées.
+
+**Contrôles sur `main` avec Godot 4.8 et profils isolés.** Avant transfert, `godot --headless --quit` et `godot --headless --script tests/check.gd` ont réussi avec 52 marqueurs OK. Après `godot --headless --import`, les mêmes commandes ont réussi avec 53 marqueurs OK, dont les reprises de carte v1 à v8 et les 1 000 graines sur neuf combinaisons.
+
+Sur la graine 2, `godot --fixed-fps 60 --disable-vsync --script tests/vertical_map_visuals.gd -- --test-profile` puis la variante avec `--fallback-map` ont réussi à 1280 × 720, 1600 × 900 et 1920 × 1080. Les 48 captures sont identiques par empreinte à celles de la copie validée. Tous les codes de sortie valent 0. Aucun avertissement ni erreur Godot.
+
+**Prochaine discussion.** [3a.7b · Chemins](ROADMAP.md#3a7b--chemins). Les [mesures sur 1 000 cartes v8](EXPLORATION.md#tracés-de-référence-en-v8) décrivent les tracés actuels. Les changements de liaisons restent à décider. Développement non lancé.
+
+## 24 décembre 2026 · Recette de 3a.7a avant transfert
+
+Sur la base documentaire `b9fef09`, les trois agents et l’orchestrateur ont préparé la [carte verticale](Veille-3a7a.md) dans la copie d’intégration de `3a7a-carte`.
+
+- **Moteur et interface.** [Projection publique](../../src/abbey_projection.gd) à quatre étapes, [cadrage](../../src/route_camera.gd) et [gestes communs](../../src/route_chart.gd) aux deux rendus. Panneau fixe, retour au personnage après une salle et conservation du cadrage en consultant le Journal. Génération, équilibrage, stratégie du pilote et format des sauvegardes inchangés.
+- **Avant intervention.** Démarrage et `godot --headless --script tests/check.gd` sur `50a5781` avec Godot 4.8 standard, codes 0 et 52 marqueurs OK.
+- **Reprises.** `godot --headless --script tests/vertical_map_checks.gd` passe sur les versions 1 à 8, graines 1, 2 et 5. Après lecture du JSON, l’ordre des clés peut changer. Le contrôle corrigé compare les lieux par identifiant en conservant l’ordre des sorties. Les références historiques sont intactes.
+- **Fenêtres.** [Commandes d’essai](../../README.md#carte-verticale--3a7a) sur profils isolés à 1280 × 720, 1600 × 900 et 1920 × 1080. Six résultats OK pour la carte verticale, graine 2, avec et sans gravure. Les deux rendus passent aussi les parcours historiques de `map_visuals.gd` avec les trois classes. En gravure, `abbey_world_visuals.gd` et `finale_visuals.gd` passent aux trois résolutions. Un contrôle complémentaire vérifie les touches de défilement, le retour du Journal, le deck ouvert et la sauvegarde sur disque.
+- **Relecture.** L’agent artistique a contrôlé sept captures. Après le signalement QA, le rappel du trajet définitif a été rétabli hors offre du beffroi. Les six essais de la carte et la relecture des captures de départ confirment sa lisibilité. Le journal local de `node tools/veille.mjs test` conserve la régression complète de la copie assemblée.
+
 ## 24 décembre 2026 · Lancement de 3a.7a
 
 Sur la base `50a5781`, le joueur valide [six décisions pour la carte verticale](Veille-3a7a.md) et demande un commit documentaire puis le lancement avec les trois agents. La carte en place affiche trois étapes de catégories et s’ouvre en vue complète. Le lot doit préserver les voyages en un clic et les anciennes sauvegardes. Recette en copie isolée, réception du lot jouable à venir.

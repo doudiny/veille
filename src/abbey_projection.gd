@@ -1,6 +1,7 @@
 extends RefCounted
 
 const M = preload("res://src/abbey.gd")
+const VISIBLE_STEPS := 4
 const ICONS = {"sanctuary":"shrine","mini":"miniboss","merchant":"shop"}
 const LEGEND = {"start":"Départ","combat":"Combat","event":"Événement","elite":"Élite",
 	"miniboss":"Mini-boss","shop":"Marchand","rest":"Halte","shrine":"Sanctuaire","boss":"Boss","unknown":"Brume"}
@@ -32,19 +33,24 @@ static func snapshot(s: Dictionary) -> Dictionary:
 		var r: Dictionary = world.rooms[id]
 		var distance: int = r.depth-step
 		var reachable: bool = distance > 0 and distance <= ranks.size() and id in ranks[distance-1]
-		if id == M.SECRET and id not in path and (not reachable or distance > 3): continue
+		if id == M.SECRET and id not in path and (not reachable or distance > VISIBLE_STEPS): continue
 		var status := "closed"
 		if id == here: status = "current"
 		elif id in path: status = "visited"
 		elif reachable:
-			status = "available" if distance == 1 else "visible" if distance <= 3 else "fog"
+			status = "available" if distance == 1 else "visible" if distance <= VISIBLE_STEPS else "fog"
 		states[id] = status
 		var x := 0.5
 		if r.depth in range(1,15):
 			x = 0.075+r.lane*0.85/6.0 if r.has("lane") else (0.31 if id.ends_with("a") else 0.69 if id.ends_with("b") else 0.5)
 			x += (M.local_seed(world.seed.to_int(),"layout",id)%401-200)/10000.0
 		var node := {"id":id,"rank":r.depth,"x":x,"state":status,"icon":"unknown","label":""}
-		if status not in ["fog","closed"] or id == M.END:
+		# Au quatrième rang, ni le nom d’une scène ni les indices de quête
+		# ne doivent parvenir aux infobulles ou au lecteur d’écran.
+		if reachable and distance == VISIBLE_STEPS and id != M.END:
+			node.icon = ICONS.get(r.kind,r.kind)
+			node.label = M.TYPES[r.kind]
+		elif status not in ["fog","closed"] or id == M.END:
 			node.icon = "start" if id == M.START else "secret" if id == M.SECRET else ICONS.get(r.kind,r.kind)
 			node.label = caption(id,r,boss)
 			if id == M.BELL and "appel_repondu" in s.facts:
@@ -69,7 +75,7 @@ static func snapshot(s: Dictionary) -> Dictionary:
 	var legend := LEGEND.duplicate()
 	if not model.legacy_mini:
 		legend.erase("miniboss")
-	if states.has(M.SECRET):
+	if states.has(M.SECRET) and world.rooms[M.SECRET].depth-step < VISIBLE_STEPS:
 		legend.secret = "Sacristie"
 	legend.make_read_only()
 	model.legend = legend

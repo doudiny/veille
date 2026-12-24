@@ -17,6 +17,12 @@ La [décision sur les élites](ELITES-DECISIONS.md#trois-ou-quatre-étapes-visib
 
 Garder le raccourci des artefacts sans la rangée sur la carte. Ne modifier ni la génération des chemins, ni les rencontres, ni l’équilibrage, ni la stratégie du pilote. Une reprise utilise le graphe et les tirages enregistrés. Parcourir la carte sans voyager conserve la sauvegarde et les générateurs.
 
+## Version validée le 24 décembre 2026
+
+Les deux rendus partagent les commandes et le filtre des lieux. La vue rapprochée espace les rangs de 107,4 pixels logiques, la vue complète de 35,8. La molette vers le haut et le glissement vers le bas permettent de remonter vers le boss. Les touches Page précédente et Page suivante déplacent la vue de quatre rangs. Le Journal conserve le cadrage au retour.
+
+La dissipation de la brume dure 0,60 s, ou est immédiate si les effets sont réduits. La version intégrée sur `main` conserve le générateur de l’abbaye v8. Voir le [parcours de vérification](../../README.md#carte-verticale--3a7a).
+
 ## Recette
 
 Comparer les deux rendus, les anciennes cartes et les nouvelles sur profils isolés. Vérifier départ, carrefour, secret du puits, salles spéciales, approche du boss, reprise et choix au clavier. Essayer le clic, le double clic, un déplacement de 8 pixels puis un de 9, le retour sur le sceau, le défilement aux butées et la navigation sous une fenêtre de consultation. Contrôler les informations des quatrième et cinquième étapes.

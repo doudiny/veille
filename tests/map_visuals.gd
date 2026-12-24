@@ -63,14 +63,14 @@ func route(hero: int, bypass := false) -> void:
 		assert(Tests.projection(j))
 		if hero == 1 and depth == 8:
 			var before: Dictionary = scene.book.document().duplicate(true)
-			var zoom_button: Button = button("Zoom") if button("Zoom") else button("Agrandir")
-			assert(point(zoom_button,true))
-			await layout()
 			assert(board.chart.zoom)
 			await capture("zoom")
-			assert(point(zoom_button,true))
+			await click("Vue complète")
 			await layout()
 			assert(not board.chart.zoom and scene.book.document() == before)
+			await click("Agrandir")
+			await layout()
+			assert(board.chart.zoom and scene.book.document() == before)
 		var hits := []
 		for node in board.snapshot.nodes:
 			var hit: Button = board.chart.targets.get(node.id)

@@ -312,7 +312,7 @@ static func projection(j: J) -> bool:
 	var legacy: bool = j.state.world.version < 3
 	assert(model.legacy_mini == legacy and model.legend.has("miniboss") == legacy)
 	var shown := []
-	for rank in M.horizon(j.state.world,j.state.path.back(),j.state.facts):
+	for rank in M.horizon(j.state.world,j.state.path.back(),j.state.facts,4):
 		shown.append_array(rank)
 	var ids := []
 	for node in model.nodes:
@@ -323,6 +323,9 @@ static func projection(j: J) -> bool:
 			assert(node.label == "Élite" and not node.has("hint"))
 		if node.id == M.END:
 			assert(node.icon == "boss" and node.label == model.boss_label)
+		elif node.id in shown and node.rank == model.step+4:
+			assert(node.state == "visible" and node.icon != "unknown")
+			assert(node.label == M.TYPES[j.state.world.rooms[node.id].kind] and not node.has("hint"))
 		elif node.id not in shown and node.id not in j.state.path:
 			assert(node.icon == "unknown" and node.label == "" and not node.has("hint"))
 		else: assert(node.icon != "unknown")

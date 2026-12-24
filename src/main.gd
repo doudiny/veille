@@ -42,6 +42,8 @@ const RewardPreview = preload("res://src/boss_reward_preview.gd")
 var trial_active := false
 var intro_pending := ""
 var just_traveled := false
+# Cadrage en mémoire, conservé lors de la consultation du journal.
+var route_view := {}
 var map_store: Store
 var map_seed := 2
 var trial_picker := false
@@ -276,6 +278,7 @@ func show_experience(entry: Dictionary, back: Callable) -> void:
 	ProgressionView.new().open(self, entry, back)
 
 func show_classes() -> void:
+	route_view.clear()
 	artifacts.reset()
 	sanctuary.clear()
 	if map_mode and progression_mode and journey != null:
@@ -489,6 +492,7 @@ func confirm(artifact: Dictionary) -> void:
 	button_at(actions, "Nouvelle partie", new_seed)
 
 func resume_map() -> void:
+	route_view.clear()
 	map_seed = run_seed
 	journey = Journey.new(book)
 	journey.resume()

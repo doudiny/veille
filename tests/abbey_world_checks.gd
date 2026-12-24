@@ -140,7 +140,7 @@ static func graphs(version := 3) -> bool:
 		assert(M.SECRET not in M.horizon(w,M.WELL,[]).back())
 		assert(M.SECRET in M.horizon(w,M.WELL,["corde_coupee"]).back())
 		assert(paths(w,totals),str(n))
-		# Toutes les voies sont ouvertes depuis le départ. Seuls les trois
+		# Toutes les voies sont ouvertes depuis le départ. Seuls les quatre
 		# premiers rangs et le sommet peuvent divulguer une destination.
 		var snapshot := MapProjection.snapshot({"world":w,"path":[M.START],"facts":[]})
 		assert(snapshot.boss_label == M.E.group(w.boss).name and not snapshot.legacy_mini)
@@ -150,7 +150,10 @@ static func graphs(version := 3) -> bool:
 			assert(node.id != M.SECRET and node.icon != "miniboss")
 			if node.id == M.END:
 				assert(node.label == snapshot.boss_label and node.icon == "boss")
-			elif node.rank > 3:
+			elif node.rank == 4:
+				assert(node.state == "visible" and node.icon != "unknown" and not node.has("hint"))
+				assert(node.label == M.TYPES[w.rooms[node.id].kind])
+			elif node.rank > 4:
 				assert(node.state == "fog" and node.icon == "unknown" and node.label == "" and not node.has("hint"))
 			else:
 				assert(node.icon != "unknown" and (node.state == "available") == (node.rank == 1))

@@ -144,7 +144,9 @@ static func visible_information() -> bool:
 	var altered := T.start(2,0,3)
 	for room in altered.state.world.rooms.values():
 		if room.has("base") and room.depth != 15: room.base = "study_watcher"
-		if room.depth > 3 and room.depth < 15:
+		# Le quatrième rang divulgue la catégorie, jamais la scène.
+		if room.depth == 4: room.scene = "confessional"
+		if room.depth > 4 and room.depth < 15:
 			room.kind = "rest" if room.kind != "rest" else "combat"
 	assert(World.MapProjection.snapshot(j.state) == World.MapProjection.snapshot(altered.state))
 	for profile in Pilot.PROFILES:

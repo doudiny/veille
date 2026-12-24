@@ -1,5 +1,13 @@
 # Veille · Architecture et contrôles
 
+### Carte verticale · 3a.7a
+
+[AbbeyProjection](../../src/abbey_projection.gd) filtre les lieux, libellés et indices avant affichage. Le quatrième déplacement donne la catégorie seule. Le boss est public. Un secret non découvert ne produit ni nœud, ni arête, ni entrée de légende. La portée de quatre est propre à la projection. La génération de l’abbaye et les tirages restent inchangés.
+
+[RouteCamera](../../src/route_camera.gd) calcule les positions et les butées. [RouteChart](../../src/route_chart.gd) partage le cadrage, les cibles et la navigation entre les deux rendus. [RoutePanel](../../src/route_panel.gd) garde les commandes fixes. Un déplacement supérieur à 8 pixels logiques annule le candidat au voyage jusqu’au prochain appui. Au relâchement sur le même lieu, [AbbeyView](../../src/abbey_view.gd) revérifie la sortie et le mode de jeu. Le clavier utilise le même signal de demande de trajet.
+
+La mémoire de vue dans [Main](../../src/main.gd) conserve la légende, le zoom et le défilement pendant la consultation du Journal. L’étape détermine le recadrage. Une reprise reconstruit la vue sur le personnage. Aucun de ces réglages ne fait partie de la sauvegarde.
+
 ### Jets de combat · 3a.6c
 
 Le [journal de présentation des dés](../../src/dice_log.gd) appartient au combat. Il reçoit le jet simple juste avant la dépense du Pilleur ou à la résolution effective du sort sur cible valide. Pour une paire, `Combat.pending_dice()` relit les faces engagées et le calcul des deux options. Le choix reste identifié par son indice. L’effet annoncé est la valeur prévue par le plan de carte, avant absorption par l’armure et autres réactions.

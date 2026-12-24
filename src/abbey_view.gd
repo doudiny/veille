@@ -20,7 +20,6 @@ var chart: Control
 var snapshot := {}
 var hover_label: Label
 var route_note := ""
-var legend: Control
 var traveling := false
 var focused_offer: Button
 
@@ -82,28 +81,14 @@ func show_routes() -> void:
 	chart = load(DESIGN).instantiate() if use_design else Preview.new()
 	add_child(chart)
 	chart.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	chart.size = Vector2(1280 if use_design else 1000,625)
+	chart.size = Vector2(1280,625)
 	chart.position = -ui.page.position
 	chart.clip_contents = true
 	chart.connect("node_requested",travel)
 	chart.connect("node_hovered",inspect)
-	chart.call("present_map",snapshot)
-	var finale := snapshot.has("boss_id")
-	if finale:
-		BossView.portrait(self,snapshot.boss_id,1076 if use_design else 1060)
-	if not use_design:
-		text_at("L’Abbaye",920,-32,280,26,GOLD,true)
-		text_at("Étape %d / 15" % snapshot.step,920,6,280,17,PALE)
-		text_at("Rencontre finale" if snapshot.legacy_mini else "Boss de l’abbaye",920,36,280,14,MUTED)
-		text_at(snapshot.boss_label,920,56,280,18,PALE,true)
-		var tools_y := 250 if finale else 94
-		action("Zoom",936,tools_y,114,func(): chart.toggle_zoom())
-		action("Légende",1060,tools_y,124,func(): legend.visible = not legend.visible)
-		legend = Control.new()
-		legend.position = Vector2(975,tools_y+54)
-		legend.size = Vector2(200,560-legend.position.y)
-		add_child(legend)
-		legend.draw.connect(draw_legend)
+	chart.call("present_map",snapshot,ui.stage.impacts.reduced,ui.route_view)
+	if snapshot.has("boss_id"):
+		BossView.portrait(self,snapshot.boss_id,1076)
 	var s := j.state
 	text_at("TEST  ·  Graine %s   /   %s    ·    %d/%d PV    ·    %d PO    ·    %d cartes" % [
 		s.world.seed,j.run.hero.name,s.hp,s.max_hp,s.gold,ui.book.active.deck.instances.size()],-68,588,570,15,GREEN)
@@ -124,17 +109,10 @@ func show_routes() -> void:
 		promise.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		promise.size.y = 44
 	else:
-		text_at("Clique sur un sceau doré pour avancer. Aucun retour possible.",-64,630,instruction_width,16,PALE)
+		text_at("Explore à la molette ou en glissant. Chaque trajet est définitif.",-64,630,instruction_width,14,PALE)
 	action("Journal",612,620,145,ui.map_journal)
 	action("Retour aux profils",769,620,205,ui.show_classes)
 	action("Abandonner",986,620,190,ui.confirm_abandon)
-
-func draw_legend() -> void:
-	var y := 12
-	for key in snapshot.legend:
-		Preview.glyph(legend,key,Vector2(12,y),GOLD)
-		legend.draw_string(FONT,Vector2(45,y+6),snapshot.legend[key],HORIZONTAL_ALIGNMENT_LEFT,150,16,PALE)
-		y += mini(36,int(legend.size.y/snapshot.legend.size()))
 
 func inspect(id: String) -> void:
 	if not is_instance_valid(hover_label): return

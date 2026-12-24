@@ -8,6 +8,8 @@
 
 Le joueur valide les [six décisions](Veille-3a7a.md#six-décisions). L’échelle verticale triple pour espacer les icônes. Le cadrage initial privilégie le personnage et les quatre prochaines étapes afin de préparer les soins et les achats. La vue complète reste accessible sur demande. La molette, le glisser et le recentrage permettent d’explorer sans voyager. Au-delà de 8 pixels de mouvement, le geste perd sa fonction de clic. La brume laisse deviner les chemins. Les commandes et le boss restent fixes. Au quatrième rang, seule la catégorie est révélée pour conserver la surprise du lieu. Les chemins seront discutés à part en 3a.7b.
 
+Le 24 décembre, le joueur valide la carte jouable et demande son intégration sur `main` avec un commit local. Le tracé des chemins reste inchangé afin de pouvoir évaluer séparément les effets de 3a.7b sur les choix de trajet.
+
 ### Jets de D20 visibles · 3a.6c · 23 décembre 2026
 
 Le joueur valide les [six recommandations](Veille-3a6c.md#les-six-décisions). Le dé en obsidienne et la lecture de la Chance rendent les résultats compréhensibles. La rotation courte, le clic et les effets réduits préservent le rythme des combats. Le choix d’une paire se fait directement sur les dés. Les jets successifs restent ordonnés. L’or du 20 et le rouge du 1 dépendent de la face naturelle et ne modifient pas l’équilibrage. Les autres dés restent hors de ce lot.
@@ -99,7 +101,7 @@ Tester séparément les priorités du pilote intermédiaire, une fois par rencon
 
 Le joueur valide les [cinq décisions des Jumeaux](ELITES-DECISIONS.md#cinq-décisions-validées-pour-les-jumeaux) et un équilibrage par adversaire. Garder 48 PV par frère aux rangs 10 à 14, leurs cycles en duo, la transition et le Raturier. Le Scribe survivant donne plus de temps pour conclure. Sur les 131 victoires communes, viser le Raturier en premier a préservé en moyenne 7,95 PV. Pour maintenir un risque dans cette branche, tester la Sentence du Scribe seul à 14 dégâts avec la Rage au lieu de 12. Montrer au survol ce que fera le survivant. Tester séparément une priorité au Raturier dans 50 % des rencontres du pilote intermédiaire pour conserver des erreurs de jugement. Ces changements restent à développer.
 
-**Carte de l’abbaye.** Le hasard du trajet peut imposer une élite. Le joueur accepte ce risque, y compris quand il n’a plus de détour. Aucun avertissement particulier ni garantie de pouvoir l’éviter. Pour préparer les soins et les achats, porter à quatre étapes la visibilité des catégories au [lot 3a.7a](ROADMAP.md#3a7a--carte-verticale), avec brume au-delà et identité de l’élite cachée jusqu’au combat. La [carte actuelle](EXPLORATION.md#monde-et-visibilité) en montre trois.
+**Carte de l’abbaye.** Le hasard du trajet peut imposer une élite. Le joueur accepte ce risque, y compris quand il n’a plus de détour. Aucun avertissement particulier ni garantie de pouvoir l’éviter. Pour préparer les soins et les achats, porter à quatre étapes la visibilité des catégories au [lot 3a.7a](ROADMAP.md#3a7a--carte-verticale), avec brume au-delà et identité de l’élite cachée jusqu’au combat. La [carte de l’abbaye](EXPLORATION.md#monde-et-visibilité) en montrait trois avant 3a.7a.
 
 ### Prieur aux mains liées · 23 décembre 2026
 

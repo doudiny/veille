@@ -13,6 +13,23 @@ Prototype de roguelike de cartes, nom provisoire. L’[interface de combat 3a.2b
 3. Comparer les profils. « Nouvelle graine » fait varier leurs valeurs. Avec F5 sans arguments, l’éditeur ouvre l’Abbaye sur le profil de test avec la graine 2.
 4. Choisir un des trois corps, emporter un artefact puis cliquer sur « Entrer dans l’abbaye ». Si une aventure est en pause, choisir « Reprendre l’aventure ».
 
+## Carte verticale · 3a.7a
+
+Sur `main`, lancer **F5** sans arguments pour utiliser le profil de test. Si une partie est en pause, « Profils de test » puis « Nouvel essai » permettent de la conserver. Sur la graine 2, choisir un corps, emporter un artefact et entrer dans l’abbaye.
+
+- Faire tourner la molette vers le haut ou tirer la carte vers le bas pour voir le clocher. Page précédente et Page suivante déplacent la vue de quatre rangs.
+- Essayer « Vue complète », « Agrandir » et « Recentrer sur moi ». La carte se recadre après chaque salle. Ouvrir le Journal puis le fermer conserve le point de vue.
+- Un clic sur un sceau doré engage le trajet. Glisser de plus de 8 pixels dans la vue du jeu annule ce clic, même si le pointeur revient sur le sceau avant le relâchement.
+- Suivre les chemins jusqu’au quatrième rang pour en voir les catégories. La brume couvre la suite. Le boss reste annoncé. L’option d’effets réduits fige la brume.
+
+Vérifier la [carte verticale](docs/veille/Veille-3a7a.md) avec Godot 4.8 standard. Attendre le marqueur `OK / Carte verticale 3a.7a` une fois en mode sans fenêtre, puis une fois par résolution pour chaque rendu.
+
+```sh
+godot --headless --script tests/vertical_map_checks.gd
+godot --fixed-fps 60 --disable-vsync --script tests/vertical_map_visuals.gd -- --test-profile
+godot --fixed-fps 60 --disable-vsync --script tests/vertical_map_visuals.gd -- --test-profile --fallback-map
+```
+
 ## Jets de D20 · 3a.6c
 
 Les [jets de combat](docs/veille/Veille-3a6c.md) sont intégrés sur `main`. Avec **F5** sans argument et la graine 2, vérifier la mention **PROFIL DE TEST**, puis ouvrir **Profils de test**. Les deux boutons en bas lancent des duels en mémoire contre le Guetteur, y compris si une aventure est en pause. « Retour aux profils » quitte l’essai.
@@ -173,7 +190,7 @@ F5 sans arguments utilisateur suffit dans Godot. Pour obtenir de l’XP en ligne
 
 La [distribution v7](docs/veille/EXPLORATION.md#courbe-des-rencontres-3a5b2a) reste en vigueur en v8. Dès le rang 4, si la composition tirée répète le dernier combat ordinaire, une autre formation de la même catégorie prend sa place. Les sauvegardes v6 gardent leurs rencontres. [Commandes du comparatif](docs/veille/SIMULATION.md#progression-des-rencontres-3a5b2a).
 
-Une nouvelle aventure v8 propose quatre départs et annonce le boss tiré pour le monde dès le sanctuaire. La carte conserve les quinze étapes. Trois des cinq élites apparaissent sur des branches facultatives, à des étapes non consécutives. Une sauvegarde v3 conserve le Bourreau et le Prieur. Leur sceau indique « Élite » sans dévoiler leur identité. Il n’y a plus de mini-boss. Une sauvegarde v1 ou v2 conserve son tracé, ses anciennes catégories et sa finale. Les icônes révèlent les catégories des trois prochains déplacements accessibles. Survoler un sceau pour lire son nom. « Agrandir » centre la vue sur le trajet et « Vue complète » rétablit le cadrage initial. Ajouter `--fallback-map` pour tester le rendu de secours. Cliquer sur une destination éclairée pour avancer définitivement. Le journal garde la trace des découvertes du personnage. Après un combat ordinaire, prendre une carte ou passer. En nouvelle aventure, les élites rapportent 20 à 30 PO et proposent séparément une carte et une relique. Après le boss, choisir un don termine cette aventure de test. Une partie éligible verse alors l’XP de classe, sans déblocage narratif. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
+Une nouvelle aventure v8 propose quatre départs et annonce le boss tiré pour le monde dès le sanctuaire. La carte conserve les quinze étapes. Trois des cinq élites apparaissent à des étapes non consécutives. Selon le chemin, une rencontre peut être imposée. Une sauvegarde v3 conserve le Bourreau et le Prieur. Leur sceau indique « Élite » sans dévoiler leur identité. Il n’y a plus de mini-boss. Une sauvegarde v1 ou v2 conserve son tracé, ses anciennes catégories et sa finale. Les icônes révèlent les catégories des quatre prochains déplacements accessibles. Au quatrième, le survol indique uniquement la catégorie. « Vue complète » montre les quinze étapes. « Recentrer sur moi » rouvre la vue rapprochée sur le personnage. Ajouter `--fallback-map` pour tester le rendu de secours. Cliquer sur une destination éclairée pour avancer définitivement. Le journal garde la trace des découvertes du personnage. Après un combat ordinaire, prendre une carte ou passer. En nouvelle aventure, les élites rapportent 20 à 30 PO et proposent séparément une carte et une relique. Après le boss, choisir un don termine cette aventure de test. Une partie éligible verse alors l’XP de classe, sans déblocage narratif. Consulter le Journal sur la carte ou pendant sa main. « Retour aux profils » conserve la partie. Confirmer l’abandon la clôt.
 
 **Parcours court sur une nouvelle partie.** Graine 2, prendre le troisième départ depuis la gauche (1e) pour rencontrer le Croque-mort. Le deuxième départ (1c) garde le Sonneur sans langue. Pour les deux variantes du beffroi, partir à gauche, passer par le puits en 2a et rejoindre 8a. Le choix au puits décide entre le Sonneur noyé et le duo du Sonneur sans langue avec l’Enfant de cire.
 
